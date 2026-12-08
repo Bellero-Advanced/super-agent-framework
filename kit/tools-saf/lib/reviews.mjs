@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { latestPick } from "./approvals.mjs";
 import { scriptCommand } from "./config.mjs";
 import { FRICTION_MARKER, FrictionError, appendEntry } from "./friction.mjs";
 import { EVIDENCE_DIR, formatTime, loadPlan } from "./plan.mjs";
@@ -21,6 +22,25 @@ export const REVIEW_KINDS = {
   framework: "the bounce comes from a gap in SAF itself",
 };
 export const REVIEW_LIMITS = { note: 200 };
+/** Review stop rule (docs/specs/review-stop.md, D-025): failed rounds that hold a card, and how many options a taste card lists. */
+export const REVIEW_STOP = { fails: 2 };
+export const TASTE_LIMITS = { min: 2, max: 3 };
+
+/**
+ * The owner's answer to a held card: "none" (fewer failed rounds than the limit), "held" (no newer `stop` approval), or the pick
+ * (more · accept · defer · cut) of a `stop` approval newer than the newest failed round.
+ */
+export function stopState(rounds, approvals, id) {
+  const fails = rounds.filter((r) => r.result === "fail");
+  if (fails.length < REVIEW_STOP.fails) return "none";
+  const stop = latestPick(approvals, id, "stop");
+  return stop && stop.at > fails[fails.length - 1].at ? stop.pick : "held";
+}
+export const isHeld = (rounds, approvals, id) => stopState(rounds, approvals, id) === "held";
+
+/** The kinds of every failed round, in first-seen order. */
+export const failedKinds = (rounds) => [...new Set(rounds.filter((r) => r.result === "fail").flatMap((r) => r.kinds))];
+
 /** The kind that also writes a friction entry. */
 const FRICTION_KIND = "framework";
 const RESULTS = ["pass", "fail"];
@@ -53,6 +73,31 @@ const FRICTION_ADD = "add --kind <kind> --area <area> --evidence <text> [--card 
 /** One line per round (task review <id> with no result). */
 export function roundLines(rounds) {
   return rounds.map((r) => `round ${r.round} · ${r.result}${r.kinds.length ? ` (${r.kinds.join(", ")})` : ""} · ${r.at} · commit ${String(r.head).slice(0, 7)}${r.note ? ` · ${r.note}` : ""}`);
+}
+
+/** A card is held while it is not done and `isHeld` (a merged card keeps its old rounds but is never held). */
+export function cardHeld(plan, id, rounds = plan.reviews?.get(id) ?? []) {
+  const st = plan.evidence.get(id)?.status;
+  return st !== "done" && isHeld(rounds, plan.approvals ?? { targets: new Map() }, id);
+}
+
+/** Rule 2 of the spec: the text that holds a card. */
+export function heldText(config, id, rounds) {
+  const c = scriptCommand(config.stack.packageManager, "task:approve", `${id} --stop <pick> --said "…"`);
+  return textFor(config.people.docLanguage).stop.held(id, rounds.filter((r) => r.result === "fail").length, failedKinds(rounds).join(", "), c);
+}
+
+/** Rule 4 of the spec: the refusal for a card held, or answered with defer or cut → text; otherwise null. */
+export function stopRefusal(plan, id) {
+  const rounds = plan.reviews?.get(id) ?? [];
+  if (plan.evidence.get(id)?.status === "done") return null;
+  const unreadable = plan.unreadableReviews?.get(id);
+  if (unreadable) return `${unreadable} — fix or remove the file by hand: the review rounds of ${id} cannot be counted`;
+  const state = stopState(rounds, plan.approvals ?? { targets: new Map() }, id);
+  const t = textFor(plan.config.people.docLanguage).stop;
+  if (state === "held") return heldText(plan.config, id, rounds);
+  if (state === "defer" || state === "cut") return t.chosen(id, state, scriptCommand(plan.config.stack.packageManager, "task:abandon", id));
+  return null;
 }
 
 /** The plan, after the checks every form of the command shares: main folder only, the card exists. */
@@ -95,6 +140,8 @@ export function recordReview(ctx, id, result, opts = {}) {
 
   const ev = plan.evidence.get(id);
   if (!ev) throw new TaskError(`${id} has not started — nothing to review`);
+  const earlier = readReviews(root, id);
+  if (earlier.ok && cardHeld(plan, id, earlier.rounds)) throw new TaskError(heldText(config, id, earlier.rounds));
   // a lane card that is not merged yet: its passed verify is the evidence committed on the branch
   const merged = !!ev.lane && ev.status === "done";
   const branch = ev.lane && !merged ? (ev.branch ?? `${config.workflow.branchPrefix}${id}`) : null;
@@ -126,7 +173,9 @@ export function recordReview(ctx, id, result, opts = {}) {
       throw new TaskError(`${e.message} — nothing written`);
     }
   }
-  writeJson(root, reviewsPath(id), { id, rounds: [...old.rounds, row] });
+  const all = [...old.rounds, row];
+  writeJson(root, reviewsPath(id), { id, rounds: all });
   if (result === "fail" && !ev.lane) reopenCard(ctx, id, row.round);
+  if (result === "fail" && isHeld(all, plan.approvals, id)) ctx.log?.(heldText(config, id, all));
   return { round: row.round, friction, worktree: branch ? (ev.worktree ?? null) : null };
 }

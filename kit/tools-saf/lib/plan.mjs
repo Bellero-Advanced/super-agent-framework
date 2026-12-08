@@ -6,6 +6,7 @@ import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
+import { TASTE_LIMITS, cardHeld, parseReviews } from "./reviews.mjs";
 import { stripComment } from "./yaml.mjs";
 import { parseYaml } from "./yaml.mjs";
 import { FULL_SUITE_GATE } from "./testmode.mjs";
@@ -40,6 +41,8 @@ export const CRITERIA_HEADINGS = ["Done when", "Pass criteria", "Criteria", "เ
 /** Rule 19 of docs/specs/card-sizes.md: the section of numbered steps, and how few an L card may list (data, not logic). */
 export const STEPS_HEADINGS = ["Steps", "ขั้นตอน"];
 export const L_MIN_STEPS = 2;
+/** Rules 6-7 of docs/specs/review-stop.md: the options section of a taste card. */
+export const OPTIONS_HEADINGS = ["Options", "ตัวเลือก"];
 export const MILESTONE_HEADINGS = { goal: ["Goal", "เป้าหมาย"], scope: ["Scope", "ขอบเขต"], risks: ["Risks", "ความเสี่ยง"] };
 
 export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
@@ -60,6 +63,20 @@ export function criteriaCommands(lines) {
     if (cmd) out.push(cmd);
   }
   return out;
+}
+
+/** Options: the list items (`- text`, `* text`, `1. text`) of the options section, outside code fences, top level only. */
+export function cardOptions(sectionLines) {
+  let indent = null;
+  let n = 0;
+  for (const l of sectionLines ?? []) {
+    if (l.inFence) continue;
+    const m = l.text.match(/^( *)(?:[-*]|\d+[.)])\s+\S/);
+    if (!m || m[1].length > 3) continue;
+    indent ??= m[1].length;
+    if (m[1].length === indent) n++;
+  }
+  return n;
 }
 
 /** Steps: the numbered items (`1. text`) of the steps section, outside code fences, in order · no section → []. */
@@ -121,9 +138,16 @@ export function parseCard(src, file, roles) {
   const added = str(data.added);
   const addedOk = data.added === undefined ? true : Object.hasOwn(ADDED_REASONS, added); // a list, a map or an empty value is not a reason
   if (!addedOk) stepIssues.push(`${file}: added must be one of ${Object.keys(ADDED_REASONS).join(", ")}`);
+  const taste = data.taste === undefined ? undefined : str(data.taste);
+  if (taste !== undefined && !["true", "false"].includes(taste)) stepIssues.push(`${file}: taste must be true or false`);
+  else if (taste === "true") {
+    const n = cardOptions(findSection(parts, OPTIONS_HEADINGS));
+    if (n < TASTE_LIMITS.min || n > TASTE_LIMITS.max) stepIssues.push(`${file}: a taste card needs "## ${OPTIONS_HEADINGS[0]}" with ${TASTE_LIMITS.min}–${TASTE_LIMITS.max} options shown side by side`);
+  }
   return {
     card: {
       id,
+      taste: taste === "true",
       milestone,
       title,
       file,
@@ -249,8 +273,17 @@ export function loadPlan(root, config, io = diskIo(root)) {
     if (!got.ok) issues.push(`${got.file}: ${got.why}`);
     else approvals.targets.set(target, got.records);
   }
+  const reviews = new Map();
+  const unreadableReviews = new Map();
+  for (const e of io.list(`${EVIDENCE_DIR}/reviews`)) {
+    if (e.isDirectory || !e.name.endsWith(".json") || e.name.startsWith("_")) continue;
+    const id = e.name.slice(0, -".json".length);
+    const got = parseReviews(read(`${EVIDENCE_DIR}/reviews/${e.name}`), id);
+    if (got.ok) reviews.set(id, got.rounds);
+    else unreadableReviews.set(id, `${got.file}: ${got.why}`); // not a plan issue (task:review reports it); verify and merge refuse the card
+  }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, friction, submodules: submodulePaths(root), issues };
+  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, submodules: submodulePaths(root), issues };
   issues.push(...validatePlan(plan), ...friction.issues);
   return plan;
 }
@@ -633,6 +666,7 @@ export function sessionContext(plan, laneStatus = () => "-") {
     const sideSlice = sliceAsk(plan, tr.m.id);
     if (sideSlice) out.push(`⚠ ${sideSlice}`);
   }
+  for (const id of plan.cards.keys()) if (cardHeld(plan, id)) out.push(t.stop.summary(id, failedCount(plan, id)));
   const recent = [...plan.evidence.values()]
     .filter((e) => e.verified)
     .sort((a, b) => (b.verified?.at ?? "").localeCompare(a.verified?.at ?? ""))
@@ -644,6 +678,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
   if (n.open || n.carded) out.push(t.sessionFriction(n.open, n.carded, c("task:friction")));
   return `${out.join("\n")}\n`;
 }
+
+const failedCount = (plan, id) => (plan.reviews.get(id) ?? []).filter((r) => r.result === "fail").length;
 
 export function laneSessionContext(plan, lane) {
   const t = T(plan);

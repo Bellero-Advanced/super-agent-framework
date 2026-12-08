@@ -251,6 +251,22 @@ and the commit at the time. Records are only appended, and the newest approval o
 
 Honest limit: the engine cannot prove the words came from the owner — a record is as true as the main session that ran the command.
 
+## When reviews stop
+
+A third review round on the same work mostly burns tokens: either the spec is wrong or the work needs the owner's taste. So after
+`REVIEW_STOP.fails` failed review rounds (`kit/tools-saf/lib/reviews.mjs`) a card is **held**, unless it already passed.
+
+- the `task:review <id> fail` that holds the card records its round and prints the four options; after that `task:review <id>` with
+  a result, `task:verify <id>` and `task:merge <id>` refuse the card (a lane card is stopped by `task:review` and `task:merge`,
+  because its worktree cannot see the rounds); `task:review <id>` alone still lists the rounds
+- the session summary shows `⚠ <id> held after <k> failed reviews` until the owner answers
+- the owner answers with `task:approve <id> --stop <pick> --said "…"`: `more` (the designer checks the spec and the card, then one
+  more round — the next failed round holds it again) · `accept` (verify and merge work without another round; the report's review
+  cell ends with `owner accepted`) · `defer` or `cut` (verify and merge stay refused: the designer moves or removes the card; a lane's own verify cannot see the answer and is not refused, `task:merge` is)
+- work judged by taste (art, scenes, game feel, UI look) sets `taste: true` on the card and lists the options of the `TASTE_LIMITS` range
+  under `## Options` (Thai `## ตัวเลือก`); the plan check reports a taste card without them, and `task:start` reminds you to show the
+  options side by side and record the owner's pick with `task:approve --files … --pick …`
+
 ## Card budget
 
 A milestone file may set `budget: <n>`: the number of cards the owner agreed to when saying Go. A card added after Go sets

@@ -41,6 +41,10 @@ The Check list always applies; each type the main session names adds its list:
 - `security` — untrusted text, secrets, commands, release: untrusted text escaped where it is printed or rendered · no secret value printed or written · no shell string built from input (argument arrays) · no path that escapes the project · read `.claude/skills/security-review/SKILL.md` Level 1 and take the `check-secrets` result from the evidence
 - `refactor` — code moved or restructured with no intended behaviour change: old versus new outputs on the same inputs (a test or a recorded run) · every caller gets the same result
 
+## Second failed round
+
+On a second failed round the report names the options the owner will be asked: `more` (the designer checks the spec and the card, then one more round) · `accept` · `defer` · `cut` — a held card gets no third round until the owner answers.
+
 ## Verdict
 
 `PASS` or `FAIL` and the types applied (`type: text,data`, or `type: none — general list only`), then a numbered list: file:line · what the spec says · what the code does · blocking or not.
