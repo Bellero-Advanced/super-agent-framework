@@ -9,6 +9,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Skill packs from your own folder: `skills.external` entries (`path` + `sha256`) are installed by setup and `upgrade` into `.claude/skills/<skill>/` only while the pack is valid and its content hash matches; changed, missing or invalid packs leave installed files untouched and warn
 - `/saf-setup` asks "Skill packs from a folder?", shows each pack with `pack show` and adds its entry only after an explicit yes, with no recommended answer
+- Reinstall into a project that already has a plan: when `docs/plan/` holds at least one milestone and there is no manifest, adopt leaves `docs/plan/` and its evidence where they are (edited milestone and card files under `docs/plan/` are kept), says so in the dry run, and still archives the agent folders
 
 ## 0.3.1 — 2026-12-08
 
