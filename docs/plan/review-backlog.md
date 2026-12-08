@@ -131,3 +131,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-122 · 2026-12-08 · T-M4-01 · kit/tools-saf/lib/generate.mjs · - · the pack mismatch warning mixes pack paths (skills/alpha/SKILL.md) with project paths (.claude/skills/...)
 - B-123 · 2026-12-08 · T-M4-01 · docs/skills.md · lintable · at most 64 characters copies a number from PACK.namePattern; the docs-equality test does not cover it
 - B-124 · 2026-12-08 · T-M4-01 · kit/tools-saf/lib/packs.mjs · lintable · the FIFO-before-open and buf.length-after-read checks in readChecked have no test of their own
+- B-125 · 2026-12-08 · T-M4-02 · kit/claude/skills/saf-setup/SKILL.md · lintable · the group 6 list leaves out card size caps and merge checks that docs/setup-questions.md and choices.mjs list (a test could compare group lists with ROWS)
+- B-126 · 2026-12-08 · T-M4-02 · kit/claude/skills/saf-setup/SKILL.md · - · nothing says what to do on a re-run when skills.external already has entries (show pack show again or keep them) — a designer question
