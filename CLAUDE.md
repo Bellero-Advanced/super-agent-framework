@@ -55,6 +55,7 @@ npm run task:report -- <M>             # milestone report from evidence
 npm run task:culprit -- <M>            # the exit gate's full suite failed: find the card that broke it (--cmd "<command>" picks the command)
 npm run task:friction                  # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 npm run task:backlog                   # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
+npm run task:lint -- <id>              # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
 npm run docs:check                     # links · commands · paths in agent docs · agents · settings
 npm run spec:matrix                    # acceptance scenarios ↔ tests (--check = started cards must have tests)
 npm run check-secrets                  # no secret values in tracked files

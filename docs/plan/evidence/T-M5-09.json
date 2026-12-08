@@ -1,7 +1,7 @@
 {
   "id": "T-M5-09",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T11:54:45.135Z",
     "base": "eda7b6db49e7e70e86c1d43afa283d7b7451bad8",
@@ -13,8 +13,227 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M5-09",
-  "worktree": ".claude/worktrees/T-M5-09"
+  "worktree": ".claude/worktrees/T-M5-09",
+  "verified": {
+    "at": "2026-12-08T12:01:22.019Z",
+    "head": "77fe6d81009bbb2dc3da4ae066e83bfea7f7aef6",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 304,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 229 · gaps 13 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/card-lint.test.mjs",
+        "exit": 0,
+        "ms": 1362,
+        "tail": [
+          "ok 10 - LINT-AC-09 with no id only cards without evidence of the active and the planned milestones are linted",
+          "  ---",
+          "  duration_ms: 142.305402",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the command writes nothing",
+          "ok 11 - LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the command writes nothing",
+          "  ---",
+          "  duration_ms: 130.219282",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1330.800002"
+        ]
+      },
+      {
+        "cmd": "npm run task:lint -- T-M5-10",
+        "exit": 0,
+        "ms": 210,
+        "tail": [
+          "> super-agent-framework@0.2.0 task:lint",
+          "> node tools/saf/bin/saf.mjs task lint T-M5-10",
+          "T-M5-10 warn script-new: `npm run task:order` runs the script \"task:order\", which package.json does not have yet — the card adds it (package.json is in touch)",
+          "T-M5-10 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/e2e/example.test.mjs, test/e2e/init.test.mjs, test/helpers.mjs, test/package/pack.test.mjs, test/unit/agent-instructions.test.mjs, test/unit/approvals.test.mjs, test/unit/budget.test.mjs, test/unit/card-sizes-text.test.mjs, and 59 more",
+          "1 cards · 0 errors · 2 warnings"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 157,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 193,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 310 markdown file(s) · 366 local link(s) · 126 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 238,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 724 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/card-lint.test.mjs'",
+        "exit": 0,
+        "ms": 1659,
+        "tail": [
+          "ok 10 - LINT-AC-09 with no id only cards without evidence of the active and the planned milestones are linted",
+          "  ---",
+          "  duration_ms: 183.189712",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the command writes nothing",
+          "ok 11 - LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the command writes nothing",
+          "  ---",
+          "  duration_ms: 264.26038",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1624.430867"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        ".claude/commands/saf-plan.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/card-lifecycle.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/commands/saf-plan.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/commands/saf-plan.md",
+        "package.json",
+        "test/unit/card-lint.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "b30f7ab00994f93e8fe2238492664cce8739341f",
+        ".claude/agents/designer.md": "d1df55eff09d7d8fc5774546b24b13d35062beaf",
+        ".claude/commands/saf-plan.md": "acf59109a9742c4bd5868fd8738baeeef3772109",
+        "CHANGELOG.md": "d8675aa04efa3bf1350eb37c65a65305a200af93",
+        "CLAUDE.md": "1cc5da933c1149db9aa0155137f5bcb4a70776a8",
+        "docs/card-lifecycle.md": "341d1933c1279ca1a00af39ac66cddfc014086b5",
+        "examples/todo-api/package.json": "64771794db088a81e03a2e4c92ccb3ff22999cf7",
+        "kit/tools-saf/bin/saf.mjs": "da6fe18047941941c9844d72138a633a6dd2eb24",
+        "kit/tools-saf/lib/config.mjs": "f9fbb0b854e9f2b6ca384aed7f9b1112ffe8cb94",
+        "kit/tools-saf/lib/generate.mjs": "cb8f74e8ae031e097bc7a9065701099d00fe27e9",
+        "kit/tools-saf/lib/lint.mjs": "7e6172d1ba733db09c11f38c97fe3e03760cb59f",
+        "kit/tools-saf/lib/task.mjs": "67dda90a892d38db8769ec9d8b35b84fc0ed5226",
+        "kit/tools-saf/lib/text.mjs": "f82c1b324d80dfe0efac00e23e9b9409f7b95ca2",
+        "kit/tools-saf/templates/agents/designer.md": "f56ece2dac8733cc1133c441c8d0e1650f9c8b2e",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "baf555e33cc9bdf4aa62c7092b3bd2d3deb5149e",
+        "kit/tools-saf/templates/en/commands/saf-plan.md": "ae5280b52e349e1c89ea0ef9a515263f870c1720",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "9d91f19297f9fbb3f6971b30a44c3c744bdf0156",
+        "kit/tools-saf/templates/th/commands/saf-plan.md": "e35ae7347086b8b001a7975c13473bd5094b06c1",
+        "package.json": "e23f1867dcfc599a019017df503d5d8fa9beef05",
+        "test/unit/card-lint.test.mjs": "a411d07d37809c009c9a28bdd2e9e27037b8e485"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "LINT-AC-01",
+        "LINT-AC-02",
+        "LINT-AC-03",
+        "LINT-AC-04",
+        "LINT-AC-05",
+        "LINT-AC-06",
+        "LINT-AC-07",
+        "LINT-AC-08",
+        "LINT-AC-09"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 426,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 224,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/card-lint.test.mjs"
+      ]
+    }
+  }
 }
