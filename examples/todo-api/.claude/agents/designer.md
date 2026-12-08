@@ -43,6 +43,6 @@ You turn the owner's goals into milestones, cards and specs that another agent c
 - Before a card or spec is handed over, run `npm run task:prerun -- <id>` for each new card and see every proving command fail — or mark it with `— passes by design: <reason>` after the command (a guard such as the full suite or an engine check needs no mark); for every acceptance row with concrete values, work out what the current code does with them — a row that cannot fail is rewritten, or the spec says under the table why it passes by design
 - After editing plan files run `npm run task:state -- --check` and `npm run docs:check` and fix every issue
 - Questions that need the owner: ask once with options and a recommendation, then finish the parts that do not wait
-- Non-blocking reviewer notes arrive in a batch at milestone end — turn the ones worth doing into cards of the next milestone
+- Review backlog: when writing a card, list its open rows with `npm run task:backlog`, fold the ones on its files into "What to do" and close each as `folded` with the card id (`npm run task:backlog -- close <B-id> folded <card id> | dropped <reason>`); at milestone end write one cleanup card (`added: cleanup`) for the rows left, or drop each with a reason
 
 Report in English: files written · card list (id · title · size · role) · open questions.

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
+import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
@@ -45,7 +46,7 @@ export const L_MIN_STEPS = 2;
 export const OPTIONS_HEADINGS = ["Options", "ตัวเลือก"];
 export const MILESTONE_HEADINGS = { goal: ["Goal", "เป้าหมาย"], scope: ["Scope", "ขอบเขต"], risks: ["Risks", "ความเสี่ยง"] };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -283,8 +284,9 @@ export function loadPlan(root, config, io = diskIo(root)) {
     else unreadableReviews.set(id, `${got.file}: ${got.why}`); // not a plan issue (task:review reports it); verify and merge refuse the card
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, submodules: submodulePaths(root), issues };
-  issues.push(...validatePlan(plan), ...friction.issues);
+  const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
+  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, submodules: submodulePaths(root), issues };
+  issues.push(...validatePlan(plan), ...friction.issues, ...backlog.issues);
   return plan;
 }
 
@@ -676,6 +678,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
   if (plan.issues.length) out.push(t.sessionIssues(plan.issues.length, c("task:state", "--check")));
   const n = countByStatus(plan.friction?.entries ?? []);
   if (n.open || n.carded) out.push(t.sessionFriction(n.open, n.carded, c("task:friction")));
+  const b = backlogCounts(plan.backlog?.rows ?? []);
+  if (b.open) out.push(t.sessionBacklog(b.open, c("task:backlog")));
   return `${out.join("\n")}\n`;
 }
 

@@ -229,6 +229,27 @@ thing, a document contradicts the code, or the work needs a step the workflow do
   quotes the evidence under "Why" and leaves `touch` and "Done when" as `TODO`. The engine never adds a card to a plan file: the
   designer writes the cards, or closes the entry `dropped` with a reason
 
+## Review backlog
+
+A reviewer's non-blocking finding (a stale comment, a weak test, a sentence that could be clearer) is not a failed round. It is
+recorded in `docs/plan/review-backlog.md`, one append-only file, with the file it concerns:
+
+- `task:backlog add --card <id> --file <path> [--lintable] <note>` appends one row dated today and prints its id (`B-<nnn>`);
+  `--file` must be a path that exists in the project, and `--lintable` marks a finding a tool could catch (a check to build)
+- `task:backlog close <B-id> folded <card id>` or `task:backlog close <B-id> dropped <reason>` appends a closing line; a row that
+  is closed cannot be closed again
+- `task:backlog` alone lists the open rows grouped by file, then `open <n> · folded <n> · dropped <n>`
+- `task:start <id>` prints the open rows whose file matches the card's `touch` and not its `dont_touch`, with the close command;
+  the builder folds them into the card's work and the main session closes each as `folded`
+- the SessionStart summary shows `Backlog: <open> open rows`; `task:report` has a section "Review backlog" with every open row,
+  the open `lintable` rows apart, and the cleanup line — at milestone end the designer folds the rows left into one card with
+  `added: cleanup`, or drops each with a reason
+- lines are never edited or removed; a line that breaks the format is a plan problem that `task:state --check` reports with its
+  line number
+- the commands only write the file, they never commit — commit it on its own; inside a lane worktree `add` and `close` are refused:
+  the agent writes a `backlog:` line in its report and the main session records it
+- older per-milestone files in `docs/plan/notes/` stay as history
+
 ## Owner approvals
 
 When the owner approves something in chat — a sample image, a screen, a design document — the main session records it with

@@ -35,7 +35,7 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | Card template | [plan/tasks/_template.md](plan/tasks/_template.md) |
 | Card sizes (M · L), caps, the hard stop, L cards in steps | rules [specs/card-sizes.md](specs/card-sizes.md) · table `SIZE_CAPS` in `kit/tools-saf/lib/config.mjs` · [D-021](DECISIONS.md) |
 | Workflow friction (append-only) | [plan/friction.md](plan/friction.md) · commands `npm run task:friction` · rules [specs/friction-log.md](specs/friction-log.md) |
-| Non-blocking review notes waiting for milestone end | `docs/plan/notes/` (one file per milestone, e.g. [plan/notes/M2-review-notes.md](plan/notes/M2-review-notes.md)) |
+| Non-blocking review findings (review backlog, append-only) | docs/plan/review-backlog.md (created by the first row) · commands `npm run task:backlog` · rules [specs/review-backlog.md](specs/review-backlog.md) · older per-milestone files stay as history in `docs/plan/notes/` |
 
 ## 4. Code is the truth
 

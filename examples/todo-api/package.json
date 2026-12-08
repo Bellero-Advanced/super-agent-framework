@@ -22,6 +22,7 @@
     "check-secrets": "node tools/saf/bin/saf.mjs check-secrets",
     "task:culprit": "node tools/saf/bin/saf.mjs task culprit",
     "task:friction": "node tools/saf/bin/saf.mjs task friction",
+    "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
     "task:review": "node tools/saf/bin/saf.mjs task review",
     "task:approve": "node tools/saf/bin/saf.mjs task approve",
     "task:prerun": "node tools/saf/bin/saf.mjs task prerun",
