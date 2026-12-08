@@ -211,7 +211,7 @@ test("LINT-AC-09 with no id only cards without evidence of the active and the pl
   assert.equal(cli(p.root, "task", "lint", "T-M1-01").status, 1);
 });
 
-test("LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the command writes nothing", async () => {
+test("a missing card or a broken plan is refused with exit 2, and the command writes nothing", async () => {
   const p = await project([{ id: "T-M1-01" }]);
   const before = existsSync(join(p.root, ".saf/plan.md"));
   const none = cli(p.root, "task", "lint", "T-M9-99");
@@ -221,4 +221,19 @@ test("LINT-AC-09 a missing card or a broken plan is refused with exit 2, and the
   assert.equal(opt.status, 2);
   assert.equal(existsSync(join(p.root, "docs/plan/evidence/T-M1-01.json")), false);
   assert.equal(existsSync(join(p.root, ".saf/plan.md")), before);
+});
+
+test("live-order: a release-operator card without live: true is a warning, a live one and an implementer card are not", async () => {
+  const p = await project([{ id: "T-M1-01" }, { id: "T-M1-02" }, { id: "T-M1-03" }], { config: { roles: { enabled: ["release-operator"] } } });
+  const withRole = (id, role, extra = "") => {
+    const file = `docs/plan/tasks/M1/${id}.md`;
+    write(p.root, file, cardFile({ id }).replace("role: implementer\n", `role: ${role}\n${extra}`));
+  };
+  withRole("T-M1-01", "release-operator");
+  withRole("T-M1-02", "release-operator", "live: true\norders:\n  - O-001\n");
+  const r = run(p);
+  assert.deepEqual(rules(r, "T-M1-01"), ["warn live-order"]);
+  assert.deepEqual(rules(r, "T-M1-02"), []);
+  assert.deepEqual(rules(r, "T-M1-03"), []);
+  assert.match(r.findings[0].message, /live: true/);
 });
