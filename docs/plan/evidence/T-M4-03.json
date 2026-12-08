@@ -1,0 +1,20 @@
+{
+  "id": "T-M4-03",
+  "milestone": "M4",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-08T15:05:57.999Z",
+    "base": "97fbadbbfddc00b24942c526095a0b5e43667a90",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 1,
+  "branch": "card/T-M4-03",
+  "worktree": ".claude/worktrees/T-M4-03"
+}
