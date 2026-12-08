@@ -112,3 +112,8 @@ Small review findings that do not justify another review round: a stale comment,
 - B-107 · 2026-12-08 · T-M5-09 · docs/card-lifecycle.md · - · card lint: 'no id = every card without evidence' omits 'in active and planned milestones' (also CLAUDE templates, saf.mjs header); approved-file means a current approval; 'lint ok' silences every finding of that rule for the command, not one
 - B-108 · 2026-12-08 · T-M5-09 · test/unit/card-lint.test.mjs · - · second LINT-AC-09 test checks exit-2 refusals, not AC-09; rename without the id (inflates spec:matrix)
 - B-109 · 2026-12-08 · T-M5-09 · docs/specs/card-lint.md · - · spec §3 says lintPlan(plan, ids); code is lintPlan(plan, ids, io); spec rule 9 misdescribes stack.commands.testFiles; add rules for template-change re-render files and generate.mjs when a card adds a Commands line (M5 lessons)
+- B-106 → folded · 2026-12-08 · T-M5-10
+- B-108 → folded · 2026-12-08 · T-M5-10
+- B-110 · 2026-12-08 · T-M5-10 · kit/tools-saf/lib/task.mjs · - · lane verify reads the lane's own orders.md: a main-folder revocation is unseen there; task:merge refuses only with a generic 'plan has problems'; a lane re-verify of a done card skips the check (task.mjs:658)
+- B-111 · 2026-12-08 · T-M5-10 · kit/tools-saf/lib/orders.mjs · lintable · secretIn: an invalid project extraPatterns regex crashes with SyntaxError instead of a refusal (check-secrets same); lock/append code duplicates backlog.mjs — shared helper
+- B-112 · 2026-12-08 · T-M5-10 · docs/specs/standing-orders.md · - · rule 7: state that a done card stays valid after its order is revoked (code already does)
