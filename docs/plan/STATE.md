@@ -4,13 +4,13 @@
 
 ## M4 Skill packs and reinstall — cards done 1/4
 
-- In progress: none
-- Next: T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches · T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+- In progress: **T-M4-01** Setup and upgrade install skill packs named in skills.external only when their content hash matches — started 2026-12-08 14:46 · not verified yet · lane 1 · .claude/worktrees/T-M4-01
+- Next: T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
 - no budget
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M4-01](tasks/M4/T-M4-01.md) | Setup and upgrade install skill packs named in skills.external only when their content hash matches | · not started | – |
+| [T-M4-01](tasks/M4/T-M4-01.md) | Setup and upgrade install skill packs named in skills.external only when their content hash matches | ▶ in progress | [T-M4-01.json](evidence/T-M4-01.json) · started 2026-12-08 14:46 · not verified yet |
 | [T-M4-02](tasks/M4/T-M4-02.md) | /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes | · not started | – |
 | [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | · not started | – |
 | [T-M4-04](tasks/M4/T-M4-04.md) | A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) | ✓ passed | [T-M4-04.json](evidence/T-M4-04.json) · passed 2026-12-08 13:01 (7 commands) · full suite deferred to gate |
@@ -26,11 +26,11 @@
 
 ## Latest evidence
 
+- T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches — started 2026-12-08 14:46 · not verified yet
 - T-M4-04 A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) — passed 2026-12-08 13:01 (7 commands) · full suite deferred to gate
 - T-M5-10 Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it — passed 2026-12-08 12:17 (9 commands) · full suite deferred to gate
 - T-M5-09 task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error — passed 2026-12-08 12:01 (7 commands) · full suite deferred to gate
 - T-M5-08 Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start — passed 2026-12-08 11:50 (8 commands) · full suite deferred to gate
-- T-M5-07 After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front — passed 2026-12-08 11:45 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
