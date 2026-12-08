@@ -119,7 +119,7 @@ export function parseCard(src, file, roles) {
   const stepIssues = size === "L" && steps.length < L_MIN_STEPS ? [`${file}: an L card needs a "## ${STEPS_HEADINGS[0]}" section with at least ${L_MIN_STEPS} numbered steps`] : [];
   // spec owner-progress rule 2: `added` is one of ADDED_REASONS; another value is a plan issue and the card reads as planned
   const added = str(data.added);
-  const addedOk = !added || Object.hasOwn(ADDED_REASONS, added);
+  const addedOk = data.added === undefined ? true : Object.hasOwn(ADDED_REASONS, added); // a list, a map or an empty value is not a reason
   if (!addedOk) stepIssues.push(`${file}: added must be one of ${Object.keys(ADDED_REASONS).join(", ")}`);
   return {
     card: {
@@ -465,7 +465,7 @@ function stateBlock(plan, m, heading, side = false) {
   const act = activeCards(plan).filter((x) => m.cards.includes(x.id));
   out.push(`- ${t.doing}: ${act.length ? act.map((x) => `**${x.id}** ${x.title} — ${verifySummary(plan, plan.evidence.get(x.id))}${laneTag(plan, x.id)}`).join(" · ") : t.none}`);
   out.push(`- ${t.next}: ${nextLine(plan, m, side)}`);
-  if (m.budget !== undefined || (side ? [...plan.cards.values()].some((c) => c.milestone === m.id && c.added) : true)) out.push(`- ${t.budget}: ${budgetLine(plan, m.id)}`);
+  out.push(`- ${budgetLine(plan, m.id)}`);
   out.push("");
   out.push(t.table, "|---|---|---|---|");
   for (const id of m.cards) {
@@ -525,7 +525,7 @@ export function renderMirror(plan) {
   const m = activeMilestone(plan);
   const head = [t.mirrorHead(c("task:state"))];
   if (!m) return `${[...head, t.mirrorIdle, ""].join("\n")}`;
-  const out = [...head, `# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), `${t.budget}: ${budgetLine(plan, m.id)}`, ""];
+  const out = [...head, `# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), budgetLine(plan, m.id), ""];
   const sec = (title, key) => {
     const body = [...m.sections].find(([k]) => MILESTONE_HEADINGS[key].some((h) => k.toLowerCase().startsWith(h.toLowerCase())))?.[1];
     if (body) out.push(`## ${title}`, body, "");
@@ -555,6 +555,7 @@ export function renderMirror(plan) {
   for (const tr of sideTracks(plan)) {
     out.push(t.mirrorSide(tr.m.id));
     tasks(tr.m, tr.cards);
+    out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`, "");
   }
   sec("Risks", "risks");
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
@@ -578,7 +579,7 @@ export function sessionContext(plan, laneStatus = () => "-") {
     out.push(t.sessionNoActive(plan.config.people.ownerTitle));
   } else {
     out.push(t.sessionMilestone(m.id, m.title, doneCount(plan, m), m.cards.length));
-    out.push(`${t.budget}: ${budgetLine(plan, m.id)}`);
+    out.push(budgetLine(plan, m.id));
     const ask = budgetAsk(plan, m.id);
     if (ask) out.push(ask);
     const act = activeCards(plan).filter((x) => x.milestone === m.id);
@@ -591,7 +592,7 @@ export function sessionContext(plan, laneStatus = () => "-") {
     const act = activeCards(plan).filter((x) => tr.cards.includes(x.id));
     out.push(t.sessionSide(tr.m.id, doneCount(plan, sm), tr.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none, nextLine(plan, sm, true)));
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
-    if (tr.m.budget !== undefined || [...plan.cards.values()].some((x) => x.milestone === tr.m.id && x.added)) out.push(`${t.budget} ${tr.m.id}: ${budgetLine(plan, tr.m.id)}`);
+    out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`);
     const sideAsk = budgetAsk(plan, tr.m.id);
     if (sideAsk) out.push(sideAsk);
   }

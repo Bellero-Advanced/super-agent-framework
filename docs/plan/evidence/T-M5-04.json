@@ -13,13 +13,13 @@
       "source": "repo"
     }
   },
-  "attempts": 4,
+  "attempts": 6,
   "lane": 1,
   "branch": "card/T-M5-04",
   "worktree": ".claude/worktrees/T-M5-04",
   "verified": {
-    "at": "2026-12-08T11:09:36.455Z",
-    "head": "6d39d4ec6d65113340259b60c6eb1f4180d834b0",
+    "at": "2026-12-08T11:14:17.255Z",
+    "head": "889cf7b8db50efc0749982d70bf37d940b427d4e",
     "pass": true,
     "commands": [
       {
@@ -52,44 +52,44 @@
       {
         "cmd": "node --test test/unit/budget.test.mjs",
         "exit": 0,
-        "ms": 674,
+        "ms": 751,
         "tail": [
-          "ok 6 - PROG-AC-04 STATE.md and the mirror show the budget line; the report has the Budget section with the added-card table and the answers",
+          "ok 8 - PROG-AC-04 a planned milestone with side cards shows its budget line in STATE.md, the mirror and the session summary — with a budget and without",
           "  ---",
-          "  duration_ms: 117.079547",
+          "  duration_ms: 52.574379",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PROG-AC-04 the self-fix draft carries added: self-fix and BUDGET_LIMITS are data",
-          "ok 7 - PROG-AC-04 the self-fix draft carries added: self-fix and BUDGET_LIMITS are data",
+          "# Subtest: PROG-AC-01 a card whose added is a list is a plan issue",
+          "ok 9 - PROG-AC-01 a card whose added is a list is a plan issue",
           "  ---",
-          "  duration_ms: 16.043188",
+          "  duration_ms: 15.242343",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 7",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 647.500716"
+          "# duration_ms 723.433097"
         ]
       },
       {
         "cmd": "node --test test/unit/friction-triage.test.mjs test/unit/self-fix.test.mjs",
         "exit": 0,
-        "ms": 1188,
+        "ms": 1192,
         "tail": [
           "ok 23 - FRIC-AC-11 a log that cannot be written does not leave a merged lane behind: the merge commit stands, the worktree is removed, the line says it was not closed",
           "  ---",
-          "  duration_ms: 174.718972",
+          "  duration_ms: 177.172223",
           "  type: 'test'",
           "  ...",
           "# Subtest: FRIC-AC-11 verify again after a failed review does not log a misleading warning when the entry is already fixed by this card",
           "ok 24 - FRIC-AC-11 verify again after a failed review does not log a misleading warning when the entry is already fixed by this card",
           "  ---",
-          "  duration_ms: 84.406813",
+          "  duration_ms: 84.556196",
           "  type: 'test'",
           "  ...",
           "1..24",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1161.545398"
+          "# duration_ms 1164.369582"
         ]
       },
       {
         "cmd": "npm run task:state -- --check",
         "exit": 0,
-        "ms": 179,
+        "ms": 185,
         "tail": [
           "> super-agent-framework@0.2.0 task:state",
           "> node tools/saf/bin/saf.mjs task state --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 140,
+        "ms": 138,
         "tail": [
           "> super-agent-framework@0.2.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 172,
+        "ms": 176,
         "tail": [
           "> super-agent-framework@0.2.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -136,7 +136,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 216,
+        "ms": 209,
         "tail": [
           "> super-agent-framework@0.2.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -146,28 +146,28 @@
       {
         "cmd": "node --test 'test/unit/budget.test.mjs' 'test/unit/friction-triage.test.mjs'",
         "exit": 0,
-        "ms": 704,
+        "ms": 759,
         "tail": [
-          "ok 15 - FRIC-AC-09 a summary with a colon, a quote and a backslash becomes a title that a strict card parse reads back unchanged",
+          "ok 17 - FRIC-AC-09 a summary with a colon, a quote and a backslash becomes a title that a strict card parse reads back unchanged",
           "  ---",
-          "  duration_ms: 0.649148",
+          "  duration_ms: 0.528188",
           "  type: 'test'",
           "  ...",
           "# Subtest: FRIC-AC-08 docs/card-lifecycle.md names FRICTION_LIMITS.recurring (not a number) and says the brief groups open entries only",
-          "ok 16 - FRIC-AC-08 docs/card-lifecycle.md names FRICTION_LIMITS.recurring (not a number) and says the brief groups open entries only",
+          "ok 18 - FRIC-AC-08 docs/card-lifecycle.md names FRICTION_LIMITS.recurring (not a number) and says the brief groups open entries only",
           "  ---",
-          "  duration_ms: 0.533348",
+          "  duration_ms: 0.516095",
           "  type: 'test'",
           "  ...",
-          "1..16",
-          "# tests 16",
+          "1..18",
+          "# tests 18",
           "# suites 0",
-          "# pass 16",
+          "# pass 18",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 672.920254"
+          "# duration_ms 730.075458"
         ]
       }
     ],
@@ -206,7 +206,7 @@
         ".claude/agents/designer.md": "9db495909dc5c6184c947cc35ea640f6389df64f",
         ".claude/commands/saf.md": "a69e04fe436fb7d4c2440f0307d8725c2a43479a",
         "CHANGELOG.md": "fd8f88263c595ea12b1ce9feefd1fbe421a06454",
-        "docs/card-lifecycle.md": "7afbe64b9c8be8767d8218281ed03b18ccb35dd0",
+        "docs/card-lifecycle.md": "94cbd9e3115b22b22c7b31d97eca85c1d9730946",
         "docs/plan/README.md": "9caca78134cd9cea5bc4eb04d16a3e276375cd11",
         "docs/plan/tasks/_template.md": "da45dab77c39bc0351319153701947cbb45fd272",
         "examples/todo-api/docs/plan/README.md": "27ccd9f9cc5ed30097b19e07d7d122c28960b532",
@@ -214,10 +214,10 @@
         "kit/tools-saf/lib/approvals.mjs": "b9a37a1c6203607e804e0b6f9b833a46cae25c34",
         "kit/tools-saf/lib/budget.mjs": "63f46344c36b6aea2a08fbcec0c044646e254c9f",
         "kit/tools-saf/lib/friction.mjs": "4d01d70f12ef2a298cf5465a62734f51e55c3338",
-        "kit/tools-saf/lib/plan.mjs": "fcd88c0a2048c12901ac5ce1245a37bb25705a6a",
+        "kit/tools-saf/lib/plan.mjs": "6442de5825f0759a214b7995a5d18619c53e4eef",
         "kit/tools-saf/lib/report.mjs": "6ad58c4248848ea3dd1f34e9c1fc413725106346",
         "kit/tools-saf/lib/task.mjs": "e4f60b74efb05445f20f63229538ff8b8fd304f4",
-        "kit/tools-saf/lib/text.mjs": "86af457206b7efdb122c52b362252decdfce81b7",
+        "kit/tools-saf/lib/text.mjs": "90d7a107fea07a968fa094420eed6ca7e89e2a85",
         "kit/tools-saf/templates/agents/designer.md": "27d8898488b57a5705617e7edace8efb9559df4a",
         "kit/tools-saf/templates/en/commands/saf.md": "313af23674da027ffcfc92761f82f21c90049815",
         "kit/tools-saf/templates/en/docs/plan/README.md": "6d2ef90dc9108d8b9dcdd3400250e737723a7193",
@@ -225,7 +225,7 @@
         "kit/tools-saf/templates/th/commands/saf.md": "0570426aa7a4931f744a29e1bfb6f99491b9355b",
         "kit/tools-saf/templates/th/docs/plan/README.md": "660952a3ea8791dc1e22b623e16467d6c2d1d684",
         "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "0ffb5cfac8b57e66b165d964fac118292b2a6ebf",
-        "test/unit/budget.test.mjs": "2b37a644bf735b650050f7d1d5126a29c8332ed7",
+        "test/unit/budget.test.mjs": "48924a058608e4f7fc5f6a504a5f2ccb090b7537",
         "test/unit/friction-triage.test.mjs": "ad17e11de94cf9462aed216384f8a4ffd6d1e241"
       }
     },
@@ -246,7 +246,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 136,
+        "lines": 162,
         "cap": 600,
         "stop": 1200
       },

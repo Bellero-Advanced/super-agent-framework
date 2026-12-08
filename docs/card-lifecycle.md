@@ -261,8 +261,9 @@ budget, and a `self_fix` card must say `added: self-fix`.
 - The owner is asked when the added cards reach the count they had at the owner's last answer plus `askStep(budget)`: the larger of
   `BUDGET_LIMITS.minStep` and `BUDGET_LIMITS.share` of the budget, rounded up (`budget.mjs`; the first ask counts from 0)
 - While the ask is due, the session summary shows a `⚠ Budget` line and `task:start` refuses a card with `added`; planned cards
-  still start. The answer is `task:approve <M> --budget <continue|cut|split> --said "…"`: `continue` moves the count the next
-  ask starts from, `cut` and `split` are answers for the designer, who changes the plan
+  still start. The answer is `task:approve <M> --budget <continue|cut|split> --said "…"`: any recorded answer
+  (`continue`, `cut` or `split`) moves the count the next ask starts from; `cut` and `split` are also answers for the designer,
+  who changes the plan
 - `STATE.md`, `.saf/plan.md`, the session summary and `task:report` show `budget · planned · added (reason count)`; the report
   also lists the added cards and the owner's answers. A milestone without `budget` shows `no budget` and is not limited
 
