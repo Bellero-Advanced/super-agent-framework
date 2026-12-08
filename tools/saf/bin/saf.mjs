@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choices.mjs";
 import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
 import { culpritLines, findCulprit } from "../lib/culprit.mjs";
+import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
@@ -68,7 +69,7 @@ import {
  *   hook session-start · hook check-stop    (Claude Code hooks)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
- *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · config --check · version
+ *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · companions [--json] · config --check · version
  *   choices --group <1-8|flow> [--lang en|th]   what each option of an interview group means (exit 2 usage)
  *   choices --not-asked [--lang en|th]          settings the setup interview does not ask, and where to change them (exit 2 usage)
  *   pack show <path>   read-only: everything the skill pack in that folder would install, the tools its skills ask for, the files it refuses and the content hash (exit 0 valid · 1 invalid, problems listed · 2 usage)
@@ -636,6 +637,17 @@ async function main() {
     case "detect":
       out(JSON.stringify(detectProject(process.cwd()), null, 2));
       return 0;
+    case "companions": {
+      const given = argv.slice(1);
+      if (given.some((a) => a !== "--json")) {
+        err("usage: companions [--json]");
+        return 2;
+      }
+      const results = detectCompanions(findRoot());
+      if (given.length) out(JSON.stringify(companionsJson(results), null, 2));
+      else for (const line of formatCompanions(results)) out(line);
+      return 0;
+    }
     case "config": {
       if (argv.length !== 2 || sub !== "--check") {
         err("usage: config --check");
@@ -663,7 +675,7 @@ async function main() {
       out(readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim());
       return 0;
     default:
-      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | setup | choices | pack show | detect | config --check | version");
+      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | setup | choices | pack show | detect | companions | config --check | version");
       return 2;
   }
 }

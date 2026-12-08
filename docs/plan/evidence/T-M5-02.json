@@ -1,7 +1,7 @@
 {
   "id": "T-M5-02",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T10:41:51.105Z",
     "base": "08fc5241b53a5b79e20a09130d082e9c2d671654",
@@ -13,8 +13,228 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M5-02",
-  "worktree": ".claude/worktrees/T-M5-02"
+  "worktree": ".claude/worktrees/T-M5-02",
+  "verified": {
+    "at": "2026-12-08T10:50:14.778Z",
+    "head": "50723bf557655a21dcb48bc96d21e1982a20ece9",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 276,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 194 · gaps 48 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/companions.test.mjs",
+        "exit": 0,
+        "ms": 660,
+        "tail": [
+          "ok 9 - COMP-AC-05 the rendered designer, implementer and ui-frontend name the companions and carry no install command",
+          "  ---",
+          "  duration_ms: 19.084311",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: COMP-AC-06 the guide names the privacy and conflict facts; setup runs companions and asks nothing",
+          "ok 10 - COMP-AC-06 the guide names the privacy and conflict facts; setup runs companions and asks nothing",
+          "  ---",
+          "  duration_ms: 0.589003",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 632.500659"
+        ]
+      },
+      {
+        "cmd": "node tools/saf/bin/saf.mjs companions --json",
+        "exit": 0,
+        "ms": 64,
+        "tail": [
+          "[",
+          "  {",
+          "    \"id\": \"impeccable\",",
+          "    \"installed\": false,",
+          "    \"where\": null,",
+          "    \"report\": null,",
+          "    \"program\": false",
+          "  },",
+          "  {",
+          "    \"id\": \"graphify\",",
+          "    \"installed\": false,",
+          "    \"where\": null,",
+          "    \"report\": null,",
+          "    \"program\": false",
+          "  }",
+          "]"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 135,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 175,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 309 markdown file(s) · 359 local link(s) · 108 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 215,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 689 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/companions.test.mjs'",
+        "exit": 0,
+        "ms": 667,
+        "tail": [
+          "ok 9 - COMP-AC-05 the rendered designer, implementer and ui-frontend name the companions and carry no install command",
+          "  ---",
+          "  duration_ms: 19.336929",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: COMP-AC-06 the guide names the privacy and conflict facts; setup runs companions and asks nothing",
+          "ok 10 - COMP-AC-06 the guide names the privacy and conflict facts; setup runs companions and asks nothing",
+          "  ---",
+          "  duration_ms: 0.563395",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 637.738722"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        ".claude/agents/implementer-medium.md",
+        ".claude/agents/implementer.md",
+        "CHANGELOG.md",
+        "docs/INDEX.md",
+        "docs/companions.md",
+        "docs/skills.md",
+        "docs/specs/companion-tools.md",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/companions.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/agents/implementer.md",
+        "kit/tools-saf/templates/skills/ui-frontend/SKILL.md",
+        "test/unit/companions.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "478e7755c0cd6e24d8c3a03dfd799d070ec6ae8a",
+        ".claude/agents/designer.md": "c17b68caa181dbece004f957df4e3cf6cd2f157f",
+        ".claude/agents/implementer-medium.md": "cde785efc8271e3b43521b1ee279bd6138d0a6b8",
+        ".claude/agents/implementer.md": "cf1f78bea8142a0cb29a70892be0bb474300c8f4",
+        "CHANGELOG.md": "53d38131517b4e0249e5a99277589b20558178d5",
+        "docs/INDEX.md": "3a3b5dd1cb22f03daab16d659036e52c0fbaaf25",
+        "docs/companions.md": "abf3d06d893378276dde58b6d2850ab9815fb916",
+        "docs/skills.md": "e6625acb8520e7cac7ae4297e90e1a4c14f6062f",
+        "docs/specs/companion-tools.md": "939e0a7c4a65d00d7053768bffecc486958dd8d3",
+        "kit/claude/skills/saf-setup/SKILL.md": "d015544440602aaad3a7781c75919c2b8b7d1aa2",
+        "kit/tools-saf/bin/saf.mjs": "4346dd40c84ad3bddfb7b27c954caf364ce87353",
+        "kit/tools-saf/lib/companions.mjs": "b8896dcb37b99443ccc426aa4291aa32493f6d62",
+        "kit/tools-saf/templates/agents/designer.md": "a920c8bb6f18fc6248edce2dfa0e45a069e0b965",
+        "kit/tools-saf/templates/agents/implementer.md": "f77e38bdf183ee8a4f9e427a23d2a71db0f4b80e",
+        "kit/tools-saf/templates/skills/ui-frontend/SKILL.md": "1b360ce6728d811bb1a428d722675a00a4a517c6",
+        "test/unit/companions.test.mjs": "1e78e8143157340b6451c1cba8509439d08fe620"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "COMP-AC-01",
+        "COMP-AC-02",
+        "COMP-AC-03",
+        "COMP-AC-04",
+        "COMP-AC-05",
+        "COMP-AC-06",
+        "COMP-AC-07"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 337,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 206,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/companions.test.mjs"
+      ]
+    }
+  }
 }
