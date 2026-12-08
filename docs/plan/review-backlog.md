@@ -147,3 +147,7 @@ Small review findings that do not justify another review round: a stale comment,
 - B-136 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · lintable · a packs record whose skills value is not a list (a string) still throws on .some at lines 375 and 397
 - B-137 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · the reinstall dry run says the plan-kept reason twice (adopt-skip line and warnings) while rule 37 says one line
 - B-117 → folded · 2026-12-08 · T-M4-03
+- B-138 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · lintable · verifySummary reads v.commands, v.files, v.scenarios unguarded: verified {} or [] or {pass:true} without commands still crash STATE.md and setup with a TypeError naming no file (same class as F-025)
+- B-139 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · lintable · started: "x" makes e.started?.at resolve to String.prototype.at (localeCompare throws); a non-date at text makes formatTime Intl.format throw RangeError
+- B-140 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · lintable · loadPlan deletes data.verified on the loaded object; reopenCard and task:merge write plan.evidence back, so a hand-broken verified is erased from disk silently (keep a copy instead)
+- B-141 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · - · evidence JSON that is a bare number or string is now reported as JSON is not readable (wording)
