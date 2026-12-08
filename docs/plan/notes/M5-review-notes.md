@@ -1,3 +1,5 @@
+Moved to docs/plan/review-backlog.md on 2026-12-08 (D-026); this file is history.
+
 # M5 review notes (non-blocking, batched for the designer at milestone end)
 
 ## T-M5-01 (round 2 pass)
