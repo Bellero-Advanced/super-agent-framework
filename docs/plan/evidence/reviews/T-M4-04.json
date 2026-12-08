@@ -1,0 +1,15 @@
+{
+  "id": "T-M4-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T13:01:50.656Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "round 1 pass on 4db959b; 2176752 adds only the reviewer's non-blocking items 2 and 5 (timeout 2000 ms, marker test)",
+      "head": "2176752f569f9970bc1b2470563ddd3169893bae",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-08T13:01:31.401Z"
+    }
+  ]
+}
