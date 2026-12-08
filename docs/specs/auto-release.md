@@ -129,7 +129,8 @@ the owner's tag ruleset is what stops the rest (rule 21).
 
 ### Release checks before the commit (T-M5-01, friction F-019)
 
-23. New setting `policies.release.checks`: a list of commands (default `[]`). After `--prepare` has written the
+23. New setting `policies.release.checks`: a list of commands; a missing `checks` means `[]` (read in
+    `release.mjs` `settings()`, `config.mjs` `DEFAULTS` unchanged). After `--prepare` has written the
     release files (rule 10) and **before** `git add`, it runs each command in the project root, in order, with the
     timeout `workflow.commandTimeoutMs`, and prints `$ <command>` before each. The first command that exits non-zero
     or times out stops the release: every release file is put back to its bytes before (the same undo as a failed
@@ -142,14 +143,15 @@ the owner's tag ruleset is what stops the rest (rule 21).
     `kit/tools-saf/VERSION` (`tools/saf/VERSION`, `examples/todo-api/tools/saf/VERSION`), and
     `policies.release.checks` runs `npm run saf:refresh -- --check` and `npm test`, so a release commit that would turn
     CI red is never made. No test pins a literal release version: `test/package/pack.test.mjs` reads the expected
-    version from `package.json`.
+    version from `package.json`, `test/e2e/init.test.mjs` reads it from `kit/tools-saf/VERSION`.
 
 ## 3. Data
 
 - `nextVersion`, `releaseGuards`, `readChangelog`, `RELEASE_LOG`, `appendReleaseLog`: `kit/tools-saf/lib/release.mjs`
 - Registry wait after a publish (tries and delay), job permissions and the other workflow rules: `POLICY` (`wait`,
   `jobPermissions`) in `scripts/release-check.mjs`
-- `policies.release` (with `checks`): schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `config.mjs` ·
+- `policies.release` (with `checks`): schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `config.mjs`
+  (`checks` missing → `[]` in `release.mjs` `settings()`) ·
   not-asked lines `choices.mjs` (en, th) · output tail of a failed check: `RELEASE.checkTail` in `release.mjs`
 - Script `task:release`: `ENGINE_SCRIPTS` in `config.mjs`
 - Workflow `.github/workflows/release.yml` · checks `scripts/release-check.mjs` · guide `docs/releasing.md`
@@ -193,7 +195,7 @@ the owner's tag ruleset is what stops the rest (rule 21).
 | REL-AC-10 | the tag commit's `saf.config.json` missing, not valid JSON, or failing schema validation | `release-check guards <tag>` (injected runners) | fails naming that cause, exit 1 | unit |
 | REL-AC-11 | `npm view` (injected runner) answers the version / not found (E404) / another failure; the folder not in `policies.release.packages`; `saf.config.json` unreadable | `release-check published <dir> <version>` | exit 0 / 3 / 1 / 1 / 1 with the reason (never 3 except for E404); the workflow check fails when a publish step publishes on any exit other than 3 or skips on any exit other than 0 | unit |
 | REL-AC-13 | guards hold, a bare origin, `policies.release.checks` = a command that exits 1 after printing a line; then = one that exits 0 | `--prepare`; the dry run | first: exit 1 with the rule-23 line and the printed line, every release file byte-identical to before, nothing staged, HEAD and origin unchanged; second: committed and pushed as REL-AC-05; the dry run lists `run release check: <command>` | integration |
-| REL-AC-14 | this repository's `saf.config.json` and `test/package/pack.test.mjs` | read | every git-tracked file named `VERSION` inside a `tools/saf/` folder is in `policies.release.versionFiles` with `kit/tools-saf/VERSION`; `checks` holds `npm run saf:refresh -- --check` and `npm test`; the package test contains no literal `x.y.z` version | unit |
+| REL-AC-14 | this repository's `saf.config.json`, `test/package/pack.test.mjs` and `test/e2e/init.test.mjs` | read | every git-tracked file named `VERSION` inside a `tools/saf/` folder is in `policies.release.versionFiles` with `kit/tools-saf/VERSION`; `checks` holds `npm run saf:refresh -- --check` and `npm test`; neither test file contains a literal `x.y.z` version | unit |
 | REL-AC-12 | a fixture where the checkout is not the tag commit, the release log has no entry for the tag, HEAD's subject is not the entry's release subject, or the tagged commit is not on `origin/main` | `release-check guards <tag>` (injected runners) | G-commit fails naming each cause; a consistent fixture passes G-commit | unit |
 
 REL-AC-12 (rule 22) is covered today by the `REL-AC-09` tests in `test/unit/release-check.test.mjs` ("the release log entry, the commit subject, the tag commit and the branch are checked by G-commit") until a later card adds the id REL-AC-12 to their names; no card names REL-AC-12 yet, so `spec:matrix -- --check` lists it as a gap without failing.
