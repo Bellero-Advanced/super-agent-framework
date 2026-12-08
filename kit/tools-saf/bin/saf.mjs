@@ -653,7 +653,7 @@ function order(ctx, rest) {
   }
   const lane = laneFolder(root, plan);
   if (lane) {
-    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:order ${sub} writes the file in the main folder: run ${usage[sub]} there (here put an "order:" line in your report; the main session records it)`);
+    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:order ${sub} writes the file in the main folder: run ${usage[sub]} there (orders come only from the owner: the main session records them there with that command, in the owner's words)`);
   }
   const fields = {};
   const words = [];
@@ -667,7 +667,7 @@ function order(ctx, rest) {
       return 2;
     } else words.push(a);
   }
-  const opts = { today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10), header: text.ordersHeader(ORDERS_MARKER, usage.add) };
+  const opts = { today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10), header: text.ordersHeader(ORDERS_MARKER, usage.add), extraPatterns: config.policies?.secrets?.extraPatterns ?? [] };
   try {
     if (sub === "add") {
       if (words.length) {

@@ -285,12 +285,12 @@ An order permits or forbids an action; a decision (`docs/DECISIONS.md`) says how
   a `forbid` order wins over an `allow`; an action no active order covers needs the owner. The engine checks ids and status
   only — whether an order covers an action is the agent's literal reading
 - a card that acts on a live system (deploy, publish, production data, messages to real users, money) sets `live: true` and
-  names active `allow` orders in `orders: [O-<nnn>, …]`; the plan check, `task:start` and `task:verify` refuse it when an order
-  does not exist, was revoked or is a `forbid` order, and `task:lint` warns (`live-order`) about a `release-operator` card that
+  names active `allow` orders in `orders: [O-<nnn>, …]`; the plan check, `task:start` and `task:verify` refuse it when it names
+  no order, or an order does not exist, was revoked or is a `forbid` order, and `task:lint` warns (`live-order`) about a `release-operator` card that
   is not live
 - the SessionStart summary shows `Standing orders: <n> active` when at least one order is active
-- the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused: the
-  agent writes an `order:` line in its report and the main session records it
+- the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused:
+  orders come only from the owner, and the main session records them with the command, in the owner's words
 
 ## Owner approvals
 

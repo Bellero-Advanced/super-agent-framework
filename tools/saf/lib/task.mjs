@@ -434,14 +434,16 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
   const block = parallelBlock(plan, id);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
-  if (found.findings.length) {
-    // printed only now: every refusal above comes first, so "the card starts" is true when the warnings show
+  const warn = () => {
+    // printed after every refusal, so "the card starts" is true when the warnings show
+    if (!found.findings.length) return;
     ctx.log?.(lintText.startWarn(cmd(ctx.config, "task:lint", id)));
     for (const f of found.findings) ctx.log?.(`  ${lintLine(f)}`);
-  }
+  };
   const tasteLine = () => (card.taste ? ctx.log?.(textFor(ctx.config.people.docLanguage).stop.taste(cmd(ctx.config, "task:approve", `${id} --files … --pick …`))) : undefined);
   if (opts.worktree) {
     const opened = openLane(ctx, plan, card, opts.restart);
+    warn();
     tasteLine();
     return opened;
   }
@@ -467,6 +469,7 @@ export function startCard(ctx, id, opts = {}) {
   }
   writeJson(ctx.root, evidencePath(id), ev);
   writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
+  warn();
   tasteLine();
   return ev;
 }
