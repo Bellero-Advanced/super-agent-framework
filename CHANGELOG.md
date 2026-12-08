@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- `task:release` release checks: a check that runs out of time now stops its whole process tree (a new supervisor, `checkrun.mjs`), not only its shell, so no release check keeps running or holds a folder busy on Windows; the stderr of a timed-out check is printed, and the check runs with the same environment the secret masking uses
+
 ## 0.3.0 — 2026-12-08
 
 ### Added
