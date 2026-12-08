@@ -1,0 +1,96 @@
+{
+  "id": "M4",
+  "kind": "milestone",
+  "verified": {
+    "at": "2026-12-08T15:13:11.968Z",
+    "head": "dfb5e83b73fd7cc15735bff57627741cfb7a1a86",
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferredCards": [
+      "T-M4-01",
+      "T-M4-02",
+      "T-M4-03",
+      "T-M4-04"
+    ],
+    "gates": [
+      {
+        "id": "cards",
+        "pass": null,
+        "commands": []
+      },
+      {
+        "id": "matrix",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run spec:matrix -- --check",
+            "exit": 0,
+            "ms": 311,
+            "tail": [
+              "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+              "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+              "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+              "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+              "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+              "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+              "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+              "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+              "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+              "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+              "242 scenario(s) in 27 spec(s) · with test 241 · gaps 1 · gaps of started cards 0"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "project-checks",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "ms": 10136,
+            "tail": [
+              "ok 685 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
+              "  ---",
+              "  duration_ms: 276.218867",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "ok 686 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "  ---",
+              "  duration_ms: 0.839076",
+              "  type: 'test'",
+              "  ...",
+              "1..686",
+              "# tests 686",
+              "# suites 0",
+              "# pass 685",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 1",
+              "# todo 0",
+              "# duration_ms 9950.82142"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "owner",
+        "pass": null,
+        "commands": []
+      }
+    ]
+  }
+}

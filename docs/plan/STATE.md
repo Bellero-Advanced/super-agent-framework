@@ -20,8 +20,8 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | every card of M4 passed task:verify and a spec review pass round recorded with task:review | manual check |
-| matrix | every acceptance scenario of the M4 cards (PACK-AC-04 … PACK-AC-08, RERUN-AC-21) has a passing test | not checked |
-| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| matrix | every acceptance scenario of the M4 cards (PACK-AC-04 … PACK-AC-08, RERUN-AC-21) has a passing test | ✓ passed 2026-12-08 15:13 |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | ✓ passed 2026-12-08 15:13 |
 | owner | the owner installed a pinned local pack with /saf-setup, changed one of its files and saw upgrade refuse it with a warning, and reinstalled SAF into a project with a plan and saw docs/plan stay in place — and accepts them | manual check |
 
 ## Latest evidence
