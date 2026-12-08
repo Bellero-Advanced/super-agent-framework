@@ -171,12 +171,14 @@ function readChecked(root, rel, max) {
   try {
     before = lstatSync(abs);
     if (before.isSymbolicLink()) return { problem: M.symlink(shown) };
+    if (!before.isFile()) return { problem: M.notRegular(shown) };
     fd = openSync(abs, fsConstants.O_RDONLY | PACK.noFollow);
     const st = fstatSync(fd);
-    if (!st.isFile() || !before.isFile()) return { problem: M.notRegular(shown) };
+    if (!st.isFile()) return { problem: M.notRegular(shown) };
     if (!PACK.noFollow && (st.dev !== before.dev || st.ino !== before.ino)) return { problem: M.changedWhileRead(shown) };
     if (st.size > max) return { tooBig: true };
-    return { buf: readFileSync(fd) };
+    const buf = readFileSync(fd);
+    return buf.length > max ? { tooBig: true } : { buf };
   } catch (e) {
     return { problem: e?.code === "ELOOP" ? M.symlink(shown) : `${shown} cannot be read` };
   } finally {

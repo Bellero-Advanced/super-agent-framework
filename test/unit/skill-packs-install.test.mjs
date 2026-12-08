@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, lib, tmp, write } from "../helpers.mjs";
@@ -17,10 +18,10 @@ const read = (root, rel) => readFileSync(at(root, rel), "utf8");
 const manifestOf = (root) => JSON.parse(read(root, ".saf/manifest.json"));
 
 /** A valid pack: two skills, one sub-file, a README and a run.sh (both refused). */
-function pack(edit, name = "team-pack", skills = ["alpha", "beta"]) {
+function pack(edit, name = "team-pack", skills = ["alpha", "beta"], body) {
   const root = tmp("saf-pack-src-");
   write(root, "saf-pack.json", { name, version: "1.2.0", description: "Our team skills", skills });
-  for (const s of skills) write(root, `skills/${s}/SKILL.md`, skillText(s));
+  for (const s of skills) write(root, `skills/${s}/SKILL.md`, skillText(s, body));
   write(root, `skills/${skills[0]}/notes/more.md`, "# more\n");
   write(root, "README.md", "# readme\n");
   write(root, "run.sh", "#!/bin/sh\necho hi\n");
@@ -163,6 +164,36 @@ test("PACK-AC-08 (b) two entries listing the same skill: the first installs, the
   assert.ok(existsSync(at(root, ".claude/skills/team-review/SKILL.md")));
   assert.ok(report.warnings.some((w) => /clashes with a skill of another pack/.test(w) && w.includes(second)), report.warnings.join("\n"));
   assert.deepEqual(Object.keys(manifestOf(root).packs), ["pack-one"]);
+});
+
+test("PACK-AC-08 (d) the first entry is mismatched on a re-run and the second lists the same skill: the second installs nothing and warns, the first pack stays as it was", () => {
+  const first = pack(undefined, "pack-one", ["team-review"]);
+  const second = pack(undefined, "pack-two", ["team-review"], "other body");
+  const root = project();
+  const e1 = entry(first);
+  generate(root, answers(e1));
+  const before = skillsTree(root);
+  const recorded = manifestOf(root);
+  write(first, "skills/team-review/SKILL.md", skillText("team-review", "changed after the hash"));
+  const report = generate(root, answers(e1, entry(second)));
+  assert.deepEqual(skillsTree(root), before);
+  assert.ok(report.warnings.some((w) => /clashes with a skill of another pack/.test(w) && w.includes(second)), report.warnings.join("\n"));
+  const now = manifestOf(root);
+  assert.deepEqual(now.packs, recorded.packs);
+  assert.deepEqual(Object.fromEntries(Object.entries(now.files).filter(([k]) => k.startsWith(".claude/skills/"))), Object.fromEntries(Object.entries(recorded.files).filter(([k]) => k.startsWith(".claude/skills/"))));
+});
+
+test("PACK-AC-08 (e) a re-run with a changed, re-hashed pack listed twice: the manifest shas match the disk", () => {
+  const src = pack(undefined, "pack-one", ["team-review"]);
+  const root = project();
+  generate(root, answers(entry(src)));
+  write(src, "skills/team-review/SKILL.md", skillText("team-review", "new body"));
+  const e = entry(src);
+  generate(root, answers(e, { ...e }));
+  const m = manifestOf(root);
+  assert.equal(m.packs["pack-one"].sha256, e.sha256);
+  assert.match(read(root, ".claude/skills/team-review/SKILL.md"), /new body/);
+  for (const [rel, h] of Object.entries(m.files)) if (rel.startsWith(".claude/skills/")) assert.equal(createHash("sha1").update(readFileSync(at(root, rel), "utf8")).digest("hex"), h, rel);
 });
 
 test("PACK-AC-08 (c) a pack file replaced by a symbolic link after install: installed files stay byte-identical and the warning names the link", (t) => {
