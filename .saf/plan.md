@@ -67,7 +67,7 @@ running them. The first card unblocks releasing: `main` is red since the 0.2.0 r
 - [x] T-M5-07 After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front — passed 2026-12-08 11:45 (7 commands) · full suite deferred to gate
 - [x] T-M5-08 Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start — passed 2026-12-08 11:50 (8 commands) · full suite deferred to gate
 - [x] T-M5-09 task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error — passed 2026-12-08 12:01 (7 commands) · full suite deferred to gate
-- [ ] T-M5-10 Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it — started 2026-12-08 12:06 · not verified yet · lane 1 · .claude/worktrees/T-M5-10
+- [x] T-M5-10 Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it — passed 2026-12-08 12:17 (9 commands) · full suite deferred to gate
 
 ## Side lane (M4)
 - [ ] T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place

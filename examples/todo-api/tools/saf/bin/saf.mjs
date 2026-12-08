@@ -8,6 +8,7 @@ import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
+import { ORDERS_FILE, ORDERS_MARKER, OrderError, activeOrders, appendOrder, orderLine, revokeOrder } from "../lib/orders.mjs";
 import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countByStatus as backlogCounts, rowLine, rowsForCard } from "../lib/backlog.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
@@ -61,6 +62,8 @@ import {
 
  *   task backlog [add --card <id> --file <path> [--lintable] <note…> | close <B-id> folded <card id> | dropped <reason…>]
  *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
+ *   task order [add --allow|--forbid --action <text> --except <text|none> --said <words> | revoke <O-id> --said <words>]
+ *     (the standing orders docs/plan/orders.md: no sub-command lists the active orders · add/revoke are refused in a lane)
  *   task friction [add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…> | close <F-id> carded|fixed|dropped <card id or reason…> | draft]
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>]   record one spec review round (no result lists the rounds)
@@ -300,6 +303,8 @@ async function task(sub, rest) {
       return friction(ctx, rest);
     case "backlog":
       return backlog(ctx, rest);
+    case "order":
+      return order(ctx, rest);
     case "review":
       return review(ctx, rest);
     case "approve":
@@ -381,7 +386,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|lint|prerun|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -617,6 +622,74 @@ function backlog(ctx, rest) {
     return 0;
   } catch (e) {
     if (!(e instanceof BacklogError)) throw e;
+    throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
+  }
+}
+
+const ORDER_FLAGS = ["--action", "--except", "--said"];
+
+/** `task order` — the standing orders (docs/specs/standing-orders.md rule 3). A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
+function order(ctx, rest) {
+  const { root, config } = ctx;
+  const c = (s, a) => scriptCommand(config.stack.packageManager, s, a);
+  const [sub, ...args] = rest;
+  const plan = loadPlan(root, config);
+  const text = textFor(config.people.docLanguage);
+  const usage = {
+    add: c("task:order", "add --allow|--forbid --action <text> --except <text|none> --said <owner words>"),
+    revoke: c("task:order", "revoke <O-id> --said <owner words>"),
+  };
+  if (sub === undefined) {
+    for (const i of plan.orders.issues) err(`⚠ ${i}`);
+    const open = activeOrders(plan.orders.orders);
+    if (!open.length) out(text.orders.none);
+    for (const o of open) out(orderLine(o));
+    out(text.orders.counts(open.length, plan.orders.orders.length - open.length));
+    return 0;
+  }
+  if (!usage[sub]) {
+    err(`usage: ${usage.add} · ${usage.revoke} · ${c("task:order")}`);
+    return 2;
+  }
+  const lane = laneFolder(root, plan);
+  if (lane) {
+    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:order ${sub} writes the file in the main folder: run ${usage[sub]} there (orders come only from the owner: the main session records them there with that command, in the owner's words)`);
+  }
+  const fields = {};
+  const words = [];
+  const kinds = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (sub === "add" && (a === "--allow" || a === "--forbid")) kinds.push(a.slice(2));
+    else if (ORDER_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
+    else if (a.startsWith("--")) {
+      err(`✗ ${ORDER_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`} — usage: ${usage[sub]}`);
+      return 2;
+    } else words.push(a);
+  }
+  const opts = { today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10), header: text.ordersHeader(ORDERS_MARKER, usage.add), extraPatterns: config.policies?.secrets?.extraPatterns ?? [] };
+  try {
+    if (sub === "add") {
+      if (words.length) {
+        err(`✗ unexpected ${words.join(" ")} — put each text after its option, in quotes — usage: ${usage.add}`);
+        return 2;
+      }
+      const id = appendOrder(root, { ...fields, kind: kinds.length === 1 ? kinds[0] : "" }, opts);
+      out(id);
+      err(`  recorded in ${ORDERS_FILE} (not committed — commit it alone: git commit -m "chore(plan): order ${id}" -- ${ORDERS_FILE})`);
+      return 0;
+    }
+    const id = words[0] ?? "";
+    if (words.length !== 1) {
+      err(`✗ give one order id — usage: ${usage.revoke}`);
+      return 2;
+    }
+    revokeOrder(root, id, fields.said, opts);
+    out(`${id} revoked`);
+    err(`  recorded in ${ORDERS_FILE} (not committed)`);
+    return 0;
+  } catch (e) {
+    if (!(e instanceof OrderError)) throw e;
     throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
   }
 }

@@ -7,6 +7,8 @@ spec:
 depends: []
 size: M
 role: implementer
+live: false  # true = the card acts on a live system (deploy, publish, production data, real users, money); then name the active allow orders of docs/plan/orders.md in orders:
+orders: []
 touch:
   - src/feature/**
   - test/feature/**

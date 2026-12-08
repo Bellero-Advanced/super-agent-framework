@@ -28,6 +28,7 @@ export const LINT_RULES = {
   "touch-tests": { level: "warn", message: (list) => `these tests read files this card changes — add them to touch if the change breaks them: ${list}` },
   "backlog-open": { level: "warn", message: (row) => `open review-backlog row ${row.id} on ${row.file} (${row.note}) — fold it in and name ${row.id} in the card, or leave it open` },
   "approved-file": { level: "warn", message: (path, a) => `${path} has a current owner approval (${a.target} #${a.n}) — changing it needs a new owner approval` },
+  "live-order": { level: "warn", message: () => "role release-operator without live: true — a card that acts on a live system sets live: true and names the active allow orders in orders: (docs/plan/orders.md)" },
   "lint-mark": { level: "error", message: (text) => text },
 };
 
@@ -301,6 +302,8 @@ export function lintCard(plan, card, io) {
   }
 
   for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!src.includes(row.id)) add("backlog-open", row);
+
+  if (card.role === "release-operator" && !card.live) add("live-order");
 
   if (plan.approvals) {
     for (const [path, a] of [...currentFileApprovals(plan.approvals)].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {

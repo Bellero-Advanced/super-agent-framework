@@ -265,11 +265,32 @@ without evidence in the active milestone and in every planned milestone.
   an unclosed quote cannot be read) · `spec-missing` · `scenario-unknown` · `lint-mark`
 - warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (tests
   outside `touch` that mention a file the card changes) · `backlog-open` (an open review-backlog row on a file in `touch` that the
-  card does not name) · `approved-file` (a file in `touch` has an owner approval)
+  card does not name) · `approved-file` (a file in `touch` has an owner approval) · `live-order` (a `release-operator` card
+  without `live: true`)
 - a "Done when" item can silence one finding of its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark that names no
   rule, or has no reason, is itself an error (`lint-mark`)
 - `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are
   printed and the card starts; the designer runs `task:lint` on every new card before the hand-over
+
+## Standing orders
+
+An order permits or forbids an action; a decision (`docs/DECISIONS.md`) says how the product is built. Orders live in
+`docs/plan/orders.md`, one append-only file, in the owner's words, each with its exceptions:
+
+- `task:order add --allow|--forbid --action <text> --except <text|none> --said <owner words>` appends an order dated today and
+  prints its id (`O-<nnn>`); `task:order revoke <O-id> --said <owner words>` appends a revocation; a field cannot hold ` · `,
+  a line break or a secret, and an id is revoked once
+- `task:order` alone lists the active orders, then `active <n> · revoked <n>`
+- orders are read literally: an action is allowed only when an active `allow` order covers it and none of its exceptions apply;
+  a `forbid` order wins over an `allow`; an action no active order covers needs the owner. The engine checks ids and status
+  only — whether an order covers an action is the agent's literal reading
+- a card that acts on a live system (deploy, publish, production data, messages to real users, money) sets `live: true` and
+  names active `allow` orders in `orders: [O-<nnn>, …]`; the plan check, `task:start` and `task:verify` refuse it when it names
+  no order, or an order does not exist, was revoked or is a `forbid` order, and `task:lint` warns (`live-order`) about a `release-operator` card that
+  is not live
+- the SessionStart summary shows `Standing orders: <n> active` when at least one order is active
+- the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused:
+  orders come only from the owner, and the main session records them with the command, in the owner's words
 
 ## Owner approvals
 

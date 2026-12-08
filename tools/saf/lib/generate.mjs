@@ -215,6 +215,7 @@ export function templateData(config, detected, opts = {}) {
       taskRelease: c("task:release", "<M>"),
       taskReleasePrepare: c("task:release", "<M> --prepare"),
       taskReleaseTag: c("task:release", "<M> --tag"),
+      taskOrder: c("task:order"),
       taskLint: c("task:lint", "<id>"),
       taskPrerun: c("task:prerun", "<id>"),
       taskDiff: c("task:diff", "<id>"),

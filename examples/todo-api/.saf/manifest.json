@@ -1,13 +1,13 @@
 {
   "version": "0.2.0",
   "files": {
-    "CLAUDE.md": "4d3e6399659d34fadd640bef3b8dbdba524882c0",
+    "CLAUDE.md": "eee07abbdaf55c0c7d23d78bbe6fc8e42bac31f6",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
     "docs/DECISIONS.md": "bed90d01e714d7b17ff810607bc810450f636cfd",
     "docs/plan/README.md": "6b862843ca04e792eaa623c88e580bc48f85ee42",
     "docs/plan/milestones/M0.md": "ce8fe98c848aa2eb161219e935578dd02d77e743",
     "docs/plan/tasks/M0/T-M0-01.md": "42c2ea320b8eb041e09c9fecffee4fe941b62611",
-    "docs/plan/tasks/_template.md": "1066311ff89d57c3d6dd757bc1aac0976892113d",
+    "docs/plan/tasks/_template.md": "6f8f475126a9dd8cf695192df073777f8a83f6ce",
     "docs/specs/_template.md": "7bad7fa24e3be7621f77977ba966a3a730f12cfe",
     "docs/plan/milestones/M1.md": "b30d6124df8a2f02899f29a66986d68133db41bd",
     ".claude/commands/saf.md": "d82fcccdcf85bbedd5f4da50ffd06235a128c35b",
