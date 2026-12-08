@@ -18,6 +18,7 @@ scenarios:
 # T-M1-01 — One line — what changes for the user
 
 Copy this file to `docs/plan/tasks/M<n>/T-M<n>-<nn>.md` (files starting with `_` are ignored by the engine).
+A card added after the {{owner}}'s Go carries `added: <reason>` in its frontmatter (the reasons: `ADDED_REASONS` in `tools/saf/lib/budget.mjs`); a card planned before Go has no `added`.
 Size M ≤ {{sizeM}} changed code lines (tests ≤ {{testM}}) · L ≤ {{sizeL}} (tests ≤ {{testL}}) — `task:verify` warns above a cap and fails above {{hardStop}} × the cap: split the card.
 
 ## Why

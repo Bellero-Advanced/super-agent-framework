@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
+import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
@@ -116,6 +117,10 @@ export function parseCard(src, file, roles) {
   if (issues.length) return { issues };
   // rule 19: too few steps is a plan issue, but the card itself still reads (the rest of the plan stays checkable)
   const stepIssues = size === "L" && steps.length < L_MIN_STEPS ? [`${file}: an L card needs a "## ${STEPS_HEADINGS[0]}" section with at least ${L_MIN_STEPS} numbered steps`] : [];
+  // spec owner-progress rule 2: `added` is one of ADDED_REASONS; another value is a plan issue and the card reads as planned
+  const added = str(data.added);
+  const addedOk = !added || Object.hasOwn(ADDED_REASONS, added);
+  if (!addedOk) stepIssues.push(`${file}: added must be one of ${Object.keys(ADDED_REASONS).join(", ")}`);
   return {
     card: {
       id,
@@ -131,6 +136,7 @@ export function parseCard(src, file, roles) {
       dontTouch: strList(data.dont_touch),
       scenarios: strList(data.scenarios),
       selfFix: str(data.self_fix) || undefined,
+      added: added && addedOk ? added : undefined,
       criteria,
       steps,
     },
@@ -167,7 +173,11 @@ export function parseMilestone(src, file) {
   const body = new Map();
   for (const [k, lines] of sections(src)) body.set(k, lines.map((l) => l.text).join("\n").trim());
   if (issues.length) return { issues };
-  return { milestone: { id, title: str(data.title), status, file, cards: strList(data.cards), sideCards: strList(data.side_cards), legacy, gates, sections: body }, issues };
+  // spec owner-progress rule 1: `budget` is a positive whole number; anything else is a plan issue and the milestone reads without one
+  const rawBudget = data.budget === undefined ? "" : str(data.budget);
+  const budget = /^[1-9]\d*$/.test(rawBudget) ? Number(rawBudget) : undefined;
+  if (data.budget !== undefined && budget === undefined) issues.push(`${file}: budget must be a positive whole number`);
+  return { milestone: { id, title: str(data.title), status, file, cards: strList(data.cards), sideCards: strList(data.side_cards), legacy, gates, sections: body, ...(budget === undefined ? {} : { budget }) }, issues };
 }
 
 /** The plan as files on disk: `has(rel)` → does the path exist (links followed), `list(rel)` → [{ name, isDirectory }] (empty when the folder is missing; links are left out), `read(rel)` → text. */
@@ -219,13 +229,16 @@ export function loadPlan(root, config, io = diskIo(root)) {
       issues.push(`${f}: JSON is not readable`);
     }
   }
+  const approvals = { targets: new Map() };
   for (const e of io.list(approvalsDir())) {
     if (e.isDirectory || !e.name.endsWith(".json") || e.name.startsWith("_")) continue;
-    const got = parseApprovals(read(`${approvalsDir()}/${e.name}`), e.name.slice(0, -".json".length));
+    const target = e.name.slice(0, -".json".length);
+    const got = parseApprovals(read(`${approvalsDir()}/${e.name}`), target);
     if (!got.ok) issues.push(`${got.file}: ${got.why}`);
+    else approvals.targets.set(target, got.records);
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, friction, submodules: submodulePaths(root), issues };
+  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, friction, submodules: submodulePaths(root), issues };
   issues.push(...validatePlan(plan), ...friction.issues);
   return plan;
 }
@@ -253,6 +266,34 @@ function sizeIssues(plan, c) {
   if ((c.size === "S" || !c.size) && (["active", "paused", "done"].includes(m?.status) || plan.evidence.has(c.id))) return [];
   if (c.size === "S") return [`${c.file}: size S is retired — use M or L (docs/specs/card-sizes.md)`];
   return [`${c.file}: ${c.size ? "size must be M or L (bigger than L → split the card)" : "needs size M or L"}`];
+}
+
+/** Spec owner-progress rule 3: in a milestone with `budget`, cards without `added` may not exceed it, and a self-fix card says `added: self-fix`. */
+function budgetIssues(plan) {
+  const issues = [];
+  for (const m of plan.milestones.filter((x) => x.budget !== undefined)) {
+    const b = budgetOf(plan, m.id, plan.approvals);
+    if (b.planned > m.budget) issues.push(`${m.file}: ${b.planned} cards have no "added:" but the budget is ${m.budget} — give each card added after Go its reason, or ask the owner to raise the budget`);
+    for (const id of m.cards) {
+      const c = plan.cards.get(id);
+      if (c?.selfFix && c.added !== "self-fix") issues.push(`${c.file}: self_fix card in ${m.id}, which has a budget — add "added: self-fix"`);
+    }
+  }
+  return issues;
+}
+
+/** The numbers of rule 6 for a milestone: `budget <n> · planned <p> · added <a> (<reason> <count>, …)`, or `no budget`. */
+export function budgetLine(plan, mid) {
+  const t = T(plan);
+  const b = budgetOf(plan, mid);
+  return b.budget === null ? t.budgetNone : t.budgetLine(b.budget, b.planned, b.added, b.byReason.map((x) => `${x.reason} ${x.count}`).join(", "));
+}
+
+/** Rule 5: the owner-ask text while it is due for the milestone, else null. */
+export function budgetAsk(plan, mid) {
+  const b = budgetOf(plan, mid);
+  if (!b?.due) return null;
+  return T(plan).budgetAsk(mid, b.planned, b.added, b.byReason.map((x) => `${x.reason} ${x.count}`).join(", "), cmdOf(plan)("task:approve", `${mid} --budget <continue|cut|split> --said "…"`));
 }
 
 /** Consistency across files (legacy commit checks need git and live in task.mjs). */
@@ -288,7 +329,7 @@ export function validatePlan(plan) {
       if (never.length) issues.push(`${m.file}: side card ${cid} depends on ${never.join(", ")}, which cannot start (its milestone is not active and it is not a side card)`);
     }
   }
-  issues.push(...selfFixIssues(plan));
+  issues.push(...selfFixIssues(plan), ...budgetIssues(plan));
   for (const id of plan.evidence.keys()) if (!plan.cards.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: card ${id} does not exist`);
   for (const id of plan.gateEvidence.keys()) if (!ids.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: milestone ${id} does not exist`);
   return issues;
@@ -423,7 +464,9 @@ function stateBlock(plan, m, heading, side = false) {
   const out = [`## ${heading} — ${t.doneCount(doneCount(plan, m), m.cards.length)}`, ""];
   const act = activeCards(plan).filter((x) => m.cards.includes(x.id));
   out.push(`- ${t.doing}: ${act.length ? act.map((x) => `**${x.id}** ${x.title} — ${verifySummary(plan, plan.evidence.get(x.id))}${laneTag(plan, x.id)}`).join(" · ") : t.none}`);
-  out.push(`- ${t.next}: ${nextLine(plan, m, side)}`, "");
+  out.push(`- ${t.next}: ${nextLine(plan, m, side)}`);
+  if (m.budget !== undefined || (side ? [...plan.cards.values()].some((c) => c.milestone === m.id && c.added) : true)) out.push(`- ${t.budget}: ${budgetLine(plan, m.id)}`);
+  out.push("");
   out.push(t.table, "|---|---|---|---|");
   for (const id of m.cards) {
     const s = cardStatus(plan, id);
@@ -482,7 +525,7 @@ export function renderMirror(plan) {
   const m = activeMilestone(plan);
   const head = [t.mirrorHead(c("task:state"))];
   if (!m) return `${[...head, t.mirrorIdle, ""].join("\n")}`;
-  const out = [...head, `# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), ""];
+  const out = [...head, `# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), `${t.budget}: ${budgetLine(plan, m.id)}`, ""];
   const sec = (title, key) => {
     const body = [...m.sections].find(([k]) => MILESTONE_HEADINGS[key].some((h) => k.toLowerCase().startsWith(h.toLowerCase())))?.[1];
     if (body) out.push(`## ${title}`, body, "");
@@ -535,6 +578,9 @@ export function sessionContext(plan, laneStatus = () => "-") {
     out.push(t.sessionNoActive(plan.config.people.ownerTitle));
   } else {
     out.push(t.sessionMilestone(m.id, m.title, doneCount(plan, m), m.cards.length));
+    out.push(`${t.budget}: ${budgetLine(plan, m.id)}`);
+    const ask = budgetAsk(plan, m.id);
+    if (ask) out.push(ask);
     const act = activeCards(plan).filter((x) => x.milestone === m.id);
     if (!act.length) out.push(t.sessionNoCard);
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
@@ -545,6 +591,9 @@ export function sessionContext(plan, laneStatus = () => "-") {
     const act = activeCards(plan).filter((x) => tr.cards.includes(x.id));
     out.push(t.sessionSide(tr.m.id, doneCount(plan, sm), tr.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none, nextLine(plan, sm, true)));
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
+    if (tr.m.budget !== undefined || [...plan.cards.values()].some((x) => x.milestone === tr.m.id && x.added)) out.push(`${t.budget} ${tr.m.id}: ${budgetLine(plan, tr.m.id)}`);
+    const sideAsk = budgetAsk(plan, tr.m.id);
+    if (sideAsk) out.push(sideAsk);
   }
   const recent = [...plan.evidence.values()]
     .filter((e) => e.verified)

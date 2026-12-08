@@ -63,6 +63,8 @@ Each gate has `id`, `text` and optional `run:` commands — a gate without comma
 `{{cmd.taskVerifyM}}` runs every gate and writes `docs/plan/evidence/<M>.json`; `{{cmd.taskReport}}` writes the report (`--html` also writes a page for people who do not read JSON).
 
 Only the {{owner}} moves a milestone to `active` ("Go") or `done`.
+
+A milestone may set `budget: <n>` — the number of cards the {{owner}} agreed to at Go — and every card added after Go sets `added: <reason>` (see `ADDED_REASONS` in `tools/saf/lib/budget.mjs`). The plan check refuses more cards without `added` than the budget. Once the added cards reach the step in `BUDGET_LIMITS` (same file), `{{cmd.taskStart}}` refuses a further added card until the {{owner}} answers and the answer is recorded with `task:approve <M> --budget <continue|cut|split>`; `STATE.md`, the session summary and the report show the numbers.
 {{#if sideOn}}
 
 ### Side lanes

@@ -268,7 +268,7 @@ export function renderDrafts(plan) {
       "  - TODO",
       "dont_touch: []",
       "scenarios: []",
-      ...(fix ? [`self_fix: ${fix}`] : []),
+      ...(fix ? [`self_fix: ${fix}`, "added: self-fix"] : []),
       "---",
       "",
       `# ${id} — ${title}`,
