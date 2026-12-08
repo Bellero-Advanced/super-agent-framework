@@ -39,8 +39,7 @@ if you did not edit it; edited skill files are kept. Your own skills in `.claude
 ## Packs from other repositories
 
 A team can keep its own skills in one folder, share it across projects and look at it before it is trusted. This page
-describes the format and `saf pack show`; installing a pack into a project comes in a later release. Until then, do not
-add a `skills.external` entry to `saf.config.json`: this release's config check refuses the key.
+describes the format, `saf pack show` and how a project installs a pack with a `skills.external` entry.
 
 **A skill is instructions.** Every agent session may load it and follow it, so a pack deserves the trust you give code.
 SAF never downloads a pack and never runs anything from one. Bring the folder in with your own git — a git submodule inside
@@ -99,12 +98,33 @@ Two third-party tools, impeccable and graphify, are not skill packs: SAF only de
 node tools/saf/bin/saf.mjs pack show path/to/my-pack
 ```
 
-Run it from the project root: the `path` in the entry it prints is the path you typed, and `skills.external` (from the
-release that installs packs) reads a relative path from the project root. It only reads. It prints the name, version and description, each skill with its description and the tools its
+Run it from the project root: the `path` in the entry it prints is the path you typed, and `skills.external` reads a
+relative path from the project root. It only reads. It prints the name, version and description, each skill with its description and the tools its
 `allowed-tools` asks for, every file that would be installed with its size, every refused file, the content hash and the exact
-`skills.external` entry to add once installing ships. Nothing from the pack is run, nothing is written and nothing is fetched. Exit code 0: the pack
+`skills.external` entry to add. Nothing from the pack is run, nothing is written and nothing is fetched. Exit code 0: the pack
 is valid · 1: it is invalid and the problems are listed · 2: wrong arguments.
 
 The hash covers the installed files and `saf-pack.json` (line endings are read as LF, so a Windows checkout gives the same
 hash). Refused files do not count. Read the listed files before you use the hash: it proves the content did not change, not
 that the content is good.
+
+### Install a pack: the `skills.external` entry
+
+1. Bring the folder in with your own git, best as a submodule: `git submodule add <url> vendor/team-pack`.
+2. Run `saf pack show vendor/team-pack` and read every file it lists.
+3. Add the entry it prints to `saf.config.json`, then run setup (or `upgrade`):
+
+```json
+{ "skills": { "external": [{ "path": "vendor/team-pack", "sha256": "<the hash pack show printed>" }] } }
+```
+
+`path` is relative to the project root, or absolute. Setup and `upgrade` read the pack again at that moment and install it
+only while the pack is valid and its hash equals the entry. The pack's skill files are rendered with your project's
+commands and written to `.claude/skills/<skill>/`, nowhere else, and `.saf/manifest.json` records the pack (name, path,
+version, hash, skills) and each file. A pack folder inside `.claude/skills/` is refused, also when a symbolic link leads to it.
+
+When the content changed (a new submodule commit), the pack is **not** installed or updated: what was installed stays
+byte-identical and the run warns with the pack, the new hash and the files that would change. Read the change again with
+`saf pack show`, then put the new hash in the entry. The same happens when the folder is missing or the pack is invalid;
+the run still succeeds. Remove the entry and run setup again to drop a pack: files you did not edit are removed, edited ones
+are kept and listed.
