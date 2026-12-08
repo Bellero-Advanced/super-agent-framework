@@ -30,6 +30,7 @@ import {
   topLevel,
 } from "./git.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
+import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
 import {
@@ -421,7 +422,12 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
   const block = parallelBlock(plan, id);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
-  if (opts.worktree) return openLane(ctx, plan, card, opts.restart);
+  const tasteLine = () => (card.taste ? ctx.log?.(textFor(ctx.config.people.docLanguage).stop.taste(cmd(ctx.config, "task:approve", `${id} --files … --pick …`))) : undefined);
+  if (opts.worktree) {
+    const opened = openLane(ctx, plan, card, opts.restart);
+    tasteLine();
+    return opened;
+  }
   let base;
   let dirty;
   if (opts.base) {
@@ -444,6 +450,7 @@ export function startCard(ctx, id, opts = {}) {
   }
   writeJson(ctx.root, evidencePath(id), ev);
   writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
+  tasteLine();
   return ev;
 }
 
@@ -636,6 +643,8 @@ export async function verifyCard(ctx, id) {
   if (!ev) throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
   if (!lane && ev.lane && ev.status !== "done") throw new TaskError(`${id} is a lane ${ev.lane} card — verify it in its worktree: cd ${ev.worktree ?? "-"} && ${cmd(ctx.config, "task:verify", id)}`);
   if (ev.status === "done" && !lane) throw new TaskError(`${id} already passed (${verifySummary(plan, ev)}) — to check again start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
+  const heldWhy = lane ? null : stopRefusal(plan, id); // a lane cannot see the rounds: task:merge refuses there
+  if (heldWhy) throw new TaskError(heldWhy);
   const filesBase = lane ? laneFilesBase(ctx.root, ev) : ev.started.base;
   const head = resolveCommit(ctx.root, "HEAD") ?? "";
   for (const key of ctx.config.workflow.sizesLegacy ?? []) ctx.log?.(`  ${legacySizeLine(key)}`);
@@ -760,6 +769,8 @@ function precheck(ctx, id) {
   const card = plan.cards.get(id) ?? refuse(`no card ${id} in ${TASK_DIR}/`);
   const ev = plan.evidence.get(id);
   if (!ev?.lane || !ev.branch || !ev.worktree) refuse(`${id} is not an open lane card (never opened, or abandoned) — task:merge merges lane cards only`);
+  const heldWhy = stopRefusal(plan, id);
+  if (heldWhy) refuse(heldWhy);
   if (ev.status === "done") refuse(`${id} is already recorded as passed in the main folder (merged already)`);
   const { branch, worktree } = ev;
   if (!resolveCommit(root, `refs/heads/${branch}`)) refuse(`no branch ${branch}`);

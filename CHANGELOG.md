@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- a card that failed two review rounds (`REVIEW_STOP`) is held: `task:review` records no further round, `task:verify` and `task:merge` refuse it, the session summary names it, and the owner's answer (`task:approve <id> --stop more|accept|defer|cut`) lifts or settles the hold; a card judged by taste sets `taste: true` and lists 2–3 options under `## Options`, and `task:start` prints a reminder to show them side by side
 - `task:report` has a section "Where the effort went": per card the starts, verify runs, review rounds and merge runs (counters that survive `task:start --restart`; every `task:merge` run that reaches the merge checks is counted, passed or rolled back), a totals row and the costliest cards (at most three); token use is not shown
 - a gate may set `slice: <k>`: at `k` done cards `task:start` refuses the milestone's cards until the owner's look is recorded with `task:approve <M> --slice <gate id>`, and `task:report` opens with "What the owner can see" (the milestone's `## Owner can see` section, the slice gate and the owner's approvals)
 - a milestone may set `budget` (the cards the owner agreed to), a card added after Go sets `added: <reason>`, and once the added cards reach the step in `BUDGET_LIMITS` `task:start` refuses another added card until the owner's answer is recorded with `task:approve <M> --budget`; STATE.md, the session summary and `task:report` show the numbers

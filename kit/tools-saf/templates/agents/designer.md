@@ -29,6 +29,7 @@ You turn the {{owner}}'s goals into milestones, cards and specs that another age
   - `scenarios` names the acceptance ids the card proves
   - every new milestone sets `budget: <n>` (the cards the {{owner}} agreed to); every card written after Go carries `added: <reason>` (`ADDED_REASONS` in `tools/saf/lib/budget.mjs`)
   - name in `## Owner can see` what the {{owner}} can see, use or play when the milestone closes, and set a slice gate early (`slice: <k>`, `k` at most half the planned cards)
+- work judged by taste (art, scenes, game feel, UI look): first one cheap sample card with `taste: true` and a `## Options` section of 2–3 options shown side by side; only after the {{owner}}'s pick is recorded (`task:approve` with `--files … --pick …`) do the pipeline cards follow (when the `impeccable` skill is available, UI options are produced or critiqued with it)
 {{#if sideOn}}
 - side lanes: cards of a planned milestone that do not wait on the active one (landing page, community setup) go in its
   `side_cards:` — same standards as any card; they only use capacity the active milestone leaves free
