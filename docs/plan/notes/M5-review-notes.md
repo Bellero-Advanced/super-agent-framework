@@ -65,3 +65,8 @@
 - design · `task:start <done card> --restart` with ≥2 old fails holds the card at once (follows rule 1 and spec §4).
 - workflow · held/taste text goes to stderr via `ctx.log` (saf.mjs outside touch); consider stdout.
 - workflow · `saf:refresh` does not re-render this repo's `.claude/agents/designer.md`, `spec-reviewer.md` (hand-edited to match templates again).
+
+## T-M5-07 (round 2 pass)
+
+- text · session summary omits the held line for an unreadable reviews file without saying why (`plan.mjs:254`).
+- test · merge refusal on an unreadable reviews file untested; the unreadable-file test is named STOP-AC-01 (rename for spec:matrix).
