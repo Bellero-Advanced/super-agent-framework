@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M5 The owner sees progress, and work cannot bloat — cards done 7/10
+## M5 The owner sees progress, and work cannot bloat — cards done 8/10
 
-- In progress: **T-M5-08** Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start — started 2026-12-08 11:46 · not verified yet · lane 1 · .claude/worktrees/T-M5-08
-- Next: no card can start yet — T-M5-09 waits for T-M5-08 · T-M5-10 waits for T-M5-09 must pass first
+- In progress: none
+- Next: T-M5-09 task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error
 - budget 10 · planned 10 · added 0
 
 | Card | Work | Status | Evidence |
@@ -17,7 +17,7 @@
 | [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | ✓ passed | [T-M5-05.json](evidence/T-M5-05.json) · passed 2026-12-08 11:18 (8 commands) · full suite deferred to gate |
 | [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | ✓ passed | [T-M5-06.json](evidence/T-M5-06.json) · passed 2026-12-08 11:35 (7 commands) · full suite deferred to gate |
 | [T-M5-07](tasks/M5/T-M5-07.md) | After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front | ✓ passed | [T-M5-07.json](evidence/T-M5-07.json) · passed 2026-12-08 11:45 (7 commands) · full suite deferred to gate |
-| [T-M5-08](tasks/M5/T-M5-08.md) | Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start | ▶ in progress | [T-M5-08.json](evidence/T-M5-08.json) · started 2026-12-08 11:46 · not verified yet |
+| [T-M5-08](tasks/M5/T-M5-08.md) | Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start | ✓ passed | [T-M5-08.json](evidence/T-M5-08.json) · passed 2026-12-08 11:50 (8 commands) · full suite deferred to gate |
 | [T-M5-09](tasks/M5/T-M5-09.md) | task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error | · not started | – |
 | [T-M5-10](tasks/M5/T-M5-10.md) | Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it | · not started | – |
 
@@ -46,7 +46,7 @@
 
 ## Latest evidence
 
-- T-M5-08 Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start — started 2026-12-08 11:46 · not verified yet
+- T-M5-08 Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start — passed 2026-12-08 11:50 (8 commands) · full suite deferred to gate
 - T-M5-07 After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front — passed 2026-12-08 11:45 (7 commands) · full suite deferred to gate
 - T-M5-06 The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card — passed 2026-12-08 11:35 (7 commands) · full suite deferred to gate
 - T-M5-05 A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see — passed 2026-12-08 11:18 (8 commands) · full suite deferred to gate

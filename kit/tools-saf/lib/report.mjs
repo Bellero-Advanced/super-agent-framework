@@ -60,7 +60,7 @@ export function renderReport(input, mid) {
   const results = gateResults(plan.gateEvidence.get(m.id));
   for (const g of m.gates) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, results.find((x) => x.id === g.id))} |`);
   for (const g of undeclaredGates(plan, m)) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, g.result)} |`);
-  out.push("", ...frictionRows(plan, r), "", r.matrix, "");
+  out.push("", ...frictionRows(plan, r), "", ...backlogRows(plan, r), "", r.matrix, "");
   const specs = [...new Set(m.cards.flatMap((id) => plan.cards.get(id)?.spec ?? []))].filter(isSpecFile).sort();
   if (!specs.length) out.push(r.noSpecs(m.id));
   else {
@@ -116,6 +116,23 @@ function frictionRows(plan, r) {
     ...(groups.length
       ? [r.frictionBriefTable, "|---|---|---|---|---|---|", ...groups.map((g) => `| ${[g.kind, g.area, g.count, g.ids.join(", "), g.evidence, g.recurring ? r.frictionRecurring : ""].map((v) => cell(String(v))).join(" | ")} |`)]
       : [r.frictionBriefNone]),
+  ];
+}
+
+/** The "Review backlog" section (spec review-backlog rule 12): every open row, the cleanup line, the open lintable rows apart. */
+function backlogRows(plan, r) {
+  const open = (plan.backlog?.rows ?? []).filter((x) => x.status === "open");
+  if (!open.length) return [r.backlog, "", r.backlogNone];
+  const lint = open.filter((x) => x.lintable);
+  return [
+    r.backlog,
+    "",
+    r.backlogTable,
+    "|---|---|---|---|---|",
+    ...open.map((x) => `| ${[x.id, x.card, x.file, x.lintable ? "lintable" : "-", x.note].map(cell).join(" | ")} |`),
+    "",
+    r.backlogCleanup,
+    ...(lint.length ? ["", r.backlogLintable, "", ...lint.map((x) => `- ${x.id} ${x.file}: ${x.note}`)] : []),
   ];
 }
 

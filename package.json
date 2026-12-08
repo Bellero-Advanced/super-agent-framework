@@ -60,6 +60,7 @@
     "task:report": "node tools/saf/bin/saf.mjs task report",
     "task:culprit": "node tools/saf/bin/saf.mjs task culprit",
     "task:friction": "node tools/saf/bin/saf.mjs task friction",
+    "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
     "task:prerun": "node tools/saf/bin/saf.mjs task prerun",
     "task:diff": "node tools/saf/bin/saf.mjs task diff",
     "task:release": "node tools/saf/bin/saf.mjs task release",

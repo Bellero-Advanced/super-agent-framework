@@ -48,5 +48,5 @@ On a second failed round the report names the options the owner will be asked: `
 ## Verdict
 
 `PASS` or `FAIL` and the types applied (`type: text,data`, or `type: none — general list only`), then a numbered list: file:line · what the spec says · what the code does · blocking or not.
-Mark non-blocking notes clearly — they are batched to the designer at milestone end, not fixed now.
+A non-blocking finding is not a failed round: list it apart from the blocking ones with its file, and write `lintable` after the file when a tool could catch it (a `task:lint` rule, a test or a `docs:check` rule). The main session records it with `npm run task:backlog -- add --card <id> --file <path> [--lintable] <note>`; do not write review notes into docs/plan/notes/.
 Report in English.
