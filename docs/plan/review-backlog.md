@@ -143,3 +143,7 @@ Small review findings that do not justify another review round: a stale comment,
 - B-132 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · planKept is only worked out when adopt is on; a first run with a plan and adopt off still archives and replaces edited milestone and card files (designer to confirm rule 37 scope)
 - B-133 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · the early planStatus reads every docs/plan file before adopt decides; an unreadable file (EACCES) now stops a first-run adopt with a raw error
 - B-134 · 2026-12-08 · T-M4-03 · docs/specs/setup-rerun.md · lintable · header still says rule 37 waits for D-019 and the anchor has -waits-for-d-019, though D-019 is decided
+- B-135 · 2026-12-08 · T-M4-03 · docs/install.md · - · line 40 says files in docs/plan SAF did not write are moved to docs/archive/pre-saf/; not true since T-M4-03 when docs/plan already holds a milestone
+- B-136 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · lintable · a packs record whose skills value is not a list (a string) still throws on .some at lines 375 and 397
+- B-137 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · the reinstall dry run says the plan-kept reason twice (adopt-skip line and warnings) while rule 37 says one line
+- B-117 → folded · 2026-12-08 · T-M4-03
