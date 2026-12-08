@@ -1,7 +1,7 @@
 {
   "id": "T-M5-07",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T11:36:27.571Z",
     "base": "9a1c6e0f5dbe0033e366ea579c6b3f61a303176b",
@@ -13,8 +13,318 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M5-07",
-  "worktree": ".claude/worktrees/T-M5-07"
+  "worktree": ".claude/worktrees/T-M5-07",
+  "verified": {
+    "at": "2026-12-08T11:40:37.321Z",
+    "head": "1d47255078255099fe8f3e5d0c223e94ccb54ad9",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 279,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 214 · gaps 28 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-stop.test.mjs",
+        "exit": 0,
+        "ms": 855,
+        "tail": [
+          "ok 7 - STOP-AC-06 the session summary shows one line per held card; after --stop more it is gone",
+          "  ---",
+          "  duration_ms: 82.946145",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: STOP-AC-06 a card that passed (merged) is never held, whatever its old rounds were",
+          "ok 8 - STOP-AC-06 a card that passed (merged) is never held, whatever its old rounds were",
+          "  ---",
+          "  duration_ms: 108.267474",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 825.785776"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-rounds.test.mjs test/unit/approvals.test.mjs",
+        "exit": 0,
+        "ms": 2142,
+        "tail": [
+          "ok 21 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+          "  ---",
+          "  duration_ms: 69.194918",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "ok 22 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "  ---",
+          "  duration_ms: 699.205392",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
+          "# suites 0",
+          "# pass 22",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2113.366146"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 136,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 177,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 310 markdown file(s) · 364 local link(s) · 112 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 214,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 712 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/review-rounds.test.mjs' 'test/unit/review-stop.test.mjs'",
+        "exit": 0,
+        "ms": 2159,
+        "tail": [
+          "ok 15 - STOP-AC-06 the session summary shows one line per held card; after --stop more it is gone",
+          "  ---",
+          "  duration_ms: 85.218073",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: STOP-AC-06 a card that passed (merged) is never held, whatever its old rounds were",
+          "ok 16 - STOP-AC-06 a card that passed (merged) is never held, whatever its old rounds were",
+          "  ---",
+          "  duration_ms: 110.22058",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2129.684009"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        ".claude/agents/spec-reviewer.md",
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/reviews.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/agents/spec-reviewer.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md",
+        "test/unit/review-rounds.test.mjs",
+        "test/unit/review-stop.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "7f07e8c90b9faa0440b6e73f7c3ceb708b42c9dd",
+        ".claude/agents/designer.md": "bbf0afad6aeef6d2e03e2d64654284ab2ddb0711",
+        ".claude/agents/spec-reviewer.md": "0c1460234b246ba13469269c9a257995dd8bbf22",
+        ".claude/commands/saf.md": "4fff341e6bc9846ddbb792a0aa7f7c1782433712",
+        "CHANGELOG.md": "7bbf2efe1ae3d1299942e6d29f8f401e9c04cd25",
+        "docs/card-lifecycle.md": "7cfbca4ea0ed560d87410f4b579a1c464007d244",
+        "docs/plan/tasks/_template.md": "2e092c4b3af7068bc627e0a17063375af012ccc1",
+        "examples/todo-api/docs/plan/tasks/_template.md": "2e092c4b3af7068bc627e0a17063375af012ccc1",
+        "kit/tools-saf/lib/plan.mjs": "bfd91e84428bea33ae5532271faaef9c3b6548b4",
+        "kit/tools-saf/lib/report.mjs": "c718899725c1728bc69216c728d9db1bfb9972ea",
+        "kit/tools-saf/lib/reviews.mjs": "6c753accd0dfc8c6f0741fe7df0736b51c71ecc3",
+        "kit/tools-saf/lib/task.mjs": "7676c6fec4c22c98eb7de4cdc50484a7cc76f302",
+        "kit/tools-saf/lib/text.mjs": "97ba41a5389c045b03a868cc738dbf46d06f53c8",
+        "kit/tools-saf/templates/agents/designer.md": "91fe9ea928ea2f4362985f06ba0864c3ae4fd0fc",
+        "kit/tools-saf/templates/agents/spec-reviewer.md": "3e3893c9e0d825b1a527f356252c32df96d71414",
+        "kit/tools-saf/templates/en/commands/saf.md": "8bacdcff76b33b4330dac45e5c6376fd212a65bf",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "048477de6b58e25ca68a641cfb5caa7d2d91b2ee",
+        "kit/tools-saf/templates/th/commands/saf.md": "d318781da9bbe7c599fcbcb3a8c2adb91dae0c93",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "dfc0805d49b55bce92cfe242d5e69229eba5fecd",
+        "test/unit/review-rounds.test.mjs": "d9370f857aeab83985de59773d8d9be0f98c2b1f",
+        "test/unit/review-stop.test.mjs": "c604511507f63b7b36368f7eafed548338075e12"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "STOP-AC-01",
+        "STOP-AC-02",
+        "STOP-AC-03",
+        "STOP-AC-04",
+        "STOP-AC-05",
+        "STOP-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 179,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 173,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/review-rounds.test.mjs",
+        "test/unit/review-stop.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-08T11:39:53.302Z",
+      "head": "1d47255078255099fe8f3e5d0c223e94ccb54ad9",
+      "attempts": 1,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/review-rounds.test.mjs test/unit/approvals.test.mjs",
+          "exit": 1,
+          "ms": 2166,
+          "tail": [
+            "  ---",
+            "  duration_ms: 104.25182",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REVIEW-AC-03 refusals name the reason and write nothing: not verified, lane worktree, fail without kind, pass with kind, unknown kind, bad note, unknown card",
+            "ok 17 - REVIEW-AC-03 refusals name the reason and write nothing: not verified, lane worktree, fail without kind, pass with kind, unknown kind, bad note, unknown card",
+            "  ---",
+            "  duration_ms: 258.538106",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REVIEW-AC-04 a lane card's round is read from the evidence on its branch and records the branch head; main-folder evidence is unchanged",
+            "not ok 18 - REVIEW-AC-04 a lane card's round is read from the evidence on its branch and records the branch head; main-folder evidence is unchanged",
+            "  ---",
+            "  duration_ms: 200.352997",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M5-07/test/unit/review-rounds.test.mjs:114:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: 'refused before merging — ■ T-M1-01 is held: 2 review rounds failed (docs) — do not start another round. Ask the owner once, with these options: more (the designer checks the spec and the card first, then one more round) · accept (the owner takes the work as it is) · defer (the card moves to a later milestone) · cut (the card is removed or split). Record the answer: node tools/saf/bin/saf.mjs task approve T-M1-01 --stop <pick> --said \"…\"'",
+            "  code: 'ERR_TEST_FAILURE'",
+            "  stack: |-",
+            "    refuse (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M5-07/kit/tools-saf/lib/task.mjs:761:11)",
+            "    precheck (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M5-07/kit/tools-saf/lib/task.mjs:773:16)",
+            "    Module.mergeCard (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M5-07/kit/tools-saf/lib/task.mjs:810:11)",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M5-07/test/unit/review-rounds.test.mjs:139:14)",
+            "    async Test.run (node:internal/test_runner/test:1054:7)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "# Subtest: REVIEW-AC-05 fail with kind framework and --area appends a review-bounce friction entry; without --area it is refused and nothing is written",
+            "ok 19 - REVIEW-AC-05 fail with kind framework and --area appends a review-bounce friction entry; without --area it is refused and nothing is written",
+            "  ---",
+            "  duration_ms: 222.975721",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REVIEW-AC-06 the report shows 2 (1 fail), 1 (0 fail) and — per card, and the totals line (en and th)",
+            "ok 20 - REVIEW-AC-06 the report shows 2 (1 fail), 1 (0 fail) and — per card, and the totals line (en and th)",
+            "  ---",
+            "  duration_ms: 341.489634",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+            "ok 21 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+            "  ---",
+            "  duration_ms: 75.258644",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+            "ok 22 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+            "  ---",
+            "  duration_ms: 746.492597",
+            "  type: 'test'",
+            "  ...",
+            "1..22",
+            "# tests 22",
+            "# suites 0",
+            "# pass 21",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 2137.7335"
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -29,6 +29,13 @@ The user-visible reason in one or two sentences. Link the spec section.
 
 - Concrete steps. Name files and functions. No time estimates.
 
+## Options
+
+Only for work judged by taste (art, scenes, game feel, UI look): add `taste: true` to the frontmatter and list 2–3 options to show side by side — the plan check counts the list items of this section. Delete this section on any other card.
+
+- Option A — what the owner would see
+- Option B — what the owner would see
+
 ## Steps
 
 Required for an L card, optional for an M card: numbered steps, each one piece of work a single commit can finish. Finish each step with one commit whose subject contains `<card id> step <k>/<n> <what the step did>` (`<n>` = the number of steps). The plan check refuses an L card with too few steps.
