@@ -1,7 +1,7 @@
 {
   "id": "T-M5-06",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T11:27:47.633Z",
     "base": "15de55d82409031be64e47fb58d1e02fc4be243c",
@@ -13,8 +13,206 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M5-06",
-  "worktree": ".claude/worktrees/T-M5-06"
+  "worktree": ".claude/worktrees/T-M5-06",
+  "verified": {
+    "at": "2026-12-08T11:29:24.271Z",
+    "head": "78349d9e7eb9212eecbf17f80e136c13410b9abb",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 268,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 208 · gaps 34 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/effort-view.test.mjs",
+        "exit": 0,
+        "ms": 513,
+        "tail": [
+          "ok 1 - PROG-AC-08 starts, verify runs, review rounds and merge runs reach the report",
+          "  ---",
+          "  duration_ms: 386.407937",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
+          "ok 2 - PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
+          "  ---",
+          "  duration_ms: 27.932188",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 484.444513"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/effort-shown.test.mjs test/unit/review-rounds.test.mjs",
+        "exit": 0,
+        "ms": 2052,
+        "tail": [
+          "ok 13 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+          "  ---",
+          "  duration_ms: 67.377948",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "ok 14 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "  ---",
+          "  duration_ms: 668.970891",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2025.546982"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 130,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 170,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 310 markdown file(s) · 363 local link(s) · 111 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 212,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 709 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/effort-view.test.mjs'",
+        "exit": 0,
+        "ms": 506,
+        "tail": [
+          "ok 1 - PROG-AC-08 starts, verify runs, review rounds and merge runs reach the report",
+          "  ---",
+          "  duration_ms: 381.895524",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
+          "ok 2 - PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
+          "  ---",
+          "  duration_ms: 28.300084",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 479.526673"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "test/unit/effort-view.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "c907a1c0b7db999559769ba278827e0dd3417f0d",
+        "docs/card-lifecycle.md": "1c9d3ab936e2494a35d59fa26620d199f6d94d58",
+        "kit/tools-saf/lib/report.mjs": "73de51ba94ebedc5b3937caa32c15c8c27a1af10",
+        "kit/tools-saf/lib/task.mjs": "491dbce071567f18a3228eba2e33f3ef3a52b1f9",
+        "kit/tools-saf/lib/text.mjs": "fcad4e185340133d3770f132c5597f786fd66ecf",
+        "test/unit/effort-view.test.mjs": "2345971ffc9df42c36d4993e60ded622f44c4e95"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PROG-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 84,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 73,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/effort-view.test.mjs"
+      ]
+    }
+  }
 }

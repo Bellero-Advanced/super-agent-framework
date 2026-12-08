@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `task:report` has a section "Where the effort went": per card the starts, verify runs, review rounds and merge runs (counters that survive `task:start --restart` and count every `task:merge` run), a totals row and the three costliest cards; token use is not shown
 - a gate may set `slice: <k>`: at `k` done cards `task:start` refuses the milestone's cards until the owner's look is recorded with `task:approve <M> --slice <gate id>`, and `task:report` opens with "What the owner can see" (the milestone's `## Owner can see` section, the slice gate and the owner's approvals)
 - a milestone may set `budget` (the cards the owner agreed to), a card added after Go sets `added: <reason>`, and once the added cards reach the step in `BUDGET_LIMITS` `task:start` refuses another added card until the owner's answer is recorded with `task:approve <M> --budget`; STATE.md, the session summary and `task:report` show the numbers
 - `task:approve` records the owner's words and pick with the sha256 of each approved file (`docs/plan/evidence/approvals/`), and `task:verify` fails a card that changed a file the owner approved until the owner approves again
