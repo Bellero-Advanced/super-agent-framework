@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
+import { spawnSync } from "node:child_process";
+import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
 
 /** Card budget (docs/specs/owner-progress.md rules 1-8, scenarios PROG-AC-01 to PROG-AC-04). */
 const { ADDED_REASONS, BUDGET_LIMITS, askStep, budgetOf } = await lib("budget.mjs");
 const { loadPlan, renderMirror, renderState, sessionContext } = await lib("plan.mjs");
-const { approvalsPath, recordApproval } = await lib("approvals.mjs");
 const { renderReport } = await lib("report.mjs");
 const { renderDrafts } = await lib("friction.mjs");
 const { listRepoFiles } = await lib("git.mjs");
@@ -36,15 +36,12 @@ const withAdded = async ({ budget, planned, count, mixed = false }) => {
   return p;
 };
 const plan = (p) => loadPlan(p.root, p.config);
-const AT = "2026-03-04T10:00:00.000Z";
-/** The owner's `--budget continue` answer as the engine records it, with the added count of that moment as `seen` (rule 4). */
+const BIN = join(REPO, "kit", "tools-saf", "bin", "saf.mjs");
+/** The owner's `--budget <pick>` answer through the real CLI (it stores `seen`, rule 4); the file stays uncommitted like a real run. */
 function answer(p, pick = "continue") {
-  const ctx = fakeCtx(p.root, p.config, { now: () => new Date(AT) });
-  recordApproval(ctx, "M1", { kinds: { budget: pick }, said: "go on" });
-  const file = join(p.root, approvalsPath("M1"));
-  const data = JSON.parse(readFileSync(file, "utf8"));
-  data.records.at(-1).seen = budgetOf(plan(p), "M1").added;
-  write(p.root, approvalsPath("M1"), `${JSON.stringify(data, null, 2)}\n`);
+  const out = spawnSync(process.execPath, [BIN, "task", "approve", "M1", "--budget", pick, "--said", "go on"], { cwd: p.root, encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr + out.stdout);
+  commitAll(p.root, "approval");
 }
 
 test("PROG-AC-01 budget 2 with three cards without added is a plan issue; a reason clears it; a wrong reason and a wrong budget are issues", async () => {
@@ -122,7 +119,7 @@ test("PROG-AC-04 STATE.md and the mirror show the budget line; the report has th
   assert.ok(sec, md);
   assert.ok(sec.includes(expected));
   assert.ok(sec.includes("| T-M1-05 | scope |") && sec.includes("| T-M1-07 | fix |"), sec);
-  assert.ok(sec.includes('2026-03-04 10:00 · continue · "go on"'), sec);
+  assert.ok(/ · continue · "go on"/.test(sec), sec);
   const none = await planRepo({ cards: cards(1) });
   const text = renderReport({ plan: plan(none), files: [], read: () => "" }, "M1");
   assert.ok(text.includes("no budget") && text.includes("no card was added after Go"));

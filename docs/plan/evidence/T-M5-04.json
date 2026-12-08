@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M5-04",
   "worktree": ".claude/worktrees/T-M5-04",
   "verified": {
-    "at": "2026-12-08T11:08:46.217Z",
-    "head": "a07e13b2ca66b4f499f99519bf649154eead3cea",
+    "at": "2026-12-08T11:09:36.455Z",
+    "head": "6d39d4ec6d65113340259b60c6eb1f4180d834b0",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 277,
+        "ms": 271,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,17 +52,17 @@
       {
         "cmd": "node --test test/unit/budget.test.mjs",
         "exit": 0,
-        "ms": 477,
+        "ms": 674,
         "tail": [
           "ok 6 - PROG-AC-04 STATE.md and the mirror show the budget line; the report has the Budget section with the added-card table and the answers",
           "  ---",
-          "  duration_ms: 49.827082",
+          "  duration_ms: 117.079547",
           "  type: 'test'",
           "  ...",
           "# Subtest: PROG-AC-04 the self-fix draft carries added: self-fix and BUDGET_LIMITS are data",
           "ok 7 - PROG-AC-04 the self-fix draft carries added: self-fix and BUDGET_LIMITS are data",
           "  ---",
-          "  duration_ms: 15.631179",
+          "  duration_ms: 16.043188",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 448.425214"
+          "# duration_ms 647.500716"
         ]
       },
       {
         "cmd": "node --test test/unit/friction-triage.test.mjs test/unit/self-fix.test.mjs",
         "exit": 0,
-        "ms": 1175,
+        "ms": 1188,
         "tail": [
           "ok 23 - FRIC-AC-11 a log that cannot be written does not leave a merged lane behind: the merge commit stands, the worktree is removed, the line says it was not closed",
           "  ---",
-          "  duration_ms: 174.973933",
+          "  duration_ms: 174.718972",
           "  type: 'test'",
           "  ...",
           "# Subtest: FRIC-AC-11 verify again after a failed review does not log a misleading warning when the entry is already fixed by this card",
           "ok 24 - FRIC-AC-11 verify again after a failed review does not log a misleading warning when the entry is already fixed by this card",
           "  ---",
-          "  duration_ms: 83.945049",
+          "  duration_ms: 84.406813",
           "  type: 'test'",
           "  ...",
           "1..24",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1146.829606"
+          "# duration_ms 1161.545398"
         ]
       },
       {
         "cmd": "npm run task:state -- --check",
         "exit": 0,
-        "ms": 180,
+        "ms": 179,
         "tail": [
           "> super-agent-framework@0.2.0 task:state",
           "> node tools/saf/bin/saf.mjs task state --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 134,
+        "ms": 140,
         "tail": [
           "> super-agent-framework@0.2.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 176,
+        "ms": 172,
         "tail": [
           "> super-agent-framework@0.2.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -136,7 +136,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 215,
+        "ms": 216,
         "tail": [
           "> super-agent-framework@0.2.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -146,17 +146,17 @@
       {
         "cmd": "node --test 'test/unit/budget.test.mjs' 'test/unit/friction-triage.test.mjs'",
         "exit": 0,
-        "ms": 498,
+        "ms": 704,
         "tail": [
           "ok 15 - FRIC-AC-09 a summary with a colon, a quote and a backslash becomes a title that a strict card parse reads back unchanged",
           "  ---",
-          "  duration_ms: 0.636214",
+          "  duration_ms: 0.649148",
           "  type: 'test'",
           "  ...",
           "# Subtest: FRIC-AC-08 docs/card-lifecycle.md names FRICTION_LIMITS.recurring (not a number) and says the brief groups open entries only",
           "ok 16 - FRIC-AC-08 docs/card-lifecycle.md names FRICTION_LIMITS.recurring (not a number) and says the brief groups open entries only",
           "  ---",
-          "  duration_ms: 0.573524",
+          "  duration_ms: 0.533348",
           "  type: 'test'",
           "  ...",
           "1..16",
@@ -167,7 +167,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 467.022581"
+          "# duration_ms 672.920254"
         ]
       }
     ],
@@ -180,6 +180,9 @@
         "docs/card-lifecycle.md",
         "docs/plan/README.md",
         "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/README.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
+        "kit/tools-saf/lib/approvals.mjs",
         "kit/tools-saf/lib/budget.mjs",
         "kit/tools-saf/lib/friction.mjs",
         "kit/tools-saf/lib/plan.mjs",
@@ -206,6 +209,9 @@
         "docs/card-lifecycle.md": "7afbe64b9c8be8767d8218281ed03b18ccb35dd0",
         "docs/plan/README.md": "9caca78134cd9cea5bc4eb04d16a3e276375cd11",
         "docs/plan/tasks/_template.md": "da45dab77c39bc0351319153701947cbb45fd272",
+        "examples/todo-api/docs/plan/README.md": "27ccd9f9cc5ed30097b19e07d7d122c28960b532",
+        "examples/todo-api/docs/plan/tasks/_template.md": "da45dab77c39bc0351319153701947cbb45fd272",
+        "kit/tools-saf/lib/approvals.mjs": "b9a37a1c6203607e804e0b6f9b833a46cae25c34",
         "kit/tools-saf/lib/budget.mjs": "63f46344c36b6aea2a08fbcec0c044646e254c9f",
         "kit/tools-saf/lib/friction.mjs": "4d01d70f12ef2a298cf5465a62734f51e55c3338",
         "kit/tools-saf/lib/plan.mjs": "fcd88c0a2048c12901ac5ce1245a37bb25705a6a",
@@ -219,7 +225,7 @@
         "kit/tools-saf/templates/th/commands/saf.md": "0570426aa7a4931f744a29e1bfb6f99491b9355b",
         "kit/tools-saf/templates/th/docs/plan/README.md": "660952a3ea8791dc1e22b623e16467d6c2d1d684",
         "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "0ffb5cfac8b57e66b165d964fac118292b2a6ebf",
-        "test/unit/budget.test.mjs": "b90be0eaad99aaa1f2ef7569176e6f5d0e99e58f",
+        "test/unit/budget.test.mjs": "2b37a644bf735b650050f7d1d5126a29c8332ed7",
         "test/unit/friction-triage.test.mjs": "ad17e11de94cf9462aed216384f8a4ffd6d1e241"
       }
     },
@@ -235,12 +241,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 179,
+        "lines": 187,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 139,
+        "lines": 136,
         "cap": 600,
         "stop": 1200
       },
