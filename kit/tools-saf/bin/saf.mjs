@@ -11,6 +11,7 @@ import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
 import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countByStatus as backlogCounts, rowLine, rowsForCard } from "../lib/backlog.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
+import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
 import { LANE_NAME, laneOf, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
@@ -68,6 +69,8 @@ import {
  *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
  *     (docs/plan/evidence/approvals/<target>.json · main folder only · exit 0 · 1 refused · 2 usage)
  *   task culprit <M> [--cmd "<command>"]   which card broke the full suite (exit 0 found · 2 fails before the first card · 3 passes at HEAD)
+ *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones) (exit 0 no error · 1 an error · 2 usage or refused)
+ *     (reads the card, the files it names and the plan; runs no command and writes nothing · task start runs it first and refuses a card with an error)
  *   task prerun <id>   which "Done when" commands of a card that has not started already pass (exit 0 none unmarked · 1 some do · 2 usage or refused)
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
  *   task diff <id>   write the reviewer's diff of a started card to .saf/memory/review/<id>.diff (exit 0 written · 1 git failed · 2 usage or refused)
@@ -301,6 +304,29 @@ async function task(sub, rest) {
       return review(ctx, rest);
     case "approve":
       return approve(ctx, rest);
+    case "lint": {
+      const bad = rest.filter((a) => a.startsWith("-"));
+      const lintText = textFor(config.people.docLanguage).lint;
+      const usage = lintText.usage(c("task:lint", "[<id>…]"));
+      if (bad.length) {
+        err(`✗ unknown option ${bad[0]} — ${usage}`);
+        return 2;
+      }
+      const plan = loadPlan(root, config);
+      if (plan.issues.length) {
+        err(["✗ the plan has problems — fix them first (task:state --check):", ...plan.issues.map((i) => `  ✗ ${i}`)].join("\n"));
+        return 2;
+      }
+      const unknown = rest.filter((id) => !plan.cards.has(id));
+      if (unknown.length) {
+        err(`✗ no card ${unknown.join(", ")} — ${usage}`);
+        return 2;
+      }
+      const r = lintPlan(plan, rest, lintIo(root));
+      for (const f of r.findings) out(lintLine(f));
+      out(lintText.summary(r.ids.length, r.errors, r.warnings));
+      return r.errors ? 1 : 0;
+    }
     case "prerun": {
       const bad = rest.filter((a) => a.startsWith("-"));
       const words = rest.filter((a) => !a.startsWith("-"));
@@ -355,7 +381,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|prerun|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|lint|prerun|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -822,7 +848,7 @@ async function main() {
   }
 }
 
-const refusesWith2 = argv[0] === "task" && ["prerun", "diff", "release"].includes(argv[1]); // prerun: exit 1 means "some command passes" · diff: exit 1 means a git call failed · release: exit 1 means a guard failed
+const refusesWith2 = argv[0] === "task" && ["prerun", "diff", "release", "lint"].includes(argv[1]); // lint: exit 1 means a card has an error · prerun: exit 1 means "some command passes" · diff: exit 1 means a git call failed · release: exit 1 means a guard failed
 
 main().then(
   (code) => {
