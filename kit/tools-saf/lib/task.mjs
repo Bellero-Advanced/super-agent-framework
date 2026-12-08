@@ -32,6 +32,7 @@ import {
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
+import { lintIo, lintLine, lintPlan } from "./lint.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
 import {
   EVIDENCE_DIR,
@@ -389,6 +390,13 @@ export function startCard(ctx, id, opts = {}) {
   const plan = loadPlan(ctx.root, ctx.config);
   requireValid(plan);
   const card = requireCard(plan, id);
+  const lintText = textFor(ctx.config.people.docLanguage).lint; // spec card-lint rule 13: the card's lint runs first — an error refuses, nothing is written
+  const found = lintPlan(plan, [id], lintIo(ctx.root));
+  if (found.errors) throw new TaskError(lintText.startRefused(id, found.findings.map(lintLine), cmd(ctx.config, "task:lint", id)));
+  if (found.findings.length) {
+    ctx.log?.(lintText.startWarn(cmd(ctx.config, "task:lint", id)));
+    for (const f of found.findings) ctx.log?.(`  ${lintLine(f)}`);
+  }
   const m = plan.milestones.find((x) => x.id === card.milestone);
   const side = m?.status !== "active" && isSideCard(plan, id);
   const ask = card.added ? budgetAsk(plan, card.milestone) : null; // spec owner-progress rule 5: an added card waits for the owner's answer

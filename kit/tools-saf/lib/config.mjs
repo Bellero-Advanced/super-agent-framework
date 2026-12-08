@@ -214,6 +214,7 @@ export const ENGINE_SCRIPTS = {
   "task:culprit": "task culprit",
   "task:friction": "task friction",
   "task:backlog": "task backlog",
+  "task:lint": "task lint",
   "task:prerun": "task prerun",
   "task:diff": "task diff",
   "task:release": "task release",
