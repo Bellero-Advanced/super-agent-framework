@@ -2,17 +2,26 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
-
-## Side lane M4 Skill packs and reinstall — cards done 0/1
+## M4 Skill packs and reinstall — cards done 0/3
 
 - In progress: none
-- Next: T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+- Next: T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches · T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
 - no budget
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
+| [T-M4-01](tasks/M4/T-M4-01.md) | Setup and upgrade install skill packs named in skills.external only when their content hash matches | · not started | – |
+| [T-M4-02](tasks/M4/T-M4-02.md) | /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes | · not started | – |
 | [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | · not started | – |
+
+### Exit gates of M4 (checked with `npm run task:verify -- M4`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | every card of M4 passed task:verify and a spec review pass round recorded with task:review | manual check |
+| matrix | every acceptance scenario of the M4 cards (PACK-AC-04 … PACK-AC-08, RERUN-AC-21) has a passing test | not checked |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| owner | the owner installed a pinned local pack with /saf-setup, changed one of its files and saw upgrade refuse it with a warning, and reinstalled SAF into a project with a plan and saw docs/plan stay in place — and accepts them | manual check |
 
 ## Latest evidence
 
@@ -28,7 +37,6 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M1 v0.1.0 public release — done
 - M2 Roadmap: next — done
 - M3 SAF builds itself — done
-- M4 Skill packs and reinstall — planned
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 Ideas, machine care and live work — planned
 - M7 Creative and domain packs — planned
