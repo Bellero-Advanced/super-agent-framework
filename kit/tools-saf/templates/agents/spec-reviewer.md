@@ -43,7 +43,7 @@ The Check list always applies; each type the main session names adds its list:
 
 ## Second failed round
 
-On a second failed round the report names the options the owner will be asked: `more` (the designer checks the spec and the card, then one more round) · `accept` · `defer` · `cut` — a held card gets no third round.
+On a second failed round the report names the options the owner will be asked: `more` (the designer checks the spec and the card, then one more round) · `accept` · `defer` · `cut` — a held card gets no third round until the owner answers.
 
 ## Verdict
 

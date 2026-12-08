@@ -274,14 +274,16 @@ export function loadPlan(root, config, io = diskIo(root)) {
     else approvals.targets.set(target, got.records);
   }
   const reviews = new Map();
+  const unreadableReviews = new Map();
   for (const e of io.list(`${EVIDENCE_DIR}/reviews`)) {
     if (e.isDirectory || !e.name.endsWith(".json") || e.name.startsWith("_")) continue;
     const id = e.name.slice(0, -".json".length);
     const got = parseReviews(read(`${EVIDENCE_DIR}/reviews/${e.name}`), id);
-    if (got.ok) reviews.set(id, got.rounds); // an unreadable file is task:review's to report
+    if (got.ok) reviews.set(id, got.rounds);
+    else unreadableReviews.set(id, `${got.file}: ${got.why}`); // not a plan issue (task:review reports it); verify and merge refuse the card
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, friction, submodules: submodulePaths(root), issues };
+  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, submodules: submodulePaths(root), issues };
   issues.push(...validatePlan(plan), ...friction.issues);
   return plan;
 }

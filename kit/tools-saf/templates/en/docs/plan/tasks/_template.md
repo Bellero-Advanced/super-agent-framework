@@ -31,7 +31,7 @@ The user-visible reason in one or two sentences. Link the spec section.
 
 ## Options
 
-Only for work judged by taste (art, scenes, game feel, UI look): add `taste: true` to the frontmatter and list 2–3 options to show side by side — the plan check counts the list items of this section. Delete this section on any other card.
+Only for work judged by taste (art, scenes, game feel, UI look): add `taste: true` to the frontmatter and list the options to show side by side (the range is `TASTE_LIMITS` in `tools/saf/lib/reviews.mjs`) — the plan check counts the list items of this section. Delete this section on any other card.
 
 - Option A — what the owner would see
 - Option B — what the owner would see
