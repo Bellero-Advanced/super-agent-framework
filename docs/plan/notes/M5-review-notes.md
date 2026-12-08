@@ -38,3 +38,13 @@
 ## T-M5-04 (round 2 pass)
 
 - test · `test/unit/budget.test.mjs:147` — the mirror check does not pin which `no budget` line belongs to which milestone.
+
+## T-M5-05 (round 1 pass)
+
+- spec · rule 9 vs rule 13: the slice-count check is skipped while `cards:` is empty (`plan.mjs:180`); amend rule 9 ("checked once the milestone lists cards") and `docs/card-lifecycle.md:68`; no direct unit test for the skip.
+- health · `task.mjs:689`, `plan.mjs:319` filter slice approvals by hand twice instead of `sliceOf`/`latestPick`.
+- text · `report.mjs:136-137` — exact lowercase heading match (mirror accepts prefix); an empty `## Owner can see` body prints the "no section" line.
+- text · `plan.mjs:570` — mirror still adds the manual suffix to a slice gate passed by approval.
+- test · PROG-AC-07 does not check the HTML view for a slice gate.
+- text · `text.mjs:72,281` — "1 cards" at k = 1; spec needs a plural form.
+- workflow · `saf:refresh` does not re-render `examples/todo-api/docs/plan/README.md` / `tasks/_template.md` after a template change (builders re-render with a one-off planSetup script).
