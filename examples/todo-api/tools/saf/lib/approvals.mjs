@@ -8,7 +8,8 @@ import { SECRET_PATTERNS } from "./secrets.mjs";
 /**
  * Owner approvals — docs/specs/owner-approvals.md (D-024). The owner's words and pick, plus the sha256 of every approved
  * file, are appended to docs/plan/evidence/approvals/<target>.json by `task:approve`. Nothing here commits.
- * Errors are `ApprovalError`s (the CLI turns them into a refusal, exit 1); this module imports no card code.
+ * Errors are `ApprovalError`s (the CLI turns them into a refusal, exit 1). It imports `plan.mjs` (which imports it back) and
+ * uses it only inside functions, never at load time.
  */
 
 export class ApprovalError extends Error {}
@@ -36,6 +37,7 @@ export function parseApprovals(text, target) {
   try {
     const data = JSON.parse(text);
     const str = (v) => typeof v === "string";
+    const clean = (v) => !/[\u0000-\u001f\u007f]/.test(v);
     const good =
       data?.target === target &&
       Array.isArray(data.records) &&
@@ -47,9 +49,11 @@ export function parseApprovals(text, target) {
           Object.hasOwn(APPROVAL_KINDS, r.kind) &&
           str(r.said) &&
           str(r.head) &&
-          (r.pick === undefined || str(r.pick)) &&
-          (r.kind !== "slice" || str(r.gate)) &&
-          (r.kind !== "files" || (r.files && typeof r.files === "object" && Object.values(r.files).every((h) => SHA256.test(h)))),
+          clean(r.at) &&
+          clean(r.said) &&
+          (r.pick === undefined || (str(r.pick) && clean(r.pick))) &&
+          (r.kind !== "slice" || (str(r.gate) && clean(r.gate))) &&
+          (r.kind !== "files" || (r.files && typeof r.files === "object" && Object.entries(r.files).every(([p, h]) => pathProblem(p) === null && clean(p) && SHA256.test(h)))),
       );
     return good ? { ok: true, file, records: data.records } : { ok: false, file, why: "not a list of approval records for this target" };
   } catch {
@@ -63,7 +67,7 @@ export function readApprovals(root) {
   const issues = [];
   const dir = join(root, approvalsDir());
   if (existsSync(dir)) {
-    const names = readdirSafe(dir).filter((n) => n.endsWith(".json") && !n.startsWith("_")).sort();
+    const names = readdirSafe(dir).filter((e) => e.isFile() && e.name.endsWith(".json") && !e.name.startsWith("_")).map((e) => e.name).sort();
     for (const name of names) {
       const target = name.slice(0, -".json".length);
       const got = parseApprovals(readFileSync(join(dir, name), "utf8"), target);
@@ -76,7 +80,7 @@ export function readApprovals(root) {
 
 function readdirSafe(dir) {
   try {
-    return readdirSync(dir);
+    return readdirSync(dir, { withFileTypes: true });
   } catch {
     return [];
   }
@@ -181,6 +185,7 @@ export function recordApproval(ctx, target, input = {}) {
   const spec = APPROVAL_KINDS[kind];
   if (spec.target === "milestone" && !isMilestone) throw new ApprovalError(`--${kind} is recorded on a milestone, "${target}" is a card`);
   if (spec.target === "card" && isMilestone) throw new ApprovalError(`--${kind} is recorded on a card, "${target}" is a milestone`);
+  if (input.pick !== undefined && (kind === "budget" || kind === "stop")) throw new ApprovalError(`--pick goes with --files or --slice; the answer of --${kind} is its value`);
   const bad = wordsProblem("--said", input.said, APPROVAL_LIMITS.said) ?? (input.pick === undefined ? null : wordsProblem("--pick", input.pick, APPROVAL_LIMITS.pick));
   if (bad) throw new ApprovalError(bad);
 

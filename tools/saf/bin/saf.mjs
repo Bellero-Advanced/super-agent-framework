@@ -399,6 +399,7 @@ function approve(ctx, args) {
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--check") check = true;
+    else if (APPROVE_FLAGS.includes(a) && fields[a.slice(2)] !== undefined) return bad(`${a} is given twice`);
     else if (APPROVE_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
     else if (a.startsWith("--")) return bad(APPROVE_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`);
     else words.push(a);
