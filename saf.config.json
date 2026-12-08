@@ -123,8 +123,7 @@
       "examples/todo-api/CLAUDE.md",
       "examples/todo-api/.saf/manifest.json",
       "docs/plan/friction.md",
-      "docs/plan/friction.md.lock",
-      "docs/plan/orders.md"
+      "docs/plan/friction.md.lock"
     ],
     "commandTimeoutMs": 1800000,
     "testMode": "targeted"
