@@ -1,7 +1,8 @@
 # Setup questions
 
 The interview `/saf-setup` runs, grouped in this order — each question shows a recommended default, and you can answer
-"use the recommendations for the rest" at any point:
+"use the recommendations for the rest" at any point (except "Install this pack?" in item 5, which has no recommended
+answer and is asked for each pack):
 
 1. **Language and people** — chat language · document language (en / th) · how agents address you (owner title) · UI languages and i18n
 2. **Project** — name · pitch · users/market · domain · type (web-app/SaaS · mobile · game · API · ERP · data/AI · library/CLI · other) ·
@@ -11,7 +12,8 @@ The interview `/saf-setup` runs, grouped in this order — each question shows a
 4. **Models** — preset (Max · Balanced · Economy · Custom) · default session model ([model-presets.md](model-presets.md)) · effort
    (`fixed` · `by-size`, recommended `fixed`: `by-size` gives M cards a lower effort and adds agent files — [roles.md](roles.md#variant-agent-files))
 5. **Roles and skills** — optional library roles · a custom role · report language ([roles.md](roles.md)) · optional skill
-   packs (ui-frontend · db-migrations · performance · i18n · mobile · game — [skills.md](skills.md)) · skill packs from your own folder: each is shown with `saf pack show` first and installed only after you answer yes, with no recommended answer
+   packs (ui-frontend · db-migrations · performance · i18n · mobile · game — [skills.md](skills.md)) · skill packs from your own folder: each is shown with `saf pack show` first and installed
+   only after you answer yes, with no recommended answer
 6. **Workflow** — parallel lanes and caps · side lanes (on/off, how many at a time) · moving a role to the other lane
    (only with lanes on) · solo paths · ports and test database per lane · test mode (how often the full suite runs —
    `every-card` · `targeted` · `milestone`, recommended `milestone`) and the command that runs only some test files ·

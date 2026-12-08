@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 5,
   "lane": 1,
   "branch": "card/T-M4-02",
   "worktree": ".claude/worktrees/T-M4-02",
   "verified": {
-    "at": "2026-12-08T15:00:12.799Z",
-    "head": "835f41792207d3dfe623e20c3b354d3f71b5d733",
+    "at": "2026-12-08T15:03:22.713Z",
+    "head": "cf2bd0f5db1bb81dac93ee8488dd893803577bb9",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 308,
+        "ms": 345,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,40 +52,44 @@
       {
         "cmd": "node --test test/unit/skill-packs-setup.test.mjs",
         "exit": 0,
-        "ms": 96,
+        "ms": 112,
         "tail": [
-          "TAP version 13",
-          "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
           "ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
           "  ---",
-          "  duration_ms: 0.895865",
+          "  duration_ms: 1.205128",
           "  type: 'test'",
           "  ...",
-          "1..1",
-          "# tests 1",
+          "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "  ---",
+          "  duration_ms: 0.410365",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
           "# suites 0",
-          "# pass 1",
+          "# pass 2",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 64.906311"
+          "# duration_ms 80.225144"
         ]
       },
       {
         "cmd": "node --test test/unit/setup-choices.test.mjs",
         "exit": 0,
-        "ms": 1984,
+        "ms": 2215,
         "tail": [
           "ok 14 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
           "  ---",
-          "  duration_ms: 0.633778",
+          "  duration_ms: 0.624881",
           "  type: 'test'",
           "  ...",
           "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "ok 15 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "  ---",
-          "  duration_ms: 0.834177",
+          "  duration_ms: 0.841482",
           "  type: 'test'",
           "  ...",
           "1..15",
@@ -96,19 +100,19 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1955.29977"
+          "# duration_ms 2182.828343"
         ]
       },
       {
         "cmd": "node -e \"const s=require('fs').readFileSync('kit/claude/skills/saf-setup/SKILL.md','utf8');if(!s.includes('pack show'))process.exit(1)\"",
         "exit": 0,
-        "ms": 22,
+        "ms": 25,
         "tail": []
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 149,
+        "ms": 165,
         "tail": [
           "> super-agent-framework@0.3.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -118,7 +122,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 189,
+        "ms": 212,
         "tail": [
           "> super-agent-framework@0.3.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -128,24 +132,28 @@
       {
         "cmd": "node --test 'test/unit/skill-packs-setup.test.mjs'",
         "exit": 0,
-        "ms": 97,
+        "ms": 111,
         "tail": [
-          "TAP version 13",
-          "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
           "ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
           "  ---",
-          "  duration_ms: 0.939507",
+          "  duration_ms: 1.128063",
           "  type: 'test'",
           "  ...",
-          "1..1",
-          "# tests 1",
+          "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "  ---",
+          "  duration_ms: 0.47038",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
           "# suites 0",
-          "# pass 1",
+          "# pass 2",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 68.58626"
+          "# duration_ms 75.4689"
         ]
       }
     ],
@@ -162,11 +170,11 @@
       "forbidden": [],
       "hashes": {
         "CHANGELOG.md": "09b6f82a2d23b480c81d22ceafd846e9f2b32b84",
-        "docs/setup-questions.md": "283d0731062ad33ac47bdd307256d0a1a1d94641",
-        "kit/claude/skills/saf-setup/SKILL.md": "47dbe17d2a9d7d44a84b8b06cfab38ade7e2719c",
+        "docs/setup-questions.md": "1aa8b72c1b0256fd2ccdc0d58b5740d017a6e182",
+        "kit/claude/skills/saf-setup/SKILL.md": "b4fe71f6cf21870e52eb9a563f83b5a721968b05",
         "kit/claude/skills/saf-setup/questions.md": "d760b7a75b6f817987b45dd6ea2648158e30187f",
-        "kit/tools-saf/lib/choices.mjs": "5562a1a53b1ba0ef7d618bcbf9226d0ee6fc72b8",
-        "test/unit/skill-packs-setup.test.mjs": "649b29a4ae570ca01cd88f222b9e6a1628beefd6"
+        "kit/tools-saf/lib/choices.mjs": "9c1e1820c3772af7d99c02575b6cfc5dcc78d796",
+        "test/unit/skill-packs-setup.test.mjs": "3f1d5f011b50bb9d25bf3ada7f6b98abf7764e99"
       }
     },
     "scenarios": {
@@ -178,12 +186,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 25,
+        "lines": 32,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 25,
+        "lines": 35,
         "cap": 600,
         "stop": 1200
       },
@@ -274,6 +282,99 @@
             "# skipped 0",
             "# todo 0",
             "# duration_ms 1980.578969"
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T15:03:13.626Z",
+      "head": "cf2bd0f5db1bb81dac93ee8488dd893803577bb9",
+      "attempts": 4,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/skill-packs-setup.test.mjs",
+          "exit": 1,
+          "ms": 108,
+          "tail": [
+            "TAP version 13",
+            "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "not ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "  ---",
+            "  duration_ms: 1.325046",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:10:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: 'pack show comes before the install question'",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:21:10)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.start (node:internal/test_runner/test:944:17)",
+            "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+            "  ...",
+            "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "  ---",
+            "  duration_ms: 0.436084",
+            "  type: 'test'",
+            "  ...",
+            "1..2",
+            "# tests 2",
+            "# suites 0",
+            "# pass 1",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 75.581503"
+          ]
+        },
+        {
+          "cmd": "node --test 'test/unit/skill-packs-setup.test.mjs'",
+          "exit": 1,
+          "ms": 108,
+          "tail": [
+            "TAP version 13",
+            "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "not ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "  ---",
+            "  duration_ms: 1.237159",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:10:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: 'pack show comes before the install question'",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:21:10)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.start (node:internal/test_runner/test:944:17)",
+            "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+            "  ...",
+            "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "  ---",
+            "  duration_ms: 0.413873",
+            "  type: 'test'",
+            "  ...",
+            "1..2",
+            "# tests 2",
+            "# suites 0",
+            "# pass 1",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 75.776863"
           ]
         }
       ]
