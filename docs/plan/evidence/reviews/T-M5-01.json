@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T10:28:10.347Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "framework"
+      ],
+      "note": "secrets unredacted in check output tail; dry-run lists checks before CHANGELOG/release-log changes",
+      "head": "88c738376f7a58fd0b881b6767fa978cee7d5637",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-08T10:25:56.947Z"
+    }
+  ]
+}
