@@ -280,7 +280,26 @@ function commitPlanFiles(ctx, id, message, write) {
   }
 }
 
-function openLane(ctx, plan, card) {
+/** Spec owner-progress rule 14: a restart keeps what the old run cost — starts, verify runs and merge runs survive in the new evidence. */
+function carryCounters(prev, restart) {
+  if (!restart || !prev) return {};
+  const before = { starts: (prev.before?.starts ?? 0) + 1, attempts: (prev.before?.attempts ?? 0) + (prev.attempts ?? 0) };
+  return { before, ...(prev.merges ? { merges: prev.merges } : {}) };
+}
+
+/** The evidence with `merges` set, placed right after `lane` so a git merge of the lane's own evidence edits does not clash with it. */
+function withMerges(ev, n) {
+  const out = {};
+  for (const [k, v] of Object.entries(ev)) {
+    if (k === "merges") continue;
+    out[k] = v;
+    if (k === "lane") out.merges = n;
+  }
+  if (!("merges" in out)) out.merges = n;
+  return out;
+}
+
+function openLane(ctx, plan, card, restart) {
   const root = ctx.root;
   const { worktreeDir, branchPrefix } = ctx.config.workflow;
   const id = card.id;
@@ -300,7 +319,7 @@ function openLane(ctx, plan, card) {
   } catch (e) {
     throw new TaskError(`step 1: creating the worktree failed (nothing changed): ${errText(e)}`);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card) }, attempts: 0, lane, branch, worktree };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card) }, attempts: 0, ...carryCounters(plan.evidence.get(id), restart), lane, branch, worktree };
   try {
     commitPlanFiles(ctx, id, `chore(plan): start ${id} lane ${lane} (task:start --worktree)`, () => writeJson(root, evidencePath(id), ev)); // step 2
   } catch (e) {
@@ -402,7 +421,7 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
   const block = parallelBlock(plan, id);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
-  if (opts.worktree) return openLane(ctx, plan, card);
+  if (opts.worktree) return openLane(ctx, plan, card, opts.restart);
   let base;
   let dirty;
   if (opts.base) {
@@ -414,7 +433,7 @@ export function startCard(ctx, id, opts = {}) {
     if (!base) throw new TaskError("the repo has no commit yet — commit first (git add -A && git commit)");
     dirty = dirtySnapshot(ctx.root);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card) }, attempts: 0 };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card) }, attempts: 0, ...carryCounters(prev, opts.restart) };
   if (card.repo !== ROOT_REPO) {
     const sub = join(ctx.root, card.repo);
     if (!submoduleReady(ctx.root, card.repo)) throw new TaskError(`submodule ${card.repo} is not checked out (git submodule update --init ${card.repo})`);
@@ -802,8 +821,17 @@ export async function mergeCard(ctx, id, opts = {}) {
     }
   };
   let installed = false;
+  let reached = false;
+  const runNo = (ev.merges ?? 0) + 1;
   const fail = async (why, code) => {
     const stuck = rollback();
+    if (!stuck && reached) {
+      try {
+        commitPlanFiles(ctx, id, `chore(plan): ${id} merge run ${runNo}`, () => writeJson(root, evidencePath(id), withMerges(ev, runNo)));
+      } catch (e) {
+        why += `\n  ⚠ the merge run was not counted: ${errText(e)}`;
+      }
+    }
     let warn = "";
     if (!stuck && installed) {
       const r = await ctx.run(ctx.config.workflow.mergeInstall.cmd).catch(() => ({ exit: -1 }));
@@ -825,6 +853,7 @@ export async function mergeCard(ctx, id, opts = {}) {
     const all = lockish ? [inst.cmd, ...checks] : checks;
     ctx.log?.(`merged ${branch} (not committed) → ${all.length} merge check(s)`);
     if (skipped.length) ctx.log?.(`  ! skipped (full suite deferred to gate): ${skipped.join(" · ")}`);
+    reached = true;
     for (const c of all) {
       ctx.log?.(`▶ ${c}`);
       if (lockish && c === inst.cmd) installed = true;
@@ -837,10 +866,12 @@ export async function mergeCard(ctx, id, opts = {}) {
       for (const f of brought) if (!own.has(f)) dirty[f] = merged[f] ?? fileHash(root, f);
       writeJson(root, evidencePath(e.id), { ...e, started: { ...e.started, dirty } });
     }
+    const own = JSON.parse(readFileSync(join(root, evidencePath(id)), "utf8"));
+    writeJson(root, evidencePath(id), withMerges(own, runNo));
     writeGenerated(root, loadPlan(root, ctx.config));
     const st = stateCheck(ctx);
     if (st.issues.length || st.stale.length) await fail(`merge check failed: task:state --check — ${list([...st.issues, ...st.stale])}`, 5);
-    gitWrite(root, ["add", "-A", "--", ...ours.filter((f) => existsSync(join(root, f)))]);
+    gitWrite(root, ["add", "-A", "--", evidencePath(id), ...ours.filter((f) => existsSync(join(root, f)))]);
     gitWrite(root, ["commit", "-m", `merge(${card.milestone}): ${id} ${card.title} (task:merge lane ${ev.lane})`]);
   } catch (e) {
     if (e instanceof MergeStop) throw e;

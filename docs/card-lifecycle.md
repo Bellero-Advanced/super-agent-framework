@@ -280,6 +280,13 @@ gate per milestone). Its text says what the owner must have seen, used or played
 - `task:report <M>` opens, right after its title, with "What the owner can see": the milestone's `## Owner can see` section
   (Thai `## เจ้าของเห็นอะไร`), the slice gate (`seen <date>` or `not seen yet`) and every owner approval of the milestone and its cards
 
+## Effort view
+
+`task:report <M>` has a section "Where the effort went": one row per card with evidence — how often it started (a restart keeps the
+earlier starts and verify runs), verify runs, review rounds (failed ones in brackets) and merge runs (every `task:merge` run that
+reached the merge checks, passed or rolled back), a totals row and the three cards with the most runs and rounds.
+The counts come from evidence only; token use is not shown because the engine cannot read it.
+
 ## Self-fix cards
 
 With `workflow.selfFix: "on"` ([config-reference.md](config-reference.md#workflow)) a small, proven framework bug becomes a card
