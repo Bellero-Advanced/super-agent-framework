@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M5-10",
   "worktree": ".claude/worktrees/T-M5-10",
   "verified": {
-    "at": "2026-12-08T12:16:05.057Z",
-    "head": "730641fe6c3efe9589fb6896cf176914feb45805",
+    "at": "2026-12-08T12:17:12.427Z",
+    "head": "8dccca050854c7392ba9a7be6aa05cf19da18537",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 291,
+        "ms": 289,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,17 +52,17 @@
       {
         "cmd": "node --test test/unit/standing-orders.test.mjs",
         "exit": 0,
-        "ms": 1733,
+        "ms": 1697,
         "tail": [
           "ok 5 - ORDER-AC-05 the session summary shows the active-orders line, and no line when none is active",
           "  ---",
-          "  duration_ms: 49.504609",
+          "  duration_ms: 48.515599",
           "  type: 'test'",
           "  ...",
           "# Subtest: ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "ok 6 - ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "  ---",
-          "  duration_ms: 302.370409",
+          "  duration_ms: 300.77755",
           "  type: 'test'",
           "  ...",
           "1..6",
@@ -73,16 +73,14 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1703.540835"
+          "# duration_ms 1668.990677"
         ]
       },
       {
         "cmd": "npm run task:order",
         "exit": 0,
-        "ms": 167,
+        "ms": 162,
         "tail": [
-          "> super-agent-framework@0.2.0 task:order",
-          "> node tools/saf/bin/saf.mjs task order",
           "O-001 · allow · release a closed milestone: push the release commit and the tag, create the GitHub release and publish super-agent-framework and create-saf to npm, only through task:release (D-015) · except: any release guard not holding (task:verify of the milestone passed and the owner closed it, with nothing but release files changed since the gate commit; CI green on Linux macOS and Windows for the tagged commit; semver from the CHANGELOG Unreleased section; release-log entry before the tag; policies.release.auto on at HEAD and on origin/main); owner-only, never automatic: force-push, moving or deleting a tag, npm unpublish, npm deprecate, publishing a breaking change without a CHANGELOG Breaking entry · said: D-015 (owner order 2026-11-24): SAF may push the release commit, push the tag, create the GitHub release and publish both npm packages itself when all guards hold. M5 brief (owner order 2026-12-08): \"Once a milestone passes every guard, SAF pushes, tags, creates the GitHub release and publishes to npm by itself.\"",
           "O-002 · forbid · any git push or tag push that is not the release commit and tag of a release under O-001; force-push and history rewrite included · except: a push or deploy the owner orders in the session · said: D-004 (2026-11-23): git push only on owner order; no force-push or history rewrite. Deploy only on owner order (npm publish and GitHub releases).",
           "O-003 · allow · add a self-fix card (self_fix: F-nnn, size M per D-021) to the active milestone without asking the owner, to fix an open friction entry (D-017) · except: workflow.selfFix is not on; the entry is not open or its kind is not command-failed or doc-drift; the card's touch has no test file that a Done-when command runs; the milestone already holds SELF_FIX_LIMITS self-fix cards; anything bigger waits for the designer and the owner's Go · said: D-017 (owner confirmed 2026-11-24): the owner pre-approved SAF fixing itself; with workflow.selfFix on the main session may add such a card without asking. D-021 (owner confirmed 2026-11-25): self-fix cards are size M.",
@@ -92,23 +90,23 @@
       {
         "cmd": "node -e \"const s=require('fs').readFileSync('docs/plan/orders.md','utf8');const ids=[...s.matchAll(/^- (O-\\d{3,}) · /gm)].map(m=>m[1]);const gone=[...s.matchAll(/^- (O-\\d{3,}) → revoked/gm)].map(m=>m[1]);process.exit(ids.filter(i=>!gone.includes(i)).length>=3?0:1)\"",
         "exit": 0,
-        "ms": 21,
+        "ms": 20,
         "tail": []
       },
       {
         "cmd": "node --test test/unit/card-lint.test.mjs",
         "exit": 0,
-        "ms": 1328,
+        "ms": 1293,
         "tail": [
           "ok 11 - a missing card or a broken plan is refused with exit 2, and the command writes nothing",
           "  ---",
-          "  duration_ms: 123.853326",
+          "  duration_ms: 120.069681",
           "  type: 'test'",
           "  ...",
           "# Subtest: live-order: a release-operator card without live: true is a warning, a live one and an implementer card are not",
           "ok 12 - live-order: a release-operator card without live: true is a warning, a live one and an implementer card are not",
           "  ---",
-          "  duration_ms: 18.746126",
+          "  duration_ms: 18.371307",
           "  type: 'test'",
           "  ...",
           "1..12",
@@ -119,53 +117,47 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1296.655195"
+          "# duration_ms 1266.546863"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 142,
+        "ms": 140,
         "tail": [
-          "> super-agent-framework@0.2.0 saf:refresh",
-          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 185,
+        "ms": 177,
         "tail": [
-          "> super-agent-framework@0.2.0 docs:check",
-          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 312 markdown file(s) · 369 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 226,
+        "ms": 224,
         "tail": [
-          "> super-agent-framework@0.2.0 check-secrets",
-          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 732 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/card-lint.test.mjs' 'test/unit/standing-orders.test.mjs'",
         "exit": 0,
-        "ms": 1779,
+        "ms": 1722,
         "tail": [
           "ok 17 - ORDER-AC-05 the session summary shows the active-orders line, and no line when none is active",
           "  ---",
-          "  duration_ms: 50.891572",
+          "  duration_ms: 47.290633",
           "  type: 'test'",
           "  ...",
           "# Subtest: ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "ok 18 - ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "  ---",
-          "  duration_ms: 308.69554",
+          "  duration_ms: 296.425119",
           "  type: 'test'",
           "  ...",
           "1..18",
@@ -176,7 +168,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1750.622332"
+          "# duration_ms 1694.307711"
         ]
       }
     ],
