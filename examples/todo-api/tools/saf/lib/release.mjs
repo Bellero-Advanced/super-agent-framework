@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
-import { CONFIG_FILE } from "./config.mjs";
+import { CONFIG_FILE, SAF_DIR } from "./config.mjs";
 import { activeCards, cardStatus, gateResults, isDone, loadPlan } from "./plan.mjs";
 
 /**
@@ -33,6 +33,8 @@ export const RELEASE = {
   packageName: /^(@[a-z0-9~][a-z0-9-._~]*\/)?[a-z0-9~][a-z0-9-._~]*$/, // no leading "-" (it would read as an npm option) and no shell characters
   shortHead: 7,
   checkTail: 20, // lines of a failed release check's output that are printed
+  checkGraceMs: 10000, // the outer time limit of a check is its own limit plus this: the supervisor (checkrun.mjs) stops the tree first
+  checkTimeoutMarker: "saf-check-timeout", // the line checkrun.mjs prints on stderr when it stopped a check for time
   timeoutExit: 124, // the exit code shown for a release check that ran out of time
   secretEnvName: /TOKEN|SECRET|PASSWORD|PASSWD|KEY|WEBHOOK|CREDENTIAL|^DATABASE_URL|_DSN$/i, // env vars whose values never reach the screen
   minSecret: 8,
@@ -66,7 +68,7 @@ export function compareVersions(a, b) {
 }
 
 /** The runner a real run uses: one process per call, an argument array, no prompts, a time limit. */
-export function commandRunner(cwd, { timeoutMs, shell = false } = {}) {
+export function commandRunner(cwd, { timeoutMs, shell = false, env = process.env } = {}) {
   return (cmd, args) => {
     const r = spawnSync(cmd, args, {
       cwd,
@@ -75,8 +77,8 @@ export function commandRunner(cwd, { timeoutMs, shell = false } = {}) {
       timeout: timeoutMs,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
-      shell: shell || (process.platform === "win32" && cmd === "npm"), // a shell runs only (a) npm on Windows (a .cmd file; its only variable argument is a package name that passed RELEASE.packageName) and (b) the release checks, which are shell command lines on purpose: they come from the tracked saf.config.json at HEAD
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GH_PROMPT_DISABLED: "1" },
+      shell: shell || (process.platform === "win32" && cmd === "npm"), // a shell runs only for npm on Windows (a .cmd file; its only variable argument is a package name that passed RELEASE.packageName); a release check is a shell command line on purpose (it comes from the tracked saf.config.json at HEAD) but its shell is started by checkrun.mjs, not here
+      env: { ...env, GIT_TERMINAL_PROMPT: "0", GH_PROMPT_DISABLED: "1" },
     });
     return { code: r.error ? 127 : (r.status ?? 1), out: r.stdout ?? "", err: r.error ? r.error.message : (r.stderr ?? "") };
   };
@@ -567,11 +569,13 @@ function hideSecrets(text, env) {
 function runChecks(ctx, out, checks) {
   for (const command of checks) {
     out(`$ ${oneLine(command)}`);
-    const r = commandRunner(ctx.root, { timeoutMs: ctx.config.workflow?.commandTimeoutMs, shell: true })(command, []);
+    const limit = ctx.config.workflow?.commandTimeoutMs;
+    const supervisor = [join(SAF_DIR, "lib", "checkrun.mjs"), command, String(limit ?? 0)]; // the supervisor owns the shell and the time limit; this spawnSync limit is only a backstop
+    const r = commandRunner(ctx.root, { timeoutMs: limit ? limit + RELEASE.checkGraceMs : undefined, env: ctx.env ?? process.env })(process.execPath, supervisor);
     if (r.code === 0) continue;
-    const timedOut = /ETIMEDOUT/.test(r.err);
-    const lines = `${r.out}${r.err}`.split(/\r?\n/).filter((l) => l.trim() && !(timedOut && /ETIMEDOUT/.test(l)));
-    if (timedOut) lines.push(`<stopped: exceeded ${(ctx.config.workflow?.commandTimeoutMs ?? 0) / 1000}s>`);
+    const timedOut = /ETIMEDOUT/.test(r.err) || r.err.split(/\r?\n/).includes(RELEASE.checkTimeoutMarker);
+    const lines = `${r.out}${r.err}`.split(/\r?\n/).filter((l) => l.trim() && l !== RELEASE.checkTimeoutMarker && !(timedOut && /ETIMEDOUT/.test(l)));
+    if (timedOut) lines.push(`<stopped: exceeded ${(limit ?? 0) / 1000}s>`);
     lines.slice(-RELEASE.checkTail).forEach((l) => out(hideSecrets(l, ctx.env ?? process.env)));
     return { command, code: timedOut ? RELEASE.timeoutExit : r.code };
   }
