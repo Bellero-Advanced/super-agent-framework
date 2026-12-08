@@ -2,8 +2,8 @@
   "id": "M5",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-08T12:18:07.673Z",
-    "head": "e56ea11fdc3cc56228083022dd79823016d7302d",
+    "at": "2026-12-08T13:02:25.544Z",
+    "head": "f4f26160827ef30107a6564846212a126abd10f5",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -38,7 +38,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 281,
+            "ms": 320,
             "tail": [
               "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
               "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -71,20 +71,20 @@
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 227,
+            "ms": 253,
             "tail": [
-              "T-M4-01 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/helpers.mjs, test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/companions.test.mjs, test/unit/config.test.mjs, and 41 more",
+              "T-M4-01 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/helpers.mjs, test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/companions.test.mjs, test/unit/config.test.mjs, and 42 more",
               "T-M4-01 warn backlog-open: open review-backlog row B-038 on kit/tools-saf/lib/config.mjs (the release-operator role summary says only on an explicit owner order and ignores deploy:allowed) — fold it in and name B-038 in the card, or leave it open",
               "T-M4-01 warn backlog-open: open review-backlog row B-040 on kit/tools-saf/lib/generate.mjs (duplicate helpers isObject and mergeable; setup report counts same files as written; nothing was changed is false after init --answers on a broken manifest; readJson reports EACCES or a folder as not valid JSON) — fold it in and name B-040 in the card, or leave it open",
               "T-M4-01 warn backlog-open: open review-backlog row B-063 on docs/skills.md (copies PACK_LIMITS numbers and keys from the code table (point to the table or add an equality test) and omits depth, skill count and manifest size limits) — fold it in and name B-063 in the card, or leave it open",
               "T-M4-01 warn backlog-open: open review-backlog row B-092 on kit/tools-saf/lib/choices.mjs (choices.mjs:226 still describes batchReviewerNotes as notes batched to the designer at milestone end (stale since the backlog); same in kit/claude/skills/saf-setup/questions.md:135) — fold it in and name B-092 in the card, or leave it open",
               "T-M4-01 warn backlog-open: open review-backlog row B-093 on kit/tools-saf/lib/generate.mjs (GITIGNORE_LINES lacks the backlog .lock; every lock in alwaysAllowed must be in GITIGNORE_LINES) — fold it in and name B-093 in the card, or leave it open",
               "T-M4-01 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
-              "T-M4-02 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/e2e/init.test.mjs, test/package/pack.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/companions.test.mjs, test/unit/doc-languages.test.mjs, test/unit/docs-wording.test.mjs, test/unit/effort-setup.test.mjs, and 14 more",
+              "T-M4-02 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/e2e/init.test.mjs, test/package/pack.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/companions.test.mjs, test/unit/doc-languages.test.mjs, test/unit/docs-wording.test.mjs, test/unit/effort-setup.test.mjs, and 15 more",
               "T-M4-02 warn backlog-open: open review-backlog row B-022 on kit/claude/skills/saf-setup/SKILL.md (the group 6 list does not name role lanes, solo paths or ports (choices --group 6 prints the question anyway)) — fold it in and name B-022 in the card, or leave it open",
               "T-M4-02 warn backlog-open: open review-backlog row B-092 on kit/tools-saf/lib/choices.mjs (choices.mjs:226 still describes batchReviewerNotes as notes batched to the designer at milestone end (stale since the backlog); same in kit/claude/skills/saf-setup/questions.md:135) — fold it in and name B-092 in the card, or leave it open",
               "T-M4-02 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
-              "T-M4-03 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/companions.test.mjs, test/unit/designer-prerun.test.mjs, test/unit/doc-languages.test.mjs, test/unit/effort-by-size.test.mjs, and 25 more",
+              "T-M4-03 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/companions.test.mjs, test/unit/designer-prerun.test.mjs, test/unit/doc-languages.test.mjs, test/unit/effort-by-size.test.mjs, and 26 more",
               "T-M4-03 warn backlog-open: open review-backlog row B-040 on kit/tools-saf/lib/generate.mjs (duplicate helpers isObject and mergeable; setup report counts same files as written; nothing was changed is false after init --answers on a broken manifest; readJson reports EACCES or a folder as not valid JSON) — fold it in and name B-040 in the card, or leave it open",
               "T-M4-03 warn backlog-open: open review-backlog row B-093 on kit/tools-saf/lib/generate.mjs (GITIGNORE_LINES lacks the backlog .lock; every lock in alwaysAllowed must be in GITIGNORE_LINES) — fold it in and name B-093 in the card, or leave it open",
               "T-M4-03 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
@@ -100,7 +100,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 130,
+            "ms": 144,
             "tail": [
               "no approved files"
             ]
@@ -114,7 +114,7 @@
           {
             "cmd": "node scripts/release-check.mjs workflow",
             "exit": 0,
-            "ms": 49,
+            "ms": 50,
             "tail": [
               "✓ runs only when a v* tag is pushed",
               "✓ top-level permissions are contents: read only",
@@ -143,28 +143,28 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 9456,
+            "ms": 10264,
             "tail": [
-              "ok 663 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
+              "ok 667 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
               "  ---",
-              "  duration_ms: 270.15112",
+              "  duration_ms: 277.718878",
               "  type: 'test'",
               "  ...",
               "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
-              "ok 664 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "ok 668 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
               "  ---",
-              "  duration_ms: 0.820703",
+              "  duration_ms: 0.86419",
               "  type: 'test'",
               "  ...",
-              "1..664",
-              "# tests 664",
+              "1..668",
+              "# tests 668",
               "# suites 0",
-              "# pass 663",
+              "# pass 667",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 9292.269296"
+              "# duration_ms 10082.434181"
             ]
           }
         ]
