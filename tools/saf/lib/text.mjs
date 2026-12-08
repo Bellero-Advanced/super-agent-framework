@@ -67,6 +67,7 @@ const en = {
   sessionIssues: (n, cmd) => `⚠ the plan has ${n} problem(s) — run ${cmd}`,
   sessionFriction: (open, carded, cmd) => `Friction: ${open} open · ${carded} carded — ${cmd}`,
   sessionBacklog: (open, cmd) => `Backlog: ${open} open rows — ${cmd}`,
+  sessionOrders: (n, file) => `Standing orders: ${n} active — act only inside them (${file})`,
   budgetNone: "no budget",
   budgetLine: (n, p, a, why) => `budget ${n} · planned ${p} · added ${a}${why ? ` (${why})` : ""}`,
   budgetAsk: (mid, p, a, why, cmd) => `⚠ Budget ${mid}: ${p} planned · ${a} added (${why}) — ask the owner: continue, cut or split; record the answer with ${cmd}`,
@@ -81,6 +82,12 @@ const en = {
     `# Friction log\n\nWhere the workflow got in the way of a card: a review bounced because of a gap in SAF, an engine command failed or misbehaved, a document contradicted the code, or the work needed a step the workflow does not support. Record one with \`${cmd}\` (what to write: docs/plan/README.md). Lines below the marker are append-only: never edit or remove one — a mistake is closed with a new line.\n\n${marker}`,
   backlogHeader: (marker, cmd) =>
     `# Review backlog\n\nSmall review findings that do not justify another review round: a stale comment, a weak test, a sentence that could be clearer. One row per finding, with the file it concerns; the next card that touches the file folds the row in. Record one with \`${cmd}\`. Lines below the marker are append-only: never edit or remove one — a row is closed with a new line.\n\n${marker}`,
+  ordersHeader: (marker, cmd) =>
+    `# Standing orders\n\nWhat the owner allows or forbids, in the owner's words. Read literally: an action is allowed only when an active allow order covers it and none of its exceptions apply; a forbid order wins over an allow order; an action no active order covers needs the owner. Record one with \`${cmd}\`. Lines below the marker are append-only: never edit or remove one — an order is ended with a revocation line.\n\n${marker}`,
+  orders: {
+    none: "no active orders",
+    counts: (a, r) => `active ${a} · revoked ${r}`,
+  },
   lint: {
     summary: (n, e, w) => `${n} cards · ${e} errors · ${w} warnings`,
     startRefused: (id, lines, cmd) => `${id} has card lint errors — nothing was started; the designer fixes the card, then check it with ${cmd}\n${lines.map((l) => `  ✗ ${l}`).join("\n")}`,
@@ -275,6 +282,7 @@ const th = {
   sessionHow: (s, v) => `วิธีทำงาน: ${s} → ทำตามการ์ด → ${v} (ทางเดียวที่การ์ดเป็น "เสร็จ") → commit · .saf/plan.md และ STATE.md สร้างอัตโนมัติ ห้ามติ๊กช่องด้วยมือ`,
   sessionIssues: (n, cmd) => `⚠ แผนมีปัญหา ${n} จุด — รัน ${cmd} เพื่อดู`,
   sessionBacklog: (open, cmd) => `Backlog: ค้างอยู่ ${open} แถว — ดูด้วย ${cmd}`,
+  sessionOrders: (n, file) => `Standing orders: มีผล ${n} คำสั่ง — ทำเฉพาะในขอบเขตของคำสั่งเหล่านั้น (${file})`,
   sessionFriction: (open, carded, cmd) => `Friction: ค้างอยู่ ${open} · ออกการ์ดแล้ว ${carded} — ดูด้วย ${cmd}`,
   budgetNone: "ไม่มีงบ",
   budgetLine: (n, p, a, why) => `งบ ${n} · วางแผนไว้ ${p} · เพิ่มภายหลัง ${a}${why ? ` (${why})` : ""}`,
@@ -290,6 +298,12 @@ const th = {
     `# Friction log\n\nจุดที่ workflow ขวางการทำการ์ด: รีวิวตกเพราะช่องโหว่ของ SAF เอง · คำสั่งของ engine พังหรือทำผิด · เอกสารขัดกับโค้ด · หรืองานต้องมีขั้นตอนที่ workflow ไม่รองรับ บันทึกด้วย \`${cmd}\` (ควรเขียนอะไร: ดู docs/plan/README.md) บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ถ้าผิดให้ปิดด้วยบรรทัดใหม่\n\n${marker}`,
   backlogHeader: (marker, cmd) =>
     `# Review backlog\n\nข้อสังเกตเล็กจากรีวิวที่ไม่คุ้มกับรอบรีวิวใหม่: คอมเมนต์ที่ล้าสมัย · เทสต์ที่อ่อน · ประโยคที่ควรชัดกว่านี้ หนึ่งแถวต่อหนึ่งข้อสังเกต พร้อมไฟล์ที่เกี่ยวข้อง การ์ดถัดไปที่แตะไฟล์นั้นรับแถวไปทำ บันทึกด้วย \`${cmd}\` บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ปิดแถวด้วยบรรทัดใหม่\n\n${marker}`,
+  ordersHeader: (marker, cmd) =>
+    `# Standing orders\n\nสิ่งที่เจ้าของงานอนุญาตหรือห้าม ตามถ้อยคำของเจ้าของงาน อ่านตามตัวอักษร: ทำได้ก็ต่อเมื่อมีคำสั่ง allow ที่ยังมีผลครอบคลุมและไม่เข้าข้อยกเว้นใดเลย คำสั่ง forbid ชนะ allow เสมอ การกระทำที่ไม่มีคำสั่งใดครอบคลุมต้องถามเจ้าของงาน บันทึกด้วย \`${cmd}\` บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ยกเลิกคำสั่งด้วยบรรทัด revoke\n\n${marker}`,
+  orders: {
+    none: "ไม่มีคำสั่งที่มีผล",
+    counts: (a, r) => `มีผล ${a} · ยกเลิกแล้ว ${r}`,
+  },
   lint: {
     summary: (n, e, w) => `${n} การ์ด · ผิดพลาด ${e} · คำเตือน ${w}`,
     startRefused: (id, lines, cmd) => `${id} มีข้อผิดพลาดจาก card lint — ยังไม่ได้เริ่มการ์ด ให้ designer แก้การ์ดแล้วตรวจด้วย ${cmd}\n${lines.map((l) => `  ✗ ${l}`).join("\n")}`,

@@ -7,6 +7,8 @@ spec:
 depends: []
 size: M
 role: implementer
+live: false  # true = การ์ดลงมือกับระบบจริง (deploy · publish · ข้อมูล production · ผู้ใช้จริง · เงิน) แล้วระบุคำสั่ง allow ที่ยังมีผลจาก docs/plan/orders.md ใน orders:
+orders: []
 touch:
   - src/feature/**
   - test/feature/**

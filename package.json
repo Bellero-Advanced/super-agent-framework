@@ -61,6 +61,7 @@
     "task:culprit": "node tools/saf/bin/saf.mjs task culprit",
     "task:friction": "node tools/saf/bin/saf.mjs task friction",
     "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
+    "task:order": "node tools/saf/bin/saf.mjs task order",
     "task:lint": "node tools/saf/bin/saf.mjs task lint",
     "task:prerun": "node tools/saf/bin/saf.mjs task prerun",
     "task:diff": "node tools/saf/bin/saf.mjs task diff",

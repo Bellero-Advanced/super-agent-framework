@@ -4,6 +4,7 @@ import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
+import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./orders.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
@@ -46,7 +47,7 @@ export const L_MIN_STEPS = 2;
 export const OPTIONS_HEADINGS = ["Options", "ตัวเลือก"];
 export const MILESTONE_HEADINGS = { goal: ["Goal", "เป้าหมาย"], scope: ["Scope", "ขอบเขต"], risks: ["Risks", "ความเสี่ยง"] };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -145,10 +146,17 @@ export function parseCard(src, file, roles) {
     const n = cardOptions(findSection(parts, OPTIONS_HEADINGS));
     if (n < TASTE_LIMITS.min || n > TASTE_LIMITS.max) stepIssues.push(`${file}: a taste card needs "## ${OPTIONS_HEADINGS[0]}" with ${TASTE_LIMITS.min}–${TASTE_LIMITS.max} options shown side by side`);
   }
+  // spec standing-orders rules 6-7: `live` is true or false; `orders` only on a live card (the orders themselves are checked in validatePlan)
+  const live = data.live === undefined ? undefined : str(data.live);
+  if (live !== undefined && !["true", "false"].includes(live)) stepIssues.push(`${file}: live must be true or false`);
+  const orders = strList(data.orders);
+  if (orders.length && live !== "true") stepIssues.push(`${file}: orders: names standing orders but the card is not live: true — only a card that acts on a live system names orders`);
   return {
     card: {
       id,
       taste: taste === "true",
+      live: live === "true",
+      orders,
       milestone,
       title,
       file,
@@ -285,8 +293,9 @@ export function loadPlan(root, config, io = diskIo(root)) {
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
   const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, submodules: submodulePaths(root), issues };
-  issues.push(...validatePlan(plan), ...friction.issues, ...backlog.issues);
+  const orders = io.has(ORDERS_FILE) ? parseOrders(read(ORDERS_FILE)) : { orders: [], issues: [], hasMarker: false };
+  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
+  issues.push(...validatePlan(plan), ...friction.issues, ...backlog.issues, ...orders.issues);
   return plan;
 }
 
@@ -397,6 +406,11 @@ export function validatePlan(plan) {
     }
   }
   issues.push(...selfFixIssues(plan), ...budgetIssues(plan));
+  for (const c of plan.cards.values()) {
+    if (plan.evidence.get(c.id)?.status === "done") continue; // a passed card stays valid when its order is revoked later
+    const why = liveOrderProblems(c, plan.orders?.orders ?? []);
+    if (why.length) issues.push(`${c.file}: a live card needs orders: naming active allow orders (${ORDERS_FILE}) — ${why.join("; ")}`);
+  }
   for (const id of plan.evidence.keys()) if (!plan.cards.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: card ${id} does not exist`);
   for (const id of plan.gateEvidence.keys()) if (!ids.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: milestone ${id} does not exist`);
   return issues;
@@ -680,6 +694,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
   if (n.open || n.carded) out.push(t.sessionFriction(n.open, n.carded, c("task:friction")));
   const b = backlogCounts(plan.backlog?.rows ?? []);
   if (b.open) out.push(t.sessionBacklog(b.open, c("task:backlog")));
+  const active = activeOrders(plan.orders?.orders ?? []).length;
+  if (active) out.push(t.sessionOrders(active, ORDERS_FILE));
   return `${out.join("\n")}\n`;
 }
 

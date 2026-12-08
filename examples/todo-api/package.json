@@ -23,6 +23,7 @@
     "task:culprit": "node tools/saf/bin/saf.mjs task culprit",
     "task:friction": "node tools/saf/bin/saf.mjs task friction",
     "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
+    "task:order": "node tools/saf/bin/saf.mjs task order",
     "task:review": "node tools/saf/bin/saf.mjs task review",
     "task:approve": "node tools/saf/bin/saf.mjs task approve",
     "task:lint": "node tools/saf/bin/saf.mjs task lint",

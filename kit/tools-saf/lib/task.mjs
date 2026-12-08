@@ -33,6 +33,7 @@ import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { lintIo, lintLine, lintPlan } from "./lint.mjs";
+import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
 import {
   EVIDENCE_DIR,
@@ -171,6 +172,12 @@ export function stateCheck(ctx) {
 
 export function requireValid(plan) {
   if (plan.issues.length) throw new TaskError(["the plan has problems — fix them first:", ...plan.issues.map((i) => `  ✗ ${i}`)].join("\n"));
+}
+
+/** Spec standing-orders rule 8: a live card's orders are checked again when it starts and when it is verified. */
+export function requireLiveOrders(ctx, plan, card) {
+  const why = liveOrderProblems(card, plan.orders?.orders ?? []);
+  if (why.length) throw new TaskError(`${card.id} is a live card and its orders do not hold — nothing was run: ${why.join("; ")} (${ORDERS_FILE}; the owner gives a new order, then the designer names it in orders:)`);
 }
 
 export function requireCard(plan, id) {
@@ -388,15 +395,12 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.worktree && !ctx.config.workflow.worktrees) throw new TaskError("worktree lanes are turned off in saf.config.json (workflow.worktrees)");
   if (opts.resume) return resumeLane(ctx, id);
   const plan = loadPlan(ctx.root, ctx.config);
-  requireValid(plan);
   const card = requireCard(plan, id);
+  requireLiveOrders(ctx, plan, card);
+  requireValid(plan);
   const lintText = textFor(ctx.config.people.docLanguage).lint; // spec card-lint rule 13: the card's lint runs first — an error refuses, nothing is written
   const found = lintPlan(plan, [id], lintIo(ctx.root));
   if (found.errors) throw new TaskError(lintText.startRefused(id, found.findings.map(lintLine), cmd(ctx.config, "task:lint", id)));
-  if (found.findings.length) {
-    ctx.log?.(lintText.startWarn(cmd(ctx.config, "task:lint", id)));
-    for (const f of found.findings) ctx.log?.(`  ${lintLine(f)}`);
-  }
   const m = plan.milestones.find((x) => x.id === card.milestone);
   const side = m?.status !== "active" && isSideCard(plan, id);
   const ask = card.added ? budgetAsk(plan, card.milestone) : null; // spec owner-progress rule 5: an added card waits for the owner's answer
@@ -430,6 +434,11 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
   const block = parallelBlock(plan, id);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
+  if (found.findings.length) {
+    // printed only now: every refusal above comes first, so "the card starts" is true when the warnings show
+    ctx.log?.(lintText.startWarn(cmd(ctx.config, "task:lint", id)));
+    for (const f of found.findings) ctx.log?.(`  ${lintLine(f)}`);
+  }
   const tasteLine = () => (card.taste ? ctx.log?.(textFor(ctx.config.people.docLanguage).stop.taste(cmd(ctx.config, "task:approve", `${id} --files … --pick …`))) : undefined);
   if (opts.worktree) {
     const opened = openLane(ctx, plan, card, opts.restart);
@@ -645,8 +654,9 @@ export async function verifyCard(ctx, id) {
   const plan = loadPlan(ctx.root, ctx.config);
   const lane = laneFolder(ctx.root, plan);
   if (lane && id !== lane.card) throw new TaskError(`${laneLabel(lane)} — verify ${id} in the main folder · here only ${cmd(ctx.config, "task:verify", lane.card)} works`);
-  requireValid(plan);
   const card = requireCard(plan, id);
+  if (plan.evidence.get(id)?.status !== "done") requireLiveOrders(ctx, plan, card);
+  requireValid(plan);
   const ev = plan.evidence.get(id);
   if (!ev) throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
   if (!lane && ev.lane && ev.status !== "done") throw new TaskError(`${id} is a lane ${ev.lane} card — verify it in its worktree: cd ${ev.worktree ?? "-"} && ${cmd(ctx.config, "task:verify", id)}`);

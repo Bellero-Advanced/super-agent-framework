@@ -63,6 +63,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.taskCulprit}}  # ประตูออกรัน test ทั้งชุดแล้วล้ม: หาการ์ดที่ทำให้ล้ม (--cmd "<คำสั่ง>" เลือกคำสั่งเอง)
 {{cmd.taskFriction}}  # workflow ขวางการทำการ์ด: จดลง docs/plan/friction.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงรายการที่ยังเปิดหรือออกการ์ดแล้ว) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskBacklog}}          # ข้อสังเกตเล็กจากรีวิวที่รอได้: แถวใน docs/plan/review-backlog.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงแถวที่ยังเปิด) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
+{{cmd.taskOrder}}            # คำสั่งถาวรของ{{owner}}: อนุญาตหรือห้ามการกระทำพร้อมข้อยกเว้น ใน docs/plan/orders.md (add · revoke · ไม่ใส่อาร์กิวเมนต์ = แสดงคำสั่งที่มีผล) — add กับ revoke รันได้ที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskLint}}           # ตรวจการ์ดแบบ static ก่อนเริ่ม: touch · ไฟล์ · script · pipe · สเปก (ข้อผิดพลาดทำให้ task:start ปฏิเสธ · ไม่ใส่ id = ทุกการ์ดที่ยังไม่มีหลักฐาน) — อ่านอย่างเดียว
 {{cmd.docsCheck}}  # ลิงก์ · คำสั่ง · path ในเอกสาร agent · agent · settings
 {{cmd.specMatrix}}  # ตารางฉากยอมรับ ↔ test (--check = การ์ดที่เริ่มแล้วต้องมี test)
@@ -131,6 +132,7 @@ tools/saf/   เครื่องมือรอบการ์ด (vendored �
 - ทำตามแผน milestone — ไม่สร้างรายการงานเอง · {{owner}}กด Go ต่อ milestone · ระหว่าง milestone ไม่หยุดถามเรื่องที่มีค่าแนะนำแล้ว
 - การตัดสินใหม่ของ{{owner}} → เพิ่มแถวใน `docs/DECISIONS.md` (AI ห้ามเปลี่ยนสถานะเป็น "ตัดสินแล้ว" เอง)
 - คำถามที่ต้องให้{{owner}}ตัดสินจริงๆ ถามครั้งเดียวพร้อมตัวเลือกและคำแนะนำ แล้วทำส่วนที่ไม่ต้องรอคำตอบต่อ
+- คำสั่งถาวร (docs/plan/orders.md) อ่านตามตัวอักษร: ทำได้ก็ต่อเมื่อมีคำสั่ง `allow` ที่ยังมีผลครอบคลุมและไม่เข้าข้อยกเว้นใดเลย · คำสั่ง `forbid` ชนะ `allow` · การกระทำที่ไม่มีคำสั่งใดครอบคลุม → ถาม{{owner}}ครั้งเดียวพร้อมตัวเลือกและคำแนะนำ · ห้ามขยายคำสั่งไปถึงกรณีที่คำสั่งไม่ได้ระบุ
 {{#if tokenSaving.enabled}}
 - ประหยัด token: {{#if tokenSaving.silentInterim}}เงียบตอนแจ้งเตือนระหว่างทางของ agent · {{/if}}{{#if tokenSaving.batchReviewerNotes}}ข้อสังเกตที่ไม่บล็อกของผู้ตรวจ ลง review backlog · {{/if}}{{#if tokenSaving.reviewerDiff}}ให้ผู้ตรวจอ่านไฟล์ diff · {{/if}}{{#if tokenSaving.fixFlakyFirst}}แก้ test ที่ผลไม่นิ่งก่อนงานใหม่ · {{/if}}agent รายงานเป็น{{reportLanguageName}}
 {{/if}}
