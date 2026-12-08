@@ -13,7 +13,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- A card evidence file without a start time (or with a `verified` that has no time) is reported as a plan problem naming the file, not a crash of `saf init --adopt` or STATE.md
+- A card evidence file without `started` or `verified` no longer crashes `saf init --adopt` or STATE.md; a `verified` that is not an object, or whose `at` is not text, is reported as a plan problem naming the file
 
 ## 0.3.1 — 2026-12-08
 

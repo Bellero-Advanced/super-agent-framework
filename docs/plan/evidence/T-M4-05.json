@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M4-05",
   "worktree": ".claude/worktrees/T-M4-05",
   "verified": {
-    "at": "2026-12-08T15:19:04.254Z",
-    "head": "cf7dbdabf203924f9a26c52e4362e726298414b6",
+    "at": "2026-12-08T15:22:32.721Z",
+    "head": "7faa4ac38711a225170b7ee2b899c37204710c27",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/plan-evidence-shape.test.mjs",
         "exit": 0,
-        "ms": 187,
+        "ms": 200,
         "tail": [
           "ok 3 - evidence whose verified has a non-text time is also read as not verified (F-025)",
           "  ---",
-          "  duration_ms: 17.026407",
+          "  duration_ms: 16.619668",
           "  type: 'test'",
           "  ...",
           "# Subtest: well-formed evidence adds no shape issue (F-025)",
           "ok 4 - well-formed evidence adds no shape issue (F-025)",
           "  ---",
-          "  duration_ms: 16.283752",
+          "  duration_ms: 16.703757",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 155.743093"
+          "# duration_ms 166.764471"
         ]
       },
       {
         "cmd": "node --test test/unit/plan.test.mjs test/unit/setup-reinstall.test.mjs",
         "exit": 0,
-        "ms": 206,
+        "ms": 222,
         "tail": [
           "ok 6 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
           "  ---",
-          "  duration_ms: 3.793037",
+          "  duration_ms: 4.131535",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "ok 7 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "  ---",
-          "  duration_ms: 12.096278",
+          "  duration_ms: 12.723087",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 179.865728"
+          "# duration_ms 193.084577"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 136,
+        "ms": 153,
         "tail": [
           "> super-agent-framework@0.3.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 223,
+        "ms": 238,
         "tail": [
           "> super-agent-framework@0.3.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 177,
+        "ms": 186,
         "tail": [
           "> super-agent-framework@0.3.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -109,17 +109,17 @@
       {
         "cmd": "node --test 'test/unit/plan-evidence-shape.test.mjs'",
         "exit": 0,
-        "ms": 185,
+        "ms": 201,
         "tail": [
           "ok 3 - evidence whose verified has a non-text time is also read as not verified (F-025)",
           "  ---",
-          "  duration_ms: 16.17729",
+          "  duration_ms: 17.313069",
           "  type: 'test'",
           "  ...",
           "# Subtest: well-formed evidence adds no shape issue (F-025)",
           "ok 4 - well-formed evidence adds no shape issue (F-025)",
           "  ---",
-          "  duration_ms: 16.184294",
+          "  duration_ms: 16.681095",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -130,7 +130,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 155.618426"
+          "# duration_ms 170.35927"
         ]
       }
     ],
@@ -143,9 +143,9 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "611c63a72b28d6458fa9763d1cc51988f4d9e1f7",
+        "CHANGELOG.md": "2d7a5acce11eafa555aa90c89c444dbdfa10e689",
         "kit/tools-saf/lib/plan.mjs": "8c2d2dac4e6835af311e4119541027e4656c1bbc",
-        "test/unit/plan-evidence-shape.test.mjs": "d752626ed890d82d48b8bfc303b49c8884e2a4df"
+        "test/unit/plan-evidence-shape.test.mjs": "92f4ff5ba3b6caf594d5fe75a116ba8dcf107ce1"
       }
     },
     "scenarios": {
@@ -160,7 +160,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 46,
+        "lines": 49,
         "cap": 600,
         "stop": 1200
       },

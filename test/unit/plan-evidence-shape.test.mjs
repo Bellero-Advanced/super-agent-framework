@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { cleanup, lib, planRepo, write } from "../helpers.mjs";
 
-const { loadPlan, renderState, sessionContext, cardStatus } = await lib("plan.mjs");
+const { loadPlan, renderState, sessionContext, cardStatus, renderMirror } = await lib("plan.mjs");
 after(cleanup);
 
 const EV = "docs/plan/evidence/T-M1-01.json";
@@ -15,12 +15,15 @@ test("minimal evidence without started or verified loads with no issue, renders 
   assert.equal(cardStatus(plan, "T-M1-01"), "done");
   assert.doesNotThrow(() => renderState(plan));
   assert.doesNotThrow(() => sessionContext(plan));
-  assert.ok(renderState(plan).includes("T-M1-01"));
+  const row = renderState(plan).split("\n").find((l) => l.includes("[T-M1-01]"));
+  assert.ok(row?.includes("✓ passed"), row);
+  assert.doesNotThrow(() => renderMirror(plan));
+  assert.ok(renderMirror(plan).includes("- [x] T-M1-01"));
 });
 
 test("evidence whose verified has no time keeps the card as started, not verified (F-025)", async () => {
   const { root, config } = await planRepo({ cards: [{ id: "T-M1-01" }] });
-  write(root, EV, { id: "T-M1-01", milestone: "M1", status: "started", started: { at: "2026-01-01T00:00:00.000Z" }, verified: "x" });
+  write(root, EV, { id: "T-M1-01", milestone: "M1", status: "in_progress", started: { at: "2026-01-01T00:00:00.000Z" }, verified: "x" });
   const plan = loadPlan(root, config);
   assert.ok(plan.issues.includes(`${EV}: verified has no time — read as not verified`), plan.issues.join("\n"));
   const ev = plan.evidence.get("T-M1-01");
