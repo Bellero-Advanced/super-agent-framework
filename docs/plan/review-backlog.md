@@ -137,3 +137,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-128 · 2026-12-08 · T-M4-02 · README.md · lintable · line 25 (and README.th.md) says every setup question has a recommended answer; Install this pack? has none
 - B-129 · 2026-12-08 · T-M4-02 · kit/tools-saf/lib/choices.mjs · - · skill-packs-external en good-for line mixes plural and singular (Team skills ... its content)
 - B-130 · 2026-12-08 · T-M4-02 · docs/setup-questions.md · lintable · line 15 is about 150 characters while the file wraps near 120
+- B-131 · 2026-12-08 · T-M4-02 · test/unit/skill-packs-setup.test.mjs · lintable · no check for the docs/setup-questions.md exception, the any-exit-other-than-0 sentence, or the pack-words line beyond exact wording
+- B-092 → folded · 2026-12-08 · T-M4-02
+- B-022 → folded · 2026-12-08 · T-M4-02
