@@ -81,6 +81,12 @@ const en = {
     `# Friction log\n\nWhere the workflow got in the way of a card: a review bounced because of a gap in SAF, an engine command failed or misbehaved, a document contradicted the code, or the work needed a step the workflow does not support. Record one with \`${cmd}\` (what to write: docs/plan/README.md). Lines below the marker are append-only: never edit or remove one — a mistake is closed with a new line.\n\n${marker}`,
   backlogHeader: (marker, cmd) =>
     `# Review backlog\n\nSmall review findings that do not justify another review round: a stale comment, a weak test, a sentence that could be clearer. One row per finding, with the file it concerns; the next card that touches the file folds the row in. Record one with \`${cmd}\`. Lines below the marker are append-only: never edit or remove one — a row is closed with a new line.\n\n${marker}`,
+  lint: {
+    summary: (n, e, w) => `${n} cards · ${e} errors · ${w} warnings`,
+    startRefused: (id, lines, cmd) => `${id} has card lint errors — nothing was started; the designer fixes the card, then check it with ${cmd}\n${lines.map((l) => `  ✗ ${l}`).join("\n")}`,
+    startWarn: (cmd) => `  card lint warnings (the card starts; read them — ${cmd} shows them again):`,
+    usage: (cmd) => `usage: ${cmd}`,
+  },
   backlog: {
     none: "no open rows",
     group: (file, n) => `${file} (${n})`,
@@ -284,6 +290,12 @@ const th = {
     `# Friction log\n\nจุดที่ workflow ขวางการทำการ์ด: รีวิวตกเพราะช่องโหว่ของ SAF เอง · คำสั่งของ engine พังหรือทำผิด · เอกสารขัดกับโค้ด · หรืองานต้องมีขั้นตอนที่ workflow ไม่รองรับ บันทึกด้วย \`${cmd}\` (ควรเขียนอะไร: ดู docs/plan/README.md) บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ถ้าผิดให้ปิดด้วยบรรทัดใหม่\n\n${marker}`,
   backlogHeader: (marker, cmd) =>
     `# Review backlog\n\nข้อสังเกตเล็กจากรีวิวที่ไม่คุ้มกับรอบรีวิวใหม่: คอมเมนต์ที่ล้าสมัย · เทสต์ที่อ่อน · ประโยคที่ควรชัดกว่านี้ หนึ่งแถวต่อหนึ่งข้อสังเกต พร้อมไฟล์ที่เกี่ยวข้อง การ์ดถัดไปที่แตะไฟล์นั้นรับแถวไปทำ บันทึกด้วย \`${cmd}\` บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ปิดแถวด้วยบรรทัดใหม่\n\n${marker}`,
+  lint: {
+    summary: (n, e, w) => `${n} การ์ด · ผิดพลาด ${e} · คำเตือน ${w}`,
+    startRefused: (id, lines, cmd) => `${id} มีข้อผิดพลาดจาก card lint — ยังไม่ได้เริ่มการ์ด ให้ designer แก้การ์ดแล้วตรวจด้วย ${cmd}\n${lines.map((l) => `  ✗ ${l}`).join("\n")}`,
+    startWarn: (cmd) => `  คำเตือนจาก card lint (การ์ดเริ่มได้ ควรอ่านก่อน — ดูซ้ำด้วย ${cmd}):`,
+    usage: (cmd) => `วิธีใช้: ${cmd}`,
+  },
   backlog: {
     none: "ไม่มีแถวที่ค้างอยู่",
     group: (file, n) => `${file} (${n})`,

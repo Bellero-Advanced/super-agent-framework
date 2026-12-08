@@ -63,6 +63,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.taskCulprit}}  # ประตูออกรัน test ทั้งชุดแล้วล้ม: หาการ์ดที่ทำให้ล้ม (--cmd "<คำสั่ง>" เลือกคำสั่งเอง)
 {{cmd.taskFriction}}  # workflow ขวางการทำการ์ด: จดลง docs/plan/friction.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงรายการที่ยังเปิดหรือออกการ์ดแล้ว) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskBacklog}}          # ข้อสังเกตเล็กจากรีวิวที่รอได้: แถวใน docs/plan/review-backlog.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงแถวที่ยังเปิด) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
+{{cmd.taskLint}}           # ตรวจการ์ดแบบ static ก่อนเริ่ม: touch · ไฟล์ · script · pipe · สเปก (ข้อผิดพลาดทำให้ task:start ปฏิเสธ · ไม่ใส่ id = ทุกการ์ดที่ยังไม่มีหลักฐาน) — อ่านอย่างเดียว
 {{cmd.docsCheck}}  # ลิงก์ · คำสั่ง · path ในเอกสาร agent · agent · settings
 {{cmd.specMatrix}}  # ตารางฉากยอมรับ ↔ test (--check = การ์ดที่เริ่มแล้วต้องมี test)
 {{cmd.checkSecrets}}  # ห้ามมีค่าลับในไฟล์ที่ track
