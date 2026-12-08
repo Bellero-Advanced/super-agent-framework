@@ -7,3 +7,11 @@
 - low · `release.mjs:569-574` — after a timeout Node's error message replaces stderr, so only stdout is in the printed tail.
 - low · `release.mjs:570` — a timeout kills only the shell (`spawnSync`), not the process tree as `task:verify`'s `killTree` does; `npm test` children may outlive `commandTimeoutMs`.
 - workflow · F-020 — mid-build plan/spec commits by the main session or designer count as the card's files outside `touch`; T-M5-01's `touch` was widened with notes as a workaround.
+
+## T-M5-02 (round 2 pass)
+
+- low · `docs/companions.md:38-40` — says only the designer reports a stale graph; rule 8 now has the implementer do it too.
+- low · `test/unit/companions.test.mjs:178` — `INSTALL_WORDS` lacks `pipx install`, `uv tool install`, `/plugin install`.
+- low · `companions.mjs:31,33` — graphify `privacy` says "summaries of your code" (guide: "code and documents"); `detect` text predates rule 4.
+- low · COMP-AC-04 scan misses bare `"http"`/`"https"` and dynamic `import()`; dangling `graphify` symlink counts as present; folder names printed unescaped; lstat checks only the last path part; depth searches one level past the limit; CLI output English only.
+- open · impeccable and graphify install texts were not checked against the projects' READMEs by a networked run (written README-driven on purpose).
