@@ -250,6 +250,27 @@ recorded in `docs/plan/review-backlog.md`, one append-only file, with the file i
   the agent writes a `backlog:` line in its report and the main session records it
 - older per-milestone files in `docs/plan/notes/` stay as history
 
+## Card lint
+
+A card can be wrong before any code is written: a test that pins the changed list is not in `touch`, a `node --test a b`
+command hides a file that does not exist yet, a script is not in `package.json`. `task:lint [<id>…]` reads the card, the
+files it names and the plan, and reports what it finds; it runs no command and writes nothing. With no id it lints every card
+without evidence in the active milestone and in every planned milestone.
+
+- one line per finding, `<id> <error|warn> <rule>: <message>`, then `<n> cards · <e> errors · <w> warnings`; the exit is 1 when
+  there is an error and 0 otherwise (warnings never fail)
+- errors: `dont-touch-shadow` (a `touch` entry that `dont_touch` covers) · `script-missing` (a package script that does not exist) ·
+  `file-missing` (`node <file>` names a file that is missing and not in `touch`) · `test-alone` (`node --test` with several files,
+  one not written yet — give a new test file its own command) · `pipe` (a `|` outside quotes hides the exit code of the left side;
+  an unclosed quote cannot be read) · `spec-missing` · `scenario-unknown` · `lint-mark`
+- warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (tests
+  outside `touch` that mention a file the card changes) · `backlog-open` (an open review-backlog row on a file in `touch` that the
+  card does not name) · `approved-file` (a file in `touch` has an owner approval)
+- a "Done when" item can silence one finding of its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark that names no
+  rule, or has no reason, is itself an error (`lint-mark`)
+- `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are
+  printed and the card starts; the designer runs `task:lint` on every new card before the hand-over
+
 ## Owner approvals
 
 When the owner approves something in chat — a sample image, a screen, a design document — the main session records it with
