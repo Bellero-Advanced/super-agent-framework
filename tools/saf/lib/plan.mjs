@@ -269,7 +269,15 @@ export function loadPlan(root, config, io = diskIo(root)) {
         gateEvidence.set(data.id, data);
         if (!Array.isArray(data.verified?.gates)) issues.push(`${f}: gates is not a list — read as no gate results`);
       }
-      else evidence.set(data.id, data);
+      else {
+        // minimal evidence ({ id, status }) stays loaded; readers tolerate a missing started/verified. Only a wrong-shaped or non-text `verified.at` is a problem
+        const v = data.verified;
+        if ("verified" in data && (v === null || typeof v !== "object" || (v.at !== undefined && typeof v.at !== "string"))) {
+          issues.push(`${f}: verified has no time — read as not verified`);
+          delete data.verified;
+        }
+        evidence.set(data.id, data);
+      }
     } catch {
       issues.push(`${f}: JSON is not readable`);
     }
@@ -498,7 +506,7 @@ export function verifySummary(plan, ev) {
   const t = T(plan);
   if (!ev) return t.notStarted;
   const v = ev.verified;
-  if (!v) return t.startedNotVerified(timeOf(plan, ev.started.at));
+  if (!v) return t.startedNotVerified(timeOf(plan, ev.started?.at));
   if (v.pass) return t.passed(timeOf(plan, v.at), v.commands.length) + (v.deferred?.length ? t.deferredToGate : "");
   const why = [];
   const failed = v.commands.filter((c) => c.exit !== 0).map((c) => `\`${c.cmd}\``);
@@ -586,7 +594,7 @@ export function renderState(plan) {
   }
   for (const tr of sideTracks(plan)) out.push(...stateBlock(plan, { ...tr.m, cards: tr.cards }, t.sideHeading(tr.m.id, tr.m.title), true), "");
   const recent = [...plan.evidence.values()]
-    .map((e) => ({ e, at: e.verified?.at ?? e.started.at }))
+    .map((e) => ({ e, at: e.verified?.at ?? e.started?.at ?? "" }))
     .sort((a, b) => b.at.localeCompare(a.at) || a.e.id.localeCompare(b.e.id))
     .slice(0, 5);
   out.push(t.recent, "");
