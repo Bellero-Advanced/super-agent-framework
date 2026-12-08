@@ -75,6 +75,12 @@ test("ORDER-AC-02 every refused add or revoke exits 1, names the cause and leave
   assert.equal(twice.status, 1);
   assert.match(twice.stderr, /already revoked/);
   assert.equal(text(root), revoked);
+  // a project's own secret pattern is refused too
+  const own = await planRepo({ config: { policies: { secrets: { extraPatterns: ["ZZ-[0-9]{4}"] } } }, cards: [{ id: "T-M1-01" }] });
+  const leak = cli(own.root, "task", "order", "add", "--allow", "--action", "act ZZ-1234", "--except", "none", "--said", "yes");
+  assert.equal(leak.status, 1);
+  assert.match(leak.stderr, /custom pattern 1/);
+  assert.equal(existsSync(join(own.root, FILE)), false);
 });
 
 test("ORDER-AC-03 a live card without orders, with a revoked, a forbid or an unknown order, orders without live and live: yes are plan issues; a valid live card is not", async () => {
@@ -99,6 +105,10 @@ test("ORDER-AC-03 a live card without orders, with a revoked, a forbid or an unk
   // a file that breaks the format is a plan issue with its line number
   write(root, FILE, `${log}not an order\n`);
   assert.ok(loadPlan(root, config).issues.some((i) => /orders\.md:\d+: not an order/.test(i)));
+  // an empty revocation said: and an escape character are issues too
+  const bad = orders.parseOrders(`${HEAD}${order(1)}- O-001 → revoked · 2026-01-02 · said: \n${order(2)}- O-002 → revoked · 2026-01-02 · said: stop\u001b[0m\n`);
+  assert.match(bad.issues.join("\n"), /empty said/);
+  assert.match(bad.issues.join("\n"), /control or escape/);
 });
 
 test("ORDER-AC-04 task:verify of a started live card refuses before any command when its order was revoked since, naming the order", async () => {
@@ -131,6 +141,7 @@ test("ORDER-AC-06 in a lane worktree add and revoke are refused with the main-fo
   assert.equal(a.status, 1);
   assert.match(a.stderr, /worktree of lane 1, card T-M1-01/);
   assert.match(a.stderr, /run node tools\/saf\/bin\/saf\.mjs task order add --allow\|--forbid/);
+  assert.match(a.stderr, /orders come only from the owner/);
   assert.equal(existsSync(join(lane, FILE)), false);
   assert.equal(existsSync(join(made.root, FILE)), false);
   assert.equal(cli(lane, "task", "order", "revoke", "O-001", "--said", "x").status, 1);

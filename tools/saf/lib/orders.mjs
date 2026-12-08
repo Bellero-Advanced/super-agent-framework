@@ -17,7 +17,7 @@ const SEP = " · ";
 const ID = /^O-\d{3,}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ORDER_START = /^- O-\d+ · /;
-const REVOKING = /^- (O-\d{3,}) → revoked · (\d{4}-\d{2}-\d{2}) · said: (.+)$/;
+const REVOKING = /^- (O-\d{3,}) → revoked · (\d{4}-\d{2}-\d{2}) · said:(.*)$/;
 const ANY_ID = /^- O-(\d+)\b/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const LOCK_WAIT_MS = 5000;
@@ -49,11 +49,16 @@ export function parseOrders(text) {
     const raw = lines[i].trim();
     if (!raw) continue;
     const line = i + 1;
+    if (CONTROL.test(raw)) {
+      at(line, "a line must not hold a control or escape character");
+      continue;
+    }
     const rev = raw.match(REVOKING);
     if (rev) {
       const [, id, date, said] = rev;
       const o = byId.get(id);
-      if (said.includes(SEP)) at(line, "text fields must not contain ·");
+      if (!said.trim()) at(line, `revocation of ${id} has an empty said: — the owner's words are required`);
+      else if (said.includes(SEP)) at(line, "text fields must not contain ·");
       else if (!o) at(line, `revocation of ${id}, which has no order above it`);
       else if (o.revoked) at(line, `${id} is already revoked (line ${o.revoked.line})`);
       else o.revoked = { date, said: said.trim(), line };
@@ -107,7 +112,8 @@ export const orderLine = (o) => [o.id, o.kind, o.action, `except: ${o.except}`, 
 
 const clean = (v) => (typeof v === "string" ? v.trim() : "");
 const badText = (v) => v.includes(SEP) || CONTROL.test(v) || v.startsWith("·") || v.endsWith("·");
-const secretIn = (v) => SECRET_PATTERNS.find(([, re]) => re.test(v))?.[0];
+/** `extra`: the project's policies.secrets.extraPatterns (regular expression sources), checked with the built-in patterns. */
+const secretIn = (v, extra = []) => [...SECRET_PATTERNS, ...extra.map((p, i) => [`custom pattern ${i + 1}`, new RegExp(p)])].find(([, re]) => re.test(v))?.[0];
 
 function nextId(text) {
   let top = 0;
@@ -162,15 +168,15 @@ function appendLine(root, line, header, pick, verify) {
   });
 }
 
-function checkText(name, v) {
+function checkText(name, v, extra) {
   if (!v) throw new OrderError(`${name} is empty`);
   if (badText(v)) throw new OrderError(`${name} must not contain "${SEP.trim()}", a line break or a control character`);
-  const kind = secretIn(v);
+  const kind = secretIn(v, extra);
   if (kind) throw new OrderError(`${name} looks like a secret (${kind}) — never write secret values`);
 }
 
 /**
- * Append one order (rule 3). `fields`: { kind: allow|forbid, action, except, said }. `opts`: { today, header }.
+ * Append one order (rule 3). `fields`: { kind: allow|forbid, action, except, said }. `opts`: { today, header, extraPatterns }.
  * Refuses (OrderError, nothing written). Returns the new id.
  */
 export function appendOrder(root, fields, opts = {}) {
@@ -179,9 +185,9 @@ export function appendOrder(root, fields, opts = {}) {
   const action = clean(fields.action);
   const except = clean(fields.except);
   const said = clean(fields.said);
-  checkText("--action", action);
-  checkText("--except", except);
-  checkText("--said", said);
+  checkText("--action", action, opts.extraPatterns);
+  checkText("--except", except, opts.extraPatterns);
+  checkText("--said", said, opts.extraPatterns);
   const today = opts.today;
   if (!DATE.test(today ?? "")) throw new OrderError("no date for the order");
   const verify = (l, id) => {
@@ -194,7 +200,7 @@ export function appendOrder(root, fields, opts = {}) {
 /** Append one revocation (rule 3). Refuses an unknown or already revoked id. Returns the id. */
 export function revokeOrder(root, id, saidText, opts = {}) {
   const said = clean(saidText);
-  checkText("--said", said);
+  checkText("--said", said, opts.extraPatterns);
   const today = opts.today;
   if (!DATE.test(today ?? "")) throw new OrderError("no date for the revocation");
   if (!existsSync(join(root, ORDERS_FILE))) throw new OrderError(`no order ${id} — ${ORDERS_FILE} does not exist`);
