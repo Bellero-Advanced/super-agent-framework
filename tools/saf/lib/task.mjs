@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, normalize, sep } from "node:path";
 import { CONFIG_FILE, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
+import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
@@ -571,16 +572,33 @@ function closeSelfFix(ctx, plan, card) {
   }
 }
 
-/** Rule 7: the size is above a hard stop before any command — no command runs, the attempt is recorded as failed. */
-function stopCard(ctx, lane, ev, card, size, files, head) {
-  ctx.log?.(sizeStopLine(ev.id, size));
+/** Records a failed attempt before any command ran; `extra` is added to `verified` (the size stop and the approvals check use it). */
+function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) {
   const { reviewFailed: _reopened, ...kept } = ev;
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
-  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files, scenarios, size, testMode: mode } };
+  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files, scenarios, size, testMode: mode, ...extra } };
   writeJson(ctx.root, evidencePath(ev.id), next);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   return next;
+}
+
+/** Rule 7: the size is above a hard stop before any command — no command runs, the attempt is recorded as failed. */
+function stopCard(ctx, lane, ev, card, size, files, head) {
+  ctx.log?.(sizeStopLine(ev.id, size));
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head);
+}
+
+/** The approval lines of a changed approved file, one per file (docs/specs/owner-approvals.md rule 9). */
+export function approvalLines(ctx, hits) {
+  const t = textFor(ctx.config.people.docLanguage);
+  return hits.map((h) => t.approvalChanged(h.path, h.target, h.n, formatTime(h.at, ctx.config.people.timeZone).slice(0, 10), h.said, cmd(ctx.config, "task:approve", `${h.target} --files ${h.path} --said "…"`)));
+}
+
+/** Rule 9 of owner-approvals: a changed file the owner approved fails the card before any command runs. */
+function approvalStop(ctx, lane, ev, card, size, files, hits, head) {
+  for (const l of approvalLines(ctx, hits)) ctx.log?.(l);
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head, { approvals: hits.map((h) => ({ path: h.path, target: h.target, n: h.n })) });
 }
 
 export async function verifyCard(ctx, id) {
@@ -599,6 +617,8 @@ export async function verifyCard(ctx, id) {
   const first = cardFiles(ctx, card, ev, filesBase);
   const before = cardSize(ctx, card, first, filesBase);
   if (before.stopped.length) return stopCard(ctx, lane, ev, card, before, first, head);
+  const approved = changedApproved(ctx.root, first.changed);
+  if (approved.length) return approvalStop(ctx, lane, ev, card, before, first, approved, head);
   const { run, deferred, targeted } = planVerifyRun(ctx, card, ev, filesBase, !!lane);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
   if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
@@ -728,6 +748,8 @@ function precheck(ctx, id) {
   const verified = [...v.files.changed].sort();
   const off = [...files.filter((f) => !verified.includes(f) || v.files.hashes[f] !== fileHash(dir, f)), ...verified.filter((f) => !files.includes(f))];
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
+  const approved = changedApproved(root, files, dir);
+  if (approved.length) refuse(`a file the owner approved has changed:\n${approvalLines(ctx, approved).join("\n")}`);
   return { plan, card, ev, branch, worktree };
 }
 

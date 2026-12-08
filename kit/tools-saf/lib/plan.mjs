@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
+import { approvalsDir, parseApprovals } from "./approvals.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
@@ -161,7 +162,7 @@ export function parseMilestone(src, file) {
     const rec = asRecord(g);
     if (!str(rec.id) || !str(rec.text)) issues.push(`${file}: every gate needs id and text`);
     else if (str(rec.id) === FULL_SUITE_GATE.id) issues.push(`${file}: gate id "${FULL_SUITE_GATE.id}" is reserved for the extra exit gate (test mode) — rename it`);
-    else gates.push({ id: str(rec.id), text: str(rec.text), run: strList(rec.run) });
+    else gates.push({ id: str(rec.id), text: str(rec.text), run: strList(rec.run), ...(rec.slice === undefined ? {} : { slice: rec.slice }) });
   }
   const body = new Map();
   for (const [k, lines] of sections(src)) body.set(k, lines.map((l) => l.text).join("\n").trim());
@@ -217,6 +218,11 @@ export function loadPlan(root, config, io = diskIo(root)) {
     } catch {
       issues.push(`${f}: JSON is not readable`);
     }
+  }
+  for (const e of io.list(approvalsDir())) {
+    if (e.isDirectory || !e.name.endsWith(".json") || e.name.startsWith("_")) continue;
+    const got = parseApprovals(read(`${approvalsDir()}/${e.name}`), e.name.slice(0, -".json".length));
+    if (!got.ok) issues.push(`${got.file}: ${got.why}`);
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
   const plan = { config, milestones, cards, evidence, gateEvidence, friction, submodules: submodulePaths(root), issues };
