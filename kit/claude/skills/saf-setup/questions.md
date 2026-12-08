@@ -80,6 +80,7 @@ Core roles are always on: `designer` · `spec-reviewer` (read only) · `implemen
 | A custom role? (name · what it does · planner or builder · focus) | `roles.custom` | — | none |
 | Language of agent reports? | `roles.reportLanguage` | the languages `choices --group 5` lists | en (fewer tokens) |
 | Optional skill packs? (multi-select) | `skills.packs` | ui-frontend · db-migrations · performance · i18n · mobile · game | by answers: web-app/mobile/game/erp → ui-frontend · a database → db-migrations · game → performance + game · several UI languages → i18n · mobile → mobile |
+| Skill packs from a folder? (one path at a time; each is shown with `pack show` first) | `skills.external` | a list of `{ path, sha256 }` | none |
 
 Core skills are always installed and load by themselves when the work matches: `debug-protocol` · `tdd` · `code-review` ·
 `security-review` · `writing-for-agents` · `handoff` · `evidence-before-done` · `test-runner`. Each pack adds one skill of
@@ -132,7 +133,7 @@ Always on (not asked): no time estimates — gates, not dates · "done" needs re
 
 | Question | Key | Options | Recommended |
 |---|---|---|---|
-| Token-saving mode | `tokenSaving.enabled` · `tokenSaving.silentInterim` · `tokenSaving.batchReviewerNotes` · `tokenSaving.reviewerDiff` · `tokenSaving.fixFlakyFirst` | on (all) · choose · off | on: silent on interim agent notifications · reviewer notes batched to the designer at milestone end · reviewer reads a diff file · fix flaky tests first |
+| Token-saving mode | `tokenSaving.enabled` · `tokenSaving.silentInterim` · `tokenSaving.batchReviewerNotes` · `tokenSaving.reviewerDiff` · `tokenSaving.fixFlakyFirst` | on (all) · choose · off | on: silent on interim agent notifications · non-blocking review findings go to docs/plan/review-backlog.md · reviewer reads a diff file · fix flaky tests first |
 | What should work at the end of the first milestone? (free text) | `firstMilestone.goal` | — | — (empty = no M1 draft yet) |
 
 M0 (the setup gate) is always created and active. M1 is created as `planned` from the goal; the designer fills its cards;

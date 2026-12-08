@@ -1,7 +1,7 @@
 {
   "id": "T-M4-02",
   "milestone": "M4",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T14:58:28.636Z",
     "base": "38b989ae21604680b1a0c76c5fe90b2b738f9073",
@@ -13,8 +13,372 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 5,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M4-02",
-  "worktree": ".claude/worktrees/T-M4-02"
+  "worktree": ".claude/worktrees/T-M4-02",
+  "verified": {
+    "at": "2026-12-08T15:03:22.713Z",
+    "head": "cf2bd0f5db1bb81dac93ee8488dd893803577bb9",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 345,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 240 · gaps 2 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/skill-packs-setup.test.mjs",
+        "exit": 0,
+        "ms": 112,
+        "tail": [
+          "ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+          "  ---",
+          "  duration_ms: 1.205128",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "  ---",
+          "  duration_ms: 0.410365",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 80.225144"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/setup-choices.test.mjs",
+        "exit": 0,
+        "ms": 2215,
+        "tail": [
+          "ok 14 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
+          "  ---",
+          "  duration_ms: 0.624881",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+          "ok 15 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+          "  ---",
+          "  duration_ms: 0.841482",
+          "  type: 'test'",
+          "  ...",
+          "1..15",
+          "# tests 15",
+          "# suites 0",
+          "# pass 15",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2182.828343"
+        ]
+      },
+      {
+        "cmd": "node -e \"const s=require('fs').readFileSync('kit/claude/skills/saf-setup/SKILL.md','utf8');if(!s.includes('pack show'))process.exit(1)\"",
+        "exit": 0,
+        "ms": 25,
+        "tail": []
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 165,
+        "tail": [
+          "> super-agent-framework@0.3.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 212,
+        "tail": [
+          "> super-agent-framework@0.3.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 313 markdown file(s) · 358 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/skill-packs-setup.test.mjs'",
+        "exit": 0,
+        "ms": 111,
+        "tail": [
+          "ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+          "  ---",
+          "  duration_ms: 1.128063",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+          "  ---",
+          "  duration_ms: 0.47038",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 75.4689"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/setup-questions.md",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/claude/skills/saf-setup/questions.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "test/unit/skill-packs-setup.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "09b6f82a2d23b480c81d22ceafd846e9f2b32b84",
+        "docs/setup-questions.md": "1aa8b72c1b0256fd2ccdc0d58b5740d017a6e182",
+        "kit/claude/skills/saf-setup/SKILL.md": "b4fe71f6cf21870e52eb9a563f83b5a721968b05",
+        "kit/claude/skills/saf-setup/questions.md": "d760b7a75b6f817987b45dd6ea2648158e30187f",
+        "kit/tools-saf/lib/choices.mjs": "9c1e1820c3772af7d99c02575b6cfc5dcc78d796",
+        "test/unit/skill-packs-setup.test.mjs": "3f1d5f011b50bb9d25bf3ada7f6b98abf7764e99"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PACK-AC-07"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 32,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 35,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/skill-packs-setup.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-08T14:59:34.171Z",
+      "head": "835f41792207d3dfe623e20c3b354d3f71b5d733",
+      "attempts": 1,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/setup-choices.test.mjs",
+          "exit": 1,
+          "ms": 2011,
+          "tail": [
+            "  error: 'token-saving on en.what: empty or over 160 (162)'",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/setup-choices.test.mjs:170:16)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)",
+            "    Test.postRun (node:internal/test_runner/test:1173:19)",
+            "    Test.run (node:internal/test_runner/test:1101:12)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "# Subtest: SETUP-AC-06 every choice question of every group has entries for all its values, every value question exactly one, identity none, and the flow group is adopt and commit",
+            "ok 10 - SETUP-AC-06 every choice question of every group has entries for all its values, every value question exactly one, identity none, and the flow group is adopt and commit",
+            "  ---",
+            "  duration_ms: 0.735942",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: SETUP-AC-06 choices --group prints every entry of groups 5-8 and flow in both languages",
+            "ok 11 - SETUP-AC-06 choices --group prints every entry of groups 5-8 and flow in both languages",
+            "  ---",
+            "  duration_ms: 746.257642",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: SETUP-AC-07 config-reference names every schema leaf in the section of its top-level key, and every printed anchor is a lowercase heading anchor",
+            "ok 12 - SETUP-AC-07 config-reference names every schema leaf in the section of its top-level key, and every printed anchor is a lowercase heading anchor",
+            "  ---",
+            "  duration_ms: 112.911225",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: SETUP-AC-07 the printed anchor of a key whose top-level part is camelCase is lowercase",
+            "ok 13 - SETUP-AC-07 the printed anchor of a key whose top-level part is camelCase is lowercase",
+            "  ---",
+            "  duration_ms: 0.891697",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
+            "ok 14 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
+            "  ---",
+            "  duration_ms: 0.664096",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+            "ok 15 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+            "  ---",
+            "  duration_ms: 0.780907",
+            "  type: 'test'",
+            "  ...",
+            "1..15",
+            "# tests 15",
+            "# suites 0",
+            "# pass 14",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 1980.578969"
+          ]
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T15:03:13.626Z",
+      "head": "cf2bd0f5db1bb81dac93ee8488dd893803577bb9",
+      "attempts": 4,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/skill-packs-setup.test.mjs",
+          "exit": 1,
+          "ms": 108,
+          "tail": [
+            "TAP version 13",
+            "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "not ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "  ---",
+            "  duration_ms: 1.325046",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:10:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: 'pack show comes before the install question'",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:21:10)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.start (node:internal/test_runner/test:944:17)",
+            "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+            "  ...",
+            "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "  ---",
+            "  duration_ms: 0.436084",
+            "  type: 'test'",
+            "  ...",
+            "1..2",
+            "# tests 2",
+            "# suites 0",
+            "# pass 1",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 75.581503"
+          ]
+        },
+        {
+          "cmd": "node --test 'test/unit/skill-packs-setup.test.mjs'",
+          "exit": 1,
+          "ms": 108,
+          "tail": [
+            "TAP version 13",
+            "# Subtest: PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "not ok 1 - PACK-AC-07 skills.external is a group-5 value question with one en and th explanation and a Key row; the skill runs pack show first and the install question has no (recommended)",
+            "  ---",
+            "  duration_ms: 1.237159",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:10:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: 'pack show comes before the install question'",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M4-02/test/unit/skill-packs-setup.test.mjs:21:10)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.start (node:internal/test_runner/test:944:17)",
+            "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+            "  ...",
+            "# Subtest: PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "ok 2 - PACK-AC-07 Voice exempts the install question from the recommended rule, the shortcut never answers it, and the hash text does not say byte for byte",
+            "  ---",
+            "  duration_ms: 0.413873",
+            "  type: 'test'",
+            "  ...",
+            "1..2",
+            "# tests 2",
+            "# suites 0",
+            "# pass 1",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 75.776863"
+          ]
+        }
+      ]
+    }
+  ]
 }
