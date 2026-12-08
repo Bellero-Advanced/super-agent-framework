@@ -26,12 +26,12 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | every card of M5 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) | manual check |
-| owner-slice | the owner has seen, on his own machine: saf companions reporting impeccable and graphify, the M5 budget line in the session summary and STATE.md, one of his answers recorded with task:approve, and task:report M5 opening with 'What the owner can see' | manual check |
-| matrix | every acceptance scenario of the M5 cards has a passing test | not checked |
-| lint | every card that has not started yet (M4 and later) passes card lint | not checked |
-| approvals | no owner-approved file changed after its approval | not checked |
-| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step | not checked |
-| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| owner-slice | the owner has seen, on his own machine: saf companions reporting impeccable and graphify, the M5 budget line in the session summary and STATE.md, one of his answers recorded with task:approve, and task:report M5 opening with 'What the owner can see' | ✓ passed 2026-12-08 12:18 |
+| matrix | every acceptance scenario of the M5 cards has a passing test | ✓ passed 2026-12-08 12:18 |
+| lint | every card that has not started yet (M4 and later) passes card lint | ✓ passed 2026-12-08 12:18 |
+| approvals | no owner-approved file changed after its approval | ✓ passed 2026-12-08 12:18 |
+| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step | ✓ passed 2026-12-08 12:18 |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | ✓ passed 2026-12-08 12:18 |
 | owner | the owner tried the budget ask, a slice gate, a held review, the review backlog, card lint and a standing order in this repository, and accepts them | manual check |
 
 ## Side lane M4 Skill packs and reinstall — cards done 0/1

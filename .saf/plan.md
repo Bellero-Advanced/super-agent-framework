@@ -49,12 +49,12 @@ running them. The first card unblocks releasing: `main` is red since the 0.2.0 r
 
 ## Done When
 - [ ] cards every card of M5 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) (manual check)
-- [ ] owner-slice the owner has seen, on his own machine: saf companions reporting impeccable and graphify, the M5 budget line in the session summary and STATE.md, one of his answers recorded with task:approve, and task:report M5 opening with 'What the owner can see' (manual check)
-- [ ] matrix every acceptance scenario of the M5 cards has a passing test
-- [ ] lint every card that has not started yet (M4 and later) passes card lint
-- [ ] approvals no owner-approved file changed after its approval
-- [ ] release-workflow the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step
-- [ ] project-checks the project's own checks pass on Linux, macOS and Windows (CI matrix green)
+- [x] owner-slice the owner has seen, on his own machine: saf companions reporting impeccable and graphify, the M5 budget line in the session summary and STATE.md, one of his answers recorded with task:approve, and task:report M5 opening with 'What the owner can see' (manual check)
+- [x] matrix every acceptance scenario of the M5 cards has a passing test
+- [x] lint every card that has not started yet (M4 and later) passes card lint
+- [x] approvals no owner-approved file changed after its approval
+- [x] release-workflow the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step
+- [x] project-checks the project's own checks pass on Linux, macOS and Windows (CI matrix green)
 - [ ] owner the owner tried the budget ask, a slice gate, a held review, the review backlog, card lint and a standing order in this repository, and accepts them (manual check)
 
 ## Task List
