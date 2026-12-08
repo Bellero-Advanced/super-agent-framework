@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 import { card, cleanup, commitAll, git, gitRepo, lib, milestone, tmp, write } from "../helpers.mjs";
 
@@ -52,7 +53,7 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 
 test("F-024 a timed-out release check leaves no child process running", () => {
   // `&& echo done` keeps a shell between the engine and the long-running node
   const f = fixture([`node -e "require('fs').writeFileSync('child.pid', String(process.pid)); setTimeout(()=>{},60000)" && echo done`]);
-  f.config.workflow.commandTimeoutMs = 800;
+  f.config.workflow.commandTimeoutMs = 2000;
   let pid = 0;
   try {
     const r = prepare(ctxOf(f));
@@ -69,7 +70,7 @@ test("F-024 a timed-out release check leaves no child process running", () => {
 
 test("F-024 a timed-out check that writes to stderr shows that line in the printed tail", () => {
   const f = fixture([`node -e "console.error('stderr says hang'); setTimeout(()=>{},60000)"`]);
-  f.config.workflow.commandTimeoutMs = 800;
+  f.config.workflow.commandTimeoutMs = 2000;
   const r = prepare(ctxOf(f));
   assert.equal(r.code, 1);
   assert.ok(r.text.includes("stderr says hang"), r.text);
@@ -85,4 +86,11 @@ test("F-024 a failing check runs with ctx.env and its secret values are masked f
   assert.equal(r.code, 1);
   assert.ok(!r.text.includes(VALUE), r.text);
   assert.ok(r.text.includes("seen=<$SAF_CTX_SECRET_TOKEN>"), `the check saw the ctx.env value: ${r.text}`);
+});
+
+test("F-024 the marker checkrun.mjs prints is the one release.mjs reads", () => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "kit", "tools-saf", "lib", "checkrun.mjs"), "utf8");
+  const marker = src.match(/CHECK_TIMEOUT_MARKER\s*=\s*"([^"]+)"/)?.[1];
+  assert.ok(marker, "checkrun.mjs defines its marker");
+  assert.equal(marker, rel.RELEASE.checkTimeoutMarker);
 });

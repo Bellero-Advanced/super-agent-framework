@@ -5,7 +5,7 @@
 import { spawn } from "node:child_process";
 import { IS_WINDOWS, RUN_LIMITS, killTree } from "./run.mjs";
 
-export const CHECK_TIMEOUT_MARKER = "saf-check-timeout";
+const CHECK_TIMEOUT_MARKER = "saf-check-timeout";
 
 const [command, timeoutArg] = process.argv.slice(2);
 const timeoutMs = Number(timeoutArg);
