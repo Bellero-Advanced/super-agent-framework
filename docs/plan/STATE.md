@@ -2,17 +2,17 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M4 Skill packs and reinstall — cards done 3/4
+## M4 Skill packs and reinstall — cards done 4/4
 
-- In progress: **T-M4-03** Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — started 2026-12-08 15:05 · not verified yet · lane 1 · .claude/worktrees/T-M4-03
-- Next: none — only cards in progress remain
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M4
 - no budget
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M4-01](tasks/M4/T-M4-01.md) | Setup and upgrade install skill packs named in skills.external only when their content hash matches | ✓ passed | [T-M4-01.json](evidence/T-M4-01.json) · passed 2026-12-08 14:55 (9 commands) · full suite deferred to gate |
 | [T-M4-02](tasks/M4/T-M4-02.md) | /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes | ✓ passed | [T-M4-02.json](evidence/T-M4-02.json) · passed 2026-12-08 15:03 (7 commands) · full suite deferred to gate |
-| [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | ▶ in progress | [T-M4-03.json](evidence/T-M4-03.json) · started 2026-12-08 15:05 · not verified yet |
+| [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | ✓ passed | [T-M4-03.json](evidence/T-M4-03.json) · passed 2026-12-08 15:10 (8 commands) · full suite deferred to gate |
 | [T-M4-04](tasks/M4/T-M4-04.md) | A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) | ✓ passed | [T-M4-04.json](evidence/T-M4-04.json) · passed 2026-12-08 13:01 (7 commands) · full suite deferred to gate |
 
 ### Exit gates of M4 (checked with `npm run task:verify -- M4`)
@@ -26,7 +26,7 @@
 
 ## Latest evidence
 
-- T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — started 2026-12-08 15:05 · not verified yet
+- T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — passed 2026-12-08 15:10 (8 commands) · full suite deferred to gate
 - T-M4-02 /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes — passed 2026-12-08 15:03 (7 commands) · full suite deferred to gate
 - T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches — passed 2026-12-08 14:55 (9 commands) · full suite deferred to gate
 - T-M4-04 A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) — passed 2026-12-08 13:01 (7 commands) · full suite deferred to gate

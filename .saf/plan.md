@@ -45,7 +45,7 @@ could ship; 0.2.0 has the skill-pack format and the read-only `saf pack show` (T
 ## Task List
 - [x] T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches — passed 2026-12-08 14:55 (9 commands) · full suite deferred to gate
 - [x] T-M4-02 /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes — passed 2026-12-08 15:03 (7 commands) · full suite deferred to gate
-- [ ] T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — started 2026-12-08 15:05 · not verified yet · lane 1 · .claude/worktrees/T-M4-03
+- [x] T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — passed 2026-12-08 15:10 (8 commands) · full suite deferred to gate
 - [x] T-M4-04 A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) — passed 2026-12-08 13:01 (7 commands) · full suite deferred to gate
 
 ## Risks
