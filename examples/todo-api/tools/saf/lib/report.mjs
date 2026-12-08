@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import { EFFORTS, scriptCommand } from "./config.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
-import { parseReviews, reviewsPath } from "./reviews.mjs";
+import { parseReviews, reviewsPath, stopState } from "./reviews.mjs";
 import { EVIDENCE_DIR, PLAN_DIR, budgetLine, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
 import { TEXT, textFor } from "./text.mjs";
 
@@ -36,7 +36,8 @@ export function renderReport(input, mid) {
     if (!got.rounds.length) return "—";
     reviewed.push(got.rounds);
     roundsOf.set(id, got.rounds);
-    return r.reviewCell(got.rounds.length, got.rounds.filter((x) => x.result === "fail").length);
+    const cellText = r.reviewCell(got.rounds.length, got.rounds.filter((x) => x.result === "fail").length);
+    return stopState(got.rounds, plan.approvals ?? { targets: new Map() }, id) === "accept" ? `${cellText} · ${t.stop.accepted}` : cellText;
   };
   const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
   const reviewed = [];

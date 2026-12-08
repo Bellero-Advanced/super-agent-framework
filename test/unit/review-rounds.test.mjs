@@ -6,6 +6,7 @@ import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
 
 const rv = await lib("reviews.mjs");
+const ap = await lib("approvals.mjs");
 const task = await lib("task.mjs");
 const fr = await lib("friction.mjs");
 const { loadPlan } = await lib("plan.mjs");
@@ -133,6 +134,9 @@ test("REVIEW-AC-04 a lane card's round is read from the evidence on its branch a
   const text = cli(root, "task", "review", "T-M1-01", "fail", "--kind", "docs");
   assert.match(text.stdout, /fix it in .*run .*task verify T-M1-01 there again/s);
 
+  // two failed rounds hold the card (review-stop rule 1): the owner's answer comes first
+  const lastAt = reviews(root, "T-M1-01").rounds.at(-1).at;
+  ap.recordApproval({ ...ctx, now: () => new Date(Date.parse(lastAt) + 60000) }, "T-M1-01", { kinds: { stop: "more" }, said: "one more" });
   // merged: a pass is still recorded, a fail is refused with the follow-up hint
   git(root, "add", "-A");
   git(root, "commit", "-q", "-m", "review rounds");

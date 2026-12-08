@@ -86,6 +86,13 @@ const en = {
   stopDo: (cmd) => `Keep going until \`${cmd}\` passes before reporting done.`,
   stopEnd: (owner) => `If you stop now because the ${owner} must decide something, or the work continues next round: say briefly why the card has not passed, then stop (this hook will not repeat in the same round).`,
   approvalChanged: (path, target, n, date, said, cmd) => `  ✗ ${path} was approved by the owner (${target} #${n}, ${date}: "${said}") and has changed — show the owner and record a new approval (${cmd}), or undo the change`,
+  stop: {
+    held: (id, k, kinds, cmd) => `■ ${id} is held: ${k} review rounds failed (${kinds}) — do not start another round. Ask the owner once, with these options: more (the designer checks the spec and the card first, then one more round) · accept (the owner takes the work as it is) · defer (the card moves to a later milestone) · cut (the card is removed or split). Record the answer: ${cmd}`,
+    chosen: (id, pick, cmd) => `${id}: the owner chose ${pick} — the designer moves or removes the card (${cmd} first)`,
+    summary: (id, k) => `⚠ ${id} held after ${k} failed reviews — ask the owner: more · accept · defer · cut`,
+    taste: (cmd) => `taste card — show the options side by side and record the owner's pick with ${cmd}`,
+    accepted: "owner accepted",
+  },
   laneBranch: { missing: (b) => `cannot read branch (no branch ${b})`, broken: (f) => `cannot read branch (evidence ${f} missing or broken)`, done: "passed in its worktree, waiting for merge", failed: (n) => `failed check #${n}`, doing: "in progress" },
   report: {
     title: (id, t) => `# Report ${id} — ${t}`,
@@ -266,6 +273,13 @@ const th = {
   stopHead: "การ์ดงานที่เริ่มแล้วยังไม่ผ่านเกณฑ์:",
   stopDo: (cmd) => `ทำต่อจนรัน \`${cmd}\` ผ่าน ก่อนรายงานว่าเสร็จ`,
   stopEnd: (owner) => `ถ้าจะจบรอบนี้เพราะต้องรอ${owner}ตัดสิน หรือทำต่อรอบหน้า: บอกสั้น ๆ ว่าการ์ดยังไม่ผ่านเพราะอะไร แล้วจบได้ (hook จะไม่เตือนซ้ำในรอบเดียวกัน)`,
+  stop: {
+    held: (id, k, kinds, cmd) => `■ ${id} ถูกพักไว้: รีวิวไม่ผ่าน ${k} รอบ (${kinds}) — ห้ามเริ่มรอบใหม่ ให้ถามเจ้าของครั้งเดียวพร้อมตัวเลือกเหล่านี้: more (ผู้ออกแบบตรวจสเปกกับการ์ดก่อน แล้วรีวิวอีกหนึ่งรอบ) · accept (เจ้าของรับงานตามที่เป็น) · defer (ย้ายการ์ดไปอยู่ milestone หลัง) · cut (ลบหรือแยกการ์ด) บันทึกคำตอบ: ${cmd}`,
+    chosen: (id, pick, cmd) => `${id}: เจ้าของเลือก ${pick} — ผู้ออกแบบย้ายหรือลบการ์ด (${cmd} ก่อน)`,
+    summary: (id, k) => `⚠ ${id} ถูกพักหลังรีวิวไม่ผ่าน ${k} รอบ — ถามเจ้าของ: more · accept · defer · cut`,
+    taste: (cmd) => `การ์ดตัดสินด้วยรสนิยม — แสดงตัวเลือกเทียบกันแล้วบันทึกที่เจ้าของเลือกด้วย ${cmd}`,
+    accepted: "เจ้าของรับแล้ว",
+  },
   laneBranch: { missing: (b) => `อ่าน branch ไม่ได้ (ไม่มี branch ${b})`, broken: (f) => `อ่าน branch ไม่ได้ (หลักฐาน ${f} ไม่มีหรือเสีย)`, done: "ผ่านในโฟลเดอร์งานแล้ว รอรวม", failed: (n) => `ตรวจไม่ผ่านครั้งที่ ${n}`, doing: "กำลังทำ" },
   report: {
     title: (id, t) => `# รายงาน ${id} — ${t}`,
