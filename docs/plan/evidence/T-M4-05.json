@@ -1,7 +1,7 @@
 {
   "id": "T-M4-05",
   "milestone": "M4",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T15:14:49.127Z",
     "base": "616d79c310709783e0d71e6d2ac620204ff97fac",
@@ -13,8 +13,172 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 4,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M4-05",
-  "worktree": ".claude/worktrees/T-M4-05"
+  "worktree": ".claude/worktrees/T-M4-05",
+  "verified": {
+    "at": "2026-12-08T15:22:32.721Z",
+    "head": "7faa4ac38711a225170b7ee2b899c37204710c27",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/plan-evidence-shape.test.mjs",
+        "exit": 0,
+        "ms": 200,
+        "tail": [
+          "ok 3 - evidence whose verified has a non-text time is also read as not verified (F-025)",
+          "  ---",
+          "  duration_ms: 16.619668",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: well-formed evidence adds no shape issue (F-025)",
+          "ok 4 - well-formed evidence adds no shape issue (F-025)",
+          "  ---",
+          "  duration_ms: 16.703757",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 166.764471"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/plan.test.mjs test/unit/setup-reinstall.test.mjs",
+        "exit": 0,
+        "ms": 222,
+        "tail": [
+          "ok 6 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
+          "  ---",
+          "  duration_ms: 4.131535",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "ok 7 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "  ---",
+          "  duration_ms: 12.723087",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 193.084577"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 153,
+        "tail": [
+          "> super-agent-framework@0.3.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 238,
+        "tail": [
+          "> super-agent-framework@0.3.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 754 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 186,
+        "tail": [
+          "> super-agent-framework@0.3.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 314 markdown file(s) · 361 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/plan-evidence-shape.test.mjs'",
+        "exit": 0,
+        "ms": 201,
+        "tail": [
+          "ok 3 - evidence whose verified has a non-text time is also read as not verified (F-025)",
+          "  ---",
+          "  duration_ms: 17.313069",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: well-formed evidence adds no shape issue (F-025)",
+          "ok 4 - well-formed evidence adds no shape issue (F-025)",
+          "  ---",
+          "  duration_ms: 16.681095",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 170.35927"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/plan.mjs",
+        "test/unit/plan-evidence-shape.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "2d7a5acce11eafa555aa90c89c444dbdfa10e689",
+        "kit/tools-saf/lib/plan.mjs": "8c2d2dac4e6835af311e4119541027e4656c1bbc",
+        "test/unit/plan-evidence-shape.test.mjs": "92f4ff5ba3b6caf594d5fe75a116ba8dcf107ce1"
+      }
+    },
+    "scenarios": {
+      "required": [],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 18,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 49,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/plan-evidence-shape.test.mjs"
+      ]
+    }
+  }
 }

@@ -11,6 +11,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `/saf-setup` asks "Skill packs from a folder?", shows each pack with `pack show` and adds its entry only after an explicit yes, with no recommended answer
 - Reinstall into a project that already has a plan: when `docs/plan/` holds at least one milestone and there is no manifest, adopt leaves `docs/plan/` and its evidence where they are (edited milestone and card files under `docs/plan/` are kept), says so in the dry run, and still archives the agent folders
 
+### Fixed
+
+- A card evidence file without `started` or `verified` no longer crashes `saf init --adopt` or STATE.md; a `verified` that is not an object, or whose `at` is not text, is reported as a plan problem naming the file
+
 ## 0.3.1 — 2026-12-08
 
 ### Fixed
