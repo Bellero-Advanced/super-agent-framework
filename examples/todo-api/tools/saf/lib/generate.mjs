@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
-import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
 import { scriptOf } from "./docs.mjs";
@@ -358,8 +357,9 @@ function packFiles(root, config, data, packs) {
     const abs = resolve(root, entry.path);
     const prior = Object.entries(packs.before).find(([, r]) => r?.path === entry.path);
     const carry = () => {
-      for (const skill of prior?.[1]?.skills ?? []) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`)) packs.carried.add(rel);
-      if (prior) packs.record[prior[0]] = prior[1];
+      // what an entry installed this run is never replaced by the older record of a refused twin
+      for (const skill of prior?.[1]?.skills ?? []) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && !out.some((f) => f.dest === rel)) packs.carried.add(rel);
+      if (prior && !packs.record[prior[0]]) packs.record[prior[0]] = prior[1];
     };
     const skip = (who, why) => {
       packs.warnings.push(PACK_TEXT.skipped(who, why));
@@ -367,6 +367,13 @@ function packFiles(root, config, data, packs) {
     };
     const given = safe(entry.path, 200);
     const pack = readPack(abs, { taken: [...taken], project: root });
+    // whatever this entry names, or installed before, is taken from here on — even when the entry is then skipped
+    if (pack.name) taken.add(pack.name);
+    for (const sk of pack.skills ?? []) taken.add(sk.name);
+    if (prior) {
+      taken.add(prior[0]);
+      for (const sk of prior[1]?.skills ?? []) taken.add(sk);
+    }
     if (!pack.ok) {
       skip(`"${given}"`, !existsSync(abs) ? PACK_TEXT.missing : pack.problems.slice(0, 3).map((p) => safe(p, 200)).join("; "));
       continue;
@@ -393,8 +400,6 @@ function packFiles(root, config, data, packs) {
       carry();
       continue;
     }
-    taken.add(pack.name);
-    for (const sk of pack.skills) taken.add(sk.name);
     packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
     out.push(...files);
   }
@@ -554,7 +559,7 @@ function actionFor(abs, text) {
   return readText(abs) === text.replace(/\r\n/g, "\n") ? "same" : "update";
 }
 
-export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, `${BACKLOG_FILE}.lock`, ".env", ".env.local", ".env.*.local"];
+export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, ".env", ".env.local", ".env.*.local"];
 
 /** The `.gitignore` merge as data: the lines to add and the new text (`text: null` when nothing is missing). */
 function planGitignore(root, config) {

@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M4-01",
   "worktree": ".claude/worktrees/T-M4-01",
   "verified": {
-    "at": "2026-12-08T14:50:51.587Z",
-    "head": "d434c24c8ddd7e0ece144e0f110bbf37cd009891",
+    "at": "2026-12-08T14:55:34.775Z",
+    "head": "0edd75f166da8cc0da120c957d5858ffb785e820",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 293,
+        "ms": 321,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,44 +52,44 @@
       {
         "cmd": "node --test test/unit/skill-packs-install.test.mjs",
         "exit": 0,
-        "ms": 231,
+        "ms": 273,
         "tail": [
-          "ok 10 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
+          "ok 12 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
           "  ---",
-          "  duration_ms: 5.146115",
+          "  duration_ms: 5.700317",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
-          "ok 11 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
+          "ok 13 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "  ---",
-          "  duration_ms: 1.014521",
+          "  duration_ms: 1.121272",
           "  type: 'test'",
           "  ...",
-          "1..11",
-          "# tests 11",
+          "1..13",
+          "# tests 13",
           "# suites 0",
-          "# pass 11",
+          "# pass 13",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 201.793547"
+          "# duration_ms 241.327817"
         ]
       },
       {
         "cmd": "node --test test/unit/skill-packs.test.mjs test/unit/setup-choices.test.mjs",
         "exit": 0,
-        "ms": 2237,
+        "ms": 2218,
         "tail": [
           "ok 28 - PACK-AC-02 a folder that cannot be read is reported with a name cleaned of control characters",
           "  ---",
-          "  duration_ms: 0.884194",
+          "  duration_ms: 0.872381",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-02 docs/skills.md states the same limits and frontmatter keys as packs.mjs",
           "ok 29 - PACK-AC-02 docs/skills.md states the same limits and frontmatter keys as packs.mjs",
           "  ---",
-          "  duration_ms: 0.342398",
+          "  duration_ms: 0.357667",
           "  type: 'test'",
           "  ...",
           "1..29",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2208.419507"
+          "# duration_ms 2189.539091"
         ]
       },
       {
         "cmd": "node -e \"const s=JSON.parse(require('fs').readFileSync('kit/tools-saf/schema/saf.config.schema.json','utf8'));if(!s.properties.skills.properties.external)process.exit(1)\"",
         "exit": 0,
-        "ms": 23,
+        "ms": 22,
         "tail": []
       },
       {
@@ -128,7 +128,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 183,
+        "ms": 176,
         "tail": [
           "> super-agent-framework@0.3.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -138,7 +138,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 223,
+        "ms": 228,
         "tail": [
           "> super-agent-framework@0.3.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -148,28 +148,28 @@
       {
         "cmd": "node --test 'test/unit/skill-packs-install.test.mjs'",
         "exit": 0,
-        "ms": 222,
+        "ms": 248,
         "tail": [
-          "ok 10 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
+          "ok 12 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
           "  ---",
-          "  duration_ms: 5.272605",
+          "  duration_ms: 4.713679",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
-          "ok 11 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
+          "ok 13 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "  ---",
-          "  duration_ms: 1.046832",
+          "  duration_ms: 0.929349",
           "  type: 'test'",
           "  ...",
-          "1..11",
-          "# tests 11",
+          "1..13",
+          "# tests 13",
           "# suites 0",
-          "# pass 11",
+          "# pass 13",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 193.202053"
+          "# duration_ms 218.194881"
         ]
       }
     ],
@@ -195,10 +195,10 @@
         "docs/upgrade.md": "9d39eb1d940669833c660e75c09021907db6ebf3",
         "kit/tools-saf/lib/choices.mjs": "b2a937c99a1640d181d8cdd8170a6853dce4c16c",
         "kit/tools-saf/lib/config.mjs": "a55b08902ac36340232740dee4623fb030f2218c",
-        "kit/tools-saf/lib/generate.mjs": "e4ab4000dbbd8cb9a9278a147d3062b5365a9ac0",
-        "kit/tools-saf/lib/packs.mjs": "9f4053e71688f06ddcabb6796077829b8df7ba4a",
+        "kit/tools-saf/lib/generate.mjs": "6ffe175867943f1efff639f92de509f46e66875e",
+        "kit/tools-saf/lib/packs.mjs": "801fa23ed3040abb1af9f1b0dda4a3aff3cda07f",
         "kit/tools-saf/schema/saf.config.schema.json": "c83e65a52ca6b519c8c76fb6f96ea2fc871a7c40",
-        "test/unit/skill-packs-install.test.mjs": "2d97d04aeae364c0179ac9fc752e23ce937d4c6e"
+        "test/unit/skill-packs-install.test.mjs": "5d0c2081e2558c5058b487ebd1c2f79dce93a60f"
       }
     },
     "scenarios": {
@@ -213,12 +213,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 299,
+        "lines": 304,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 205,
+        "lines": 236,
         "cap": 600,
         "stop": 1200
       },
