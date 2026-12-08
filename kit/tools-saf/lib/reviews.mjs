@@ -91,6 +91,8 @@ export function heldText(config, id, rounds) {
 export function stopRefusal(plan, id) {
   const rounds = plan.reviews?.get(id) ?? [];
   if (plan.evidence.get(id)?.status === "done") return null;
+  const unreadable = plan.unreadableReviews?.get(id);
+  if (unreadable) return `${unreadable} — fix or remove the file by hand: the review rounds of ${id} cannot be counted`;
   const state = stopState(rounds, plan.approvals ?? { targets: new Map() }, id);
   const t = textFor(plan.config.people.docLanguage).stop;
   if (state === "held") return heldText(plan.config, id, rounds);

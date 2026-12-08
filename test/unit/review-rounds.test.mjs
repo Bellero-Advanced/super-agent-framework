@@ -135,7 +135,8 @@ test("REVIEW-AC-04 a lane card's round is read from the evidence on its branch a
   assert.match(text.stdout, /fix it in .*run .*task verify T-M1-01 there again/s);
 
   // two failed rounds hold the card (review-stop rule 1): the owner's answer comes first
-  ap.recordApproval({ ...ctx, now: () => new Date(Date.now() + 60000) }, "T-M1-01", { kinds: { stop: "more" }, said: "one more" });
+  const lastAt = reviews(root, "T-M1-01").rounds.at(-1).at;
+  ap.recordApproval({ ...ctx, now: () => new Date(Date.parse(lastAt) + 60000) }, "T-M1-01", { kinds: { stop: "more" }, said: "one more" });
   // merged: a pass is still recorded, a fail is refused with the follow-up hint
   git(root, "add", "-A");
   git(root, "commit", "-q", "-m", "review rounds");

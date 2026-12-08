@@ -262,9 +262,9 @@ A third review round on the same work mostly burns tokens: either the spec is wr
 - the session summary shows `⚠ <id> held after <k> failed reviews` until the owner answers
 - the owner answers with `task:approve <id> --stop <pick> --said "…"`: `more` (the designer checks the spec and the card, then one
   more round — the next failed round holds it again) · `accept` (verify and merge work without another round; the report's review
-  cell ends with `owner accepted`) · `defer` or `cut` (verify and merge stay refused: the designer moves or removes the card)
-- work judged by taste (art, scenes, game feel, UI look) sets `taste: true` on the card and lists `TASTE_LIMITS.min`–`TASTE_LIMITS.max`
-  options under `## Options` (Thai `## ตัวเลือก`); the plan check reports a taste card without them, and `task:start` reminds you to show the
+  cell ends with `owner accepted`) · `defer` or `cut` (verify and merge stay refused: the designer moves or removes the card; a lane's own verify cannot see the answer and is not refused, `task:merge` is)
+- work judged by taste (art, scenes, game feel, UI look) sets `taste: true` on the card and lists the options of the `TASTE_LIMITS` range
+  under `## Options` (Thai `## ตัวเลือก`); the plan check reports a taste card without them, and `task:start` reminds you to show the
   options side by side and record the owner's pick with `task:approve --files … --pick …`
 
 ## Card budget

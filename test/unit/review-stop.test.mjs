@@ -144,7 +144,7 @@ test("STOP-AC-05 taste cards need Options with the allowed count; a bad taste va
 
 test("STOP-AC-05 task:start of a taste card prints the taste line", async () => {
   const { root, config } = await planRepo({ cards: CARDS });
-  write(root, "docs/plan/tasks/M1/T-M1-01.md", tasteCard("T-M1-01", "taste: true\n", `\n## Options\n\n${list(2)}\n`));
+  write(root, "docs/plan/tasks/M1/T-M1-01.md", tasteCard("T-M1-01", "taste: true\n", `\n## Options\n\n${list(rv.TASTE_LIMITS.min)}\n`));
   commitAll(root, "taste");
   const { ctx, lines } = ctxOf(root, config);
   task.startCard(ctx, "T-M1-01");
@@ -160,11 +160,21 @@ test("STOP-AC-06 the session summary shows one line per held card; after --stop 
   assert.ok(!sessionContext(planOf(root, config)).includes("held after"));
 });
 
-test("STOP-AC-06 a card that passed (merged) is never held, whatever its old rounds were", async () => {
-  const { root, config, ctx } = await failedCard(FAILS);
-  ap.recordApproval(ctx, "T-M1-01", { kinds: { stop: "more" }, said: "again" });
-  await task.verifyCard(ctx, "T-M1-01");
-  rv.recordReview(ctx, "T-M1-01", "pass");
-  assert.ok(!sessionContext(planOf(root, config)).includes("held after"));
-  assert.equal(rv.isHeld([], { targets: new Map() }, "T-M1-01"), false);
+test("STOP-AC-06 a done card is never held, whatever its old rounds were and without an answer", async () => {
+  const { root, config } = await failedCard(FAILS);
+  const ev = evidence(root, "T-M1-01");
+  task.writeJson(root, task.evidencePath("T-M1-01"), { ...ev, status: "done" });
+  const plan = planOf(root, config);
+  assert.equal(rv.isHeld(rounds(root, "T-M1-01"), plan.approvals, "T-M1-01"), true, "the rounds alone would hold it");
+  assert.equal(rv.cardHeld(plan, "T-M1-01"), false);
+  assert.equal(rv.stopRefusal(plan, "T-M1-01"), null);
+  assert.ok(!sessionContext(plan).includes("held after"));
+});
+
+test("STOP-AC-01 an unreadable reviews file makes verify refuse the card instead of reading it as not held", async () => {
+  const { root, config, ctx } = await failedCard(1);
+  write(root, rv.reviewsPath("T-M1-01"), "{ not json");
+  await assert.rejects(task.verifyCard(ctx, "T-M1-01"), (e) => e instanceof task.TaskError && e.message.includes(rv.reviewsPath("T-M1-01")) && e.message.includes("cannot be counted"));
+  assert.equal(evidence(root, "T-M1-01").attempts, 1, "no attempt counted");
+  assert.ok(planOf(root, config).issues.length === 0, "not a plan issue");
 });
