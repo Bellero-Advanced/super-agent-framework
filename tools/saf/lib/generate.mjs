@@ -394,7 +394,7 @@ function packFiles(root, config, data, packs) {
     if (pack.hash !== entry.sha256) {
       const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.path);
       for (const rel of prior ? Object.keys(packs.files) : []) {
-        if (prior[1].skills.some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
+        if ((prior[1].skills ?? []).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
       }
       packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
       carry();
@@ -421,6 +421,8 @@ const REASONS = {
   "keep-unplanned": "no longer shipped, but edited in this project — kept",
   adopt: "existing file SAF did not write — moved aside first",
 };
+/** Said once when adopt leaves docs/plan alone because it already holds a plan (spec rule 37). */
+const PLAN_KEPT = "docs/plan/ already holds a plan (milestones found) — adopt leaves it where it is; agent folders are still adopted";
 
 /** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
 function archiveDest(root, rel, taken) {
@@ -731,8 +733,11 @@ export function planSetup(root, answers, opts = {}) {
 
   // 1. adopt: pre-existing agent docs and plan files that SAF did not write move into the archive
   const adoptMoves = [];
+  let planKept = false;
   if (adopt) {
-    for (const dir of [".claude/agents", ".claude/commands", ".claude/rules", "docs/plan"]) {
+    planKept = planStatus(root, resolveConfig(answers), new Map(), new Set()).milestones.length > 0;
+    if (planKept) report.warnings.push(PLAN_KEPT);
+    for (const dir of [".claude/agents", ".claude/commands", ".claude/rules", ...(planKept ? [] : ["docs/plan"])]) {
       for (const abs of walk(join(root, dir))) {
         const rel = relative(root, abs).split("\\").join("/");
         if (manifest.files[rel] || keptLower.has(rel.toLowerCase())) continue;
@@ -788,7 +793,7 @@ export function planSetup(root, answers, opts = {}) {
       const cur = readText(abs);
       current = cur;
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
-      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : rerun && isLiving(f.dest) ? "keep-edited" : "replace-edited";
+      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : (rerun || planKept) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
@@ -850,6 +855,7 @@ export function planSetup(root, answers, opts = {}) {
     report,
     merges: {
       adopt: adoptMoves,
+      planKept,
       gitignore,
       packageJson,
       config: { action: actionFor(join(root, CONFIG_FILE), configText), text: configText, current: existsSync(join(root, CONFIG_FILE)) ? readText(join(root, CONFIG_FILE)) : undefined },
@@ -906,6 +912,7 @@ export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
   for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
+  if (m.planKept) lines.push(`${"adopt-skip".padEnd(PAD)} docs/plan  ${PLAN_KEPT}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
   const p = m.packageJson;
