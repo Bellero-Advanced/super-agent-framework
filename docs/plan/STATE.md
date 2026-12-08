@@ -4,13 +4,13 @@
 
 ## M5 The owner sees progress, and work cannot bloat — cards done 1/10
 
-- In progress: none
-- Next: T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present · T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved
+- In progress: **T-M5-02** saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present — started 2026-12-08 10:41 · not verified yet · lane 1 · .claude/worktrees/T-M5-02
+- Next: T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M5-01](tasks/M5/T-M5-01.md) | A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy | ✓ passed | [T-M5-01.json](evidence/T-M5-01.json) · passed 2026-12-08 10:40 (8 commands) |
-| [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | · not started | – |
+| [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | ▶ in progress | [T-M5-02.json](evidence/T-M5-02.json) · started 2026-12-08 10:41 · not verified yet |
 | [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | · not started | – |
 | [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | · not started | – |
 | [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | · not started | – |
@@ -44,11 +44,11 @@
 
 ## Latest evidence
 
+- T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present — started 2026-12-08 10:41 · not verified yet
 - T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
 - T-M3-39 The COPIES-AC-10 and -11 test fixture no longer depends on how cpSync filters paths, so it passes on Windows with Node 20 — passed 2026-11-25 17:05 (4 commands)
 - T-M3-38 task:culprit still reports an interrupt (exit 130 / 143) when Ctrl-C arrives during the blocking install step on Node 20 — passed 2026-11-25 16:55 (6 commands) · full suite deferred to gate
 - T-M3-13 A documented skill-pack format, and saf pack show <path> lists everything a pack would install before anyone trusts it — passed 2026-11-24 21:22 (6 commands) · full suite deferred to gate
-- T-M3-12 CHANGELOG Unreleased lists every user-visible change since 0.1.0, so the first automatic release computes 0.2.0 — passed 2026-11-24 21:03 (3 commands)
 
 ## Other milestones
 
