@@ -3,8 +3,8 @@ import { EFFORTS, scriptCommand } from "./config.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { parseReviews, reviewsPath } from "./reviews.mjs";
-import { EVIDENCE_DIR, PLAN_DIR, budgetLine, cardStatus, formatTime, gateResults, gateWord, titleOf, undeclaredGates } from "./plan.mjs";
-import { textFor } from "./text.mjs";
+import { EVIDENCE_DIR, PLAN_DIR, budgetLine, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
+import { TEXT, textFor } from "./text.mjs";
 
 /**
  * Milestone report — task:report <M> writes docs/plan/reports/<M>.md from files only:
@@ -38,7 +38,7 @@ export function renderReport(input, mid) {
     roundsOf.set(id, got.rounds);
     return r.reviewCell(got.rounds.length, got.rounds.filter((x) => x.result === "fail").length);
   };
-  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
+  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
   const reviewed = [];
   const roundsOf = new Map();
   for (const id of m.cards) {
@@ -127,5 +127,20 @@ function budgetRows(plan, m, r, tz) {
   out.push("", r.budgetAnswers);
   if (!answers.length) out.push("", r.budgetNoAnswer);
   else out.push("", ...answers.map((x) => `- ${r.budgetAnswer(formatTime(x.at, tz), x.pick, x.said)}`));
+  return out;
+}
+
+/** The "What the owner can see" section (spec owner-progress rule 12): the milestone's own list, the slice gate, the owner's approvals. Ends with a blank line. */
+function ownerSeeRows(plan, m, r, tz) {
+  const names = Object.values(TEXT).flatMap((x) => x.report.ownerSeeHeadings).map((h) => h.toLowerCase());
+  const own = [...m.sections].find(([k]) => names.includes(k.toLowerCase()))?.[1];
+  const out = [r.ownerSeeTitle, "", own ? own : r.ownerSeeNone, ""];
+  const s = sliceOf(plan, m.id);
+  if (s) out.push(s.approval ? r.sliceSeen(formatTime(s.approval.at, tz), s.approval.said) : r.sliceNotSeen(s.gate.slice), "");
+  const rows = [m.id, ...m.cards].flatMap((target) => (plan.approvals?.targets.get(target) ?? []).map((x) => ({ target, x })));
+  rows.sort((a, b) => a.x.at.localeCompare(b.x.at));
+  out.push(r.ownerApprovals, "");
+  if (!rows.length) out.push(r.ownerApprovalNone, "");
+  else out.push(...rows.map(({ target, x }) => `- ${r.ownerApproval(formatTime(x.at, tz), x.kind, x.pick ?? x.gate ?? (x.files ? Object.keys(x.files).join(", ") : target), x.said)}`), "");
   return out;
 }

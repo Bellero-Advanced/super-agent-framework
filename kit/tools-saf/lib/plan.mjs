@@ -170,6 +170,18 @@ export function parseMilestone(src, file) {
     else if (str(rec.id) === FULL_SUITE_GATE.id) issues.push(`${file}: gate id "${FULL_SUITE_GATE.id}" is reserved for the extra exit gate (test mode) — rename it`);
     else gates.push({ id: str(rec.id), text: str(rec.text), run: strList(rec.run), ...(rec.slice === undefined ? {} : { slice: rec.slice }) });
   }
+  // spec owner-progress rule 9: a slice gate has a positive whole `slice` not above the card count (a draft with no cards yet is not checked), no `run`, and is the only one of its milestone
+  const cardCount = strList(data.cards).length;
+  const sliced = gates.filter((g) => g.slice !== undefined);
+  for (const g of sliced) {
+    const raw = typeof g.slice === "number" ? String(g.slice) : str(g.slice);
+    const k = /^[1-9]\d*$/.test(raw) ? Number(raw) : null;
+    if (k === null) issues.push(`${file}: gate "${g.id}" slice must be a positive whole number`);
+    else if (cardCount && k > cardCount) issues.push(`${file}: gate "${g.id}" slice is ${k} but the milestone has ${cardCount} cards`);
+    if (g.run.length) issues.push(`${file}: gate "${g.id}" has slice and run — a slice gate is the owner's look, it has no run`);
+    g.slice = k ?? 0;
+  }
+  if (sliced.length > 1) issues.push(`${file}: only one gate may have slice, ${sliced.length} do: ${sliced.map((g) => g.id).join(", ")}`);
   const body = new Map();
   for (const [k, lines] of sections(src)) body.set(k, lines.map((l) => l.text).join("\n").trim());
   if (issues.length) return { issues };
@@ -294,6 +306,26 @@ export function budgetAsk(plan, mid) {
   const b = budgetOf(plan, mid);
   if (!b?.due) return null;
   return T(plan).budgetAsk(mid, b.planned, b.added, b.byReason.map((x) => `${x.reason} ${x.count}`).join(", "), cmdOf(plan)("task:approve", `${mid} --budget <continue|cut|split> --said "…"`));
+}
+
+/**
+ * Spec owner-progress rules 9-10: the slice gate of a milestone → { gate, done, approval, due }, or null (no slice gate, unknown id).
+ * `approval` = the newest `slice` approval naming the gate; `due` = the milestone is not done, `slice` cards are done and the owner has not seen it.
+ */
+export function sliceOf(plan, mid) {
+  const m = plan.milestones.find((x) => x.id === mid);
+  const gate = m?.gates.find((g) => g.slice !== undefined);
+  if (!gate) return null;
+  const approval = (plan.approvals?.targets?.get(mid) ?? []).filter((r) => r.kind === "slice" && r.gate === gate.id).at(-1) ?? null;
+  const done = doneCount(plan, m);
+  return { gate, done, approval, due: m.status !== "done" && done >= gate.slice && !approval };
+}
+
+/** Rule 10: the owner-ask text (without its leading mark) while the slice gate is due, else null. */
+export function sliceAsk(plan, mid) {
+  const s = sliceOf(plan, mid);
+  if (!s?.due) return null;
+  return T(plan).sliceAsk(mid, s.gate.id, s.done, s.gate.text, cmdOf(plan)("task:approve", `${mid} --slice ${s.gate.id} --said "…"`));
 }
 
 /** Consistency across files (legacy commit checks need git and live in task.mjs). */
@@ -443,6 +475,7 @@ export const gateResults = (gateEvidence) => (Array.isArray(gateEvidence?.verifi
  * `gate.run` = the commands of the gate (declared: its `run`; undeclared: the commands the evidence recorded). `at` (optional) adds the time to "passed".
  */
 export function gateWord(t, gate, result, at) {
+  if (gate?.slice !== undefined) return result?.pass === true ? (at === undefined ? "✓" : t.gatePass(at)) : t.gateManual; // owner-progress rule 11: a slice gate passes by the owner's recorded look
   if (!Array.isArray(gate?.run) || !gate.run.length) return t.gateManual;
   if (!result || result.pass === null) return t.gateNotRun;
   if (result.pass === true) return at === undefined ? "✓" : t.gatePass(at);
@@ -582,6 +615,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
     out.push(budgetLine(plan, m.id));
     const ask = budgetAsk(plan, m.id);
     if (ask) out.push(ask);
+    const slice = sliceAsk(plan, m.id);
+    if (slice) out.push(`⚠ ${slice}`);
     const act = activeCards(plan).filter((x) => x.milestone === m.id);
     if (!act.length) out.push(t.sessionNoCard);
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
@@ -595,6 +630,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
     out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`);
     const sideAsk = budgetAsk(plan, tr.m.id);
     if (sideAsk) out.push(sideAsk);
+    const sideSlice = sliceAsk(plan, tr.m.id);
+    if (sideSlice) out.push(`⚠ ${sideSlice}`);
   }
   const recent = [...plan.evidence.values()]
     .filter((e) => e.verified)

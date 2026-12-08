@@ -44,6 +44,7 @@ import {
   activeMilestone,
   activeSideCards,
   budgetAsk,
+  sliceAsk,
   isSideCard,
   sideLaneMax,
   alwaysAllowed,
@@ -372,6 +373,8 @@ export function startCard(ctx, id, opts = {}) {
   const side = m?.status !== "active" && isSideCard(plan, id);
   const ask = card.added ? budgetAsk(plan, card.milestone) : null; // spec owner-progress rule 5: an added card waits for the owner's answer
   if (ask) throw new TaskError(ask);
+  const slice = sliceAsk(plan, card.milestone); // spec owner-progress rule 10: the milestone waits for the owner's look
+  if (slice) throw new TaskError(`✗ ${slice}`);
   if (m?.status !== "active" && !side) {
     const hint = m?.status === "planned" ? ` and ${id} is not in its side_cards` : "";
     throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start`);
@@ -683,6 +686,12 @@ export async function verifyMilestone(ctx, mid) {
   if (!m) throw new TaskError(`no milestone ${mid} in ${MILESTONE_DIR}/`);
   const gates = [];
   for (const g of gatesWithFullSuite(ctx.config, m.gates)) {
+    const look = g.slice === undefined ? null : (plan.approvals?.targets?.get(m.id) ?? []).filter((r) => r.kind === "slice" && r.gate === g.id).at(-1);
+    if (look) {
+      ctx.log?.(`■ gate ${g.id} ${g.text} — the owner's look, approval ${look.n}`);
+      gates.push({ id: g.id, pass: true, by: `approval ${look.n}`, commands: [] });
+      continue;
+    }
     if (!g.run.length) {
       ctx.log?.(`■ gate ${g.id} ${g.text} — no command (manual check)`);
       gates.push({ id: g.id, pass: null, commands: [] });
