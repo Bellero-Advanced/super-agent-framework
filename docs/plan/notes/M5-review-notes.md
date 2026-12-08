@@ -34,3 +34,7 @@
 
 - text · `text.mjs:72,238` — the budget ask hard-codes "the owner"/"เจ้าของงาน" instead of `people.ownerTitle`; the Thai "ทำต่อ ตัด หรือแยก" is not mapped to the English picks in the command.
 - design · spec rules 4–5: any recorded `--budget` answer (also `cut`/`split`) silences the ask before the designer has changed the plan — decide whether only `continue` should.
+
+## T-M5-04 (round 2 pass)
+
+- test · `test/unit/budget.test.mjs:147` — the mirror check does not pin which `no budget` line belongs to which milestone.
