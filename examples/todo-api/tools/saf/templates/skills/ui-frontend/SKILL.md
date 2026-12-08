@@ -27,7 +27,7 @@ description: Building or changing a screen or component — states, keyboard and
 
 ## Companion
 
-- When the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report (see `docs/companions.md`)
+- When the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report (guide: https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/companions.md)
 
 ## Evidence
 

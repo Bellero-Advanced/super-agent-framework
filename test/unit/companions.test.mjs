@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, gitRepo, lib, tmp, write } from "../helpers.mjs";
 
-const { COMPANIONS, COMPANION_LIMITS, detectCompanions, formatCompanions } = await lib("companions.mjs");
+const { COMPANIONS, COMPANION_LIMITS, GUIDE_URL, companionsJson, detectCompanions, formatCompanions } = await lib("companions.mjs");
 const { generate } = await lib("generate.mjs");
 after(cleanup);
 
@@ -52,17 +52,32 @@ test("COMP-AC-01 impeccable is found in the project, the home skills, the plugin
   assert.equal(impeccable(detectCompanions(tmp(), { home: homeE, path: "" })).installed, false);
 });
 
-test("COMP-AC-01 a missing home skips the home checks and an overlarge plugin folder reports a stopped search", () => {
+test("COMP-AC-01 a missing home skips the home checks", () => {
   const root = tmp();
   skill(join(root, ".claude", "skills", "impeccable"));
   assert.equal(impeccable(detectCompanions(root, NOWHERE)).installed, true);
   assert.equal(impeccable(detectCompanions(tmp(), NOWHERE)).installed, false);
+});
+
+test("COMP-AC-07 a plugin folder past the limit gives installed null, not no", () => {
   const home = tmp();
   for (let i = 0; i <= COMPANION_LIMITS.folders; i++) mkdirSync(join(home, ".claude", "plugins", `p${i}`), { recursive: true });
-  const r = impeccable(detectCompanions(tmp(), { home, path: "" }));
-  assert.equal(r.installed, false);
-  assert.equal(r.stopped, true);
-  assert.match(formatCompanions([r, graphify(detectCompanions(tmp(), NOWHERE))]).join("\n"), /installed: unknown \(search stopped\)/);
+  const results = detectCompanions(tmp(), { home, path: "" });
+  const r = impeccable(results);
+  assert.equal(r.installed, null);
+  assert.equal(r.where, null);
+  const text = formatCompanions(results).join("\n");
+  assert.match(text, /installed: unknown \(search stopped\)/);
+  assert.doesNotMatch(text.split("graphify")[0], /installed: no/);
+  assert.equal(companionsJson(results)[0].installed, null);
+  const env = { ...process.env, HOME: home, USERPROFILE: home, PATH: tmp() };
+  const root = gitRepo();
+  write(root, "saf.config.json", {});
+  const run = (...a) => execFileSync(process.execPath, [CLI, "companions", ...a], { cwd: root, env, encoding: "utf8" });
+  assert.match(run(), /installed: unknown \(search stopped\)/);
+  const j = JSON.parse(run("--json"))[0];
+  assert.equal(j.installed, null);
+  assert.equal(j.where, null);
 });
 
 test("COMP-AC-02 graphify report is stale, fresh or absent; the program on PATH is found and never run", () => {
@@ -82,7 +97,9 @@ test("COMP-AC-02 graphify report is stale, fresh or absent; the program on PATH 
   utimesSync(report, fresh, fresh);
   const r = graphify(detectCompanions(root, NOWHERE));
   assert.equal(r.report.stale, false);
-  assert.equal(r.installed, true);
+  assert.equal(r.installed, false, "a report without the program is not installed");
+  assert.equal(r.where, null);
+  assert.equal(r.program, false);
 
   const bin = tmp();
   const marker = join(bin, "marker.txt");
@@ -92,8 +109,29 @@ test("COMP-AC-02 graphify report is stale, fresh or absent; the program on PATH 
   const withProgram = graphify(detectCompanions(tmp(), { home: "", path: bin }));
   assert.equal(withProgram.program, true);
   assert.equal(withProgram.installed, true);
+  assert.equal(withProgram.where, script);
   assert.equal(existsSync(marker), false, "the program was not executed");
   assert.equal(graphify(detectCompanions(tmp(), { home: "", path: "" })).program, false);
+});
+
+test("COMP-AC-02 a report that is a symbolic link or a folder is not a report", () => {
+  const root = gitRepo();
+  write(root, "a.txt", "x");
+  commitAll(root);
+  mkdirSync(join(root, "graphify-out", "GRAPH_REPORT.md"), { recursive: true });
+  assert.equal(graphify(detectCompanions(root, NOWHERE)).report, null, "a folder");
+  const other = gitRepo();
+  write(other, "a.txt", "x");
+  commitAll(other);
+  const real = tmp();
+  write(real, "REAL.md", "# real");
+  mkdirSync(join(other, "graphify-out"), { recursive: true });
+  try {
+    symlinkSync(join(real, "REAL.md"), join(other, "graphify-out", "GRAPH_REPORT.md"));
+  } catch {
+    return;
+  }
+  assert.equal(graphify(detectCompanions(other, NOWHERE)).report, null, "a link");
 });
 
 test("COMP-AC-02 without a commit freshness is unknown and the text says so", () => {
@@ -112,10 +150,12 @@ test("COMP-AC-03 saf companions and --json with nothing installed", () => {
   const text = run();
   for (const c of COMPANIONS) {
     assert.match(text, new RegExp(`${c.name} — `));
-    assert.ok(text.includes(`installed: no — install it yourself: ${c.install} (docs/companions.md)`), c.id);
+    assert.ok(text.includes(`installed: no — install it yourself: ${c.install} (${GUIDE_URL})`), c.id);
     assert.ok(text.includes(c.privacy), `privacy line of ${c.id}`);
   }
   assert.match(text, /report: none/);
+  assert.match(GUIDE_URL, /^https:\/\/github\.com\/.+\/blob\/main\/docs\/companions\.md$/);
+  assert.doesNotMatch(text.split(GUIDE_URL).join(""), /docs\/companions\.md/, "no bare local path");
   const json = JSON.parse(run("--json"));
   assert.deepEqual(json.map((j) => j.id), ["impeccable", "graphify"]);
   for (const j of json) assert.deepEqual(Object.keys(j).sort(), ["id", "installed", "program", "report", "where"]);
@@ -141,17 +181,26 @@ test("COMP-AC-05 the rendered designer, implementer and ui-frontend name the com
   assert.ok(designer && implementer, "agents are rendered");
   assert.match(designer, /graphify-out\/GRAPH_REPORT\.md/);
   assert.match(designer, /not the truth/);
+  assert.match(designer, /stale/);
   assert.match(implementer, /impeccable/);
   assert.match(implementer, /GRAPH_REPORT\.md/);
+  assert.match(implementer, /not the truth/);
+  assert.match(implementer, /stale/);
   assert.match(ui, /impeccable/);
-  for (const t of [designer, implementer, ui]) assert.doesNotMatch(t, INSTALL_WORDS);
+  for (const t of [designer, implementer, ui]) {
+    assert.doesNotMatch(t, INSTALL_WORDS);
+    assert.doesNotMatch(t.split(GUIDE_URL).join(""), /docs\/companions\.md/, "no bare local path");
+  }
 });
 
 test("COMP-AC-06 the guide names the privacy and conflict facts; setup runs companions and asks nothing", () => {
   const guide = readFileSync(join(REPO, "docs", "companions.md"), "utf8");
-  for (const w of ["Claude API", "graphify-out/", "CLAUDE.md", "PreToolUse", "scripts/context.mjs", "D-013"]) assert.ok(guide.includes(w), w);
+  for (const w of ["Claude API", "graphify-out/", "CLAUDE.md", "PreToolUse", "scripts/context.mjs", "D-013", "/saf-setup", "docs/archive/pre-saf/", "--keep", "pipx install graphifyy"]) assert.ok(guide.includes(w), w);
+  assert.doesNotMatch(guide, /saf upgrade[^.\n]*(keep|changes|replaces)[^.\n]*CLAUDE\.md/);
   const setup = readFileSync(join(REPO, "kit", "claude", "skills", "saf-setup", "SKILL.md"), "utf8");
   assert.match(setup, /node tools\/saf\/bin\/saf\.mjs companions/);
+  assert.ok(setup.includes(GUIDE_URL), "the full guide address");
+  assert.doesNotMatch(setup.split(GUIDE_URL).join(""), /docs\/companions\.md/);
   assert.match(setup, /Ask no question\s+about them/);
   assert.doesNotMatch(setup, /AskUserQuestion[^\n]*compan/i);
 });
