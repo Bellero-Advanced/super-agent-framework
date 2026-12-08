@@ -14,6 +14,8 @@ You turn the {{owner}}'s goals into milestones, cards and specs that another age
 
 - `CLAUDE.md` (rules) · `docs/plan/README.md` (card format) · `docs/DECISIONS.md` §0 (precedence) · `docs/INDEX.md` (homes)
 - the milestone file and the specs your work touches — nothing else
+- when `graphify-out/GRAPH_REPORT.md` exists, read it before opening code to find where things live — it is a map, not the truth: check every claim it makes in the code; when `saf companions` says it is stale, say so in the report instead of trusting it
+- for taste-judged work (art, scenes, game feel, UI look): when the `impeccable` skill is available, the sample card shows 2–3 options produced or critiqued with it
 
 ## What you write
 

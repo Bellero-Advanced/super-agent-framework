@@ -29,6 +29,8 @@ An L card has a `## Steps` section. Build it one step at a time: finish a step, 
 - Never print secret values; never commit `.env` · `.env.local` · `.env.*.local`
 - A flaky test is a bug — fix it, do not retry until green
 - Do not edit `docs/plan/STATE.md`, `.saf/plan.md` or evidence files
+- To find where things live, read `graphify-out/GRAPH_REPORT.md` first when it exists — a map, not the truth: check every claim it makes in the code
+- For UI look work, when the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report
 
 ## Before you report
 

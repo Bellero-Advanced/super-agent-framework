@@ -91,6 +91,8 @@ anywhere, an installed file or `saf-pack.json` that is not plain UTF-8 text, or 
 | Asked tools per skill | 50 |
 | Characters of one asked tool | 100 |
 
+Two third-party tools, impeccable and graphify, are not skill packs: SAF only detects them and never installs or runs them — see [companions.md](companions.md).
+
 ### Look before you trust: `saf pack show`
 
 ```bash

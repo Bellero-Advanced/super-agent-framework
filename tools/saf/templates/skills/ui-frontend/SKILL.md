@@ -25,6 +25,10 @@ description: Building or changing a screen or component — states, keyboard and
 - **Server decides** — the UI shows server results; it never computes prices, permissions or outcomes on its own
 - **Components** — reuse the existing component before writing a new one; one component, one job
 
+## Companion
+
+- When the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report (see `docs/companions.md`)
+
 ## Evidence
 
 - screenshots of every state at the target sizes, saved under the card's evidence folder (paths in the report)

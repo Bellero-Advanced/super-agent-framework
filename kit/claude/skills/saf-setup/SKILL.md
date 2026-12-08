@@ -18,7 +18,9 @@ Everything you generate comes from templates + the user's answers — never hand
 
 Run `node tools/saf/bin/saf.mjs detect` and keep the JSON: name, description, package manager, monorepo, submodules,
 languages, frameworks, database, the real commands (typecheck · lint · test · e2e · build), existing Claude files, and
-whether this is an existing project (`adopt`). Use these as the recommended defaults below. Then check whether `.saf/manifest.json` exists
+whether this is an existing project (`adopt`). Use these as the recommended defaults below. Then run `node tools/saf/bin/saf.mjs companions` and show its output with one
+sentence: these tools are optional, SAF never installs them, and how to add them is in `docs/companions.md`. Ask no question
+about them and write nothing for them. Then check whether `.saf/manifest.json` exists
 (the engine's own test for a re-run — not the shape of `saf.config.json`). If it exists this is a **re-run**: read
 `saf.config.json`, use its values as the defaults instead and say so.
 
