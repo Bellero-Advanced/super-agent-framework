@@ -133,3 +133,7 @@ Small review findings that do not justify another review round: a stale comment,
 - B-124 · 2026-12-08 · T-M4-01 · kit/tools-saf/lib/packs.mjs · lintable · the FIFO-before-open and buf.length-after-read checks in readChecked have no test of their own
 - B-125 · 2026-12-08 · T-M4-02 · kit/claude/skills/saf-setup/SKILL.md · lintable · the group 6 list leaves out card size caps and merge checks that docs/setup-questions.md and choices.mjs list (a test could compare group lists with ROWS)
 - B-126 · 2026-12-08 · T-M4-02 · kit/claude/skills/saf-setup/SKILL.md · - · nothing says what to do on a re-run when skills.external already has entries (show pack show again or keep them) — a designer question
+- B-127 · 2026-12-08 · T-M4-02 · kit/claude/skills/saf-setup/SKILL.md · - · pack show "<path>" double quotes do not stop $(...) or backtick expansion and a path with a double quote breaks the command (use single quotes, ask again when the path has one)
+- B-128 · 2026-12-08 · T-M4-02 · README.md · lintable · line 25 (and README.th.md) says every setup question has a recommended answer; Install this pack? has none
+- B-129 · 2026-12-08 · T-M4-02 · kit/tools-saf/lib/choices.mjs · - · skill-packs-external en good-for line mixes plural and singular (Team skills ... its content)
+- B-130 · 2026-12-08 · T-M4-02 · docs/setup-questions.md · lintable · line 15 is about 150 characters while the file wraps near 120
