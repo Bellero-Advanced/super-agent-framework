@@ -57,7 +57,7 @@ running them. The first card unblocks releasing: `main` is red since the 0.2.0 r
 - [ ] owner the owner tried the budget ask, a slice gate, a held review, the review backlog, card lint and a standing order in this repository, and accepts them (manual check)
 
 ## Task List
-- [ ] T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy
+- [x] T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
 - [ ] T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present
 - [ ] T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved
 - [ ] T-M5-04 Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start
@@ -67,6 +67,9 @@ running them. The first card unblocks releasing: `main` is red since the 0.2.0 r
 - [ ] T-M5-08 Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start
 - [ ] T-M5-09 task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error
 - [ ] T-M5-10 Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it
+
+## Side lane (M4)
+- [ ] T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
 
 ## Risks
 - **A broken engine blocks its own milestone:** each card is verified by the engine it changes (`saf:refresh` before

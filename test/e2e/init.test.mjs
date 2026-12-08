@@ -156,7 +156,8 @@ test("profile 3 — Thai · Economy · existing npm project (adopt)", () => {
   // upgrade replaces the engine only
   const before = read(root, "CLAUDE.md");
   const up = execFileSync(process.execPath, [CLI, "upgrade", "--dir", root], { encoding: "utf8", env: ENV });
-  assert.match(up, /SAF 0\.1\.0 → 0\.1\.0/);
+  const engine = readFileSync(join(REPO, "kit", "tools-saf", "VERSION"), "utf8").trim();
+  assert.ok(up.includes(`SAF ${engine} → ${engine}`), up);
   assert.equal(read(root, "CLAUDE.md"), before);
   ok(root, "npm run -s task:state -- --check");
 });

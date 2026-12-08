@@ -47,9 +47,9 @@ test("tarballs install offline and `npx create-saf` sets up a project end to end
   const main = tgz(REPO);
   const create = tgz(CREATE);
   const consumer = tmp("saf-consumer-");
-  write(consumer, "package.json", { name: "consumer", version: "1.0.0", private: true });
+  write(consumer, "package.json", { name: "consumer", private: true });
   sh(consumer, `npm install --offline --no-audit --no-fund "${main}" "${create}"`);
-  assert.match(sh(consumer, "npx --offline saf version"), /^0\.1\.0/);
+  assert.match(sh(consumer, "npx --offline saf version"), new RegExp(`^${JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).version.replace(/\./g, "\\.")}`));
 
   mkdirSync(join(consumer, "my-app"));
   const project = gitRepo(join(consumer, "my-app"));

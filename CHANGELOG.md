@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Added
+
+- `policies.release.checks`: commands `task:release --prepare` runs on the bumped files before it commits
+
+### Fixed
+
+- A release commit is no longer made when the release checks fail: `--prepare` puts every file back and pushes nothing (F-019)
+
 ## 0.2.0 — 2026-11-25
 
 ### Breaking

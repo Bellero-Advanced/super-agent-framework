@@ -262,6 +262,7 @@ export const NOT_ASKED = {
   "policies.release.packages": ns(`Folders whose package.json are released together under one version (default ${JSON.stringify(RELEASE_DEFAULTS.packages)}, the project root)`, `โฟลเดอร์ที่มี package.json ซึ่งปล่อยพร้อมกันด้วยเวอร์ชันเดียว (ค่าเริ่มต้น ${JSON.stringify(RELEASE_DEFAULTS.packages)} คือรากโปรเจกต์)`),
   "policies.release.versionFiles": ns("Text files that hold only the version number and move with every release (default none)", "ไฟล์ข้อความที่มีแต่เลขเวอร์ชันและเปลี่ยนไปพร้อมทุกการปล่อย (ค่าเริ่มต้น ไม่มี)"),
   "policies.release.ciWorkflow": ns(`File name of the CI workflow that must have succeeded on the release commit before a tag (default ${RELEASE_DEFAULTS.ciWorkflow})`, `ชื่อไฟล์ workflow ของ CI ที่ต้องรันสำเร็จบน commit ของการปล่อยก่อนสร้าง tag (ค่าเริ่มต้น ${RELEASE_DEFAULTS.ciWorkflow})`),
+  "policies.release.checks": ns("Commands --prepare runs on the bumped files before it commits; the first one that fails stops the release and puts every file back (default none)", "คำสั่งที่ --prepare รันบนไฟล์ที่ขึ้นเวอร์ชันแล้วก่อน commit คำสั่งแรกที่ล้มเหลวจะหยุดการปล่อยและคืนทุกไฟล์ (ค่าเริ่มต้น ไม่มี)"),
 };
 /** Per-machine settings: the LOCAL_KEYS keys and the environment variables. */
 export const MACHINE_SWITCHES = {
