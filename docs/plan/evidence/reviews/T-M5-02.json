@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T10:48:13.426Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "docs/companions.md pointer not shipped to user projects; guide misstates what upgrade/setup does with an edited CLAUDE.md (spec wording)",
+      "head": "7b86bfacb7f9bc097e9559afbad14a8aa97184d7",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-08T10:43:50.085Z"
+    }
+  ]
+}
