@@ -52,3 +52,9 @@
 ## M5 milestone file
 
 - text · `docs/plan/milestones/M5.md` "Owner can see" still says 0.2.1 after T-M5-01 if D-030 (a) — the owner picked (b); also uses "his" for the owner (use "the owner").
+
+## T-M5-06 (round 2 pass)
+
+- spec · rule 15 says "the three cards with the most …"; code shows at most three and skips zero totals (also `docs/card-lifecycle.md:37`).
+- test · `effort-view.test.mjs:289` zero-total skip uses a card with no evidence; use a card with evidence and total 0.
+- spec · rule 14 does not say a restart carries `merges` (`carryCounters`); no test restarts an already-merged card.
