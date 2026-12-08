@@ -1,0 +1,17 @@
+{
+  "id": "T-M4-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T15:02:51.673Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "byte-for-byte claim false (rendered); SKILL.md says every question has a recommendation and the shortcut answers all",
+      "head": "cf2bd0f5db1bb81dac93ee8488dd893803577bb9",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-08T15:00:12.799Z"
+    }
+  ]
+}
