@@ -1,7 +1,7 @@
 {
   "id": "T-M5-05",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T11:15:41.820Z",
     "base": "ce44c2864694972350cc63466421075e74c9b9e9",
@@ -13,8 +13,238 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M5-05",
-  "worktree": ".claude/worktrees/T-M5-05"
+  "worktree": ".claude/worktrees/T-M5-05",
+  "verified": {
+    "at": "2026-12-08T11:18:36.203Z",
+    "head": "ea1d5968f792904e09d7a2512f4a9e63c8be9aac",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 270,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 207 · gaps 35 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/slice-gate.test.mjs",
+        "exit": 0,
+        "ms": 607,
+        "tail": [
+          "ok 3 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
+          "  ---",
+          "  duration_ms: 221.883122",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "ok 4 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "  ---",
+          "  duration_ms: 30.919819",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 578.607203"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/evidence-views-agree.test.mjs test/unit/test-mode-gate-views.test.mjs test/unit/evidence-viewer.test.mjs",
+        "exit": 0,
+        "ms": 427,
+        "tail": [
+          "ok 18 - TMODE-AC-16 FULL_SUITE_GATE.text reads the en entry of the text table",
+          "  ---",
+          "  duration_ms: 0.244073",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: TMODE-AC-16 undeclaredGates keeps evidence order and marks a manual result",
+          "ok 19 - TMODE-AC-16 undeclaredGates keeps evidence order and marks a manual result",
+          "  ---",
+          "  duration_ms: 16.977906",
+          "  type: 'test'",
+          "  ...",
+          "1..19",
+          "# tests 19",
+          "# suites 0",
+          "# pass 19",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 396.29775"
+        ]
+      },
+      {
+        "cmd": "npm run task:state -- --check",
+        "exit": 0,
+        "ms": 176,
+        "tail": [
+          "> super-agent-framework@0.2.0 task:state",
+          "> node tools/saf/bin/saf.mjs task state --check",
+          "✓ plan is valid (lane worktree — state files are not compared here)"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 133,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 170,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 309 markdown file(s) · 362 local link(s) · 111 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 209,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 704 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/slice-gate.test.mjs'",
+        "exit": 0,
+        "ms": 619,
+        "tail": [
+          "ok 3 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
+          "  ---",
+          "  duration_ms: 224.329366",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "ok 4 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "  ---",
+          "  duration_ms: 32.283023",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 590.519483"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/plan/README.md",
+        "examples/todo-api/docs/plan/README.md",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M1.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M1.md",
+        "test/unit/slice-gate.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "67423ecff77b44ad35732048355f37757aeff813",
+        ".claude/agents/designer.md": "c2a14e1f445eaecd749d02c0f5f6982afdda9092",
+        "CHANGELOG.md": "840eaa0fc8113b396788d35a043e765acdb99840",
+        "docs/card-lifecycle.md": "3a5958353db2a173766e3707ec4424a8a00a717b",
+        "docs/plan/README.md": "edb8698bc4c322c6544b26b63d0161a8d4ca5d9f",
+        "examples/todo-api/docs/plan/README.md": "f2ebc3cbe9e367d386933978ef4b5b837373377f",
+        "kit/tools-saf/lib/plan.mjs": "a0e0322ca5c631d81d8800ae874274971f84e798",
+        "kit/tools-saf/lib/report.mjs": "47155c842e8048449fddb4e9f454a3d9ce813b5d",
+        "kit/tools-saf/lib/task.mjs": "efe98a691f8626363ce0cc1bbf7e57010678e057",
+        "kit/tools-saf/lib/text.mjs": "8b46f7fd69852f45f5dbc52f4ddc6afabb52f7ab",
+        "kit/tools-saf/templates/agents/designer.md": "0b2c08537dbec1560a39c3fd6396461918921062",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "08d9561817fff9a5c61c24b346da5ee11d07a992",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M1.md": "2fc871f340469ab647401173c5457a0108b483e6",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "ff14d6c6e6811a9b7519651f24a7487d845096b1",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M1.md": "b69d73868970e6a42552c54dbc1762c8e91d0b5c",
+        "test/unit/slice-gate.test.mjs": "5db1afa33eb0a0c248079fa253fe6295c4abe759"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PROG-AC-05",
+        "PROG-AC-06",
+        "PROG-AC-07"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 126,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 105,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/slice-gate.test.mjs"
+      ]
+    }
+  }
 }
