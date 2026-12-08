@@ -98,7 +98,7 @@ Never force a push, move or delete a tag, or publish by hand — a refused guard
 in the **active** milestone without waiting for the owner's Go — at most 3 such cards per milestone
 (`SELF_FIX_LIMITS.perMilestone` in `tools/saf/lib/friction.mjs`). The engine checks every condition (`npm run task:state -- --check`).
 
-1. `npm run task:friction -- draft` prints a draft with `self_fix: <F-id>`. Replace `T-M<n>-??` with the next free card id, fill
+1. `npm run task:friction -- draft` prints a draft with `self_fix: <F-id>` and `added: self-fix` (keep both lines). Replace `T-M<n>-??` with the next free card id, fill
    `touch` (a test file included) and "Done when" (a command that runs that test file), and save it as the card file.
 2. Append the card id to `cards:` of the active milestone — only that one line of the milestone file.
 3. Run `npm run task:friction -- close <F-id> carded <card id>`.

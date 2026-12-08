@@ -106,6 +106,7 @@ test("FRIC-AC-09 with workflow.selfFix on, an open entry of a self-fix kind gets
   const withFix = list.filter((d) => field(d, "self_fix"));
   assert.equal(withFix.length, 1);
   assert.equal(field(withFix[0], "self_fix"), "F-003");
+  assert.equal(field(withFix[0], "added"), "self-fix", "PROG-AC-04 rule 8: a self-fix draft says why it was added");
   assert.ok(withFix[0].includes("exit 1 on a clean tree"));
   const group = list.find((d) => !field(d, "self_fix"));
   assert.ok(group.includes("F-001") && group.includes("F-002"));
