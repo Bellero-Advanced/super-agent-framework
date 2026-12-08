@@ -20,6 +20,7 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | System specs with acceptance scenarios | `docs/specs/` (template [specs/_template.md](specs/_template.md)) |
 | User-facing docs (shipped on GitHub, not in the npm package) | [../README.md](../README.md) · `docs/*.md` (install · card-lifecycle · setup-questions · config-reference · skills · roles · upgrade · releasing · faq) |
 | Release (automatic release, kill switch, tag workflow, npm trusted publishing), roadmap, contributing | [releasing.md](releasing.md) · [../CHANGELOG.md](../CHANGELOG.md) · [../ROADMAP.md](../ROADMAP.md) · [../CONTRIBUTING.md](../CONTRIBUTING.md) · `.github/workflows/release.yml` · release checks `scripts/release-check.mjs` |
+| Companion tools (impeccable · graphify): detect, install, privacy, conflicts | [companions.md](companions.md) · rules [specs/companion-tools.md](specs/companion-tools.md) · table `COMPANIONS` in `kit/tools-saf/lib/companions.mjs` |
 | A real project taken through two milestones | `examples/todo-api/` |
 
 ## 3. How the AI team works
