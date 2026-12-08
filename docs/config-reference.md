@@ -58,6 +58,7 @@ See [roles.md](roles.md).
 | Key | Default | Notes |
 |---|---|---|
 | `packs` | from the answers (`null` = derive) | any of ui-frontend · db-migrations · performance · i18n · mobile · game — see [skills.md](skills.md) |
+| `external` | [] | skill packs from a folder of your own: a list of `{ "path", "sha256" }` (path from the project root or absolute; the hash `saf pack show` prints). Installed by setup and upgrade only while the content hash matches — [skills.md](skills.md#install-a-pack-the-skillsexternal-entry) |
 
 ## workflow
 
