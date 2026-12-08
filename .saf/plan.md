@@ -38,8 +38,8 @@ could ship; 0.2.0 has the skill-pack format and the read-only `saf pack show` (T
 
 ## Done When
 - [ ] cards every card of M4 passed task:verify and a spec review pass round recorded with task:review (manual check)
-- [ ] matrix every acceptance scenario of the M4 cards (PACK-AC-04 … PACK-AC-08, RERUN-AC-21) has a passing test
-- [ ] project-checks the project's own checks pass on Linux, macOS and Windows (CI matrix green)
+- [x] matrix every acceptance scenario of the M4 cards (PACK-AC-04 … PACK-AC-08, RERUN-AC-21) has a passing test
+- [x] project-checks the project's own checks pass on Linux, macOS and Windows (CI matrix green)
 - [ ] owner the owner installed a pinned local pack with /saf-setup, changed one of its files and saw upgrade refuse it with a warning, and reinstalled SAF into a project with a plan and saw docs/plan stay in place — and accepts them (manual check)
 
 ## Task List
