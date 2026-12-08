@@ -113,7 +113,10 @@ test("lanes: start --worktree → verify in lane → merge; conflicts and failed
   // failing merge check → exit 5, nothing committed
   const head = git(root, "rev-parse", "HEAD");
   await assert.rejects(task.mergeCard(ctx, "T-M1-01", { checks: ["check FAIL"] }), (e) => e.exitCode === 5);
-  assert.equal(git(root, "rev-parse", "HEAD"), head);
+  // rule 14 of owner-progress: the run is counted in one plan commit that changes the evidence file only
+  assert.equal(git(root, "rev-list", "--count", `${head}..HEAD`), "1");
+  assert.equal(git(root, "log", "-1", "--format=%s"), "chore(plan): T-M1-01 merge run 1");
+  assert.equal(git(root, "diff", "--name-only", head, "HEAD"), task.evidencePath("T-M1-01"));
   assert.equal(git(root, "status", "--porcelain"), "");
 
   const m = await task.mergeCard(ctx, "T-M1-01", { checks: ["echo merged"] });

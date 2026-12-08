@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M5 The owner sees progress, and work cannot bloat — cards done 5/10
+## M5 The owner sees progress, and work cannot bloat — cards done 6/10
 
-- In progress: **T-M5-06** The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card — started 2026-12-08 11:27 · not verified yet · lane 1 · .claude/worktrees/T-M5-06
-- Next: no card can start yet — T-M5-07 waits for T-M5-06 · T-M5-08 waits for T-M5-07 · T-M5-09 waits for T-M5-08 · T-M5-10 waits for T-M5-09 must pass first
+- In progress: none
+- Next: T-M5-07 After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front
 - budget 10 · planned 10 · added 0
 
 | Card | Work | Status | Evidence |
@@ -15,7 +15,7 @@
 | [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | ✓ passed | [T-M5-03.json](evidence/T-M5-03.json) · passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate |
 | [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | ✓ passed | [T-M5-04.json](evidence/T-M5-04.json) · passed 2026-12-08 11:14 (8 commands) · full suite deferred to gate |
 | [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | ✓ passed | [T-M5-05.json](evidence/T-M5-05.json) · passed 2026-12-08 11:18 (8 commands) · full suite deferred to gate |
-| [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | ▶ in progress | [T-M5-06.json](evidence/T-M5-06.json) · started 2026-12-08 11:27 · not verified yet |
+| [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | ✓ passed | [T-M5-06.json](evidence/T-M5-06.json) · passed 2026-12-08 11:35 (7 commands) · full suite deferred to gate |
 | [T-M5-07](tasks/M5/T-M5-07.md) | After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front | · not started | – |
 | [T-M5-08](tasks/M5/T-M5-08.md) | Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start | · not started | – |
 | [T-M5-09](tasks/M5/T-M5-09.md) | task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error | · not started | – |
@@ -46,7 +46,7 @@
 
 ## Latest evidence
 
-- T-M5-06 The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card — started 2026-12-08 11:27 · not verified yet
+- T-M5-06 The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card — passed 2026-12-08 11:35 (7 commands) · full suite deferred to gate
 - T-M5-05 A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see — passed 2026-12-08 11:18 (8 commands) · full suite deferred to gate
 - T-M5-04 Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start — passed 2026-12-08 11:14 (8 commands) · full suite deferred to gate
 - T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate

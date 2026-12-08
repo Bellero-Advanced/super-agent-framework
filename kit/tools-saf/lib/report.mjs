@@ -49,6 +49,7 @@ export function renderReport(input, mid) {
   }
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
   out.push("", ...budgetRows(plan, m, r, tz));
+  out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r));
   out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r));
   const done = m.cards.filter((id) => ["done", "legacy"].includes(cardStatus(plan, id))).length;
   out.push("", r.doneLine(done, m.cards.length), "", r.gates, "");
@@ -142,5 +143,26 @@ function ownerSeeRows(plan, m, r, tz) {
   out.push(r.ownerApprovals, "");
   if (!rows.length) out.push(r.ownerApprovalNone, "");
   else out.push(...rows.map(({ target, x }) => `- ${r.ownerApproval(formatTime(x.at, tz), x.kind, x.pick ?? x.gate ?? (x.files ? Object.keys(x.files).join(", ") : target), x.said)}`), "");
+  return out;
+}
+
+/** The "Where the effort went" section (spec owner-progress rules 15-16): counts from evidence only; old evidence counts as zero. */
+function wentRows(plan, m, roundsOf, r) {
+  const rows = [];
+  for (const id of m.cards) {
+    const ev = plan.evidence.get(id);
+    if (!ev) continue;
+    const rounds = roundsOf.get(id) ?? [];
+    rows.push({ id, agent: ev.started?.effort?.agent ?? plan.cards.get(id)?.role ?? "—", starts: 1 + (ev.before?.starts ?? 0), verify: (ev.attempts ?? 0) + (ev.before?.attempts ?? 0), rounds: rounds.length, failed: rounds.filter((x) => x.result === "fail").length, merges: ev.merges ?? 0 });
+  }
+  if (!rows.length) return [r.wentNone(m.id)];
+  const sum = (k) => rows.reduce((n, x) => n + x[k], 0);
+  const cellOf = (rounds, failed) => `${rounds} (${failed})`;
+  const out = [r.wentHead, "|---|---|---|---|---|---|", ...rows.map((x) => `| ${x.id} | ${cell(x.agent)} | ${x.starts} | ${x.verify} | ${cellOf(x.rounds, x.failed)} | ${x.merges} |`)];
+  out.push(`| ${r.wentTotal} | | ${sum("starts")} | ${sum("verify")} | ${cellOf(sum("rounds"), sum("failed"))} | ${sum("merges")} |`, "");
+  const cost = (x) => x.verify + x.rounds + x.merges;
+  const top = rows.filter((x) => cost(x) > 0).sort((a, b) => cost(b) - cost(a) || a.id.localeCompare(b.id)).slice(0, 3);
+  if (top.length) out.push(r.wentTop, "", ...top.map((x) => `- ${r.wentTopRow(x.id, cost(x), x.verify, x.rounds, x.merges)}`), "");
+  out.push(r.wentNote);
   return out;
 }
