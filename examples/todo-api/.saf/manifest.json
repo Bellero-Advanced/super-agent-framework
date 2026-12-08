@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "files": {
-    "CLAUDE.md": "d26237f4ff65c312cb181117e05415f40ea42f99",
+    "CLAUDE.md": "db2099d46e30b90f6a0233a1c310c585e960abb1",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
     "docs/DECISIONS.md": "bed90d01e714d7b17ff810607bc810450f636cfd",
     "docs/plan/README.md": "6b862843ca04e792eaa623c88e580bc48f85ee42",
@@ -10,7 +10,7 @@
     "docs/plan/tasks/_template.md": "1066311ff89d57c3d6dd757bc1aac0976892113d",
     "docs/specs/_template.md": "7bad7fa24e3be7621f77977ba966a3a730f12cfe",
     "docs/plan/milestones/M1.md": "b30d6124df8a2f02899f29a66986d68133db41bd",
-    ".claude/commands/saf.md": "0177d54ae215418e3dd9c9465a8c85438279ba7a",
+    ".claude/commands/saf.md": "714874eb55b2e2cdfa170bfbb1126fdbbcde32f9",
     ".claude/commands/saf-plan.md": "233d887c02e76c820f54c494ecfd77505a9025e3",
     ".claude/agents/designer.md": "1ed972d00d18974ba5aabc65385dfed129d8e389",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",

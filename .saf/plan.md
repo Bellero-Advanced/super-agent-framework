@@ -59,7 +59,7 @@ running them. The first card unblocks releasing: `main` is red since the 0.2.0 r
 ## Task List
 - [x] T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
 - [x] T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present — passed 2026-12-08 10:50 (7 commands) · full suite deferred to gate
-- [ ] T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — started 2026-12-08 10:51 · not verified yet · lane 1 · .claude/worktrees/T-M5-03
+- [x] T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate
 - [ ] T-M5-04 Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start
 - [ ] T-M5-05 A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see
 - [ ] T-M5-06 The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card

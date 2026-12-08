@@ -2,16 +2,16 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M5 The owner sees progress, and work cannot bloat — cards done 2/10
+## M5 The owner sees progress, and work cannot bloat — cards done 3/10
 
-- In progress: **T-M5-03** task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — started 2026-12-08 10:51 · not verified yet · lane 1 · .claude/worktrees/T-M5-03
-- Next: no card can start yet — T-M5-04 waits for T-M5-03 · T-M5-05 waits for T-M5-04 · T-M5-06 waits for T-M5-05 · T-M5-07 waits for T-M5-03, T-M5-06 · T-M5-08 waits for T-M5-07 · T-M5-09 waits for T-M5-03, T-M5-08 · T-M5-10 waits for T-M5-09 must pass first
+- In progress: none
+- Next: T-M5-04 Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M5-01](tasks/M5/T-M5-01.md) | A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy | ✓ passed | [T-M5-01.json](evidence/T-M5-01.json) · passed 2026-12-08 10:40 (8 commands) |
 | [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | ✓ passed | [T-M5-02.json](evidence/T-M5-02.json) · passed 2026-12-08 10:50 (7 commands) · full suite deferred to gate |
-| [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | ▶ in progress | [T-M5-03.json](evidence/T-M5-03.json) · started 2026-12-08 10:51 · not verified yet |
+| [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | ✓ passed | [T-M5-03.json](evidence/T-M5-03.json) · passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate |
 | [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | · not started | – |
 | [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | · not started | – |
 | [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | · not started | – |
@@ -44,7 +44,7 @@
 
 ## Latest evidence
 
-- T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — started 2026-12-08 10:51 · not verified yet
+- T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate
 - T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present — passed 2026-12-08 10:50 (7 commands) · full suite deferred to gate
 - T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
 - T-M3-39 The COPIES-AC-10 and -11 test fixture no longer depends on how cpSync filters paths, so it passes on Windows with Node 20 — passed 2026-11-25 17:05 (4 commands)
