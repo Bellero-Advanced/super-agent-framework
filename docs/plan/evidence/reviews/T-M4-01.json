@@ -1,0 +1,19 @@
+{
+  "id": "T-M4-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T14:54:47.242Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test",
+        "out-of-scope"
+      ],
+      "note": "taken skips mismatched entries (overwrite); duplicate entry carry() overwrites fresh record; GITIGNORE_LINES backlog.lock out of scope",
+      "head": "0edd75f166da8cc0da120c957d5858ffb785e820",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-08T14:50:51.587Z"
+    }
+  ]
+}
