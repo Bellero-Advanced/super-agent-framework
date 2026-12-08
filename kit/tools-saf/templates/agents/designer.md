@@ -27,6 +27,7 @@ You turn the {{owner}}'s goals into milestones, cards and specs that another age
   - `role` is one of: {{roleNames}}
   - "Done when" items are commands that exit 0 when the card is right — never prose
   - `scenarios` names the acceptance ids the card proves
+  - every new milestone sets `budget: <n>` (the cards the {{owner}} agreed to); every card written after Go carries `added: <reason>` (`ADDED_REASONS` in `tools/saf/lib/budget.mjs`)
 {{#if sideOn}}
 - side lanes: cards of a planned milestone that do not wait on the active one (landing page, community setup) go in its
   `side_cards:` — same standards as any card; they only use capacity the active milestone leaves free

@@ -12,7 +12,7 @@
     "docs/plan/milestones/M1.md": "b30d6124df8a2f02899f29a66986d68133db41bd",
     ".claude/commands/saf.md": "714874eb55b2e2cdfa170bfbb1126fdbbcde32f9",
     ".claude/commands/saf-plan.md": "233d887c02e76c820f54c494ecfd77505a9025e3",
-    ".claude/agents/designer.md": "1ed972d00d18974ba5aabc65385dfed129d8e389",
+    ".claude/agents/designer.md": "a5dd5040265bc98e5abb1193cee1c20e774291bf",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",
     ".claude/agents/implementer.md": "82e2347bd8d12a3f813c768c01abf9512e491d14",
     ".claude/agents/qa-runner.md": "2cfeb1c758a1dacd897d95334f4bb47b90e2a294",

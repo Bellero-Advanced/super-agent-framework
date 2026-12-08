@@ -43,6 +43,7 @@ import {
   activeCards,
   activeMilestone,
   activeSideCards,
+  budgetAsk,
   isSideCard,
   sideLaneMax,
   alwaysAllowed,
@@ -369,6 +370,8 @@ export function startCard(ctx, id, opts = {}) {
   const card = requireCard(plan, id);
   const m = plan.milestones.find((x) => x.id === card.milestone);
   const side = m?.status !== "active" && isSideCard(plan, id);
+  const ask = card.added ? budgetAsk(plan, card.milestone) : null; // spec owner-progress rule 5: an added card waits for the owner's answer
+  if (ask) throw new TaskError(ask);
   if (m?.status !== "active" && !side) {
     const hint = m?.status === "planned" ? ` and ${id} is not in its side_cards` : "";
     throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start`);
