@@ -24,3 +24,8 @@
 - low · `saf.mjs:408-423` — lane refusal applies only to recording (list and `--check` allowed); reads differently from spec rule 5.
 - health · `approvals.mjs` ↔ `plan.mjs` import each other; `approvalLines` exported from both `approvals.mjs` and `task.mjs` with different signatures.
 - integrity · a lane branch that hand-edits `docs/plan/evidence/approvals/**` merges silently; possible rule: `task:merge` refuses such a branch.
+
+## T-M5-03 (round 2 pass)
+
+- doc · `docs/card-lifecycle.md:247` says verify fails "before any command runs" — add that a command rewriting an approved file also fails the card; spec rule 9 should describe the after-command check too.
+- test · `test/unit/approvals.test.mjs:244` injects `slice: 1` through a line break in gate text; give the helper a `slice` option.
