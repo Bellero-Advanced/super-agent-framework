@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M4 Skill packs and reinstall — cards done 0/3
+## M4 Skill packs and reinstall — cards done 0/4
 
 - In progress: none
-- Next: T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches · T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+- Next: T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches · T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place · T-M4-04 A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows)
 - no budget
 
 | Card | Work | Status | Evidence |
@@ -13,6 +13,7 @@
 | [T-M4-01](tasks/M4/T-M4-01.md) | Setup and upgrade install skill packs named in skills.external only when their content hash matches | · not started | – |
 | [T-M4-02](tasks/M4/T-M4-02.md) | /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes | · not started | – |
 | [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | · not started | – |
+| [T-M4-04](tasks/M4/T-M4-04.md) | A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows) | · not started | – |
 
 ### Exit gates of M4 (checked with `npm run task:verify -- M4`)
 
