@@ -2,8 +2,8 @@
   "id": "M4",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-08T15:13:11.968Z",
-    "head": "dfb5e83b73fd7cc15735bff57627741cfb7a1a86",
+    "at": "2026-12-08T15:24:41.615Z",
+    "head": "8bb59ab64465cfb2df198413aa144990c4bf8d5f",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -12,7 +12,8 @@
       "T-M4-01",
       "T-M4-02",
       "T-M4-03",
-      "T-M4-04"
+      "T-M4-04",
+      "T-M4-05"
     ],
     "gates": [
       {
@@ -27,7 +28,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 311,
+            "ms": 290,
             "tail": [
               "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
               "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -60,28 +61,28 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 10136,
+            "ms": 9830,
             "tail": [
-              "ok 685 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
+              "ok 689 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
               "  ---",
-              "  duration_ms: 276.218867",
+              "  duration_ms: 262.398706",
               "  type: 'test'",
               "  ...",
               "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
-              "ok 686 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "ok 690 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
               "  ---",
-              "  duration_ms: 0.839076",
+              "  duration_ms: 0.791658",
               "  type: 'test'",
               "  ...",
-              "1..686",
-              "# tests 686",
+              "1..690",
+              "# tests 690",
               "# suites 0",
-              "# pass 685",
+              "# pass 689",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 9950.82142"
+              "# duration_ms 9660.491819"
             ]
           }
         ]
