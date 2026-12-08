@@ -19,6 +19,7 @@ import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
 import { writeReviewDiff } from "../lib/reviewdiff.mjs";
+import { ApprovalError, approvalLines, approvalsPath, checkApprovals, readApprovals, recordApproval } from "../lib/approvals.mjs";
 import { REVIEW_KINDS, listRounds, recordReview, reviewsPath } from "../lib/reviews.mjs";
 import { htmlPath, renderEvidencePage } from "../lib/viewer.mjs";
 import { taskRunner } from "../lib/run.mjs";
@@ -59,6 +60,9 @@ import {
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>]   record one spec review round (no result lists the rounds)
  *     (docs/plan/evidence/reviews/<id>.json · fail reopens the card for verify · main folder only · exit 0 recorded · 1 refused · 2 usage)
+ *   task approve <target> --said <owner words> (--files <p>[,<p>…] [--pick <t>] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>)   record one owner approval
+ *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
+ *     (docs/plan/evidence/approvals/<target>.json · main folder only · exit 0 · 1 refused · 2 usage)
  *   task culprit <M> [--cmd "<command>"]   which card broke the full suite (exit 0 found · 2 fails before the first card · 3 passes at HEAD)
  *   task prerun <id>   which "Done when" commands of a card that has not started already pass (exit 0 none unmarked · 1 some do · 2 usage or refused)
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
@@ -283,6 +287,8 @@ async function task(sub, rest) {
       return friction(ctx, rest);
     case "review":
       return review(ctx, rest);
+    case "approve":
+      return approve(ctx, rest);
     case "prerun": {
       const bad = rest.filter((a) => a.startsWith("-"));
       const words = rest.filter((a) => !a.startsWith("-"));
@@ -337,7 +343,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|state|next|probe|env|report|culprit|friction|prerun|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|prerun|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -374,6 +380,58 @@ function review(ctx, args) {
   if (done.friction) out(`  friction ${done.friction} recorded in ${FRICTION_FILE} (commit it alone: git commit -m "chore(plan): friction ${done.friction}" -- ${FRICTION_FILE})`);
   if (result === "fail") out(done.worktree ? `  fix it in ${done.worktree}, run ${c("task:verify", id)} there again and commit the evidence on the card branch` : `  the card is reopened: fix it, then run ${c("task:verify", id)} again (no --restart)`);
   out(`  not committed — commit it alone: git commit -m "chore(plan): review ${id} round ${done.round}" -- ${reviewsPath(id)}`);
+  return 0;
+}
+
+const APPROVE_FLAGS = ["--said", "--pick", "--files", "--slice", "--budget", "--stop"];
+
+/** `task approve` — docs/specs/owner-approvals.md. A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
+function approve(ctx, args) {
+  const c = (s, a) => scriptCommand(ctx.config.stack.packageManager, s, a);
+  const usage = `${c("task:approve", '<target> --said "<owner words>" (--files <path>[,<path>…] [--pick <text>] | --slice <gate id> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>)')} · ${c("task:approve", "<target>")} · ${c("task:approve", "--check")}`;
+  const bad = (why) => {
+    err(`✗ ${why} — usage: ${usage}`);
+    return 2;
+  };
+  const fields = {};
+  const words = [];
+  let check = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--check") check = true;
+    else if (APPROVE_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
+    else if (a.startsWith("--")) return bad(APPROVE_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`);
+    else words.push(a);
+  }
+  const [target, ...extra] = words;
+  if (extra.length) return bad(`unexpected argument "${extra[0]}"`);
+  if (check) {
+    if (target || Object.keys(fields).length) return bad("--check takes no target and no other option");
+    const { rows, issues } = checkApprovals(ctx.root);
+    for (const i of issues) out(`✗ ${i}`);
+    for (const r of rows) out(`${r.state.padEnd(7)} ${r.path} (${r.target} #${r.n})`);
+    if (!rows.length && !issues.length) out("no approved files");
+    return issues.length || rows.some((r) => r.state !== "ok") ? 1 : 0;
+  }
+  if (!target) return bad("give a target (a milestone or card id) or --check");
+  if (!Object.keys(fields).length) {
+    const approvals = readApprovals(ctx.root);
+    const lines = approvalLines(approvals, target);
+    for (const l of lines.length ? lines : [`no approvals for ${target} yet`]) out(l);
+    return 0;
+  }
+  const lane = laneFolder(ctx.root, loadPlan(ctx.root, ctx.config));
+  if (lane) throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:approve runs in the main folder: run ${c("task:approve", `${target} …`)} there (the main session records what the owner approved)`);
+  const kinds = { files: fields.files === undefined ? undefined : fields.files.split(",").map((p) => p.trim()), slice: fields.slice, budget: fields.budget, stop: fields.stop };
+  let done;
+  try {
+    done = recordApproval(ctx, target, { kinds, said: fields.said, pick: fields.pick });
+  } catch (e) {
+    if (e instanceof ApprovalError) throw new TaskError(`${e.message} — nothing written · usage: ${usage}`);
+    throw e;
+  }
+  out(`✓ ${target} approval #${done.n}: ${Object.keys(kinds).find((k) => kinds[k] !== undefined)}${done.record.files ? ` (${Object.keys(done.record.files).join(", ")})` : done.record.pick ? ` ${done.record.pick}` : done.record.gate ? ` ${done.record.gate}` : ""}`);
+  out(`  not committed — commit it alone: git commit -m "chore(plan): approval ${target} ${done.n}" -- ${approvalsPath(target)}`);
   return 0;
 }
 

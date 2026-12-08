@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `task:approve` records the owner's words and pick with the sha256 of each approved file (`docs/plan/evidence/approvals/`), and `task:verify` fails a card that changed a file the owner approved until the owner approves again
 - `saf companions` shows whether impeccable and graphify are installed and how to add them (SAF never installs or runs them), and the companion guide `docs/companions.md`; the designer and implementer agents use them when present
 - `policies.release.checks`: commands `task:release --prepare` runs on the bumped files before it commits
 

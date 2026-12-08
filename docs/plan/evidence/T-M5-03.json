@@ -1,7 +1,7 @@
 {
   "id": "T-M5-03",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T10:51:50.525Z",
     "base": "59a06daacb4f8497f71144bcaab28aeb8bd4f54a",
@@ -13,8 +13,210 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M5-03",
-  "worktree": ".claude/worktrees/T-M5-03"
+  "worktree": ".claude/worktrees/T-M5-03",
+  "verified": {
+    "at": "2026-12-08T10:55:58.638Z",
+    "head": "de4c6f922e12b9d686d015f7a5cec9063a0b67f5",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 276,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 200 · gaps 42 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/approvals.test.mjs",
+        "exit": 0,
+        "ms": 1160,
+        "tail": [
+          "ok 8 - APPR-AC-05 --check prints changed and missing with exit 1 and ok with exit 0 once both are restored",
+          "  ---",
+          "  duration_ms: 164.541957",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
+          "ok 9 - APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
+          "  ---",
+          "  duration_ms: 79.128577",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1132.017676"
+        ]
+      },
+      {
+        "cmd": "npm run task:approve -- --check",
+        "exit": 0,
+        "ms": 135,
+        "tail": [
+          "> super-agent-framework@0.2.0 task:approve",
+          "> node tools/saf/bin/saf.mjs task approve --check",
+          "no approved files"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 140,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 178,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 309 markdown file(s) · 360 local link(s) · 108 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 217,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 695 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/approvals.test.mjs'",
+        "exit": 0,
+        "ms": 1173,
+        "tail": [
+          "ok 8 - APPR-AC-05 --check prints changed and missing with exit 1 and ok with exit 0 once both are restored",
+          "  ---",
+          "  duration_ms: 170.283955",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
+          "ok 9 - APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
+          "  ---",
+          "  duration_ms: 83.423567",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1144.247181"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/approvals.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "package.json",
+        "test/unit/approvals.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/commands/saf.md": "92a8ed2f58bd09800b7714299f2470ad222f9d3e",
+        "CHANGELOG.md": "7fce34e7fca083220c1abe48e1ea35b76eb4ee44",
+        "docs/card-lifecycle.md": "d9b7053973c862a8073c7eaeac5c1511deaf9003",
+        "examples/todo-api/package.json": "ef49f4e85890b071e8ae900dd40ab730c021da38",
+        "kit/tools-saf/bin/saf.mjs": "948694587a6a0480f5911ed8d2dc5eed86815eb1",
+        "kit/tools-saf/lib/approvals.mjs": "1ed68c93ef846560c13075975a6da8ce7f360f85",
+        "kit/tools-saf/lib/config.mjs": "7d5dffb08ed2285c108307f6db0fc5d5b974460a",
+        "kit/tools-saf/lib/plan.mjs": "e6fd86f0dc5be2bebf608e7458f8c7b8087883cd",
+        "kit/tools-saf/lib/task.mjs": "38bc3f27ce15ea2e25a821ce1678312990ab50e7",
+        "kit/tools-saf/lib/text.mjs": "358328b3cde5adeb68464e1fac037881595b2db3",
+        "kit/tools-saf/templates/en/commands/saf.md": "139cbd0046e61bbbb04be2379b04580d0c9a3f3b",
+        "kit/tools-saf/templates/th/commands/saf.md": "4b73c2389d556c72f33282023e05791df91c440e",
+        "package.json": "e0f695d2aaa53d5b37e7394b832601b24ab538a6",
+        "test/unit/approvals.test.mjs": "30305f2c7fd47fa0979b5d7c7b0bd998a31af0d2"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "APPR-AC-01",
+        "APPR-AC-02",
+        "APPR-AC-03",
+        "APPR-AC-04",
+        "APPR-AC-05",
+        "APPR-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 390,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 183,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/approvals.test.mjs"
+      ]
+    }
+  }
 }

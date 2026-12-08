@@ -8,6 +8,7 @@ Status is never typed by hand — it is computed from three kinds of files:
 | `docs/plan/tasks/M<n>/T-M<n>-<nn>.md` | one card: frontmatter + "Done when" commands | designer |
 | `docs/plan/evidence/<id>.json` | start commit · command results · changed files | the engine only |
 | `docs/plan/evidence/reviews/<id>.json` | one entry per spec review round | the engine only (`task:review`) |
+| `docs/plan/evidence/approvals/<target>.json` | the owner's approvals: words, pick, file hashes | the engine only (`task:approve`) |
 
 `docs/plan/STATE.md` and `.saf/plan.md` are generated from them (`task:state`; `--check` verifies they are current).
 
@@ -227,6 +228,28 @@ thing, a document contradicts the code, or the work needs a step the workflow do
   `workflow.selfFix` is `on` — one per open `command-failed` or `doc-drift` entry. A draft names the milestone (`T-M<n>-??`),
   quotes the evidence under "Why" and leaves `touch` and "Done when" as `TODO`. The engine never adds a card to a plan file: the
   designer writes the cards, or closes the entry `dropped` with a reason
+
+## Owner approvals
+
+When the owner approves something in chat — a sample image, a screen, a design document — the main session records it with
+`task:approve <target> --said "<the owner's words>" --files <path>[,<path>…] [--pick <text>]`. `<target>` is a milestone or a card
+id. The record goes to `docs/plan/evidence/approvals/<target>.json`: the words, the pick, the sha256 of the bytes of each file
+and the commit at the time. Records are only appended, and the newest approval of a file counts.
+
+- `--files` lists the files (no globs, no folders, no `..`, no symbolic links); `--said` is one line without a secret value
+- other kinds: `--slice <gate id>` (the owner has seen a milestone's slice gate) · `--budget <continue|cut|split>` (a milestone's
+  answer when the card budget asks) · `--stop <more|accept|defer|cut>` (a card's answer when its reviews stopped); exactly one
+  kind per command
+- `task:approve <target>` alone lists that target's records; `task:approve --check` prints every approved file as `ok`,
+  `changed` or `missing` and exits 1 when any is not `ok`, so a gate can run it
+- the command runs in the main folder only (a lane worktree refuses it), writes only the approvals file and never commits: commit it
+  alone with `git commit -m "chore(plan): approval <target> <n>" -- docs/plan/evidence/approvals/<target>.json`
+- `task:verify <id>` fails a card, before any command runs, when a file the card changed has an approval and its bytes now differ
+  (a deleted file counts as changed). The owner sees the change and approves again, or the change is undone. `task:merge` checks
+  the lane's files again against the approvals in the main folder
+- line endings count: a checkout that converts them changes the hash, so approve files on the machine that keeps them
+
+Honest limit: the engine cannot prove the words came from the owner — a record is as true as the main session that ran the command.
 
 ## Self-fix cards
 
