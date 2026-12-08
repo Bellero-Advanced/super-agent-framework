@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-10",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T12:15:17.373Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "O-002 forbids an owner-ordered deploy D-004 allows; O-001 misses a D-015 guard; lane refusal tells agents to write orders themselves",
+      "head": "7ea98a686bc5703f89a2c9beb5b4b8bcedca50e1",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-08T12:11:45.625Z"
+    }
+  ]
+}
