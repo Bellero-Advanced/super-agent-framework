@@ -4,8 +4,9 @@
 
 ## M5 The owner sees progress, and work cannot bloat — cards done 4/10
 
-- In progress: none
-- Next: T-M5-05 A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see
+- In progress: **T-M5-05** A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see — started 2026-12-08 11:15 · not verified yet · lane 1 · .claude/worktrees/T-M5-05
+- Next: no card can start yet — T-M5-06 waits for T-M5-05 · T-M5-07 waits for T-M5-06 · T-M5-08 waits for T-M5-07 · T-M5-09 waits for T-M5-08 · T-M5-10 waits for T-M5-09 must pass first
+- budget 10 · planned 10 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
@@ -13,7 +14,7 @@
 | [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | ✓ passed | [T-M5-02.json](evidence/T-M5-02.json) · passed 2026-12-08 10:50 (7 commands) · full suite deferred to gate |
 | [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | ✓ passed | [T-M5-03.json](evidence/T-M5-03.json) · passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate |
 | [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | ✓ passed | [T-M5-04.json](evidence/T-M5-04.json) · passed 2026-12-08 11:14 (8 commands) · full suite deferred to gate |
-| [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | · not started | – |
+| [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | ▶ in progress | [T-M5-05.json](evidence/T-M5-05.json) · started 2026-12-08 11:15 · not verified yet |
 | [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | · not started | – |
 | [T-M5-07](tasks/M5/T-M5-07.md) | After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front | · not started | – |
 | [T-M5-08](tasks/M5/T-M5-08.md) | Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start | · not started | – |
@@ -37,6 +38,7 @@
 
 - In progress: none
 - Next: T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+- no budget
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
@@ -44,11 +46,11 @@
 
 ## Latest evidence
 
+- T-M5-05 A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see — started 2026-12-08 11:15 · not verified yet
 - T-M5-04 Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start — passed 2026-12-08 11:14 (8 commands) · full suite deferred to gate
 - T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved — passed 2026-12-08 11:01 (7 commands) · full suite deferred to gate
 - T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present — passed 2026-12-08 10:50 (7 commands) · full suite deferred to gate
 - T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
-- T-M3-39 The COPIES-AC-10 and -11 test fixture no longer depends on how cpSync filters paths, so it passes on Windows with Node 20 — passed 2026-11-25 17:05 (4 commands)
 
 ## Other milestones
 
