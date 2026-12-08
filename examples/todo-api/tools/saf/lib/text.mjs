@@ -81,6 +81,7 @@ const en = {
   stopHead: "Cards that were started have not passed their criteria yet:",
   stopDo: (cmd) => `Keep going until \`${cmd}\` passes before reporting done.`,
   stopEnd: (owner) => `If you stop now because the ${owner} must decide something, or the work continues next round: say briefly why the card has not passed, then stop (this hook will not repeat in the same round).`,
+  approvalChanged: (path, target, n, date, said, cmd) => `  ✗ ${path} was approved by the owner (${target} #${n}, ${date}: "${said}") and has changed — show the owner and record a new approval (${cmd}), or undo the change`,
   laneBranch: { missing: (b) => `cannot read branch (no branch ${b})`, broken: (f) => `cannot read branch (evidence ${f} missing or broken)`, done: "passed in its worktree, waiting for merge", failed: (n) => `failed check #${n}`, doing: "in progress" },
   report: {
     title: (id, t) => `# Report ${id} — ${t}`,

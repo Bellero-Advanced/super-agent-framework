@@ -205,6 +205,7 @@ export const ENGINE_SCRIPTS = {
   "task:abandon": "task abandon",
   "task:merge": "task merge",
   "task:review": "task review",
+  "task:approve": "task approve",
   "task:state": "task state",
   "task:next": "task next",
   "task:probe": "task probe",
