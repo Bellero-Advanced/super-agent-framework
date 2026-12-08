@@ -120,3 +120,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-066 → folded · 2026-12-08 · T-M4-04
 - B-113 · 2026-12-08 · T-M4-04 · kit/tools-saf/lib/checkrun.mjs · - · POSIX Ctrl-C regression: detached:true puts the check's shell in its own session, so a terminal SIGINT during task:release no longer reaches the check tree; add SIGINT/SIGTERM/SIGHUP handlers that killTree the group and exit 130/143
 - B-114 · 2026-12-08 · T-M4-04 · kit/tools-saf/lib/release.mjs · - · a check that prints exactly 'saf-check-timeout' on stderr is reported as a timeout and the line is dropped (release.mjs:576); timer/exit race reports timeout even on exit 0 (checkrun.mjs:52-58)
+- B-063 → dropped · 2026-12-08 · already resolved: docs/skills.md lists every limit and skill-packs.test.mjs checks it against PACK_LIMITS (T-M4-01 review)
