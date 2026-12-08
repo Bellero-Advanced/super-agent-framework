@@ -2,7 +2,36 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M5 The owner sees progress, and work cannot bloat — cards done 0/10
+
+- In progress: none
+- Next: T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M5-01](tasks/M5/T-M5-01.md) | A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy | · not started | – |
+| [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | · not started | – |
+| [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | · not started | – |
+| [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | · not started | – |
+| [T-M5-05](tasks/M5/T-M5-05.md) | A slice gate stops the milestone until the owner has seen real progress, and the milestone report opens with what the owner can see | · not started | – |
+| [T-M5-06](tasks/M5/T-M5-06.md) | The milestone report shows where the effort went: starts, verify runs, review rounds and merge runs per card | · not started | – |
+| [T-M5-07](tasks/M5/T-M5-07.md) | After two failed review rounds a card is held until the owner picks more, accept, defer or cut, and taste cards list their options up front | · not started | – |
+| [T-M5-08](tasks/M5/T-M5-08.md) | Low-severity review findings go to a review backlog, and the next card that touches the file is shown them at start | · not started | – |
+| [T-M5-09](tasks/M5/T-M5-09.md) | task:lint finds card mistakes before a card starts, and task:start refuses a card with a lint error | · not started | – |
+| [T-M5-10](tasks/M5/T-M5-10.md) | Standing orders are recorded with explicit exceptions, and a card that acts on a live system must name the orders that allow it | · not started | – |
+
+### Exit gates of M5 (checked with `npm run task:verify -- M5`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | every card of M5 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) | manual check |
+| owner-slice | the owner has seen, on his own machine: saf companions reporting impeccable and graphify, the M5 budget line in the session summary and STATE.md, one of his answers recorded with task:approve, and task:report M5 opening with 'What the owner can see' | manual check |
+| matrix | every acceptance scenario of the M5 cards has a passing test | not checked |
+| lint | every card that has not started yet (M4 and later) passes card lint | not checked |
+| approvals | no owner-approved file changed after its approval | not checked |
+| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step | not checked |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| owner | the owner tried the budget ask, a slice gate, a held review, the review backlog, card lint and a standing order in this repository, and accepts them | manual check |
 
 ## Latest evidence
 
@@ -19,3 +48,5 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M2 Roadmap: next — done
 - M3 SAF builds itself — done
 - M4 Skill packs and reinstall — planned
+- M6 Ideas, machine care and live work — planned
+- M7 Creative and domain packs — planned
