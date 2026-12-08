@@ -1,0 +1,17 @@
+{
+  "id": "T-M4-05",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T15:22:18.696Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "CHANGELOG claims missing started is reported as a plan problem; code adds no issue",
+      "head": "7faa4ac38711a225170b7ee2b899c37204710c27",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-08T15:19:04.254Z"
+    }
+  ]
+}
