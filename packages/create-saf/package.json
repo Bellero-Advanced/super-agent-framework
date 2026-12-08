@@ -1,6 +1,6 @@
 {
   "name": "create-saf",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Set up SAF (Super Agent Framework) in a project: npx create-saf · npm create saf",
   "keywords": [
     "claude",
@@ -34,6 +34,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "super-agent-framework": "0.3.0"
+    "super-agent-framework": "0.3.1"
   }
 }
