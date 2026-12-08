@@ -213,7 +213,8 @@
             "auto": { "enum": ["off", "on"] },
             "packages": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "versionFiles": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-            "ciWorkflow": { "type": "string", "minLength": 1 }
+            "ciWorkflow": { "type": "string", "minLength": 1 },
+            "checks": { "type": "array", "items": { "type": "string", "minLength": 1 } }
           }
         }
       }

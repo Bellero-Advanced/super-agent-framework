@@ -32,6 +32,12 @@ export const RELEASE = {
   logHeader: "# Releases\n\nOne line per release, added by `task:release --prepare`. Append only: never edit or remove a line.\n\n",
   packageName: /^(@[a-z0-9~][a-z0-9-._~]*\/)?[a-z0-9~][a-z0-9-._~]*$/, // no leading "-" (it would read as an npm option) and no shell characters
   shortHead: 7,
+  checkTail: 20, // lines of a failed release check's output that are printed
+  timeoutExit: 124, // the exit code shown for a release check that ran out of time
+  secretEnvName: /TOKEN|SECRET|PASSWORD|PASSWD|KEY|WEBHOOK|CREDENTIAL|^DATABASE_URL|_DSN$/i, // env vars whose values never reach the screen
+  minSecret: 8,
+  // shapes hidden in a check's output (same idea as run.mjs `redactSecrets`, kept here: this module may import only config.mjs and plan.mjs)
+  secretShapes: [[/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@]*:[^\s/?#@]*@/gi, "$1<userinfo>@"], [/\b(Bearer\s+)[^\s'"<>]+/gi, "$1<token>"], [/(?<![\w-])([\w-]*(?:TOKEN|SECRET|PASSWORD|API_KEY|APIKEY)[\w-]*\s*[=:]\s*)(?!<)("[^"]*"|'[^']*'|\S+)/gi, "$1<redacted>"]],
   maxBuffer: 64 * 1024 * 1024,
   registryMissing: /E404/,
   // sub-section of `## Unreleased` (lower case) → bump; anything else is `otherBump`
@@ -60,7 +66,7 @@ export function compareVersions(a, b) {
 }
 
 /** The runner a real run uses: one process per call, an argument array, no prompts, a time limit. */
-export function commandRunner(cwd, { timeoutMs } = {}) {
+export function commandRunner(cwd, { timeoutMs, shell = false } = {}) {
   return (cmd, args) => {
     const r = spawnSync(cmd, args, {
       cwd,
@@ -69,7 +75,7 @@ export function commandRunner(cwd, { timeoutMs } = {}) {
       timeout: timeoutMs,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
-      shell: process.platform === "win32" && cmd === "npm", // npm is a .cmd file on Windows and needs a shell; its only variable argument is a package name that passed RELEASE.packageName
+      shell: shell || (process.platform === "win32" && cmd === "npm"), // a shell runs only (a) npm on Windows (a .cmd file; its only variable argument is a package name that passed RELEASE.packageName) and (b) the release checks, which are shell command lines on purpose: they come from the tracked saf.config.json at HEAD
       env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GH_PROMPT_DISABLED: "1" },
     });
     return { code: r.error ? 127 : (r.status ?? 1), out: r.stdout ?? "", err: r.error ? r.error.message : (r.stderr ?? "") };
@@ -154,7 +160,9 @@ function settings(ctx) {
   const badPaths = [...rel.packages, ...rel.versionFiles].filter((p) => !safeDir(p));
   if (badPaths.length) errors.packages = `${badPaths.map(oneLine).join(", ")} is not a folder inside the project`;
   if (!safeDir(rel.ciWorkflow) || /[\\/]/.test(rel.ciWorkflow)) errors.ciWorkflow = `ciWorkflow "${oneLine(rel.ciWorkflow)}" is not a workflow file name`;
-  return { ...rel, branch, errors };
+  const checks = rel.checks ?? [];
+  if (!Array.isArray(checks) || checks.some((c) => typeof c !== "string" || c.trim() === "")) errors.checks = "policies.release.checks must be a list of non-empty command strings";
+  return { ...rel, checks: Array.isArray(checks) ? checks : [], branch, errors };
 }
 
 const readText = (ctx, file) => {
@@ -223,6 +231,7 @@ function guardSwitch(ctx, s, fetched) {
     else if (v.auto !== "on") problems.push(`policies.release.auto is "${oneLine(v.auto)}" at ${label}`);
   };
   at("HEAD");
+  if (s.errors.checks) problems.push(s.errors.checks);
   if (s.errors.branch) problems.push(s.errors.branch);
   else if (fetched.error) problems.push(`${RELEASE.remote}/${s.branch} not read: ${fetched.error}`);
   else at(fetched.sha, `${RELEASE.remote}/${s.branch}`);
@@ -415,6 +424,7 @@ export function planRelease(ctx, mid, { step = "prepare" } = {}) {
     ...d.s.versionFiles.map((f) => `set version ${d.next} in ${f}`),
     `rename "## Unreleased" to "## ${d.next} — ${date}" in ${RELEASE.changelog} and add a new empty "## Unreleased" above it`,
     `append to ${RELEASE_LOG}: ${line}`,
+    ...d.s.checks.map((c) => `run release check: ${oneLine(c)}`),
     `git commit those files as "${RELEASE.subject(d.next, mid)}"`,
     `git push ${PUSH_SAFE} ${RELEASE.remote} <the release commit>:refs/heads/${d.s.branch}`,
   ];
@@ -543,6 +553,31 @@ function showGuards(ctx, out, mid, step) {
 }
 const stopLine = (guards) => `✗ ${guards.filter((g) => !g.ok).length} guard(s) failed — nothing was changed`;
 
+/** Secret values (of secret-looking env vars) and secret shapes replaced before a line is printed. */
+function hideSecrets(text, env) {
+  let t = String(text);
+  const values = Object.entries(env).filter(([k, v]) => v && RELEASE.secretEnvName.test(k)).flatMap(([k, v]) => String(v).split(/\r?\n/).map((x) => x.trim()).concat(String(v)).filter((x) => x.length >= RELEASE.minSecret).map((x) => [k, x]));
+  values.sort((a, b) => b[1].length - a[1].length);
+  for (const [k, v] of values) t = t.split(v).join(`<$${k}>`);
+  for (const [re, to] of RELEASE.secretShapes) t = t.replace(re, to);
+  return t;
+}
+
+/** Rule 23: run each release check in order, printing `$ <command>`; returns `{ command, code }` of the first one that fails (a timeout or a command that did not start has a non-zero code), else `null`. */
+function runChecks(ctx, out, checks) {
+  for (const command of checks) {
+    out(`$ ${oneLine(command)}`);
+    const r = commandRunner(ctx.root, { timeoutMs: ctx.config.workflow?.commandTimeoutMs, shell: true })(command, []);
+    if (r.code === 0) continue;
+    const timedOut = /ETIMEDOUT/.test(r.err);
+    const lines = `${r.out}${r.err}`.split(/\r?\n/).filter((l) => l.trim() && !(timedOut && /ETIMEDOUT/.test(l)));
+    if (timedOut) lines.push(`<stopped: exceeded ${(ctx.config.workflow?.commandTimeoutMs ?? 0) / 1000}s>`);
+    lines.slice(-RELEASE.checkTail).forEach((l) => out(hideSecrets(l, ctx.env ?? process.env)));
+    return { command, code: timedOut ? RELEASE.timeoutExit : r.code };
+  }
+  return null;
+}
+
 /** What a person does after a rejected push or a release commit that never reached origin (pulling alone does not help: the version is then already bumped). */
 const NEXT_AFTER_REJECTED = "reset the local commit, pull, then run --prepare again — or rebase it onto origin and push it yourself, then run --tag";
 
@@ -587,6 +622,8 @@ export function prepareRelease(ctx, mid, { out: write }) {
   } catch (e) {
     return undo(oneLine(e?.message));
   }
+  const failedCheck = runChecks(ctx, out, d.s.checks);
+  if (failedCheck) return undo(`release check failed: ${oneLine(failedCheck.command)} (exit ${failedCheck.code})`);
   const failed = (what, r) => {
     if (git(ctx, "rev-parse", "HEAD").out.trim() !== base) {
       // git made the commit although it reported a failure (a hook after the commit): never write over it, never say it was not made

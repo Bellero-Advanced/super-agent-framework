@@ -18,6 +18,14 @@ what it did before it does it, and stops at once when the kill switch is off.
 | `packages` | `["."]` | folders whose `package.json` are released together, at one version |
 | `versionFiles` | `[]` | text files that hold only the version number |
 | `ciWorkflow` | `ci.yml` | the CI workflow file that must be green on the release commit |
+| `checks` | `[]` | commands `--prepare` runs on the bumped files before it commits (see below) |
+
+**Release checks.** After `--prepare` has written the release files and before it stages anything, it runs each command of
+`checks` in the project root, in order, and prints `$ <command>` before each. Each command has the time limit
+`workflow.commandTimeoutMs`. The first command that exits non-zero or times out stops the release: the last lines of its
+output are printed, every release file is put back to its bytes before, and nothing is staged, committed or pushed. List
+the commands your CI runs (for example `npm test`) so a release commit that would turn CI red is never made. The dry run
+lists each one as `run release check: <command>`. `checks` must be a list of non-empty strings.
 
 **Kill switch:** `auto` must be `on` in `saf.config.json` at your checkout **and** on `origin/<release branch>` (the first
 entry of `policies.protectedBranches`, `main` when empty). To stop every release that has not published yet, set `auto` to

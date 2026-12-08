@@ -2,14 +2,14 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M5 The owner sees progress, and work cannot bloat — cards done 0/10
+## M5 The owner sees progress, and work cannot bloat — cards done 1/10
 
 - In progress: none
-- Next: T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy
+- Next: T-M5-02 saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present · T-M5-03 task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M5-01](tasks/M5/T-M5-01.md) | A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy | · not started | – |
+| [T-M5-01](tasks/M5/T-M5-01.md) | A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy | ✓ passed | [T-M5-01.json](evidence/T-M5-01.json) · passed 2026-12-08 10:40 (8 commands) |
 | [T-M5-02](tasks/M5/T-M5-02.md) | saf companions shows whether impeccable and graphify are installed and how to add them, and the agents use them when present | · not started | – |
 | [T-M5-03](tasks/M5/T-M5-03.md) | task:approve records the owner's words and pick, and task:verify fails a card that changed a file the owner approved | · not started | – |
 | [T-M5-04](tasks/M5/T-M5-04.md) | Each milestone has a card budget: added cards carry a reason, and past the threshold SAF asks the owner before more added cards start | · not started | – |
@@ -33,13 +33,22 @@
 | project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
 | owner | the owner tried the budget ask, a slice gate, a held review, the review backlog, card lint and a standing order in this repository, and accepts them | manual check |
 
+## Side lane M4 Skill packs and reinstall — cards done 0/1
+
+- In progress: none
+- Next: T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M4-03](tasks/M4/T-M4-03.md) | Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place | · not started | – |
+
 ## Latest evidence
 
+- T-M5-01 A release commit is never made red: --prepare runs the release checks first, and this repository bumps every engine VERSION copy — passed 2026-12-08 10:40 (8 commands)
 - T-M3-39 The COPIES-AC-10 and -11 test fixture no longer depends on how cpSync filters paths, so it passes on Windows with Node 20 — passed 2026-11-25 17:05 (4 commands)
 - T-M3-38 task:culprit still reports an interrupt (exit 130 / 143) when Ctrl-C arrives during the blocking install step on Node 20 — passed 2026-11-25 16:55 (6 commands) · full suite deferred to gate
 - T-M3-13 A documented skill-pack format, and saf pack show <path> lists everything a pack would install before anyone trusts it — passed 2026-11-24 21:22 (6 commands) · full suite deferred to gate
 - T-M3-12 CHANGELOG Unreleased lists every user-visible change since 0.1.0, so the first automatic release computes 0.2.0 — passed 2026-11-24 21:03 (3 commands)
-- T-M3-10 task:release --prepare commits and pushes the version bump with the CHANGELOG and release log, and --tag pushes the tag only after every CI job is green on that commit — passed 2026-11-24 20:52 (6 commands) · full suite deferred to gate
 
 ## Other milestones
 

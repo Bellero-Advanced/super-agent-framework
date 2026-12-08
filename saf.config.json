@@ -160,7 +160,13 @@
         "packages/create-saf"
       ],
       "versionFiles": [
-        "kit/tools-saf/VERSION"
+        "kit/tools-saf/VERSION",
+        "tools/saf/VERSION",
+        "examples/todo-api/tools/saf/VERSION"
+      ],
+      "checks": [
+        "npm run saf:refresh -- --check",
+        "npm test"
       ]
     }
   },
