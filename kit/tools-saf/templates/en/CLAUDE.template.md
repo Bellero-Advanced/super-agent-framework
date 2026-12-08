@@ -63,6 +63,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskCulprit}}          # the exit gate's full suite failed: find the card that broke it (--cmd "<command>" picks the command)
 {{cmd.taskFriction}}         # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 {{cmd.taskBacklog}}          # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
+{{cmd.taskOrder}}            # the {{owner}}'s standing orders: allow or forbid an action, with exceptions, in docs/plan/orders.md (add · revoke · no argument lists the active orders) — add and revoke: main folder only
 {{cmd.taskLint}}           # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
 {{cmd.docsCheck}}            # links · commands · paths in agent docs · agents · settings
 {{cmd.specMatrix}}           # acceptance scenarios ↔ tests (--check = started cards must have tests)
@@ -131,6 +132,7 @@ tools/saf/   workflow engine (vendored, no dependencies) · saf.config.json = it
 - Follow the milestone plan — never invent task lists · the {{owner}} says "Go" per milestone · inside a milestone do not stop to ask about things that already have a recommended default
 - New {{owner}} decisions → a new row in `docs/DECISIONS.md` (the AI never marks a row as decided by itself)
 - A question that truly needs the {{owner}}: ask once with options and a recommendation, then continue with the parts that do not wait
+- Standing orders (docs/plan/orders.md) are read literally: an action is allowed only when an active `allow` order covers it and none of its exceptions apply · a `forbid` order wins over an `allow` · an action no order covers → ask the {{owner}} once with options and a recommendation · never stretch an order to a case it does not name
 {{#if tokenSaving.enabled}}
 - Token saving: {{#if tokenSaving.silentInterim}}stay silent on interim agent notifications · {{/if}}{{#if tokenSaving.batchReviewerNotes}}non-blocking review findings go to the review backlog · {{/if}}{{#if tokenSaving.reviewerDiff}}give the reviewer a diff file · {{/if}}{{#if tokenSaving.fixFlakyFirst}}fix flaky tests before new work · {{/if}}agents report in {{reportLanguageName}}
 {{/if}}
