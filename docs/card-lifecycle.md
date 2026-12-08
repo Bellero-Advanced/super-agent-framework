@@ -283,7 +283,7 @@ gate per milestone). Its text says what the owner must have seen, used or played
 ## Effort view
 
 `task:report <M>` has a section "Where the effort went": one row per card with evidence — how often it started (a restart keeps the
-earlier starts and verify runs), verify runs, review rounds (failed ones in brackets) and merge runs (every `task:merge` run that
+earlier starts, verify runs and merge runs), verify runs, review rounds (failed ones in brackets) and merge runs (every `task:merge` run that
 reached the merge checks, passed or rolled back), a totals row and the three cards with the most runs and rounds.
 The counts come from evidence only; token use is not shown because the engine cannot read it.
 

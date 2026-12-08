@@ -161,7 +161,8 @@ function wentRows(plan, m, roundsOf, r) {
   const out = [r.wentHead, "|---|---|---|---|---|---|", ...rows.map((x) => `| ${x.id} | ${cell(x.agent)} | ${x.starts} | ${x.verify} | ${cellOf(x.rounds, x.failed)} | ${x.merges} |`)];
   out.push(`| ${r.wentTotal} | | ${sum("starts")} | ${sum("verify")} | ${cellOf(sum("rounds"), sum("failed"))} | ${sum("merges")} |`, "");
   const cost = (x) => x.verify + x.rounds + x.merges;
-  const top = [...rows].sort((a, b) => cost(b) - cost(a) || a.id.localeCompare(b.id)).slice(0, 3);
-  out.push(r.wentTop, "", ...top.map((x) => `- ${r.wentTopRow(x.id, cost(x), x.verify, x.rounds, x.merges)}`), "", r.wentNote);
+  const top = rows.filter((x) => cost(x) > 0).sort((a, b) => cost(b) - cost(a) || a.id.localeCompare(b.id)).slice(0, 3);
+  if (top.length) out.push(r.wentTop, "", ...top.map((x) => `- ${r.wentTopRow(x.id, cost(x), x.verify, x.rounds, x.merges)}`), "");
+  out.push(r.wentNote);
   return out;
 }

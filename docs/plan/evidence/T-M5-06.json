@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M5-06",
   "worktree": ".claude/worktrees/T-M5-06",
   "verified": {
-    "at": "2026-12-08T11:30:08.977Z",
-    "head": "106f4ad44dafaa22c26f50233f61f73ddd526e32",
+    "at": "2026-12-08T11:35:16.779Z",
+    "head": "3323c4eaa2d1550a889f183b6861c1054df7ea03",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 268,
+        "ms": 283,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,44 +52,44 @@
       {
         "cmd": "node --test test/unit/effort-view.test.mjs",
         "exit": 0,
-        "ms": 520,
+        "ms": 789,
         "tail": [
-          "ok 1 - PROG-AC-08 starts, verify runs, review rounds and merge runs reach the report",
+          "ok 2 - PROG-AC-08 a merge whose plan check fails rolls back cleanly, counts the run, and the next merge works",
           "  ---",
-          "  duration_ms: 393.208828",
+          "  duration_ms: 254.775579",
           "  type: 'test'",
           "  ...",
           "# Subtest: PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
-          "ok 2 - PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
+          "ok 3 - PROG-AC-08 guard: evidence without the new fields counts as zero (rule 16)",
           "  ---",
-          "  duration_ms: 29.399103",
+          "  duration_ms: 31.086865",
           "  type: 'test'",
           "  ...",
-          "1..2",
-          "# tests 2",
+          "1..3",
+          "# tests 3",
           "# suites 0",
-          "# pass 2",
+          "# pass 3",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 491.754961"
+          "# duration_ms 758.708727"
         ]
       },
       {
         "cmd": "node --test test/unit/effort-shown.test.mjs test/unit/review-rounds.test.mjs",
         "exit": 0,
-        "ms": 2111,
+        "ms": 2168,
         "tail": [
           "ok 13 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
           "  ---",
-          "  duration_ms: 69.662887",
+          "  duration_ms: 71.628589",
           "  type: 'test'",
           "  ...",
           "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
           "ok 14 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
           "  ---",
-          "  duration_ms: 689.384533",
+          "  duration_ms: 705.206937",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2084.755712"
+          "# duration_ms 2139.698702"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 136,
+        "ms": 139,
         "tail": [
           "> super-agent-framework@0.2.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 170,
+        "ms": 178,
         "tail": [
           "> super-agent-framework@0.2.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 208,
+        "ms": 218,
         "tail": [
           "> super-agent-framework@0.2.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/effort-view.test.mjs' 'test/unit/task.test.mjs'",
         "exit": 0,
-        "ms": 1219,
+        "ms": 1311,
         "tail": [
-          "ok 15 - lane guard: samePath sees a Windows 8.3 short name as the long name # SKIP",
+          "ok 16 - lane guard: samePath sees a Windows 8.3 short name as the long name # SKIP",
           "  ---",
-          "  duration_ms: 0.06323",
+          "  duration_ms: 0.073619",
           "  type: 'test'",
           "  ...",
           "# Subtest: lane guard: a linked worktree that only its card/* branch name reveals is refused; a subfolder of it is not",
-          "ok 16 - lane guard: a linked worktree that only its card/* branch name reveals is refused; a subfolder of it is not",
+          "ok 17 - lane guard: a linked worktree that only its card/* branch name reveals is refused; a subfolder of it is not",
           "  ---",
-          "  duration_ms: 48.220856",
+          "  duration_ms: 50.21489",
           "  type: 'test'",
           "  ...",
-          "1..16",
-          "# tests 16",
+          "1..17",
+          "# tests 17",
           "# suites 0",
-          "# pass 15",
+          "# pass 16",
           "# fail 0",
           "# cancelled 0",
           "# skipped 1",
           "# todo 0",
-          "# duration_ms 1191.213996"
+          "# duration_ms 1282.837885"
         ]
       }
     ],
@@ -174,12 +174,12 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "c907a1c0b7db999559769ba278827e0dd3417f0d",
-        "docs/card-lifecycle.md": "1c9d3ab936e2494a35d59fa26620d199f6d94d58",
-        "kit/tools-saf/lib/report.mjs": "73de51ba94ebedc5b3937caa32c15c8c27a1af10",
-        "kit/tools-saf/lib/task.mjs": "491dbce071567f18a3228eba2e33f3ef3a52b1f9",
-        "kit/tools-saf/lib/text.mjs": "fcad4e185340133d3770f132c5597f786fd66ecf",
-        "test/unit/effort-view.test.mjs": "2345971ffc9df42c36d4993e60ded622f44c4e95",
+        "CHANGELOG.md": "3eb10ead807bb527cfec74fe544b115fbc344324",
+        "docs/card-lifecycle.md": "4d3fadfae629b5adc134c9d2eff3bd9b2c8d5856",
+        "kit/tools-saf/lib/report.mjs": "bdabbc1feb63d8d31296d2ffb47dbc8765654ed0",
+        "kit/tools-saf/lib/task.mjs": "9a63a173bc0397abe22d010d246d5437099573ff",
+        "kit/tools-saf/lib/text.mjs": "3e3e5086e320ef366cc4ea586a1ee2bd5b91a2f0",
+        "test/unit/effort-view.test.mjs": "509e156ac2646fb56b39541d7e7551187803433f",
         "test/unit/task.test.mjs": "4d60b968953a6e920cab43f3a8a5765b2c84534a"
       }
     },
@@ -192,12 +192,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 84,
+        "lines": 95,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 78,
+        "lines": 97,
         "cap": 600,
         "stop": 1200
       },

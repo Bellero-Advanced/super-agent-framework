@@ -814,7 +814,15 @@ export async function mergeCard(ctx, id, opts = {}) {
         if (before === null) rmSync(join(root, f), { force: true });
         else writeFileSync(join(root, f), before);
       }
-      if (mergeInProgress(root)) gitWrite(root, ["merge", "--abort"]);
+      if (mergeInProgress(root)) {
+        // the run counter was written into the merged evidence after staging; git refuses to abort over that change
+        try {
+          gitWrite(root, ["checkout", "--", evidencePath(id)]);
+        } catch {
+          // not part of the merge: nothing to restore
+        }
+        gitWrite(root, ["merge", "--abort"]);
+      }
       return null;
     } catch (e) {
       return `undoing the merge failed (${errText(e)}) — a merge is left in the main folder: run git merge --abort by hand, then check git status`;
