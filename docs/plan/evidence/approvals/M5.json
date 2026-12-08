@@ -1,0 +1,13 @@
+{
+  "target": "M5",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-08T11:27:47.367Z",
+      "kind": "slice",
+      "said": "ทำต่อเลย",
+      "gate": "owner-slice",
+      "head": "7d216a8d3a254699cf5149ea5e4f713d9d6854d6"
+    }
+  ]
+}
