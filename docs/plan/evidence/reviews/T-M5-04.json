@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T11:13:14.997Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "rule 6 budget line missing for planned milestones with side cards (mirror never; STATE/summary only with budget)",
+      "head": "d86114ca218235ce50f540d9848196de8defcc89",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-08T11:09:36.455Z"
+    }
+  ]
+}
