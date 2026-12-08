@@ -3,7 +3,7 @@ import { EFFORTS, scriptCommand } from "./config.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { parseReviews, reviewsPath } from "./reviews.mjs";
-import { EVIDENCE_DIR, PLAN_DIR, cardStatus, formatTime, gateResults, gateWord, titleOf, undeclaredGates } from "./plan.mjs";
+import { EVIDENCE_DIR, PLAN_DIR, budgetLine, cardStatus, formatTime, gateResults, gateWord, titleOf, undeclaredGates } from "./plan.mjs";
 import { textFor } from "./text.mjs";
 
 /**
@@ -48,6 +48,7 @@ export function renderReport(input, mid) {
     out.push(`| ${id} | ${cell(titleOf(plan, id))} | ${t.status[st]} | ${cell(passed)} | ${ev ? ev.attempts : "—"} | ${reviewCell(id)} |`);
   }
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
+  out.push("", ...budgetRows(plan, m, r, tz));
   out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r));
   const done = m.cards.filter((id) => ["done", "legacy"].includes(cardStatus(plan, id))).length;
   out.push("", r.doneLine(done, m.cards.length), "", r.gates, "");
@@ -114,4 +115,17 @@ function frictionRows(plan, r) {
       ? [r.frictionBriefTable, "|---|---|---|---|---|---|", ...groups.map((g) => `| ${[g.kind, g.area, g.count, g.ids.join(", "), g.evidence, g.recurring ? r.frictionRecurring : ""].map((v) => cell(String(v))).join(" | ")} |`)]
       : [r.frictionBriefNone]),
   ];
+}
+
+/** The "Budget" section (spec owner-progress rule 7): the numbers, the added cards, the owner's budget answers. */
+function budgetRows(plan, m, r, tz) {
+  const out = [r.budgetTitle, "", budgetLine(plan, m.id), ""];
+  const added = m.cards.map((id) => plan.cards.get(id)).filter((c) => c?.added);
+  if (!added.length) out.push(r.budgetAddedNone);
+  else out.push(r.budgetAdded, "|---|---|---|", ...added.map((c) => `| ${c.id} | ${c.added} | ${cell(c.title)} |`));
+  const answers = (plan.approvals?.targets.get(m.id) ?? []).filter((x) => x.kind === "budget");
+  out.push("", r.budgetAnswers);
+  if (!answers.length) out.push("", r.budgetNoAnswer);
+  else out.push("", ...answers.map((x) => `- ${r.budgetAnswer(formatTime(x.at, tz), x.pick, x.said)}`));
+  return out;
 }

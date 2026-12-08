@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { budgetOf } from "./budget.mjs";
 import { resolveCommit } from "./git.mjs";
 import { EVIDENCE_DIR, loadPlan } from "./plan.mjs";
 import { SECRET_PATTERNS } from "./secrets.mjs";
@@ -53,6 +54,7 @@ export function parseApprovals(text, target) {
           clean(r.said) &&
           (r.pick === undefined || (str(r.pick) && clean(r.pick))) &&
           (r.kind !== "slice" || (str(r.gate) && clean(r.gate))) &&
+          (r.seen === undefined || (Number.isInteger(r.seen) && r.seen >= 0)) &&
           (r.kind !== "files" || (r.files && typeof r.files === "object" && Object.entries(r.files).every(([p, h]) => pathProblem(p) === null && clean(p) && SHA256.test(h)))),
       );
     return good ? { ok: true, file, records: data.records } : { ok: false, file, why: "not a list of approval records for this target" };
@@ -210,6 +212,7 @@ export function recordApproval(ctx, target, input = {}) {
   } else {
     if (!spec.picks.includes(value)) throw new ApprovalError(`--${kind} is one of ${spec.picks.join(", ")}, not "${value}"`);
     record.pick = value;
+    if (kind === "budget") record.seen = budgetOf(plan, target, { targets: new Map() }).added; // owner-progress rule 4: the added count the owner has now seen
   }
   record.head = resolveCommit(root, "HEAD") ?? "";
 
@@ -222,7 +225,7 @@ export function recordApproval(ctx, target, input = {}) {
     old = got.records;
   }
   record.n = old.length + 1;
-  const ordered = { n: record.n, at: record.at, kind, said: record.said, ...(record.pick === undefined ? {} : { pick: record.pick }), ...(record.gate === undefined ? {} : { gate: record.gate }), ...(record.files ? { files: record.files } : {}), head: record.head };
+  const ordered = { n: record.n, at: record.at, kind, said: record.said, ...(record.pick === undefined ? {} : { pick: record.pick }), ...(record.gate === undefined ? {} : { gate: record.gate }), ...(record.seen === undefined ? {} : { seen: record.seen }), ...(record.files ? { files: record.files } : {}), head: record.head };
   mkdirSync(dirname(abs), { recursive: true });
   writeFileSync(abs, `${JSON.stringify({ target, records: [...old, ordered] }, null, 2)}\n`);
   return { n: record.n, file, record: ordered };

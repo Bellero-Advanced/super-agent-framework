@@ -63,6 +63,8 @@
 `{{cmd.taskVerifyM}}` รันทุกประตูแล้วเขียน `docs/plan/evidence/<M>.json` · `{{cmd.taskReport}}` เขียนรายงาน (`--html` เขียนหน้าเว็บเพิ่มสำหรับคนที่ไม่อ่าน JSON)
 
 มีแต่{{owner}}ที่เปลี่ยน milestone เป็น `active` (กด Go) หรือ `done`
+
+milestone ตั้ง `budget: <n>` ได้ — จำนวนการ์ดที่{{owner}}ตกลงตอน Go — และการ์ดที่เพิ่มหลัง Go ต้องมี `added: <เหตุผล>` (ดู `ADDED_REASONS` ใน `tools/saf/lib/budget.mjs`) ตัวตรวจแผนไม่ยอมให้การ์ดที่ไม่มี `added` เกินงบ เมื่อการ์ดที่เพิ่มถึงขั้นใน `BUDGET_LIMITS` (ไฟล์เดียวกัน) `{{cmd.taskStart}}` จะไม่เริ่มการ์ดที่เพิ่มใบต่อไปจนกว่า{{owner}}จะตอบ และบันทึกคำตอบด้วย `task:approve <M> --budget <continue|cut|split>` · `STATE.md` · สรุปตอนเริ่ม session · รายงาน แสดงตัวเลข
 {{#if sideOn}}
 
 ### สายข้าง

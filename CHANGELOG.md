@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- a milestone may set `budget` (the cards the owner agreed to), a card added after Go sets `added: <reason>`, and once the added cards reach the step in `BUDGET_LIMITS` `task:start` refuses another added card until the owner's answer is recorded with `task:approve <M> --budget`; STATE.md, the session summary and `task:report` show the numbers
 - `task:approve` records the owner's words and pick with the sha256 of each approved file (`docs/plan/evidence/approvals/`), and `task:verify` fails a card that changed a file the owner approved until the owner approves again
 - `saf companions` shows whether impeccable and graphify are installed and how to add them (SAF never installs or runs them), and the companion guide `docs/companions.md`; the designer and implementer agents use them when present
 - `policies.release.checks`: commands `task:release --prepare` runs on the bumped files before it commits

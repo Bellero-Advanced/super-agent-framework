@@ -102,7 +102,7 @@ commit ไฟล์รอบรีวิว `docs/plan/evidence/reviews/<id>.jso
 ใน milestone ที่ **active** ได้โดยไม่ต้องรอ Go ของ{{owner}} — ไม่เกิน {{selfFixCap}} ใบต่อ milestone
 (`SELF_FIX_LIMITS.perMilestone` ใน `tools/saf/lib/friction.mjs`) engine ตรวจทุกเงื่อนไข (`{{cmd.taskStateCheck}}`)
 
-1. `{{cmd.taskFrictionDraft}}` พิมพ์ร่างที่มี `self_fix: <F-id>` แทน `T-M<n>-??` ด้วยรหัสการ์ดถัดไปที่ว่าง เติม `touch`
+1. `{{cmd.taskFrictionDraft}}` พิมพ์ร่างที่มี `self_fix: <F-id>` และ `added: self-fix` (เก็บไว้ทั้งสองบรรทัด) แทน `T-M<n>-??` ด้วยรหัสการ์ดถัดไปที่ว่าง เติม `touch`
    (มีไฟล์ test) และ "Done when" (คำสั่งที่รันไฟล์ test นั้น) แล้วบันทึกเป็นไฟล์การ์ด
 2. เพิ่มรหัสการ์ดต่อท้าย `cards:` ของ milestone ที่ active — แก้แค่บรรทัดเดียวนั้นในไฟล์ milestone
 3. รัน `{{cmd.taskFrictionCarded}}`
