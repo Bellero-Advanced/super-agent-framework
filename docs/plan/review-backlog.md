@@ -117,3 +117,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-110 · 2026-12-08 · T-M5-10 · kit/tools-saf/lib/task.mjs · - · lane verify reads the lane's own orders.md: a main-folder revocation is unseen there; task:merge refuses only with a generic 'plan has problems'; a lane re-verify of a done card skips the check (task.mjs:658)
 - B-111 · 2026-12-08 · T-M5-10 · kit/tools-saf/lib/orders.mjs · lintable · secretIn: an invalid project extraPatterns regex crashes with SyntaxError instead of a refusal (check-secrets same); lock/append code duplicates backlog.mjs — shared helper
 - B-112 · 2026-12-08 · T-M5-10 · docs/specs/standing-orders.md · - · rule 7: state that a done card stays valid after its order is revoked (code already does)
+- B-066 → folded · 2026-12-08 · T-M4-04

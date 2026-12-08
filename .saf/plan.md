@@ -46,6 +46,7 @@ could ship; 0.2.0 has the skill-pack format and the read-only `saf pack show` (T
 - [ ] T-M4-01 Setup and upgrade install skill packs named in skills.external only when their content hash matches
 - [ ] T-M4-02 /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes
 - [ ] T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place
+- [ ] T-M4-04 A timed-out release check leaves no child process running (the v0.3.0 release commit is red on Windows)
 
 ## Risks
 - **Skill packs are third-party instructions:** a malicious skill can tell an agent to run commands even without
