@@ -48,3 +48,7 @@
 - test · PROG-AC-07 does not check the HTML view for a slice gate.
 - text · `text.mjs:72,281` — "1 cards" at k = 1; spec needs a plural form.
 - workflow · `saf:refresh` does not re-render `examples/todo-api/docs/plan/README.md` / `tasks/_template.md` after a template change (builders re-render with a one-off planSetup script).
+
+## M5 milestone file
+
+- text · `docs/plan/milestones/M5.md` "Owner can see" still says 0.2.1 after T-M5-01 if D-030 (a) — the owner picked (b); also uses "his" for the owner (use "the owner").
