@@ -58,3 +58,10 @@
 - spec · rule 15 says "the three cards with the most …"; code shows at most three and skips zero totals (also `docs/card-lifecycle.md:37`).
 - test · `effort-view.test.mjs:289` zero-total skip uses a card with no evidence; use a card with evidence and total 0.
 - spec · rule 14 does not say a restart carries `merges` (`carryCounters`); no test restarts an already-merged card.
+
+## T-M5-07 (round 1 fail — non-blocking notes not folded into the fix)
+
+- text · new en lines in `text.mjs` hard-code "the owner" (older lines take an `owner` argument); th `saf.md` hard-codes "เจ้าของงาน" where en uses `{{owner}}`.
+- design · `task:start <done card> --restart` with ≥2 old fails holds the card at once (follows rule 1 and spec §4).
+- workflow · held/taste text goes to stderr via `ctx.log` (saf.mjs outside touch); consider stdout.
+- workflow · `saf:refresh` does not re-render this repo's `.claude/agents/designer.md`, `spec-reviewer.md` (hand-edited to match templates again).
