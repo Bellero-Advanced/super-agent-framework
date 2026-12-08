@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `task:backlog`: low-severity review findings go to the append-only `docs/plan/review-backlog.md` (`add --card --file [--lintable]`, `close`), `task:start` shows the open rows whose file the card may touch, and the session summary and `task:report` list what is left (one cleanup card at milestone end)
 - a card that reaches the review-stop limit of failed rounds (`REVIEW_STOP`) is held: `task:review` records no further round, `task:verify` and `task:merge` refuse it, the session summary names it, and the owner's answer (`task:approve <id> --stop more|accept|defer|cut`) lifts or settles the hold; a card judged by taste sets `taste: true` and lists options (the range is `TASTE_LIMITS`) under `## Options`, and `task:start` prints a reminder to show them side by side
 - `task:report` has a section "Where the effort went": per card the starts, verify runs, review rounds and merge runs (counters that survive `task:start --restart`; every `task:merge` run that reaches the merge checks is counted, passed or rolled back), a totals row and the costliest cards (at most three); token use is not shown
 - a gate may set `slice: <k>`: at `k` done cards `task:start` refuses the milestone's cards until the owner's look is recorded with `task:approve <M> --slice <gate id>`, and `task:report` opens with "What the owner can see" (the milestone's `## Owner can see` section, the slice gate and the owner's approvals)

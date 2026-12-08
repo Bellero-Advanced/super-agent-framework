@@ -62,6 +62,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.taskReport}}  # รายงาน milestone จากหลักฐาน
 {{cmd.taskCulprit}}  # ประตูออกรัน test ทั้งชุดแล้วล้ม: หาการ์ดที่ทำให้ล้ม (--cmd "<คำสั่ง>" เลือกคำสั่งเอง)
 {{cmd.taskFriction}}  # workflow ขวางการทำการ์ด: จดลง docs/plan/friction.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงรายการที่ยังเปิดหรือออกการ์ดแล้ว) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
+{{cmd.taskBacklog}}          # ข้อสังเกตเล็กจากรีวิวที่รอได้: แถวใน docs/plan/review-backlog.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงแถวที่ยังเปิด) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
 {{cmd.docsCheck}}  # ลิงก์ · คำสั่ง · path ในเอกสาร agent · agent · settings
 {{cmd.specMatrix}}  # ตารางฉากยอมรับ ↔ test (--check = การ์ดที่เริ่มแล้วต้องมี test)
 {{cmd.checkSecrets}}  # ห้ามมีค่าลับในไฟล์ที่ track
@@ -130,5 +131,5 @@ tools/saf/   เครื่องมือรอบการ์ด (vendored �
 - การตัดสินใหม่ของ{{owner}} → เพิ่มแถวใน `docs/DECISIONS.md` (AI ห้ามเปลี่ยนสถานะเป็น "ตัดสินแล้ว" เอง)
 - คำถามที่ต้องให้{{owner}}ตัดสินจริงๆ ถามครั้งเดียวพร้อมตัวเลือกและคำแนะนำ แล้วทำส่วนที่ไม่ต้องรอคำตอบต่อ
 {{#if tokenSaving.enabled}}
-- ประหยัด token: {{#if tokenSaving.silentInterim}}เงียบตอนแจ้งเตือนระหว่างทางของ agent · {{/if}}{{#if tokenSaving.batchReviewerNotes}}ข้อสังเกตที่ไม่บล็อกของผู้ตรวจ เก็บรวมส่ง designer ท้าย milestone · {{/if}}{{#if tokenSaving.reviewerDiff}}ให้ผู้ตรวจอ่านไฟล์ diff · {{/if}}{{#if tokenSaving.fixFlakyFirst}}แก้ test ที่ผลไม่นิ่งก่อนงานใหม่ · {{/if}}agent รายงานเป็น{{reportLanguageName}}
+- ประหยัด token: {{#if tokenSaving.silentInterim}}เงียบตอนแจ้งเตือนระหว่างทางของ agent · {{/if}}{{#if tokenSaving.batchReviewerNotes}}ข้อสังเกตที่ไม่บล็อกของผู้ตรวจ ลง review backlog · {{/if}}{{#if tokenSaving.reviewerDiff}}ให้ผู้ตรวจอ่านไฟล์ diff · {{/if}}{{#if tokenSaving.fixFlakyFirst}}แก้ test ที่ผลไม่นิ่งก่อนงานใหม่ · {{/if}}agent รายงานเป็น{{reportLanguageName}}
 {{/if}}
