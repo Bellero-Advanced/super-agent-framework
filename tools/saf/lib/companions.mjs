@@ -16,7 +16,7 @@ export const COMPANIONS = [
     home: "https://github.com/pbakaus/impeccable",
     purpose: "a frontend design skill with audit, polish and critique commands for UI look work",
     roles: ["designer", "implementer"],
-    install: "/plugin marketplace add pbakaus/impeccable  (or: npx skills add pbakaus/impeccable)",
+    install: "/plugin marketplace add pbakaus/impeccable, then /plugin install it as its README says (follow the README for the current command)",
     privacy: "privacy: its instructions can ask your agent to run a script on your machine (scripts/context.mjs) — read it first; SAF never runs it",
     writes: [".claude/skills/impeccable/"],
     detect: "a folder named impeccable holding SKILL.md in .claude/skills, ~/.claude/skills or ~/.claude/plugins",
@@ -27,12 +27,15 @@ export const COMPANIONS = [
     home: "https://github.com/safishamsi/graphify",
     purpose: "builds a knowledge graph of the repository; graphify-out/GRAPH_REPORT.md is a map an agent reads before opening code",
     roles: ["designer", "implementer"],
-    install: "pip install graphifyy, then /graphify .  (Python 3.10+)",
+    install: "pipx install graphifyy (or: uv tool install graphifyy), then the setup step in its README, then /graphify .  (Python 3.10+)",
     privacy: "privacy: documents and images are sent to the Claude API under your own key; graphify-out/ holds summaries of your code",
     writes: ["graphify-out/"],
     detect: "graphify-out/GRAPH_REPORT.md in the project, or a file named graphify in a PATH folder",
   },
 ];
+
+/** The guide in the SAF repository: `docs/*.md` is not in the npm package, so every user-facing pointer is this full address. */
+export const GUIDE_URL = "https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/companions.md";
 
 /** Bounds of the plugin-folder search (rule 2). */
 export const COMPANION_LIMITS = { depth: 6, folders: 2000 };
@@ -128,7 +131,7 @@ function findProgram(pathValue, platform) {
 
 /**
  * Detect every companion. `home` defaults to os.homedir(), `path` to process.env.PATH, `platform` to process.platform.
- * Result per companion: { id, installed, where, stopped, report, program } (report/program: graphify only).
+ * Result per companion: { id, installed: true|false|null (null: the search stopped), where (null unless installed), report, program } (report/program: graphify only).
  */
 export function detectCompanions(root, opts = {}) {
   let home = opts.home;
@@ -146,8 +149,8 @@ export function detectCompanions(root, opts = {}) {
   const program = findProgram(path, platform);
   return COMPANIONS.map((c) =>
     c.id === "impeccable"
-      ? { id: c.id, installed: imp.where !== null, where: imp.where, stopped: imp.stopped, report: null, program: false }
-      : { id: c.id, installed: report !== null || program !== null, where: report ? report.path : program ? tilde(program, home || null) : null, stopped: false, report, program: program !== null },
+      ? { id: c.id, installed: imp.where !== null ? true : imp.stopped ? null : false, where: imp.where, report: null, program: false }
+      : { id: c.id, installed: program !== null, where: program ? tilde(program, home || null) : null, report, program: program !== null },
   );
 }
 
@@ -170,8 +173,8 @@ export function formatCompanions(results, { now = Date.now() } = {}) {
     const r = results.find((x) => x.id === c.id);
     lines.push(`${c.name} — ${c.purpose}`);
     if (r.installed) lines.push(`  installed: yes (${r.where})`);
-    else if (r.stopped) lines.push("  installed: unknown (search stopped)");
-    else lines.push(`  installed: no — install it yourself: ${c.install} (docs/companions.md)`);
+    else if (r.installed === null) lines.push("  installed: unknown (search stopped)");
+    else lines.push(`  installed: no — install it yourself: ${c.install} (${GUIDE_URL})`);
     if (c.id === "graphify") {
       if (r.report) {
         const fresh = r.report.stale === null ? "freshness unknown (no commit)" : r.report.stale ? "stale (older than the last commit)" : "fresh";
