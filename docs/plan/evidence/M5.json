@@ -1,0 +1,179 @@
+{
+  "id": "M5",
+  "kind": "milestone",
+  "verified": {
+    "at": "2026-12-08T12:18:07.673Z",
+    "head": "e56ea11fdc3cc56228083022dd79823016d7302d",
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferredCards": [
+      "T-M5-02",
+      "T-M5-03",
+      "T-M5-04",
+      "T-M5-05",
+      "T-M5-06",
+      "T-M5-07",
+      "T-M5-08",
+      "T-M5-09",
+      "T-M5-10"
+    ],
+    "gates": [
+      {
+        "id": "cards",
+        "pass": null,
+        "commands": []
+      },
+      {
+        "id": "owner-slice",
+        "pass": true,
+        "by": "approval 1",
+        "commands": []
+      },
+      {
+        "id": "matrix",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run spec:matrix -- --check",
+            "exit": 0,
+            "ms": 281,
+            "tail": [
+              "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+              "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+              "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+              "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+              "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+              "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+              "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+              "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+              "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+              "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+              "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+              "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+              "242 scenario(s) in 27 spec(s) · with test 235 · gaps 7 · gaps of started cards 0"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lint",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run task:lint",
+            "exit": 0,
+            "ms": 227,
+            "tail": [
+              "T-M4-01 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/helpers.mjs, test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/companions.test.mjs, test/unit/config.test.mjs, and 41 more",
+              "T-M4-01 warn backlog-open: open review-backlog row B-038 on kit/tools-saf/lib/config.mjs (the release-operator role summary says only on an explicit owner order and ignores deploy:allowed) — fold it in and name B-038 in the card, or leave it open",
+              "T-M4-01 warn backlog-open: open review-backlog row B-040 on kit/tools-saf/lib/generate.mjs (duplicate helpers isObject and mergeable; setup report counts same files as written; nothing was changed is false after init --answers on a broken manifest; readJson reports EACCES or a folder as not valid JSON) — fold it in and name B-040 in the card, or leave it open",
+              "T-M4-01 warn backlog-open: open review-backlog row B-063 on docs/skills.md (copies PACK_LIMITS numbers and keys from the code table (point to the table or add an equality test) and omits depth, skill count and manifest size limits) — fold it in and name B-063 in the card, or leave it open",
+              "T-M4-01 warn backlog-open: open review-backlog row B-092 on kit/tools-saf/lib/choices.mjs (choices.mjs:226 still describes batchReviewerNotes as notes batched to the designer at milestone end (stale since the backlog); same in kit/claude/skills/saf-setup/questions.md:135) — fold it in and name B-092 in the card, or leave it open",
+              "T-M4-01 warn backlog-open: open review-backlog row B-093 on kit/tools-saf/lib/generate.mjs (GITIGNORE_LINES lacks the backlog .lock; every lock in alwaysAllowed must be in GITIGNORE_LINES) — fold it in and name B-093 in the card, or leave it open",
+              "T-M4-01 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
+              "T-M4-02 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/e2e/init.test.mjs, test/package/pack.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/companions.test.mjs, test/unit/doc-languages.test.mjs, test/unit/docs-wording.test.mjs, test/unit/effort-setup.test.mjs, and 14 more",
+              "T-M4-02 warn backlog-open: open review-backlog row B-022 on kit/claude/skills/saf-setup/SKILL.md (the group 6 list does not name role lanes, solo paths or ports (choices --group 6 prints the question anyway)) — fold it in and name B-022 in the card, or leave it open",
+              "T-M4-02 warn backlog-open: open review-backlog row B-092 on kit/tools-saf/lib/choices.mjs (choices.mjs:226 still describes batchReviewerNotes as notes batched to the designer at milestone end (stale since the backlog); same in kit/claude/skills/saf-setup/questions.md:135) — fold it in and name B-092 in the card, or leave it open",
+              "T-M4-02 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
+              "T-M4-03 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/agent-instructions.test.mjs, test/unit/card-sizes-text.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/companions.test.mjs, test/unit/designer-prerun.test.mjs, test/unit/doc-languages.test.mjs, test/unit/effort-by-size.test.mjs, and 25 more",
+              "T-M4-03 warn backlog-open: open review-backlog row B-040 on kit/tools-saf/lib/generate.mjs (duplicate helpers isObject and mergeable; setup report counts same files as written; nothing was changed is false after init --answers on a broken manifest; readJson reports EACCES or a folder as not valid JSON) — fold it in and name B-040 in the card, or leave it open",
+              "T-M4-03 warn backlog-open: open review-backlog row B-093 on kit/tools-saf/lib/generate.mjs (GITIGNORE_LINES lacks the backlog .lock; every lock in alwaysAllowed must be in GITIGNORE_LINES) — fold it in and name B-093 in the card, or leave it open",
+              "T-M4-03 warn backlog-open: open review-backlog row B-100 on CHANGELOG.md (the backlog line says the summary lists what is left but the session summary shows only a count) — fold it in and name B-100 in the card, or leave it open",
+              "3 cards · 0 errors · 15 warnings"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "approvals",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run task:approve -- --check",
+            "exit": 0,
+            "ms": 130,
+            "tail": [
+              "no approved files"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "release-workflow",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "node scripts/release-check.mjs workflow",
+            "exit": 0,
+            "ms": 49,
+            "tail": [
+              "✓ runs only when a v* tag is pushed",
+              "✓ top-level permissions are contents: read only",
+              "✓ one job `publish` on a GitHub-hosted runner, in the environment `npm`",
+              "✓ no step or job has a condition (`if`): every step runs, none can be skipped",
+              "✓ the job has a time limit",
+              "✓ the job asks for contents: write, id-token: <redacted> and actions: read, nothing more",
+              "✓ no npm token, secrets, force flags, unpublish, deprecate or pull_request_target",
+              "✓ event values reach scripts only through environment variables",
+              "✓ the GitHub token goes only to the steps that call gh",
+              "✓ the tag name is validated first",
+              "✓ actions are first-party and pinned (full commit id or major version tag)",
+              "✓ checkout has full history and keeps no git credentials",
+              "✓ Node >= 22.14.0 and npm >= 11.5.1, with a link to npm's trusted-publishing docs",
+              "✓ the guards step comes before every publish and release step, and no step is optional",
+              "✓ each package is published with provenance, in order, the kill switch checked right before",
+              "✓ the GitHub release comes after the last publish, then the npm and release checks"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "project-checks",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "ms": 9456,
+            "tail": [
+              "ok 663 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
+              "  ---",
+              "  duration_ms: 270.15112",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "ok 664 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
+              "  ---",
+              "  duration_ms: 0.820703",
+              "  type: 'test'",
+              "  ...",
+              "1..664",
+              "# tests 664",
+              "# suites 0",
+              "# pass 663",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 1",
+              "# todo 0",
+              "# duration_ms 9292.269296"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "owner",
+        "pass": null,
+        "commands": []
+      }
+    ]
+  }
+}
