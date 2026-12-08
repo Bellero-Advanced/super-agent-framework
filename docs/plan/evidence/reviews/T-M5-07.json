@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-07",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T11:44:21.717Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "/saf sentence renders cmd.taskApprove full usage followed by <id> --stop … — broken command in every install",
+      "head": "d2303d2e52148b0a6d2ea84ff1b50b30eb55b2c7",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-08T11:40:37.321Z"
+    }
+  ]
+}
