@@ -181,3 +181,69 @@ test("APPR-AC-06 an approvals file that is not valid JSON, or not of the record 
   assert.match(loadPlan(root, config).issues[0], /M1\.json: not a list of approval records/);
   assert.throws(() => ap.recordApproval(withNow(root, config), "M1", { kinds: { budget: "cut" }, said: "x" }), /nothing written/);
 });
+
+test("APPR-AC-02 a Done-when command that rewrites an approved file fails verify and records verified.approvals", async () => {
+  const { root, config } = await planRepo({ cards: [{ id: "T-M1-01", touch: ["src/**"], criteria: ["REWRITE"] }], files: FILES });
+  const ctx = withNow(root, config);
+  task.startCard(ctx, "T-M1-01");
+  ap.recordApproval(ctx, "M1", { kinds: { files: ["src/a.png"] }, said: "ok A" });
+  const lines = [];
+  const run = async (cmd) => {
+    write(root, "src/a.png", "rewritten\n");
+    return { cmd, exit: 0, ms: 1, tail: [] };
+  };
+  const ev = await task.verifyCard({ ...ctx, run, log: (l) => lines.push(l) }, "T-M1-01");
+  assert.equal(ev.status, "failed");
+  assert.equal(ev.verified.commands.length, 1, "the command did run");
+  assert.deepEqual(ev.verified.approvals, [{ path: "src/a.png", target: "M1", n: 1 }]);
+  assert.ok(lines.some((l) => l.includes("src/a.png was approved by the owner (M1 #1")));
+});
+
+test("APPR-AC-06 a hand-edited approvals file with escape codes or a path outside the project is a plan issue, and a folder named x.json is skipped", async () => {
+  const { root, config } = await planRepo({ cards: CARDS });
+  const rec = (over) => ({ target: "M1", records: [{ n: 1, at: AT, kind: "files", said: "ok", head: "h", files: { "src/a.png": "0".repeat(64) }, ...over }] });
+  write(root, ap.approvalsPath("M1"), rec({ said: "\u001b[31mred" }));
+  assert.match(loadPlan(root, config).issues[0], /M1\.json: not a list of approval records/);
+  write(root, ap.approvalsPath("M1"), rec({ files: { "../outside": "0".repeat(64) } }));
+  assert.match(loadPlan(root, config).issues[0], /M1\.json: not a list/);
+  write(root, ap.approvalsPath("M1"), rec({ pick: "a\u0007b" }));
+  assert.equal(loadPlan(root, config).issues.length, 1);
+  rmSync(join(root, ap.approvalsPath("M1")));
+  mkdirSync(join(root, ap.approvalsDir(), "dir.json"), { recursive: true });
+  assert.deepEqual(ap.readApprovals(root).issues, []);
+  assert.deepEqual(loadPlan(root, config).issues, []);
+  assert.equal(cli(root, "task", "approve", "--check").status, 0);
+});
+
+test("APPR-AC-03 --pick is refused with --budget and --stop, and a flag given twice is a usage error", async () => {
+  const { root, config } = await planRepo({ cards: CARDS });
+  assert.throws(() => ap.recordApproval(withNow(root, config), "M1", { kinds: { budget: "cut" }, said: "x", pick: "p" }), /--pick goes with --files or --slice/);
+  noFile(root, "M1");
+  const twice = cli(root, "task", "approve", "M1", "--said", "a", "--said", "b", "--budget", "cut");
+  assert.equal(twice.status, 2);
+  assert.match(twice.stderr, /--said is given twice/);
+  noFile(root, "M1");
+});
+
+test("APPR-AC-03 a linked file and a file behind a linked folder are refused (skipped where links cannot be made)", async () => {
+  const { symlinkSync } = await import("node:fs");
+  const { root, config } = await planRepo({ cards: CARDS, files: FILES });
+  try {
+    symlinkSync(join(root, "src", "a.png"), join(root, "src", "link.png"), "file");
+    symlinkSync(join(root, "docs"), join(root, "linkdocs"), "junction");
+  } catch {
+    return; // this machine cannot create links: nothing to prove here
+  }
+  const ctx = withNow(root, config);
+  assert.throws(() => ap.recordApproval(ctx, "M1", { kinds: { files: ["src/link.png"] }, said: "x" }), /symbolic link/);
+  assert.throws(() => ap.recordApproval(ctx, "M1", { kinds: { files: ["linkdocs/b.md"] }, said: "x" }), /symbolic link/);
+  noFile(root, "M1");
+});
+
+test("APPR-AC-01 a slice approval of a slice gate is recorded with its gate and read back", async () => {
+  const { root, config } = await planRepo({ cards: CARDS, gates: [{ id: "look", text: "the owner sees it\n    slice: 1" }] });
+  const got = ap.recordApproval(withNow(root, config), "M1", { kinds: { slice: "look" }, said: "seen" });
+  assert.equal(got.record.gate, "look");
+  const found = ap.latestPick(ap.readApprovals(root), "M1", "slice");
+  assert.deepEqual([found.gate, found.said, found.n], ["look", "seen", 1]);
+});

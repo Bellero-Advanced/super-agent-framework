@@ -628,13 +628,16 @@ export async function verifyCard(ctx, id) {
   const files = cardFiles(ctx, card, ev, filesBase);
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const size = cardSize(ctx, card, files, filesBase);
-  const pass = commands.every((c) => c.exit === 0) && !size.stopped.length && !files.outside.length && !files.forbidden.length && !scenarios.missing.length;
+  // a command may have rewritten an approved file: check again, after the commands
+  const approvedAfter = changedApproved(ctx.root, files.changed);
+  for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
+  const pass = commands.every((c) => c.exit === 0) && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !scenarios.missing.length;
   const at = nowIso(ctx);
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = ev; // the marker only lasts until this verify
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files, scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files, scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
