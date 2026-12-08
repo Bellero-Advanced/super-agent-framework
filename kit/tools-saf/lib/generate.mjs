@@ -394,7 +394,7 @@ function packFiles(root, config, data, packs) {
     if (pack.hash !== entry.sha256) {
       const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.path);
       for (const rel of prior ? Object.keys(packs.files) : []) {
-        if ((prior[1].skills ?? []).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
+        if ((prior[1]?.skills ?? []).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
       }
       packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
       carry();
@@ -793,7 +793,7 @@ export function planSetup(root, answers, opts = {}) {
       const cur = readText(abs);
       current = cur;
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
-      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : (rerun || planKept) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
+      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
