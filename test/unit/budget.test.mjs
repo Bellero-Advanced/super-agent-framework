@@ -37,7 +37,7 @@ const withAdded = async ({ budget, planned, count, mixed = false }) => {
 };
 const plan = (p) => loadPlan(p.root, p.config);
 const BIN = join(REPO, "kit", "tools-saf", "bin", "saf.mjs");
-/** The owner's `--budget <pick>` answer through the real CLI (it stores `seen`, rule 4); the file stays uncommitted like a real run. */
+/** The owner's `--budget <pick>` answer through the real CLI (it stores `seen`, rule 4); the answer is committed afterwards so the next shape starts from a clean tree. */
 function answer(p, pick = "continue") {
   const out = spawnSync(process.execPath, [BIN, "task", "approve", "M1", "--budget", pick, "--said", "go on"], { cwd: p.root, encoding: "utf8" });
   assert.equal(out.status, 0, out.stderr + out.stdout);
@@ -108,12 +108,11 @@ test("PROG-AC-04 STATE.md and the mirror show the budget line; the report has th
   answer(p);
   const pl = plan(p);
   const b = budgetOf(pl, "M1");
-  const expected = `budget 4 · planned 4 · added 3 (${b.byReason.map((x) => `${x.reason} ${x.count}`).join(", ")})`;
-  assert.equal(expected, "budget 4 · planned 4 · added 3 (scope 2, fix 1)".replace("scope 2, fix 1", b.byReason.map((x) => `${x.reason} ${x.count}`).join(", ")));
-  assert.deepEqual(b.byReason.map((x) => x.reason).sort(), ["fix", "scope"]);
-  assert.ok(renderState(pl).split("\n").includes(`- Budget: ${expected}`), renderState(pl));
-  assert.ok(renderMirror(pl).split("\n").includes(`Budget: ${expected}`), renderMirror(pl));
-  assert.ok(sessionContext(pl).split("\n").includes(`Budget: ${expected}`));
+  assert.equal(b.added, 3);
+  const expected = "budget 4 · planned 4 · added 3 (fix 1, scope 2)";
+  assert.ok(renderState(pl).split("\n").includes(`- ${expected}`), renderState(pl));
+  assert.ok(renderMirror(pl).split("\n").includes(expected), renderMirror(pl));
+  assert.ok(sessionContext(pl).split("\n").includes(expected));
   const md = renderReport({ plan: pl, files: listRepoFiles(p.root), read: (f) => readFileSync(join(p.root, f), "utf8") }, "M1");
   const sec = md.split("\n## ").find((s) => s.startsWith("Budget"));
   assert.ok(sec, md);
@@ -132,4 +131,31 @@ test("PROG-AC-04 the self-fix draft carries added: self-fix and BUDGET_LIMITS ar
   const p = await planRepo({ cards: cards(1), config: { workflow: { selfFix: "on" } } });
   const drafts = renderDrafts({ ...plan(p), friction: { entries: [{ id: "F-001", status: "open", kind: "command-failed", area: "a", date: "2026-03-04", summary: "s", evidence: "e", card: "-", closes: [] }], issues: [] } });
   assert.ok(drafts.some((d) => d.includes("self_fix: F-001\nadded: self-fix\n")), drafts.join("\n"));
+});
+
+test("PROG-AC-04 a planned milestone with side cards shows its budget line in STATE.md, the mirror and the session summary — with a budget and without", async () => {
+  const mk = async (budget) => {
+    const p = await planRepo({ cards: cards(1), extra: [{ id: "M2", status: "planned", cards: ["T-M2-01", "T-M2-02"], sideCards: ["T-M2-01"] }] });
+    for (const id of ["T-M2-01", "T-M2-02"]) write(p.root, `docs/plan/tasks/M2/${id}.md`, readFileSync(join(p.root, "docs/plan/tasks/M1/T-M1-01.md"), "utf8").replaceAll("M1", "M2").replace("T-M2-01", id).replace("src/**", `s${id}/**`));
+    if (budget) write(p.root, "docs/plan/milestones/M2.md", readFileSync(join(p.root, "docs/plan/milestones/M2.md"), "utf8").replace("status: planned\n", `status: planned\nbudget: ${budget}\n`));
+    commitAll(p.root, "m2");
+    return plan(p);
+  };
+  const without = await mk(0);
+  assert.deepEqual(without.issues, []);
+  assert.ok(renderState(without).split("\n").filter((l) => l === "- no budget").length === 2, "active and side block both say no budget");
+  assert.ok(renderMirror(without).split("\n").filter((l) => l === "no budget" || l === "M2: no budget").length === 2);
+  assert.ok(sessionContext(without).split("\n").includes("M2: no budget"));
+  const withIt = await mk(2);
+  assert.deepEqual(withIt.issues, []);
+  const line = "budget 2 · planned 2 · added 0";
+  assert.ok(renderState(withIt).split("\n").includes(`- ${line}`));
+  assert.ok(renderMirror(withIt).split("\n").includes(`M2: ${line}`));
+  assert.ok(sessionContext(withIt).split("\n").includes(`M2: ${line}`));
+});
+
+test("PROG-AC-01 a card whose added is a list is a plan issue", async () => {
+  const p = await planRepo({ cards: cards(1) });
+  write(p.root, "docs/plan/tasks/M1/T-M1-01.md", readFileSync(join(p.root, "docs/plan/tasks/M1/T-M1-01.md"), "utf8").replace("size: M\n", "size: M\nadded:\n  - scope\n"));
+  assert.ok(plan(p).issues.some((i) => i.includes("added must be one of")), plan(p).issues.join("\n"));
 });
