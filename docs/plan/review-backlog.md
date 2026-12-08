@@ -151,3 +151,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-139 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · lintable · started: "x" makes e.started?.at resolve to String.prototype.at (localeCompare throws); a non-date at text makes formatTime Intl.format throw RangeError
 - B-140 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · lintable · loadPlan deletes data.verified on the loaded object; reopenCard and task:merge write plan.evidence back, so a hand-broken verified is erased from disk silently (keep a copy instead)
 - B-141 · 2026-12-08 · T-M4-05 · kit/tools-saf/lib/plan.mjs · - · evidence JSON that is a bare number or string is now reported as JSON is not readable (wording)
+- B-142 · 2026-12-08 · T-M4-05 · test/unit/plan-evidence-shape.test.mjs · lintable · test 2 checks only that verified was removed, not that the card reads as started-not-verified (cardStatus in_progress)
