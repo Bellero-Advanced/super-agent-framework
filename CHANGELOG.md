@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-08
+
 ### Added
 
 - `task:order`: the owner's standing orders go to the append-only `docs/plan/orders.md` (`add --allow|--forbid --action --except --said`, `revoke`), read literally with a `forbid` winning; a card that acts on a live system sets `live: true` and names active `allow` orders in `orders:`, and the plan check, `task:start` and `task:verify` refuse it when it names no order or an order is missing, revoked or a `forbid`; `task:lint` warns (`live-order`) about a `release-operator` card that is not live; the session summary shows the active orders
