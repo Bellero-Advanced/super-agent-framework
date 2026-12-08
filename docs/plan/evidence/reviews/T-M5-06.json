@@ -1,0 +1,18 @@
+{
+  "id": "T-M5-06",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T11:34:23.187Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "state-check failure after merge checks leaves main mid-merge (lane evidence rewritten before rollback); PROG-AC-08 split across two cards",
+      "head": "3323c4eaa2d1550a889f183b6861c1054df7ea03",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-08T11:30:08.977Z"
+    }
+  ]
+}
