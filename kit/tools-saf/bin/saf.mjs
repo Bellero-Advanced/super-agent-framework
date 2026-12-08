@@ -8,6 +8,7 @@ import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
+import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countByStatus as backlogCounts, rowLine, rowsForCard } from "../lib/backlog.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
@@ -56,6 +57,9 @@ import {
  *   task abandon <id> · task merge <id>    (merge exit 3 refused · 4 conflict · 5 merge checks failed)
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
  *     (task next lists the active milestone's cards first, then side cards of planned milestones — --json has a `side` list)
+
+ *   task backlog [add --card <id> --file <path> [--lintable] <note…> | close <B-id> folded <card id> | dropped <reason…>]
+ *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
  *   task friction [add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…> | close <F-id> carded|fixed|dropped <card id or reason…> | draft]
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>]   record one spec review round (no result lists the rounds)
@@ -165,6 +169,12 @@ async function task(sub, rest) {
       out(`  files are compared with commit ${ev.started.base.slice(0, 7)}${dirty ? ` · ${dirty} file(s) already changed before do not count (unless edited again)` : ""}`);
       out(`  may touch: ${card?.touch.join(" · ")}`);
       out(`  criteria: ${card?.criteria.join(" · ")}`);
+      const folds = card ? rowsForCard(card, loadPlan(root, config).backlog.rows) : [];
+      if (folds.length) {
+        const bt = textFor(config.people.docLanguage).backlog;
+        out(bt.startRows(folds.map((r) => `${r.id} ${r.file}: ${r.note}`).join(" · ")));
+        out(bt.startClose(c("task:backlog", `close <B-id> folded ${id}`)));
+      }
       out(`  when done run: ${c("task:verify", id)}`);
       return 0;
     }
@@ -285,6 +295,8 @@ async function task(sub, rest) {
     }
     case "friction":
       return friction(ctx, rest);
+    case "backlog":
+      return backlog(ctx, rest);
     case "review":
       return review(ctx, rest);
     case "approve":
@@ -343,7 +355,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|prerun|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|prerun|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -508,6 +520,77 @@ function friction(ctx, rest) {
     return 0;
   } catch (e) {
     if (!(e instanceof FrictionError)) throw e;
+    throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
+  }
+}
+
+const BACKLOG_FLAGS = ["--card", "--file"];
+
+/** `task backlog` — the review backlog (docs/specs/review-backlog.md rules 4-7). A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
+function backlog(ctx, rest) {
+  const { root, config } = ctx;
+  const c = (s, a) => scriptCommand(config.stack.packageManager, s, a);
+  const [sub, ...args] = rest;
+  const plan = loadPlan(root, config);
+  const text = textFor(config.people.docLanguage);
+  const usage = {
+    add: c("task:backlog", "add --card <id> --file <path> [--lintable] <note…>"),
+    close: c("task:backlog", `close <B-id> folded <card id> | dropped <reason…>`),
+  };
+  if (sub === undefined) {
+    const { rows, issues } = plan.backlog;
+    for (const i of issues) err(`⚠ ${i}`);
+    const open = rows.filter((r) => r.status === "open");
+    const files = [...new Set(open.map((r) => r.file))];
+    if (!open.length) out(text.backlog.none);
+    for (const f of files) {
+      const here = open.filter((r) => r.file === f);
+      out(text.backlog.group(f, here.length));
+      for (const r of here) out(`  ${rowLine(r)}`);
+    }
+    const n = backlogCounts(rows);
+    out(text.backlog.counts(n.open, n.folded, n.dropped));
+    return 0;
+  }
+  if (!usage[sub]) {
+    err(`usage: ${usage.add} · ${usage.close} · ${c("task:backlog")}`);
+    return 2;
+  }
+  const lane = laneFolder(root, plan);
+  if (lane) {
+    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:backlog ${sub} writes the file in the main folder: run ${usage[sub]} there (here put a "backlog:" line in your report; the main session records it)`);
+  }
+  const opts = {
+    today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10),
+    cards: (id) => plan.cards.has(id) || plan.milestones.some((m) => m.legacy[id]),
+    header: text.backlogHeader(BACKLOG_MARKER, usage.add),
+  };
+  try {
+    if (sub === "add") {
+      const fields = { lintable: false };
+      const words = [];
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i];
+        if (a === "--lintable") fields.lintable = true;
+        else if (BACKLOG_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
+        else if (a.startsWith("--")) {
+          err(`✗ ${BACKLOG_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`} — usage: ${usage.add}`);
+          return 2;
+        } else words.push(a);
+      }
+      fields.note = words.join(" ");
+      const id = appendRow(root, fields, opts);
+      out(id);
+      err(`  recorded in ${BACKLOG_FILE} (not committed — commit it alone: git commit -m "chore(plan): backlog ${id}" -- ${BACKLOG_FILE})`);
+      return 0;
+    }
+    const [id = "", status = "", ...ref] = args;
+    closeRow(root, id, status, ref.join(" "), opts);
+    out(`${id} ${status}`);
+    err(`  recorded in ${BACKLOG_FILE} (not committed)`);
+    return 0;
+  } catch (e) {
+    if (!(e instanceof BacklogError)) throw e;
     throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
   }
 }

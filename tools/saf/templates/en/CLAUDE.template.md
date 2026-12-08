@@ -62,6 +62,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskReport}}           # milestone report from evidence
 {{cmd.taskCulprit}}          # the exit gate's full suite failed: find the card that broke it (--cmd "<command>" picks the command)
 {{cmd.taskFriction}}         # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
+{{cmd.taskBacklog}}          # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
 {{cmd.docsCheck}}            # links · commands · paths in agent docs · agents · settings
 {{cmd.specMatrix}}           # acceptance scenarios ↔ tests (--check = started cards must have tests)
 {{cmd.checkSecrets}}         # no secret values in tracked files
@@ -130,5 +131,5 @@ tools/saf/   workflow engine (vendored, no dependencies) · saf.config.json = it
 - New {{owner}} decisions → a new row in `docs/DECISIONS.md` (the AI never marks a row as decided by itself)
 - A question that truly needs the {{owner}}: ask once with options and a recommendation, then continue with the parts that do not wait
 {{#if tokenSaving.enabled}}
-- Token saving: {{#if tokenSaving.silentInterim}}stay silent on interim agent notifications · {{/if}}{{#if tokenSaving.batchReviewerNotes}}non-blocking reviewer notes are batched to the designer at milestone end · {{/if}}{{#if tokenSaving.reviewerDiff}}give the reviewer a diff file · {{/if}}{{#if tokenSaving.fixFlakyFirst}}fix flaky tests before new work · {{/if}}agents report in {{reportLanguageName}}
+- Token saving: {{#if tokenSaving.silentInterim}}stay silent on interim agent notifications · {{/if}}{{#if tokenSaving.batchReviewerNotes}}non-blocking review findings go to the review backlog · {{/if}}{{#if tokenSaving.reviewerDiff}}give the reviewer a diff file · {{/if}}{{#if tokenSaving.fixFlakyFirst}}fix flaky tests before new work · {{/if}}agents report in {{reportLanguageName}}
 {{/if}}

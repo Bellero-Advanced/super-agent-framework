@@ -45,6 +45,8 @@ apply). On `fail` the card is open again: the builder fixes it and runs `npm run
 does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone (before `npm run task:merge -- <id>`)
 with `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`.
 
+A non-blocking finding is not a failed round: the `spec-reviewer` reports it with the file it concerns (and `lintable` when a tool could catch it), and the main session records it with `npm run task:backlog -- add --card <id> --file <path> [--lintable] <note>` in docs/plan/review-backlog.md — not in docs/plan/notes/ (old notes files stay as history). The next card that touches the file shows the row at `npm run task:start -- <id>`; the command does not commit, so commit the file alone.
+
 A card that reached the review-stop limit of failed rounds is held: report it to the owner with the four options the command prints (`more` · `accept` · `defer` · `cut`) and never start a third round on your own; on `more`, the designer checks the spec and the card before the builder starts again. Record the answer with the `task:approve <id> --stop <pick> --said "…"` command that the held text prints.
 
 When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `npm run task:approve -- <target> --said "<owner words>" --files <path>[,<path>…] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.

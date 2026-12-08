@@ -1,7 +1,7 @@
 {
   "id": "T-M5-08",
   "milestone": "M5",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T11:46:18.873Z",
     "base": "5c935dd5afbd7347be091ba422b4d67286d4bded",
@@ -13,8 +13,279 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M5-08",
-  "worktree": ".claude/worktrees/T-M5-08"
+  "worktree": ".claude/worktrees/T-M5-08",
+  "verified": {
+    "at": "2026-12-08T11:50:33.193Z",
+    "head": "04dc627aa82f00cff0e75b673841b0745ac46e06",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 289,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 220 · gaps 22 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-backlog.test.mjs",
+        "exit": 0,
+        "ms": 1695,
+        "tail": [
+          "ok 5 - BLOG-AC-05 the summary shows the open count and the report lists the open rows, the cleanup line and the lintable rows apart",
+          "  ---",
+          "  duration_ms: 35.860383",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BLOG-AC-06 in a lane worktree add and close are refused with the main-folder command and nothing is written; the listing still works",
+          "ok 6 - BLOG-AC-06 in a lane worktree add and close are refused with the main-folder command and nothing is written; the listing still works",
+          "  ---",
+          "  duration_ms: 302.997213",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1667.734373"
+        ]
+      },
+      {
+        "cmd": "npm run task:backlog",
+        "exit": 0,
+        "ms": 159,
+        "tail": [
+          "> super-agent-framework@0.2.0 task:backlog",
+          "> node tools/saf/bin/saf.mjs task backlog",
+          "no open rows",
+          "open 0 · folded 0 · dropped 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/friction.test.mjs",
+        "exit": 0,
+        "ms": 2463,
+        "tail": [
+          "ok 12 - FRIC-AC-07 an entry appended while a card is in progress is not reported outside touch; a real file outside touch still is",
+          "  ---",
+          "  duration_ms: 85.372902",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: the engine knows the task:friction script and the cmd table, and CLAUDE.md + the plan README of both languages name the commands",
+          "ok 13 - the engine knows the task:friction script and the cmd table, and CLAUDE.md + the plan README of both languages name the commands",
+          "  ---",
+          "  duration_ms: 28.067459",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2433.87437"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 139,
+        "tail": [
+          "> super-agent-framework@0.2.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 181,
+        "tail": [
+          "> super-agent-framework@0.2.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 310 markdown file(s) · 365 local link(s) · 121 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 221,
+        "tail": [
+          "> super-agent-framework@0.2.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 718 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/review-backlog.test.mjs'",
+        "exit": 0,
+        "ms": 1731,
+        "tail": [
+          "ok 5 - BLOG-AC-05 the summary shows the open count and the report lists the open rows, the cleanup line and the lintable rows apart",
+          "  ---",
+          "  duration_ms: 36.385355",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BLOG-AC-06 in a lane worktree add and close are refused with the main-folder command and nothing is written; the listing still works",
+          "ok 6 - BLOG-AC-06 in a lane worktree add and close are refused with the main-folder command and nothing is written; the listing still works",
+          "  ---",
+          "  duration_ms: 308.199255",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1703.209796"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        ".claude/agents/spec-reviewer.md",
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/INDEX.md",
+        "docs/card-lifecycle.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/backlog.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/agents/spec-reviewer.md",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "package.json",
+        "test/unit/review-backlog.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "6046381ce2d8028d7c257458ec2aac52ee2301e0",
+        ".claude/agents/designer.md": "39a2aedf79e8f4daee76b7e6294f2f3421218ca6",
+        ".claude/agents/spec-reviewer.md": "4aadb8655b1b25e849bc89bc46b1148c79932cfc",
+        ".claude/commands/saf.md": "39eb88e7b808cc33400bcded45139c9d92836997",
+        "CHANGELOG.md": "98562eb0aa3139ae488e0c2fea07390785880aed",
+        "CLAUDE.md": "f05505aa631e4337693f4211e5ae06b9749711cb",
+        "docs/INDEX.md": "9f6035b8f3185fa57ea01890ef8ccc88ba5296d4",
+        "docs/card-lifecycle.md": "fe39a2ba74cf5f47c6bc8d4e7a40ae2d1b87c15e",
+        "examples/todo-api/package.json": "d91c5f8325c9a172e46f34f3368e60ff21523d4d",
+        "kit/tools-saf/bin/saf.mjs": "107e7bf6eb12ff63bfca5d72d9ab02fd286b86f7",
+        "kit/tools-saf/lib/backlog.mjs": "04a6e7420da0b645da0891a706c3f9bc3023d07c",
+        "kit/tools-saf/lib/config.mjs": "2759d24b143f763b7e9bb052751154938072c60a",
+        "kit/tools-saf/lib/generate.mjs": "5ea22c261572a70a2007e88a9e6a6af1af675d85",
+        "kit/tools-saf/lib/plan.mjs": "7fa9c090b92baaf3450096bad551f9d14758df83",
+        "kit/tools-saf/lib/report.mjs": "e56bbf7bcbfb788c0a84cabeda7eff94787c3462",
+        "kit/tools-saf/lib/text.mjs": "935b3be1139bb5ff892cbcd878571e36df42b8ee",
+        "kit/tools-saf/templates/agents/designer.md": "4099690d7e5521fe13a6bf1f829f85ca9b478d95",
+        "kit/tools-saf/templates/agents/spec-reviewer.md": "6054dd559253c976db2a44990a7126f87d06ac9f",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "13c41ea039d44be93b8e059097436d8df1dcba70",
+        "kit/tools-saf/templates/en/commands/saf.md": "de22d888f478c9e7741bc9415831051578f56451",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "32366b7f640c7924d0fc74a4c83f40749640754e",
+        "kit/tools-saf/templates/th/commands/saf.md": "c6e505d4e2f4130f2192845555367e21aa6cee9e",
+        "package.json": "19aa5672ca2d2d9205bfcb760e7baa3c2324fbdb",
+        "test/unit/review-backlog.test.mjs": "9ec1c7900f0a163ee6e5f8d5393d68d0aa59f379"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "BLOG-AC-01",
+        "BLOG-AC-02",
+        "BLOG-AC-03",
+        "BLOG-AC-04",
+        "BLOG-AC-05",
+        "BLOG-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 417,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 132,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/review-backlog.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-08T11:49:26.108Z",
+      "head": "04dc627aa82f00cff0e75b673841b0745ac46e06",
+      "attempts": 1,
+      "commands": [
+        {
+          "cmd": "npm run docs:check",
+          "exit": 1,
+          "ms": 190,
+          "tail": [
+            "> super-agent-framework@0.2.0 docs:check",
+            "> node tools/saf/bin/saf.mjs docs-check",
+            "✗ .claude/commands/saf.md:48 — path in backticks does not exist: docs/plan/review-backlog.md",
+            "✗ docs/INDEX.md:38 — path in backticks does not exist: docs/plan/review-backlog.md",
+            "✗ docs:check failed at 2 place(s) (310 markdown file(s) · 365 local link(s) · 121 command(s) in agent docs · 5 agent(s))"
+          ]
+        }
+      ]
+    }
+  ]
 }
