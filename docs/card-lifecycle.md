@@ -267,6 +267,19 @@ budget, and a `self_fix` card must say `added: self-fix`.
 - `STATE.md`, `.saf/plan.md`, the session summary and `task:report` show `budget · planned · added (reason count)`; the report
   also lists the added cards and the owner's answers. A milestone without `budget` shows `no budget` and is not limited
 
+## Slice gate
+
+A gate of a milestone may set `slice: <k>` (a positive whole number, not above the cards of the milestone; no `run:`; one slice
+gate per milestone). Its text says what the owner must have seen, used or played; `k` is how many cards may be done before that.
+
+- When `k` cards of the milestone are done and no `slice` approval names the gate, `task:start` refuses every card of the
+  milestone (exit 1, nothing written) and the session summary shows the same line with `⚠`. Side cards of other milestones are not
+  counted; a milestone that is `done` is never refused
+- The owner's look is recorded with `task:approve <M> --slice <gate id> --said "…"`; `task:verify <M>` then records the gate as
+  passed (`by: "approval <n>"`), and as a manual check not yet done before that
+- `task:report <M>` opens, right after its title, with "What the owner can see": the milestone's `## Owner can see` section
+  (Thai `## เจ้าของเห็นอะไร`), the slice gate (`seen <date>` or `not seen yet`) and every owner approval of the milestone and its cards
+
 ## Self-fix cards
 
 With `workflow.selfFix: "on"` ([config-reference.md](config-reference.md#workflow)) a small, proven framework bug becomes a card

@@ -65,6 +65,8 @@
 มีแต่{{owner}}ที่เปลี่ยน milestone เป็น `active` (กด Go) หรือ `done`
 
 milestone ตั้ง `budget: <n>` ได้ — จำนวนการ์ดที่{{owner}}ตกลงตอน Go — และการ์ดที่เพิ่มหลัง Go ต้องมี `added: <เหตุผล>` (ดู `ADDED_REASONS` ใน `tools/saf/lib/budget.mjs`) ตัวตรวจแผนไม่ยอมให้การ์ดที่ไม่มี `added` เกินงบ เมื่อการ์ดที่เพิ่มถึงขั้นใน `BUDGET_LIMITS` (ไฟล์เดียวกัน) `{{cmd.taskStart}}` จะไม่เริ่มการ์ดที่เพิ่มใบต่อไปจนกว่า{{owner}}จะตอบ และบันทึกคำตอบด้วย `task:approve <M> --budget <continue|cut|split>` · `STATE.md` · สรุปตอนเริ่ม session · รายงาน แสดงตัวเลข
+
+ประตู (gate) ตั้ง `slice: <k>` ได้ (ไม่มี `run:` · หนึ่งต่อ milestone): {{owner}}ได้เห็นสิ่งที่ข้อความของประตูบรรยายก่อนที่การ์ดจะเสร็จเกิน `k` ใบ เมื่อเสร็จ `k` ใบ `{{cmd.taskStart}}` จะไม่เริ่มการ์ดใดของ milestone จนกว่าจะบันทึกว่า{{owner}}เห็นแล้วด้วย `task:approve <M> --slice <gate id>` · `task:report` เปิดด้วยสิ่งที่{{owner}}เห็นได้ (หัวข้อ `## เจ้าของเห็นอะไร` ของ milestone)
 {{#if sideOn}}
 
 ### สายข้าง

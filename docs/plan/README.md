@@ -66,6 +66,8 @@ Only the owner moves a milestone to `active` ("Go") or `done`.
 
 A milestone may set `budget: <n>` — the number of cards the owner agreed to at Go — and every card added after Go sets `added: <reason>` (see `ADDED_REASONS` in `tools/saf/lib/budget.mjs`). The plan check refuses more cards without `added` than the budget. Once the added cards reach the step in `BUDGET_LIMITS` (same file), `npm run task:start -- <id>` refuses a further added card until the owner answers and the answer is recorded with `task:approve <M> --budget <continue|cut|split>`; `STATE.md`, the session summary and the report show the numbers.
 
+A gate may set `slice: <k>` (no `run:`; one per milestone): the owner has seen what the gate's text describes before more than `k` cards are done. At `k` done cards `npm run task:start -- <id>` refuses every card of the milestone until the owner's look is recorded with `task:approve <M> --slice <gate id>`; `task:report` opens with what the owner can see (the milestone's `## Owner can see` section).
+
 ### Side lanes
 
 Work that does not depend on the active milestone (a landing page, community setup, docs site) can run beside it.
