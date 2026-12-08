@@ -46,3 +46,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-024 → fixed · 2026-12-08 · T-M4-04
 - F-025 · 2026-12-08 · command-failed · T-M4-03 · setup · reinstall into a project with a plan crashes with a raw error on an evidence file that lacks started or verified · evidence: saf init --adopt into a project whose docs/plan holds a milestone and an evidence file without started/verified exits 1 with only: Cannot read properties of undefined (reading 'at') — no file named; engine files already written (M4 owner-gate demo)
 - F-025 → carded · 2026-12-08 · T-M4-05
+- F-025 → fixed · 2026-12-08 · T-M4-05
