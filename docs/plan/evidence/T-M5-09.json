@@ -1,0 +1,20 @@
+{
+  "id": "T-M5-09",
+  "milestone": "M5",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-08T11:54:45.135Z",
+    "base": "9a4f80dd465ebb66eff42aadba53ea604a88cf17",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer",
+      "effort": "high",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 1,
+  "branch": "card/T-M5-09",
+  "worktree": ".claude/worktrees/T-M5-09"
+}
