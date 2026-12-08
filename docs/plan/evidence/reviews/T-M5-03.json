@@ -1,0 +1,17 @@
+{
+  "id": "T-M5-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T11:00:46.866Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "verify checks approvals only on files changed before the Done-when commands; a command that rewrites an approved file passes",
+      "head": "19e8faa8ffbf63151d3d455e6166a5f3c180abc6",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-08T10:56:44.597Z"
+    }
+  ]
+}
