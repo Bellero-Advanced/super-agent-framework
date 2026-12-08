@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { lstatSync, opendirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { closeSync, constants as fsConstants, fstatSync, lstatSync, openSync, opendirSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { CORE_SKILLS, SKILL_PACKS } from "./config.mjs";
 import { frontmatter } from "./markdown.mjs";
 import { parseYaml } from "./yaml.mjs";
@@ -8,8 +8,8 @@ import { parseYaml } from "./yaml.mjs";
 /**
  * Skill packs from other repositories (docs/specs/skill-packs.md). A pack is third-party text that agents will follow, so
  * this file only READS: it never writes, never executes, never imports and never fetches anything from a pack. Files are
- * looked at with `lstat` (a symbolic link is a problem, never followed) and only regular `.md` files inside a listed skill
- * folder are ever read. Everything a pack supplies that is printed passes through `safe()` first.
+ * looked at with `lstat` (a symbolic link is a problem, never followed), each installed file is opened once without following
+ * a link and its open handle is checked with `fstat`, and only regular `.md` files inside a listed skill folder are ever read. Everything a pack supplies that is printed passes through `safe()` first.
  */
 
 /** Data, not logic: every limit and pattern in one table. */
@@ -40,6 +40,8 @@ export const PACK = {
   /** frontmatter keys a pack skill may use; the rest (hooks, shell, model, context, agent …) can run or redirect things */
   frontmatterKeys: ["name", "description", "when_to_use", "argument-hint", "disable-model-invocation", "user-invocable", "allowed-tools", "license", "metadata", "version"],
   reserved: ["saf-setup"],
+  /** where the open flag does not exist (Windows) the `lstat` before and the `fstat` after the open must agree instead */
+  noFollow: fsConstants.O_NOFOLLOW ?? 0,
   unprintable: /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u{e0000}-\u{e007f}]/gu,
 };
 
@@ -65,6 +67,7 @@ const M = {
   clash: (name, with_) => `skill "${name}" clashes with ${with_}`,
   packTaken: (n) => `pack name "${n}" is already used by another pack`,
   caseClash: (p) => `${p} differs from another file only by upper and lower case`,
+  changedWhileRead: (p) => `${p} changed while it was being read`,
   insideSkills: (p) => `${p} is inside ${PACK.ownSkillsFolder.join("/")}/ — installing it would copy it over itself`,
   refusedNotListed: "not inside the folder of a listed skill",
   refusedNotMd: "not a Markdown (.md) file",
@@ -154,22 +157,65 @@ function walk(root, problems) {
   return found;
 }
 
-function readText(root, rel) {
-  const buf = readFileSync(join(root, ...rel.split("/")));
-  if (buf.length > PACK_LIMITS.fileBytes) return { tooBig: true };
+/**
+ * Rule 15: the one read of a pack file. `lstat` first (a link is a problem), then ONE open without following a link, then
+ * `fstat` on the open handle (a regular file, within `max` bytes, and — where the OS has no no-follow flag — the same
+ * device, inode and type as the `lstat` saw). The bytes come from that handle; the file is never read by name again.
+ * @returns {{buf:Buffer}|{problem:string}|{tooBig:true}}
+ */
+function readChecked(root, rel, max) {
+  const abs = join(root, ...rel.split("/"));
+  const shown = safe(rel);
+  let before;
+  let fd;
+  try {
+    before = lstatSync(abs);
+    if (before.isSymbolicLink()) return { problem: M.symlink(shown) };
+    fd = openSync(abs, fsConstants.O_RDONLY | PACK.noFollow);
+    const st = fstatSync(fd);
+    if (!st.isFile() || !before.isFile()) return { problem: M.notRegular(shown) };
+    if (!PACK.noFollow && (st.dev !== before.dev || st.ino !== before.ino)) return { problem: M.changedWhileRead(shown) };
+    if (st.size > max) return { tooBig: true };
+    return { buf: readFileSync(fd) };
+  } catch (e) {
+    return { problem: e?.code === "ELOOP" ? M.symlink(shown) : `${shown} cannot be read` };
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+/** The text of read bytes the way rule 6 hashes it: plain UTF-8, a leading byte-order mark dropped, LF line endings. */
+function decodeText(buf) {
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
-    return text.includes("\u0000") ? { binary: true } : { text, size: buf.length };
+    return text.includes("\u0000") ? { binary: true } : { text: noCr(text), size: buf.length };
   } catch {
     return { binary: true };
   }
 }
 
+/** Rule 15 + 16 for one installed file: `{ text, size }`, or `{ tooBig }` · `{ binary }` · `{ problem }`. */
+function readText(root, rel) {
+  const got = readChecked(root, rel, PACK_LIMITS.fileBytes);
+  return got.buf ? decodeText(got.buf) : got;
+}
+
+/** sha256 over `[path, LF text]` pairs (rule 6): sorted by path, each as path · 0 · text · 0. */
+function hashTexts(pairs) {
+  const sum = createHash("sha256");
+  for (const [rel, text] of [...pairs].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    sum.update(rel);
+    sum.update(Buffer.from([0]));
+    sum.update(text, "utf8");
+    sum.update(Buffer.from([0]));
+  }
+  return sum.digest("hex");
+}
+
 function readManifest(root, problems) {
-  const path = join(root, PACK.manifest);
   let st;
   try {
-    st = lstatSync(path);
+    st = lstatSync(join(root, PACK.manifest));
   } catch {
     problems.push(M.noManifest(safe(root)));
     return null;
@@ -182,9 +228,16 @@ function readManifest(root, problems) {
     problems.push(M.badManifest(st.isFile() ? `is larger than ${PACK_LIMITS.manifestBytes} bytes` : "is not a file"));
     return null;
   }
+  const read = readChecked(root, PACK.manifest, PACK_LIMITS.manifestBytes);
+  if (!read.buf) {
+    problems.push(read.problem ?? M.badManifest(`is larger than ${PACK_LIMITS.manifestBytes} bytes`));
+    return null;
+  }
   let raw;
+  let text;
   try {
-    raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path)));
+    text = noCr(new TextDecoder("utf-8", { fatal: true }).decode(read.buf));
+    raw = JSON.parse(text);
   } catch {
     problems.push(M.badManifest("is not valid JSON in plain UTF-8 text"));
     return null;
@@ -205,7 +258,27 @@ function readManifest(root, problems) {
   if (!Array.isArray(list) || !list.length || list.length > PACK_LIMITS.skills || list.some((s) => typeof s !== "string" || !PACK.namePattern.test(s)) || new Set(list).size !== list.length) {
     bad(`"skills" must be a non-empty list of at most ${PACK_LIMITS.skills} different names (lower-case letters, digits and "-")`);
   }
-  return ok ? { name: raw.name, version: safe(raw.version), description: safe(raw.description), skills: list } : null;
+  return ok ? { name: raw.name, version: safe(raw.version), description: safe(raw.description), skills: list, text } : null;
+}
+
+/** `realpath` of a path; of its nearest existing parent (plus the rest) when it does not exist yet. */
+export function realOf(path) {
+  const rest = [];
+  for (let p = resolve(path); ; ) {
+    try {
+      return join(realpathSync(p), ...rest);
+    } catch {
+      const up = resolve(p, "..");
+      if (up === p) return resolve(path);
+      rest.unshift(p.slice(up.length).replace(/^[\\/]+/, ""));
+      p = up;
+    }
+  }
+}
+/** Whether `child` is `parent` or below it (both already real paths). */
+export function withinOrSame(child, parent) {
+  const rel = relative(parent, child);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
 function clashOf(skill, taken) {
@@ -218,18 +291,22 @@ function clashOf(skill, taken) {
 
 /**
  * Read one pack folder. Never throws for a bad pack: `{ ok: false, problems }`. `taken` = names already used by other packs.
+ * `project` (the project root, install time) adds the rule 17 check: the REAL path of the pack folder may not be the project's real
+ * `.claude/skills/` or inside it. `texts` holds the text of each installed file (LF, no leading BOM) as it was hashed (rule 16).
  * @returns {{ ok:boolean, name?:string, version?:string, description?:string, skills:{name:string,description:string,tools:string[],files:string[]}[],
- *   files:{path:string,size:number}[], refused:{path:string,why:string}[], problems:string[], hash:string|null }}
+ *   files:{path:string,size:number}[], texts:Record<string,string>, refused:{path:string,why:string}[], problems:string[], hash:string|null }}
  */
-export function readPack(dir, { taken = [] } = {}) {
+export function readPack(dir, { taken = [], project } = {}) {
   const root = resolve(String(dir));
   const takenSet = new Set(taken);
   const problems = [];
-  const result = { ok: false, skills: [], files: [], refused: [], problems, hash: null };
-  const segments = root.split(/[\\/]/);
-  for (let i = 0; i + 1 < segments.length; i++) {
-    if (segments[i] === PACK.ownSkillsFolder[0] && segments[i + 1] === PACK.ownSkillsFolder[1]) problems.push(M.insideSkills(safe(root)));
-  }
+  const result = { ok: false, skills: [], files: [], texts: {}, refused: [], problems, hash: null };
+  const real = realOf(root);
+  const inside = [root, real].some((p) => {
+    const segments = p.split(/[\\/]/);
+    return segments.some((seg, i) => seg === PACK.ownSkillsFolder[0] && segments[i + 1] === PACK.ownSkillsFolder[1]);
+  }) || (project !== undefined && withinOrSame(real, join(realOf(resolve(String(project))), ...PACK.ownSkillsFolder)));
+  if (inside) problems.push(M.insideSkills(safe(root)));
   let rootStat;
   try {
     rootStat = lstatSync(root);
@@ -298,10 +375,11 @@ export function readPack(dir, { taken = [] } = {}) {
       continue;
     }
     const got = readText(root, file);
-    if (got.tooBig || got.binary) {
-      problems.push(got.tooBig ? M.tooBig(file, PACK_LIMITS.fileBytes) : M.notText(file));
+    if (got.problem || got.tooBig || got.binary) {
+      problems.push(got.problem ?? (got.tooBig ? M.tooBig(file, PACK_LIMITS.fileBytes) : M.notText(file)));
       continue;
     }
+    result.texts[file] = got.text;
     const fm = frontmatter(got.text);
     if (!fm) {
       problems.push(M.noFrontmatter(file));
@@ -330,10 +408,12 @@ export function readPack(dir, { taken = [] } = {}) {
   for (const f of result.files) {
     if (f.path.endsWith(`/${PACK.skillFile}`) && f.path.split("/").length === 3) continue;
     const got = readText(root, f.path);
-    if (got.tooBig || got.binary) problems.push(got.tooBig ? M.tooBig(f.path, PACK_LIMITS.fileBytes) : M.notText(f.path));
+    if (got.problem || got.tooBig || got.binary) problems.push(got.problem ?? (got.tooBig ? M.tooBig(f.path, PACK_LIMITS.fileBytes) : M.notText(f.path)));
+    else result.texts[f.path] = got.text;
   }
   if (!problems.length) {
-    result.hash = packHash(root, result.files.map((f) => f.path));
+    // the hash covers the very texts read above (rule 16): no file is read again between hashing and copying
+    result.hash = hashTexts([...result.files.map((f) => [f.path, result.texts[f.path]]), [PACK.manifest, manifest.text]]);
     result.ok = true;
   }
   return result;
@@ -347,16 +427,8 @@ export function readPack(dir, { taken = [] } = {}) {
 export function packHash(dir, files) {
   const root = resolve(String(dir));
   const paths = [...new Set([...files.map((f) => (typeof f === "string" ? f : f.path)), PACK.manifest])].sort();
-  const sum = createHash("sha256");
-  for (const rel of paths) {
-    if (rel !== PACK.manifest && !(goodSegments(rel) && rel.endsWith(PACK.extension))) throw new Error(`not a pack file path: ${safe(rel)}`);
-    const text = noCr(new TextDecoder("utf-8").decode(readFileSync(join(root, ...rel.split("/")))));
-    sum.update(rel);
-    sum.update(Buffer.from([0]));
-    sum.update(text, "utf8");
-    sum.update(Buffer.from([0]));
-  }
-  return sum.digest("hex");
+  for (const rel of paths) if (rel !== PACK.manifest && !(goodSegments(rel) && rel.endsWith(PACK.extension))) throw new Error(`not a pack file path: ${safe(rel)}`);
+  return hashTexts(paths.map((rel) => [rel, noCr(new TextDecoder("utf-8").decode(readFileSync(join(root, ...rel.split("/")))))]));
 }
 
 /** What `saf pack show` prints for a valid pack (rule 7): lines of text; every pack-supplied part is printable-safe. */

@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, posix, relative } from "node:path";
+import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
 import { scriptOf } from "./docs.mjs";
 import { variantAgents } from "./effort.mjs";
 import { FRICTION_FILE, SELF_FIX_KINDS, SELF_FIX_LIMITS } from "./friction.mjs";
+import { readPack, realOf, safe, withinOrSame } from "./packs.mjs";
 import { loadPlan } from "./plan.mjs";
 import { generatedFiles } from "./task.mjs";
 import { render } from "./template.mjs";
@@ -250,7 +252,7 @@ function docTemplate(lang, p) {
 /** The warning of a document that fell back to English (setup report and dry run). */
 const fallbackWarning = (f, lang) => `${f.fallback} is missing — the English template is used for document language "${lang}"`;
 
-function plannedFiles(config, data, detected) {
+function plannedFiles(config, data, detected, root, packs) {
   const lang = config.people.docLanguage;
   const L = (p) => docTemplate(lang, p);
   const files = [
@@ -275,6 +277,7 @@ function plannedFiles(config, data, detected) {
     out.push({ dest: `.claude/rules/${rule.name}.md`, content: render(readTemplate(join(TEMPLATES, "rules", `${rule.name}.md`)), { ...data, rulePathsYaml: rule.paths.map((p) => `  - ${JSON.stringify(p)}`).join("\n") }) });
   }
   out.push(...skillFiles(config, data));
+  if (packs) out.push(...packFiles(root, config, data, packs));
   return out;
 }
 
@@ -315,6 +318,91 @@ function skillFiles(config, data) {
   }
   return out;
 }
+
+/** Pack install messages (data, so the setup report, the dry run and the upgrade say the same words). */
+const PACK_TEXT = {
+  skipped: (who, why) => `skill pack ${who} was not installed or updated: ${why} — files already installed stay as they are`,
+  mismatch: (who, now, files) => `skill pack ${who}: its content hash is now ${now}, not the one in ${CONFIG_FILE} — not installed or updated until you read it again (saf pack show) and change the hash${files.length ? `; files that would change: ${files.join(", ")}` : ""}`,
+  outside: (dest) => `${dest} would leave .claude/skills/<skill>/`,
+  notRendered: `a file cannot be rendered with the project's settings`,
+  missing: "the folder does not exist",
+};
+
+/** Whether `abs` (a folder that may not exist yet) resolves, through any link, to a place inside `base`'s real path. */
+const staysInside = (abs, base) => withinOrSame(realOf(abs), base);
+
+/** The `.claude/skills/<skill>/<rest>` destinations of a pack's files, or the first one that would leave the skill folder. */
+function packDests(root, pack) {
+  const out = [];
+  const realRoot = realOf(root);
+  for (const f of pack.files) {
+    const [, skill, ...rest] = f.path.split("/");
+    const dest = `.claude/skills/${skill}/${rest.join("/")}`;
+    const base = join(realRoot, ".claude", "skills", skill);
+    if (!staysInside(dirname(join(root, ...dest.split("/"))), base)) return { outside: dest };
+    out.push({ path: f.path, dest });
+  }
+  return { dests: out };
+}
+
+/**
+ * Rule 9–10, 14–17 of docs/specs/skill-packs.md: the files of every `skills.external` entry whose pack is read again now
+ * (never trusting an earlier `pack show`), is valid and hashes to the entry. Anything else installs nothing and adds a
+ * warning; what was installed for that entry before is carried (`packs.carried`) so it is never retired for this reason.
+ * `packs` = `{ before, record, carried, warnings }`: the manifest's record in, the record to write, files to keep, messages out.
+ */
+function packFiles(root, config, data, packs) {
+  const out = [];
+  const taken = new Set();
+  for (const entry of config.skills.external) {
+    const abs = resolve(root, entry.path);
+    const prior = Object.entries(packs.before).find(([, r]) => r?.path === entry.path);
+    const carry = () => {
+      for (const skill of prior?.[1]?.skills ?? []) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`)) packs.carried.add(rel);
+      if (prior) packs.record[prior[0]] = prior[1];
+    };
+    const skip = (who, why) => {
+      packs.warnings.push(PACK_TEXT.skipped(who, why));
+      carry();
+    };
+    const given = safe(entry.path, 200);
+    const pack = readPack(abs, { taken: [...taken], project: root });
+    if (!pack.ok) {
+      skip(`"${given}"`, !existsSync(abs) ? PACK_TEXT.missing : pack.problems.slice(0, 3).map((p) => safe(p, 200)).join("; "));
+      continue;
+    }
+    const who = `"${safe(pack.name)}" (${given})`;
+    const planned = packDests(root, pack);
+    if (planned.outside) {
+      skip(who, PACK_TEXT.outside(planned.outside));
+      continue;
+    }
+    let files;
+    try {
+      files = planned.dests.map((d) => ({ dest: d.dest, path: d.path, content: render(pack.texts[d.path], data), pack: pack.name }));
+    } catch {
+      skip(who, PACK_TEXT.notRendered);
+      continue;
+    }
+    if (pack.hash !== entry.sha256) {
+      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.path);
+      for (const rel of prior ? Object.keys(packs.files) : []) {
+        if (prior[1].skills.some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
+      }
+      packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
+      carry();
+      continue;
+    }
+    taken.add(pack.name);
+    for (const sk of pack.skills) taken.add(sk.name);
+    packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
+    out.push(...files);
+  }
+  return out;
+}
+
+/** The pack bookkeeping of one run: what the manifest recorded before (`packs`, `files`), and what the run adds. */
+const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, files: manifest.files, record: {}, carried: new Set(), warnings: [] });
 
 /** The reasons shown next to each action (data, so the dry run and the report say the same words). */
 const REASONS = {
@@ -466,7 +554,7 @@ function actionFor(abs, text) {
   return readText(abs) === text.replace(/\r\n/g, "\n") ? "same" : "update";
 }
 
-export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, ".env", ".env.local", ".env.*.local"];
+export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, `${BACKLOG_FILE}.lock`, ".env", ".env.local", ".env.*.local"];
 
 /** The `.gitignore` merge as data: the lines to add and the new text (`text: null` when nothing is missing). */
 function planGitignore(root, config) {
@@ -674,7 +762,9 @@ export function planSetup(root, answers, opts = {}) {
 
   // 3. rendered files: one action each
   const data = templateData(config, detected, { now: opts.now, scripts, version: SAF_VERSION() });
-  const files = plannedFiles(config, data, detected);
+  const packs = packState(manifest);
+  const files = plannedFiles(config, data, detected, root, packs);
+  report.warnings.push(...packs.warnings);
   for (const f of files) if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));
   const asked = resolveKeep(root, keepAsked, files);
   const next = { version: SAF_VERSION(), files: {} };
@@ -712,7 +802,9 @@ export function planSetup(root, answers, opts = {}) {
     next.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
   }
-  const retire = planRetire(root, manifest.files, new Set(files.map((f) => f.dest))).filter((e) => e.action !== "forget");
+  for (const rel of packs.carried) if (manifest.files[rel]) next.files[rel] = manifest.files[rel]; // an entry that did not install: what it installed before stays as it is
+  if (Object.keys(packs.record).length) next.packs = packs.record;
+  const retire = planRetire(root, manifest.files, new Set([...files.map((f) => f.dest), ...packs.carried])).filter((e) => e.action !== "forget");
   actions.push(...retire);
   for (const e of retire) {
     if (e.action !== "keep-unplanned") continue;
@@ -861,7 +953,9 @@ export function refreshKitFiles(root) {
   const data = templateData(config, detected, { scripts: pkg?.scripts ?? null, version: SAF_VERSION() });
   const kitDirs = [".claude/commands/", ".claude/skills/"];
   const inKit = (rel) => kitDirs.some((d) => rel.startsWith(d)) || isVariantDest(rel, config);
-  const planned = plannedFiles(config, data, detected);
+  const packs = packState(manifest);
+  const planned = plannedFiles(config, data, detected, root, packs);
+  report.warnings.push(...packs.warnings);
   for (const f of planned.filter((x) => inKit(x.dest))) {
     if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));
     const abs = join(root, f.dest);
@@ -884,9 +978,11 @@ export function refreshKitFiles(root) {
   }
   const scoped = { files: Object.fromEntries(Object.entries(manifest.files).filter(([rel]) => inKit(rel))) };
   const before = Object.keys(scoped.files);
-  applyRetire(root, planRetire(root, scoped.files, new Set(planned.map((x) => x.dest))), scoped.files, report);
+  applyRetire(root, planRetire(root, scoped.files, new Set([...planned.map((x) => x.dest), ...packs.carried])), scoped.files, report);
   for (const rel of before) if (!(rel in scoped.files)) delete manifest.files[rel];
   manifest.version = SAF_VERSION();
+  if (Object.keys(packs.record).length) manifest.packs = packs.record;
+  else delete manifest.packs;
   mkdirSync(join(root, ".saf"), { recursive: true });
   writeFileSync(join(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   return report;

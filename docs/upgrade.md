@@ -14,6 +14,7 @@ npx github:Bellero-Advanced/super-agent-framework upgrade      # in the project 
   SAF and still unedited; your own commands and skills are never touched
 - adds the engine's missing scripts (for example `task:culprit`) to `package.json` — scripts you already have are never changed,
   the file is never created, and nothing is added when `stack.packageManager` is `none`
+- installs the skill packs named in `skills.external` only while each pack is valid and its content hash equals the entry; a changed, missing or invalid pack leaves what was installed untouched and warns — [skills.md](skills.md#install-a-pack-the-skillsexternal-entry)
 - validates `saf.config.json` against the new schema and lists any errors
 - never touches CLAUDE.md, docs, the plan, cards, evidence, agents or rules
 

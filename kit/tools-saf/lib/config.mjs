@@ -131,7 +131,7 @@ const DEFAULTS = {
   },
   models: { preset: "balanced", planner: "", builder: "", sessionDefault: "", overrides: {}, effort: DEFAULT_EFFORT_MODE },
   roles: { enabled: [...CORE_ROLES], custom: [], reportLanguage: "en", lanes: {} },
-  skills: { packs: null },
+  skills: { packs: null, external: [] },
   workflow: {
     sizes: null,
     testCaps: null,
