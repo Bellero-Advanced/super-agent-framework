@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Skill packs from your own folder: `skills.external` entries (`path` + `sha256`) are installed by setup and `upgrade` into `.claude/skills/<skill>/` only while the pack is valid and its content hash matches; changed, missing or invalid packs leave installed files untouched and warn
+- `/saf-setup` asks "Skill packs from a folder?", shows each pack with `pack show` and adds its entry only after an explicit yes, with no recommended answer
 
 ## 0.3.1 — 2026-12-08
 
