@@ -140,3 +140,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-131 · 2026-12-08 · T-M4-02 · test/unit/skill-packs-setup.test.mjs · lintable · no check for the docs/setup-questions.md exception, the any-exit-other-than-0 sentence, or the pack-words line beyond exact wording
 - B-092 → folded · 2026-12-08 · T-M4-02
 - B-022 → folded · 2026-12-08 · T-M4-02
+- B-132 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · planKept is only worked out when adopt is on; a first run with a plan and adopt off still archives and replaces edited milestone and card files (designer to confirm rule 37 scope)
+- B-133 · 2026-12-08 · T-M4-03 · kit/tools-saf/lib/generate.mjs · - · the early planStatus reads every docs/plan file before adopt decides; an unreadable file (EACCES) now stops a first-run adopt with a raw error
+- B-134 · 2026-12-08 · T-M4-03 · docs/specs/setup-rerun.md · lintable · header still says rule 37 waits for D-019 and the anchor has -waits-for-d-019, though D-019 is decided
