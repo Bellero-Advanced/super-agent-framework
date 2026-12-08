@@ -29,3 +29,8 @@
 
 - doc · `docs/card-lifecycle.md:247` says verify fails "before any command runs" — add that a command rewriting an approved file also fails the card; spec rule 9 should describe the after-command check too.
 - test · `test/unit/approvals.test.mjs:244` injects `slice: 1` through a line break in gate text; give the helper a `slice` option.
+
+## T-M5-04 (round 1 fail — non-blocking notes not folded into the fix)
+
+- text · `text.mjs:72,238` — the budget ask hard-codes "the owner"/"เจ้าของงาน" instead of `people.ownerTitle`; the Thai "ทำต่อ ตัด หรือแยก" is not mapped to the English picks in the command.
+- design · spec rules 4–5: any recorded `--budget` answer (also `cut`/`split`) silences the ask before the designer has changed the plan — decide whether only `continue` should.
