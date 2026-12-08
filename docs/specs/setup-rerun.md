@@ -173,9 +173,11 @@ takes the project value and the local value is gone, and a string or array `env`
 36. The dry run prints the archive target of every `replace-edited` file (`→ <dest>`, the name `archiveDest` gives,
     with its `.1`, `.2` suffix when an older archive exists), as it already does for adopt lines.
 
-### Reinstall into a project that already has a plan (waits for D-019)
+<a id="reinstall-into-a-project-that-already-has-a-plan-waits-for-d-019"></a>
 
-37. (Applies once D-019 is decided — the card checks the row.) On a first run (no manifest) where `docs/plan` already
+### Reinstall into a project that already has a plan
+
+37. (D-019, decided option a.) On a first run (no manifest) where `docs/plan` already
     holds a plan in SAF's shape — `loadPlan` finds at least one milestone — adopt does **not** move anything under
     `docs/plan/` aside: living files there follow rule 5 as if this were a re-run (kept when they differ), evidence and
     other plan files stay where they are (`STATE.md` is regenerated in place as on every run), and the dry run says
