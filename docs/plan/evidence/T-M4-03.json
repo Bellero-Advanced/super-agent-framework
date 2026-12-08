@@ -1,7 +1,7 @@
 {
   "id": "T-M4-03",
   "milestone": "M4",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-08T15:05:57.999Z",
     "base": "97fbadbbfddc00b24942c526095a0b5e43667a90",
@@ -13,8 +13,206 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M4-03",
-  "worktree": ".claude/worktrees/T-M4-03"
+  "worktree": ".claude/worktrees/T-M4-03",
+  "verified": {
+    "at": "2026-12-08T15:07:25.004Z",
+    "head": "53b74e2e415b09109401fa30403f93da784207f1",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/setup-reinstall.test.mjs",
+        "exit": 0,
+        "ms": 216,
+        "tail": [
+          "ok 2 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
+          "  ---",
+          "  duration_ms: 5.153092",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "ok 3 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "  ---",
+          "  duration_ms: 13.125056",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 182.630823"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/setup-dry-run.test.mjs test/unit/generate.test.mjs",
+        "exit": 0,
+        "ms": 975,
+        "tail": [
+          "ok 22 - RERUN-AC-04 a first run with --adopt: the status files moved aside are recreated and the plan matches the disk",
+          "  ---",
+          "  duration_ms: 8.12418",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
+          "ok 23 - RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
+          "  ---",
+          "  duration_ms: 128.032606",
+          "  type: 'test'",
+          "  ...",
+          "1..23",
+          "# tests 23",
+          "# suites 0",
+          "# pass 23",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 943.219249"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 316,
+        "tail": [
+          "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-12 | test-mode:161 | T-M2-09 (done) | test/unit/culprit.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-13 | test-mode:162 | T-M2-09 (done) | test/unit/culprit-robust.test.mjs +2 | ✓ 3 test(s) |",
+          "| TMODE-AC-14 | test-mode:163 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +5 | ✓ 6 test(s) |",
+          "| TMODE-AC-15 | test-mode:164 | T-M2-16 (done) · T-M3-25 (done) | test/unit/test-mode-gate-coverage.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-16 | test-mode:165 | T-M2-17 (done) | test/unit/test-mode-gate-views.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-17 | test-mode:166 | T-M3-18 (done) · T-M3-38 (done) | test/unit/culprit-robust.test.mjs +1 | ✓ 2 test(s) |",
+          "| TMODE-AC-18 | test-mode:167 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs +3 | ✓ 4 test(s) |",
+          "| TMODE-AC-19 | test-mode:168 | T-M3-18 (done) | test/unit/culprit-robust.test.mjs | ✓ 1 test(s) |",
+          "| TMODE-AC-20 | test-mode:169 | T-M3-20 (done) | test/unit/cli-strict.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-01 | upgrade-scripts:66 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-02 | upgrade-scripts:67 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-03 | upgrade-scripts:68 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-04 | upgrade-scripts:69 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-05 | upgrade-scripts:70 | T-M2-18 (done) · T-M3-24 (done) | test/unit/upgrade-scripts.test.mjs +1 | ✓ 2 test(s) |",
+          "| UPG-AC-06 | upgrade-scripts:71 | T-M2-18 (done) | test/unit/upgrade-scripts.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-07 | upgrade-scripts:72 | T-M3-16 (done) | test/unit/setup-keeps.test.mjs | ✓ 1 test(s) |",
+          "| UPG-AC-08 | upgrade-scripts:73 | T-M3-21 (done) | test/unit/setup-messages.test.mjs +2 | ✓ 3 test(s) |",
+          "242 scenario(s) in 27 spec(s) · with test 241 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 155,
+        "tail": [
+          "> super-agent-framework@0.3.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "node -e \"const s=require('fs').readFileSync('CHANGELOG.md','utf8');const u=s.split(/^## /m).find(x=>x.startsWith('Unreleased'))||'';process.exit(/docs\\/plan/.test(u)&&/reinstall/i.test(u)?0:1)\"",
+        "exit": 0,
+        "ms": 22,
+        "tail": []
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 240,
+        "tail": [
+          "> super-agent-framework@0.3.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 749 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 191,
+        "tail": [
+          "> super-agent-framework@0.3.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 313 markdown file(s) · 359 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/setup-reinstall.test.mjs'",
+        "exit": 0,
+        "ms": 207,
+        "tail": [
+          "ok 2 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
+          "  ---",
+          "  duration_ms: 5.013949",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "ok 3 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "  ---",
+          "  duration_ms: 13.865335",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 177.257974"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/generate.mjs",
+        "test/unit/setup-reinstall.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "0e35112ef9297382f0f34f3ebfb2abfb5a4b0d07",
+        "kit/tools-saf/lib/generate.mjs": "0b727246d88ff5cbf7a4c04c713aceea351c7dc6",
+        "test/unit/setup-reinstall.test.mjs": "a411b3dd76be15e5b1abd916b63c6b3a62d1f219"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "RERUN-AC-21"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 14,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 96,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/setup-reinstall.test.mjs"
+      ]
+    }
+  }
 }
