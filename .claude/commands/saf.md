@@ -45,7 +45,7 @@ apply). On `fail` the card is open again: the builder fixes it and runs `npm run
 does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone (before `npm run task:merge -- <id>`)
 with `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`.
 
-When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `task:approve <target> --files <path> --said "<the owner's words>"` (run it as the other task scripts are run), quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
+When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `npm run task:approve -- <target> --said "<owner words>" --files <path>[,<path>…] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
 
 Independent cards may run in parallel — `npm run task:next -- --parallel` lists the safe set.
 

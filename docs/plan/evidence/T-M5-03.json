@@ -13,19 +13,19 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M5-03",
   "worktree": ".claude/worktrees/T-M5-03",
   "verified": {
-    "at": "2026-12-08T10:55:58.638Z",
-    "head": "de4c6f922e12b9d686d015f7a5cec9063a0b67f5",
+    "at": "2026-12-08T10:56:44.597Z",
+    "head": "85fb3d6832aa4a7616d2a1cc1ae58232c7f223fe",
     "pass": true,
     "commands": [
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 276,
+        "ms": 271,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -52,17 +52,17 @@
       {
         "cmd": "node --test test/unit/approvals.test.mjs",
         "exit": 0,
-        "ms": 1160,
+        "ms": 1128,
         "tail": [
           "ok 8 - APPR-AC-05 --check prints changed and missing with exit 1 and ok with exit 0 once both are restored",
           "  ---",
-          "  duration_ms: 164.541957",
+          "  duration_ms: 164.618495",
           "  type: 'test'",
           "  ...",
           "# Subtest: APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
           "ok 9 - APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
           "  ---",
-          "  duration_ms: 79.128577",
+          "  duration_ms: 76.535937",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1132.017676"
+          "# duration_ms 1101.939255"
         ]
       },
       {
         "cmd": "npm run task:approve -- --check",
         "exit": 0,
-        "ms": 135,
+        "ms": 127,
         "tail": [
           "> super-agent-framework@0.2.0 task:approve",
           "> node tools/saf/bin/saf.mjs task approve --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 140,
+        "ms": 138,
         "tail": [
           "> super-agent-framework@0.2.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -99,17 +99,17 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 178,
+        "ms": 169,
         "tail": [
           "> super-agent-framework@0.2.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
-          "✓ docs:check passed — 309 markdown file(s) · 360 local link(s) · 108 command(s) in agent docs · 5 agent(s)"
+          "✓ docs:check passed — 309 markdown file(s) · 360 local link(s) · 111 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 217,
+        "ms": 210,
         "tail": [
           "> super-agent-framework@0.2.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -119,17 +119,17 @@
       {
         "cmd": "node --test 'test/unit/approvals.test.mjs'",
         "exit": 0,
-        "ms": 1173,
+        "ms": 1137,
         "tail": [
           "ok 8 - APPR-AC-05 --check prints changed and missing with exit 1 and ok with exit 0 once both are restored",
           "  ---",
-          "  duration_ms: 170.283955",
+          "  duration_ms: 164.756205",
           "  type: 'test'",
           "  ...",
           "# Subtest: APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
           "ok 9 - APPR-AC-06 an approvals file that is not valid JSON, or not of the record shape, is a plan issue naming the file",
           "  ---",
-          "  duration_ms: 83.423567",
+          "  duration_ms: 75.077689",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -140,7 +140,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1144.247181"
+          "# duration_ms 1111.235254"
         ]
       }
     ],
@@ -148,15 +148,19 @@
       "changed": [
         ".claude/commands/saf.md",
         "CHANGELOG.md",
+        "CLAUDE.md",
         "docs/card-lifecycle.md",
         "examples/todo-api/package.json",
         "kit/tools-saf/bin/saf.mjs",
         "kit/tools-saf/lib/approvals.mjs",
         "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
         "kit/tools-saf/lib/plan.mjs",
         "kit/tools-saf/lib/task.mjs",
         "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
         "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
         "kit/tools-saf/templates/th/commands/saf.md",
         "package.json",
         "test/unit/approvals.test.mjs"
@@ -164,18 +168,22 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/commands/saf.md": "92a8ed2f58bd09800b7714299f2470ad222f9d3e",
+        ".claude/commands/saf.md": "2f3a548d9d9c863e99e6a40fbc3c142510ec67f2",
         "CHANGELOG.md": "7fce34e7fca083220c1abe48e1ea35b76eb4ee44",
+        "CLAUDE.md": "4c02fa1ed14dbacdc94c2710dbdeea04ba7d7e81",
         "docs/card-lifecycle.md": "d9b7053973c862a8073c7eaeac5c1511deaf9003",
         "examples/todo-api/package.json": "ef49f4e85890b071e8ae900dd40ab730c021da38",
         "kit/tools-saf/bin/saf.mjs": "948694587a6a0480f5911ed8d2dc5eed86815eb1",
         "kit/tools-saf/lib/approvals.mjs": "1ed68c93ef846560c13075975a6da8ce7f360f85",
         "kit/tools-saf/lib/config.mjs": "7d5dffb08ed2285c108307f6db0fc5d5b974460a",
+        "kit/tools-saf/lib/generate.mjs": "b229137d0d36e2ff28cadd0ec38810a49049a4cf",
         "kit/tools-saf/lib/plan.mjs": "e6fd86f0dc5be2bebf608e7458f8c7b8087883cd",
         "kit/tools-saf/lib/task.mjs": "38bc3f27ce15ea2e25a821ce1678312990ab50e7",
         "kit/tools-saf/lib/text.mjs": "358328b3cde5adeb68464e1fac037881595b2db3",
-        "kit/tools-saf/templates/en/commands/saf.md": "139cbd0046e61bbbb04be2379b04580d0c9a3f3b",
-        "kit/tools-saf/templates/th/commands/saf.md": "4b73c2389d556c72f33282023e05791df91c440e",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "23d6bfdab30d9dbed8d491e0e306b7c215534de3",
+        "kit/tools-saf/templates/en/commands/saf.md": "ec63405335f2b1e2f1820df2143bbbbc22e7e485",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "078ac84655d6d41aae74a7d3847c54902764397d",
+        "kit/tools-saf/templates/th/commands/saf.md": "4cf558d407b1c5cdd74aa4952d8206bf606fc2a8",
         "package.json": "e0f695d2aaa53d5b37e7394b832601b24ab538a6",
         "test/unit/approvals.test.mjs": "30305f2c7fd47fa0979b5d7c7b0bd998a31af0d2"
       }
@@ -194,7 +202,7 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 390,
+        "lines": 394,
         "cap": 800,
         "stop": 1600
       },
