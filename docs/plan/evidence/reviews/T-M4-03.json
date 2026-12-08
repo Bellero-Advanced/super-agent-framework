@@ -1,0 +1,17 @@
+{
+  "id": "T-M4-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T15:09:46.492Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "keep-edited applied to every living file; rule 37 / D-019a limit it to docs/plan",
+      "head": "9d2b07237f80155a4d4b968d16c330699319690d",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-08T15:07:25.004Z"
+    }
+  ]
+}
