@@ -15,3 +15,12 @@
 - low · `companions.mjs:31,33` — graphify `privacy` says "summaries of your code" (guide: "code and documents"); `detect` text predates rule 4.
 - low · COMP-AC-04 scan misses bare `"http"`/`"https"` and dynamic `import()`; dangling `graphify` symlink counts as present; folder names printed unescaped; lstat checks only the last path part; depth searches one level past the limit; CLI output English only.
 - open · impeccable and graphify install texts were not checked against the projects' READMEs by a networked run (written README-driven on purpose).
+
+## T-M5-03 (round 1 fail — non-blocking notes not folded into the fix)
+
+- low · `text.mjs` — only `en.approvalChanged` added (Thai falls back to English); `task approve` usage is inline in `saf.mjs`.
+- low · `approvals.mjs:110` — `policies.secrets.extraPatterns` not applied to `said`; no refusal for approving `.env`-style files (spec does not ask).
+- low · `approvals.mjs:99` — newest record ordered by `at` string; ties across targets fall back to target name. Approved files under a user `alwaysAllowed` glob are never checked at verify (not documented in card-lifecycle.md).
+- low · `saf.mjs:408-423` — lane refusal applies only to recording (list and `--check` allowed); reads differently from spec rule 5.
+- health · `approvals.mjs` ↔ `plan.mjs` import each other; `approvalLines` exported from both `approvals.mjs` and `task.mjs` with different signatures.
+- integrity · a lane branch that hand-edits `docs/plan/evidence/approvals/**` merges silently; possible rule: `task:merge` refuses such a branch.
