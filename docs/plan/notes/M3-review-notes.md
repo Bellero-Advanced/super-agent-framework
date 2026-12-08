@@ -1,3 +1,5 @@
+Moved to docs/plan/review-backlog.md on 2026-12-08 (D-026); this file is history.
+
 # M3 review notes (non-blocking findings, batched for the designer)
 
 Same rules as M2-review-notes.md; M3 findings that are workflow friction also go to `docs/plan/friction.md` once the
