@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M4-03",
   "worktree": ".claude/worktrees/T-M4-03",
   "verified": {
-    "at": "2026-12-08T15:07:25.004Z",
-    "head": "53b74e2e415b09109401fa30403f93da784207f1",
+    "at": "2026-12-08T15:10:06.301Z",
+    "head": "9d2b07237f80155a4d4b968d16c330699319690d",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/setup-reinstall.test.mjs",
         "exit": 0,
-        "ms": 216,
+        "ms": 235,
         "tail": [
           "ok 2 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
           "  ---",
-          "  duration_ms: 5.153092",
+          "  duration_ms: 3.894242",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "ok 3 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "  ---",
-          "  duration_ms: 13.125056",
+          "  duration_ms: 13.263886",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 182.630823"
+          "# duration_ms 200.428094"
         ]
       },
       {
         "cmd": "node --test test/unit/setup-dry-run.test.mjs test/unit/generate.test.mjs",
         "exit": 0,
-        "ms": 975,
+        "ms": 974,
         "tail": [
           "ok 22 - RERUN-AC-04 a first run with --adopt: the status files moved aside are recreated and the plan matches the disk",
           "  ---",
-          "  duration_ms: 8.12418",
+          "  duration_ms: 6.921606",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
           "ok 23 - RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
           "  ---",
-          "  duration_ms: 128.032606",
+          "  duration_ms: 110.490054",
           "  type: 'test'",
           "  ...",
           "1..23",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 943.219249"
+          "# duration_ms 942.063533"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 316,
+        "ms": 319,
         "tail": [
           "| TMODE-AC-10 | test-mode:159 | T-M2-08 (done) | test/unit/test-mode-gate.test.mjs +3 | ✓ 4 test(s) |",
           "| TMODE-AC-11 | test-mode:160 | T-M2-09 (done) | test/unit/culprit.test.mjs +5 | ✓ 6 test(s) |",
@@ -106,7 +106,7 @@
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 155,
+        "ms": 149,
         "tail": [
           "> super-agent-framework@0.3.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,13 +116,13 @@
       {
         "cmd": "node -e \"const s=require('fs').readFileSync('CHANGELOG.md','utf8');const u=s.split(/^## /m).find(x=>x.startsWith('Unreleased'))||'';process.exit(/docs\\/plan/.test(u)&&/reinstall/i.test(u)?0:1)\"",
         "exit": 0,
-        "ms": 22,
+        "ms": 23,
         "tail": []
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 240,
+        "ms": 241,
         "tail": [
           "> super-agent-framework@0.3.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -132,7 +132,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 191,
+        "ms": 193,
         "tail": [
           "> super-agent-framework@0.3.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -142,17 +142,17 @@
       {
         "cmd": "node --test 'test/unit/setup-reinstall.test.mjs'",
         "exit": 0,
-        "ms": 207,
+        "ms": 225,
         "tail": [
           "ok 2 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
           "  ---",
-          "  duration_ms: 5.013949",
+          "  duration_ms: 4.277428",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "ok 3 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "  ---",
-          "  duration_ms: 13.865335",
+          "  duration_ms: 13.33474",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -163,7 +163,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 177.257974"
+          "# duration_ms 195.740662"
         ]
       }
     ],
@@ -176,9 +176,9 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "0e35112ef9297382f0f34f3ebfb2abfb5a4b0d07",
-        "kit/tools-saf/lib/generate.mjs": "0b727246d88ff5cbf7a4c04c713aceea351c7dc6",
-        "test/unit/setup-reinstall.test.mjs": "a411b3dd76be15e5b1abd916b63c6b3a62d1f219"
+        "CHANGELOG.md": "13009ca6ee4395a0eb037406213062f416393e5e",
+        "kit/tools-saf/lib/generate.mjs": "ba5b91ca981856fdab004955ea2ae0dd2f0f0c94",
+        "test/unit/setup-reinstall.test.mjs": "c8de05f878e1d3f70cecc03256d95a631bbb18eb"
       }
     },
     "scenarios": {
@@ -195,7 +195,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 96,
+        "lines": 109,
         "cap": 600,
         "stop": 1200
       },

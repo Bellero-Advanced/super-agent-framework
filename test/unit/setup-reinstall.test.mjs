@@ -55,7 +55,11 @@ test("RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under 
   assert.ok(adopted.includes(".claude/agents/mine.md"));
   assert.ok(adopted.length > 1 && adopted.every((p) => p.startsWith(".claude/")), "agent folders are adopted, nothing else");
   assert.ok(!plan.report.archived.some((a) => a.startsWith("docs/plan/")));
-  for (const living of ["docs/DECISIONS.md", "docs/plan/milestones/M1.md"]) assert.equal(plan.actions.find((a) => a.path === living)?.action ?? "keep-edited", "keep-edited", living);
+  const act = (path) => plan.actions.find((a) => a.path === path);
+  assert.ok(act("docs/plan/milestones/M1.md"), "the milestone file is a planned file");
+  assert.equal(act("docs/plan/milestones/M1.md").action, "keep-edited");
+  assert.ok(act("docs/DECISIONS.md"), "DECISIONS.md is a planned file");
+  assert.equal(act("docs/DECISIONS.md").action, "replace-edited", "living files outside docs/plan follow today's first-run rule");
   const reasons = planLines(plan).filter((l) => l.startsWith("adopt-skip"));
   assert.equal(reasons.length, 1);
   assert.match(reasons[0], /docs\/plan/);
@@ -66,8 +70,17 @@ test("RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under 
   assert.equal(before[evidence], tree(root, "docs/plan")[evidence]);
   assert.equal(before["docs/plan/notes.md"], tree(root, "docs/plan")["docs/plan/notes.md"]);
   assert.match(read(root, "docs/plan/milestones/M1.md"), /Our own line\./);
-  assert.deepEqual(tree(root, "docs/archive/pre-saf/docs"), {}, "nothing from docs/plan reached the archive");
-  assert.match(read(root, "docs/DECISIONS.md"), /D-900/);
+  assert.deepEqual(tree(root, "docs/archive/pre-saf/docs/plan"), {}, "nothing from docs/plan reached the archive");
+  assert.ok(!/D-900/.test(read(root, "docs/DECISIONS.md")), "the edited DECISIONS.md was replaced");
+  assert.match(read(root, "docs/archive/pre-saf/docs/DECISIONS.md"), /D-900/);
+
+  // a second run changes nothing and the kept files stay kept
+  const settled = { plan: tree(root, "docs/plan"), archive: tree(root, "docs/archive"), decisions: read(root, "docs/DECISIONS.md") };
+  const again = planSetup(root, ANSWERS, { now: NOW });
+  assert.equal(again.actions.find((a) => a.path === "docs/plan/milestones/M1.md").action, "keep-edited");
+  generate(root, ANSWERS, { now: NOW });
+  assert.deepEqual({ plan: tree(root, "docs/plan"), archive: tree(root, "docs/archive"), decisions: read(root, "docs/DECISIONS.md") }, settled);
+  assert.match(read(root, "docs/plan/milestones/M1.md"), /Our own line\./);
   assert.ok(existsSync(at(root, "docs/archive/pre-saf/.claude/agents/mine.md")));
   assert.ok(!existsSync(at(root, ".claude/agents/mine.md")));
 });
