@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-09
+
 ### Added
 
 - Skill packs from your own folder: `skills.external` entries (`path` + `sha256`) are installed by setup and `upgrade` into `.claude/skills/<skill>/` only while the pack is valid and its content hash matches; changed, missing or invalid packs leave installed files untouched and warn
