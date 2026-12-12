@@ -23,7 +23,9 @@ card can name the output lines its evidence must keep.
 
 1. `PLAN_PATHS` lists the plan and decision files: the milestone and card folders, `docs/specs/**`,
    `docs/DECISIONS.md`, `docs/INDEX.md`, `docs/plan/notes/**` and `docs/plan/feedback/**`. A file inside the card's
-   `touch` is always counted, whatever these rules say.
+   `touch` is always counted, whatever these rules say. Rules 2–4 decide whose change a file is, so they apply to a file in the card's `dont_touch`
+   too (field feedback G13): a change that is not the card's never fails it as a forbidden file; a `dont_touch` file the
+   card itself changed still fails.
 2. **During the run.** Verify lists the changed files before the first command (it does today) and again after the
    last. A file outside `touch` that matches `PLAN_PATHS`, was not changed in the first list, and is changed in the
    second, is not counted: verify prints `not counted: <file> — changed during verify, not by this card` and records it
