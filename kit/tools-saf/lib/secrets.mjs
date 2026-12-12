@@ -9,8 +9,8 @@ import { globToRegExp } from "./glob.mjs";
  */
 
 export const SECRET_PATTERNS = [
-  ["Anthropic key", /sk-ant-[A-Za-z0-9_-]{20,}/],
-  ["OpenAI key", /sk-(?:proj-)?[A-Za-z0-9_-]{32,}/],
+  ["Anthropic key", /(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,}/],
+  ["OpenAI key", /(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{32,}/],
   ["Stripe key", /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{20,}/],
   ["GitHub token", /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{50,}/],
   ["Slack token", /\bxox[baprs]-[A-Za-z0-9-]{10,}/],
