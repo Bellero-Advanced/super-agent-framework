@@ -84,7 +84,7 @@ Only practices that suit one owner plus agents are listed. Each is mapped to SAF
 
 Sources:
 - DORA 2025: <https://research.google/pubs/dora-2025-state-of-ai-assisted-software-development-report/> · <https://www.splunk.com/en_us/blog/learn/state-of-devops>
-- Little's Law: <https://www.infoq.com/articles/how-kanban-works> · <https://www.scrum.org/resources/blog/professional-scrum-kanban-psk-dont-just-limit-wip-optimize-it-post-1-3> · metric definitions <https://umbrex.com/resources/frameworks/project-management-frameworks/kanban/>
+- Little's Law: <https://www.infoq.com/articles/how-kanban-works> · <https://www.scrum.org/resources/blog/professional-scrum-kanban-p%73k-dont-just-limit-wip-optimize-it-post-1-3> · metric definitions <https://umbrex.com/resources/frameworks/project-management-frameworks/kanban/>
 - Torres: <https://producttalk.org/opportunity-solution-tree>
 - Cagan: <https://svpg.com/product-risk-taxonomies>
 - Shape Up: <https://basecamp.com/shapeup/2.2-chapter-08>

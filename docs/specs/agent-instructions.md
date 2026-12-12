@@ -1,6 +1,7 @@
 # Spec — standing instructions in the implementer and spec-reviewer agents
 
-Decision: [D-020](../DECISIONS.md) (proposed). Card: T-M3-29. The diff file the reviewer reads is
+Decision: [D-020](../DECISIONS.md) (proposed). Card: T-M3-29; rules 8–12 T-M6-03 (field feedback G5, E1, E5, E13,
+G8 of [December 2026](../plan/feedback/field-2026-12.md), [D-031](../DECISIONS.md)). The diff file the reviewer reads is
 [review-diff.md](review-diff.md) (T-M3-31); the designer's own rule is [designer-prerun.md](designer-prerun.md).
 
 ## 1. Purpose
@@ -60,6 +61,31 @@ text,data, diff: <path>".
    repository's `saf.config.json`. A test proves it for **every** `.claude/agents/*.md` file of an enabled role:
    `planSetup` on this repository reports the action `same` for each of them (today all five are `same`).
 
+### Shells, stash and the completion contract (T-M6-03)
+
+Field projects lost hours to agents that left a background watcher running after their report ("waiting on shells"),
+to a wait loop `until ! pgrep -f "task:verify"` that matched its own command line and never ended (six shells hung
+4–11 hours), to `git stash` taking another lane's changes (every worktree shares one stash stack), to interim
+"verify still running" reports, and to tests that compared machine-wide state while other lanes ran.
+
+8. The implementer, qa-runner and release-operator templates have a rule "Shells": stop every background shell or
+   watcher you started before you report; wait on the command's own completion (the tool's completion notice or the
+   command's exit), never by polling the process list for a command line (`pgrep -f`, `ps … | grep`), which matches
+   the waiting command itself.
+9. The implementer and qa-runner templates forbid `git stash` (the stash is shared by every worktree of the
+   repository); for a "before" state, copy the files aside or use a temporary worktree (`git worktree add <folder>
+   HEAD`). The failing-first check of rule 1 uses "copy the changed code files aside", never `git stash`.
+10. Completion contract: the implementer, qa-runner and release-operator templates say the report comes only after
+    `task:verify` (or the command the role runs) has finished, and quotes its final result line; a report that says a
+    command is still running is not a report. The `/saf` command (every language) says the main session waits for that
+    report and never says "passed" before it has read the result.
+11. The `tests` rule template (`kit/tools-saf/templates/rules/tests.md`) has a section "Lanes run at the same time":
+    name machine-wide resources (containers, volumes, databases, ports, temp folders) with the lane's own name or port
+    (`task:env`); never assert on machine-wide state (a list of every container, volume or process); clean up only
+    what the test created.
+12. The rule texts live only in the templates; this repository's copies (`.claude/agents/*`, `.claude/rules/tests.md`,
+    `.claude/commands/saf.md`) equal their rendering (rule 7).
+
 ## 3. Data
 
 - Templates: `kit/tools-saf/templates/agents/implementer.md`, `spec-reviewer.md` (English only — agent templates have no
@@ -81,6 +107,10 @@ text,data, diff: <path>".
 | AGENT-AC-02 | the same project | read `.claude/agents/spec-reviewer.md` | it names the four types and each type's checklist items of rule 4, and the verdict rule of rule 5 | unit |
 | AGENT-AC-03 | this repository | `planSetup` dry plan for this repository | every `.claude/agents/*.md` action is `same` | unit |
 | AGENT-AC-04 | the templates before and after | compare the `description` lines | unchanged for both roles | unit |
+| AGENT-AC-05 | a temporary project rendered by setup with `qa-runner` and `release-operator` enabled | read `.claude/agents/implementer.md`, `qa-runner.md`, `release-operator.md` | each has the "Shells" rule of rule 8 naming `pgrep -f` as the trap, and the completion contract of rule 10 | unit |
+| AGENT-AC-06 | the same project | read `.claude/agents/implementer.md` and `qa-runner.md` | each forbids `git stash` and names the temporary worktree; the implementer's failing-first check has no `git stash` | unit |
+| AGENT-AC-07 | the same project, en and th | read `.claude/commands/saf.md` | it says the main session waits for the agent's report and never says passed before reading the result | unit |
+| AGENT-AC-08 | a project whose setup writes the `tests` rule | read `.claude/rules/tests.md` | it has the section "Lanes run at the same time" with the three points of rule 11 | unit |
 
 ## 6. Out of scope
 

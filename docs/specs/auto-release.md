@@ -97,7 +97,8 @@ the owner's tag ruleset is what stops the rest (rule 21).
     default. These checks stop a hand-pushed tag only when the tagged commit's own `release.yml` and
     `scripts/release-check.mjs` are unchanged (rule 21).
 18. Publish order: `super-agent-framework`, then wait until `npm view super-agent-framework@<version>` answers (bounded
-    retries), then `create-saf`. Before each publish the step runs `node scripts/release-check.mjs published <dir>
+    retries with a growing delay, up to the total wait of `POLICY.wait` — long enough for the registry, which took
+    more than two minutes for 0.3.1, friction F-026), then `create-saf`. Before each publish the step runs `node scripts/release-check.mjs published <dir>
     <version>`, whose own exit code decides: 0 (that exact version is on npm) → that publish is skipped (safe re-run
     after a partial failure); 3 (npm answers definitely not found, E404) → publish; every other outcome — exit 1 (a
     crash or Node's default failure exit), exit 2 (usage error), any error, `saf.config.json` unreadable, the folder
@@ -145,10 +146,23 @@ the owner's tag ruleset is what stops the rest (rule 21).
     CI red is never made. No test pins a literal release version: `test/package/pack.test.mjs` reads the expected
     version from `package.json`, `test/e2e/init.test.mjs` reads it from `kit/tools-saf/VERSION`.
 
+### The registry wait and the check supervisor (T-M6-11, friction F-026, review backlog B-113 · B-114)
+
+25. `published <dir> <version> --wait` sleeps between tries with a delay that grows from `POLICY.wait.firstDelayMs` by
+    `POLICY.wait.factor` up to `POLICY.wait.maxDelayMs`, and stops when the next sleep would pass `POLICY.wait.totalMs`
+    in sum; it then fails with exit 1 and a line that says how long it waited in total. `POLICY.wait.totalMs` keeps
+    both waits inside the job's `timeout-minutes` (the `workflow` check refuses a policy whose two waits do not fit).
+26. The release-check supervisor (`checkrun.mjs`) reports a timeout only when its own timer fired: a check that
+    prints the timeout marker on its own stderr, or that exits 0 as the timer fires, is not a timeout; its lines are
+    kept in the output.
+27. On POSIX, a terminal interrupt or termination (`SIGINT`, `SIGTERM`, `SIGHUP`) sent to the supervisor while a check
+    runs stops the check's whole process group and the supervisor exits with 130 (`SIGINT`) or 143 (the others);
+    `task:release` reports the check as stopped, not as failed by its own exit.
+
 ## 3. Data
 
 - `nextVersion`, `releaseGuards`, `readChangelog`, `RELEASE_LOG`, `appendReleaseLog`: `kit/tools-saf/lib/release.mjs`
-- Registry wait after a publish (tries and delay), job permissions and the other workflow rules: `POLICY` (`wait`,
+- Registry wait after a publish (first delay, factor, largest delay, total), job permissions and the other workflow rules: `POLICY` (`wait`,
   `jobPermissions`) in `scripts/release-check.mjs`
 - `policies.release` (with `checks`): schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `config.mjs`
   (`checks` missing → `[]` in `release.mjs` `settings()`) ·
@@ -197,6 +211,9 @@ the owner's tag ruleset is what stops the rest (rule 21).
 | REL-AC-13 | guards hold, a bare origin, `policies.release.checks` = a command that exits 1 after printing a line; then = one that exits 0 | `--prepare`; the dry run | first: exit 1 with the rule-23 line and the printed line, every release file byte-identical to before, nothing staged, HEAD and origin unchanged; second: committed and pushed as REL-AC-05; the dry run lists `run release check: <command>` | integration |
 | REL-AC-14 | this repository's `saf.config.json`, `test/package/pack.test.mjs` and `test/e2e/init.test.mjs` | read | every git-tracked file named `VERSION` inside a `tools/saf/` folder is in `policies.release.versionFiles` with `kit/tools-saf/VERSION`; `checks` holds `npm run saf:refresh -- --check` and `npm test`; neither test file contains a literal `x.y.z` version | unit |
 | REL-AC-12 | a fixture where the checkout is not the tag commit, the release log has no entry for the tag, HEAD's subject is not the entry's release subject, or the tagged commit is not on `origin/main` | `release-check guards <tag>` (injected runners) | G-commit fails naming each cause; a consistent fixture passes G-commit | unit |
+| REL-AC-15 | an injected registry that answers "not found" until the injected clock passes 150 s, then the version; then one that never answers | `published . <v> --wait` with an injected sleep that advances the clock | exit 0 after the clock passed 150 s; then exit 1 after the sum of sleeps reached `POLICY.wait.totalMs` and not before, the sleeps growing and never above `POLICY.wait.maxDelayMs`; the `workflow` check fails for a `POLICY.wait.totalMs` whose two waits pass the job's `timeout-minutes` | unit |
+| REL-AC-16 | a release check that prints `saf-check-timeout` on stderr and exits 1; one that exits 0 just as the timer fires | `task:release --prepare` check run | the first is reported as a failure with exit 1 and its line shown (not a timeout); the second passes | unit |
+| REL-AC-17 | POSIX only: a release check that starts a child sleeping 60 s | `SIGINT` to the supervisor | the child process group is gone, the supervisor exits 130 | integration |
 
 REL-AC-12 (rule 22) is covered today by the `REL-AC-09` tests in `test/unit/release-check.test.mjs` ("the release log entry, the commit subject, the tag commit and the branch are checked by G-commit") until a later card adds the id REL-AC-12 to their names; no card names REL-AC-12 yet, so `spec:matrix -- --check` lists it as a gap without failing.
 
