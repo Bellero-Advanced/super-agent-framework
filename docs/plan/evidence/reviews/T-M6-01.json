@@ -12,6 +12,18 @@
       "head": "62808f371bb5c2b7c0f241791baebfe179450335",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-12T04:23:03.539Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-12T04:29:58.816Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "union temp-folder creation or cleanup throw escapes mergeCard without rollback",
+      "head": "96967b412297dd9eac18e0708749ce73edf9275d",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-12T04:27:45.709Z"
     }
   ]
 }
