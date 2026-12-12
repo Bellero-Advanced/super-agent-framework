@@ -209,3 +209,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-146 · 2026-12-12 · T-M6-01 · kit/tools-saf/bin/saf.mjs · - · task:next --parallel labels in-progress cards by laneOf (role lane); a code-role card in the main folder shows as [code lane] while it fills the main-folder lane
 - B-147 · 2026-12-12 · T-M6-01 · docs/card-lifecycle.md · - · the union-merge sentence leaves out that a shared file deleted on one side, or binary, still stops with exit 4
 - B-148 · 2026-12-12 · T-M6-01 · kit/tools-saf/templates/en/docs/plan/README.md · lintable · only two of the four lanes/measure combinations are rendered; a test could render all four in en and th and check section numbers have no gap
+- B-149 · 2026-12-12 · T-M6-01 · kit/tools-saf/lib/git.mjs · - · unionOfStages writes raw blob bytes to the working copy, skipping smudge, eol=crlf and merge drivers; git add cleans it, but say so in the doc comment
