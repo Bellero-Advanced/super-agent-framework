@@ -2,11 +2,11 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 0/12
+## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 0/13
 
 - In progress: **T-M6-01** Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines — started 2026-12-12 04:20 · not verified yet · lane 1 · .claude/worktrees/T-M6-01
-- Next: no card can start yet — T-M6-02 waits for T-M6-01 · T-M6-03 waits for T-M6-01 · T-M6-04 waits for T-M6-02 · T-M6-05 waits for T-M6-04 · T-M6-06 waits for T-M6-05 · T-M6-07 waits for T-M6-06 · T-M6-08 waits for T-M6-07 · T-M6-09 waits for T-M6-08 · T-M6-10 waits for T-M6-09 · T-M6-11 waits for T-M6-06 · T-M6-12 waits for T-M6-10 must pass first
-- budget 12 · planned 12 · added 0
+- Next: T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key
+- budget 12 · planned 12 · added 1 (self-fix 1)
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
@@ -22,6 +22,7 @@
 | [T-M6-10](tasks/M6/T-M6-10.md) | task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle | · not started | – |
 | [T-M6-11](tasks/M6/T-M6-11.md) | The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake | · not started | – |
 | [T-M6-12](tasks/M6/T-M6-12.md) | The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does | · not started | – |
+| [T-M6-13](tasks/M6/T-M6-13.md) | check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key | · not started | – |
 
 ### Exit gates of M6 (checked with `npm run task:verify -- M6`)
 

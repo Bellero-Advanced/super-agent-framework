@@ -2,7 +2,7 @@
 # Plan: Super Agent Framework — M6 AI-SDLC: the UX/UI loop and field fixes
 Status: active
 Source: `docs/plan/milestones/M6.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
-budget 12 · planned 12 · added 0
+budget 12 · planned 12 · added 1 (self-fix 1)
 
 ## Goal
 Owner order 2026-12-12: SAF follows an AI-native software life cycle. The research
@@ -82,6 +82,7 @@ G9, E4 and E6 are roadmap rows outside M6 and M8 (`ROADMAP.md`, "Later").
 - [ ] T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle
 - [ ] T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake
 - [ ] T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does
+- [ ] T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key
 
 ## Risks
 - **A broken engine blocks its own milestone.** Trigger: a card's change makes `task:verify`, `task:merge` or the lint
