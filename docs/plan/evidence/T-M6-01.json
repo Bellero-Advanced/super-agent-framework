@@ -1,7 +1,7 @@
 {
   "id": "T-M6-01",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-12T04:20:58.608Z",
     "base": "d49d501e55e8952c3f1c24b5b972cf70ed99617e",
@@ -13,8 +13,224 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M6-01",
-  "worktree": ".claude/worktrees/T-M6-01"
+  "worktree": ".claude/worktrees/T-M6-01",
+  "verified": {
+    "at": "2026-12-12T04:23:03.539Z",
+    "head": "53ee49021a6f4f4d1ba4e3bc08a2bb227a2e3417",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/shared-append.test.mjs",
+        "exit": 0,
+        "ms": 1041,
+        "tail": [
+          "ok 3 - PAR-AC-03 a real conflict next to the shared file → exit 4 naming it, nothing resolved, merge aborted",
+          "  ---",
+          "  duration_ms: 355.207783",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-01 B-020: a card in progress is counted in the lane its evidence says, not the lane its role has now",
+          "ok 4 - PAR-AC-01 B-020: a card in progress is counted in the lane its evidence says, not the lane its role has now",
+          "  ---",
+          "  duration_ms: 34.682118",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1003.021204"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/merge-allowed.test.mjs test/unit/side-lanes.test.mjs test/unit/setup-choices.test.mjs",
+        "exit": 0,
+        "ms": 2118,
+        "tail": [
+          "ok 23 - side lanes: hook, probe and the milestone gate",
+          "  ---",
+          "  duration_ms: 53.900812",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "ok 24 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "  ---",
+          "  duration_ms: 215.090861",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2084.871735"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 154,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 355,
+        "tail": [
+          "| UXL-AC-04 | ux-loop:136 | T-M6-05 (not started) | — | ✗ gap |",
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (not started) | — | ✗ gap |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (not started) | — | ✗ gap |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (not started) | — | ✗ gap |",
+          "| VEV-AC-01 | verify-evidence:86 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-02 | verify-evidence:87 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-03 | verify-evidence:88 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-04 | verify-evidence:89 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-05 | verify-evidence:90 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-06 | verify-evidence:91 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-07 | verify-evidence:92 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-08 | verify-evidence:93 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-09 | verify-evidence:94 | T-M6-02 (not started) | — | ✗ gap |",
+          "| VEV-AC-10 | verify-evidence:95 | T-M6-02 (not started) | — | ✗ gap |",
+          "302 scenario(s) in 31 spec(s) · with test 244 · gaps 58 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 211,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 333 markdown file(s) · 441 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 250,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 776 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/shared-append.test.mjs'",
+        "exit": 0,
+        "ms": 1026,
+        "tail": [
+          "ok 3 - PAR-AC-03 a real conflict next to the shared file → exit 4 naming it, nothing resolved, merge aborted",
+          "  ---",
+          "  duration_ms: 371.718938",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-01 B-020: a card in progress is counted in the lane its evidence says, not the lane its role has now",
+          "ok 4 - PAR-AC-01 B-020: a card in progress is counted in the lane its evidence says, not the lane its role has now",
+          "  ---",
+          "  duration_ms: 34.968689",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 994.461076"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "docs/plan/README.md",
+        "examples/todo-api/docs/plan/README.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/git.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "test/unit/shared-append.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "75d3439401233481976138f5234d5a649ca77646",
+        "docs/card-lifecycle.md": "85b4c5d44372113e08fb0549060eb270b33e6b8d",
+        "docs/config-reference.md": "3016f2fc23b877c5915d4f6a6c6835a369986409",
+        "docs/plan/README.md": "87c91e95611a1b07e4e67f9854f4059fd46ef36f",
+        "examples/todo-api/docs/plan/README.md": "af8652845800abb3859e7673318952cbef2d68d8",
+        "kit/tools-saf/lib/choices.mjs": "4278dc282aa96697c2d5536cdb4be04a1b2726f8",
+        "kit/tools-saf/lib/config.mjs": "c24f046afc3524c9accfe376a2a65feae07a48a7",
+        "kit/tools-saf/lib/git.mjs": "7023b164233c50987ec16f88fc0c4f22020c50b3",
+        "kit/tools-saf/lib/parallel.mjs": "5964b31ce71c94189c4d6a92bdb596d54c516517",
+        "kit/tools-saf/lib/task.mjs": "f6bf73db288bd23c19dfe09486c3e0941302af5f",
+        "kit/tools-saf/schema/saf.config.schema.json": "8d87026d10a52a8c9c75fb0f1d5322192bda329c",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "4eec29d9af3309cce01ca97df55848b36ef6b7fe",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "0815ca226a18edb2514256c6c4dd68f776917bbc",
+        "test/unit/shared-append.test.mjs": "1ab639003d057559dd7bfe76e7d53bd43d71f531"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PAR-AC-01",
+        "PAR-AC-02",
+        "PAR-AC-03"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 90,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 99,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/shared-append.test.mjs"
+      ]
+    }
+  }
 }

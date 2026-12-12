@@ -109,24 +109,25 @@ Other cards run in the main folder, one at a time.
 - inside the lane: work, then `{{cmd.taskVerify}}` (writes evidence on the lane branch only) · `{{cmd.taskEnv}}` prints the lane's ports
 - back in the main folder: `{{cmd.taskMerge}}` merges one card, runs the merge checks ({{mergeChecksText}}) and refreshes status.
   Exit 3 = refused (not passed / dirty main) · 4 = conflict (merge rolled back) · 5 = merge checks failed (merge rolled back)
+- an append-only file listed in `workflow.sharedAppend` (default `CHANGELOG.md`) does not make cards overlap, and `{{cmd.taskMerge}}` keeps the lines of both sides when only such files conflict
 - with `workflow.testMode` = `milestone` the merge checks skip the full test suite (the gate runs it); when the gate fails,
   `{{cmd.taskCulprit}}` finds the card that broke it
 {{/if}}
 {{#if measureOn}}
 
-## 6. Measure lock
+## {{#if lanesOn}}6{{else}}5{{/if}}. Measure lock
 
 Heavy commands (full test run · e2e · perf) run one at a time on this machine: `{{cmd.measure}}`.
 Exit 75 = the lock was busy and nothing was measured — run it again later. `{{cmd.measureStatus}}` shows who holds it.
 {{/if}}
 
-## 7. Evidence rules
+## {{#if lanesOn}}{{#if measureOn}}7{{else}}6{{/if}}{{else}}{{#if measureOn}}6{{else}}5{{/if}}{{/if}}. Evidence rules
 
 - "Done" means a real run: attach the command output, never a guess or a ticked box
 - `docs/plan/evidence/` is written by the engine; never edit or delete it by hand
 - If a check is flaky, fix the flakiness first — never retry until green and call it done
 
-## 8. Friction log
+## {{#if lanesOn}}{{#if measureOn}}8{{else}}7{{/if}}{{else}}{{#if measureOn}}7{{else}}6{{/if}}{{/if}}. Friction log
 
 When the workflow itself gets in the way of a card, record it in `docs/plan/friction.md` — one append-only file. Kinds:
 `review-bounce` (a spec review failed because of a gap in SAF, not in the card's work) · `command-failed` (an engine command

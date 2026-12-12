@@ -83,6 +83,7 @@ See [roles.md](roles.md).
 | `measure`: `names` | `{ test: {idle:false}, e2e: {idle:false}, perf: {idle:true}, adhoc: {idle:true} }` | the command names the lock knows; `idle: true` also waits for a quiet machine |
 | `perfBudgets` | "" | path shown to qa-runner |
 | `alwaysAllowed` | [] | extra globs never counted as card changes |
+| `sharedAppend` | ["CHANGELOG.md"] | append-only files cards may share: they do not count as a `touch` overlap for parallel cards, and `task:merge` keeps the lines of both sides when only they conflict (rule in [card-lifecycle.md](card-lifecycle.md#parallel-lanes)) |
 | `commandTimeoutMs` | 1800000 (30 min) | time limit for each command of card verify, merge checks and culprit runs |
 | `testMode` | `milestone` | how often the full test suite runs: `every-card` · `targeted` · `milestone` — [card-lifecycle.md](card-lifecycle.md#test-mode); a person can override it, see [`saf.config.local.json`](#safconfiglocaljson) |
 
