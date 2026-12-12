@@ -20,6 +20,9 @@ Gates, not dates — an item ships when its tests and docs are done. Ideas and v
 - **Subfolder projects** — SAF inside one package of a larger git repository (paths relative to the project, not the repo)
 - **Hosted CI recipe** — a reusable GitHub Actions workflow that runs `task:state --check`, `docs:check`, `check-secrets`
   and `spec:matrix --check` on pull requests
+- **Field feedback, December 2026** ([notes](docs/plan/feedback/field-2026-12.md)) — a Stop hook that refuses to end
+  while the agent's background shells run (G5) · a commit check that a "passed" claim has passing evidence (G9) · release
+  checks in several test orders (E4) · a sanctioned test env for lanes (E6) · a fallback for skipped scheduled runs (E12)
 - **Team mode** — several people sharing one plan: card ownership, side lanes per person, merge queue
 
 ## Done
