@@ -29,10 +29,13 @@ card can name the output lines its evidence must keep.
    second, is not counted: verify prints `not counted: <file> — changed during verify, not by this card` and records it
    in `verified.ignored` with reason `during-run`.
 3. **Designer amendments.** A file outside `touch` that matches `PLAN_PATHS`, has no uncommitted change, and was
-   changed since the card's start commit **only** by commits that change nothing outside `PLAN_PATHS` (plan-only
-   commits) is not counted: verify prints `not counted: <file> — plan-only commit <short sha>` and records it with
-   reason `plan-only` and the commit ids. An uncommitted change to such a file still counts (commit the amendment
-   first) — so nothing changes for a card that really edits plan files.
+   changed since the card's start commit **only** by commits that change no file in the card's own `touch` (commits
+   that are not the card's; field feedback G1c follow-up: a main-session commit that closes a submodule card — a
+   submodule pointer plus a one-line spec fix — is such a commit) is not counted: verify prints
+   `not counted: <file> — commit <short sha> is not this card's` and records it with reason `plan-only` and the commit
+   ids. The rule is per file and per commit: a plan file that any commit touching the card's own `touch` also changed
+   still counts. An uncommitted change to such a file still counts (commit the amendment first) — so nothing changes
+   for a card that really edits plan files.
 4. **Other cards in progress (G1b).** A changed file that is outside the verifying card's `touch` and matches the
    `touch` of another card in progress in the same folder (`activeCards`, any start order, for a card of a submodule
    its `touch` within that submodule and the submodule's own folder) belongs to that card: not counted, printed
@@ -73,7 +76,10 @@ card can name the output lines its evidence must keep.
 - The other card is abandoned before the verifying card runs again → it is no longer in progress, and the file counts
   against the verifying card again.
 - A plan-only commit that also deletes a plan file → the deleted file is not counted (it is still a plan path).
-- A commit that changes a plan file and a code file → not plan-only: the plan file counts as before.
+- A commit that changes a plan file and a file in the card's `touch` → the card's commit: the plan file counts as before.
+- A commit that changes a plan file and a file outside the card's `touch` (a submodule pointer, another card's code) →
+  not the card's: the plan file is not counted; the other file is judged by the other rules (it still fails when no rule
+  covers it).
 - A lane card: rule 3 applies to commits on the lane branch; amendments the designer commits on `main` never reach the
   lane's count today, and nothing changes there.
 - A huge output with many matches → at most `KEEP_LIMITS.lines` kept, `keptDropped` says how many more.
@@ -86,7 +92,7 @@ card can name the output lines its evidence must keep.
 | VEV-AC-01 | a started main-folder card with `touch: [src/a.js]`; its one "Done when" command edits `src/a.js` and then writes `docs/DECISIONS.md` (standing in for another session) | `task:verify` | passes; prints `not counted: docs/DECISIONS.md — changed during verify, not by this card`; `verified.ignored` has it with reason `during-run`; `verified.files.changed` is `[src/a.js]` | integration |
 | VEV-AC-02 | the same card, but the command writes `src/other.js` (not a plan path) | `task:verify` | fails with `src/other.js` outside touch, as today | integration |
 | VEV-AC-03 | a started card; then a commit changing only `docs/specs/x.md` and the card file; the card's own change in `src/a.js` | `task:verify` | passes; `docs/specs/x.md` recorded as `plan-only` with the commit id | integration |
-| VEV-AC-04 | the same, but the commit also changes `src/b.js`; then a variant where `docs/specs/x.md` has an uncommitted change | `task:verify` | fails naming `docs/specs/x.md` (and `src/b.js`) in the first; fails naming `docs/specs/x.md` in the second | integration |
+| VEV-AC-04 | the same, but the commit also changes `src/a.js` (in `touch`); then a variant where `docs/specs/x.md` has an uncommitted change; then a variant where the commit changes `docs/specs/x.md` and a submodule pointer outside `touch` | `task:verify` | fails naming `docs/specs/x.md` in the first and the second; in the third `docs/specs/x.md` is recorded as `plan-only` and only the pointer is named as outside `touch` | integration |
 | VEV-AC-05 | a card with `keep: ["p95=\\d+"]` whose command prints 500 lines with `p95=41` on line 3 | `task:verify` | `commands[0].kept` is `["p95=41"]` although line 3 is not in the tail | integration |
 | VEV-AC-06 | `keep: ["("]`; then more patterns than `KEEP_LIMITS.patterns` | `task:state --check` | an issue naming the card for each | unit |
 | VEV-AC-07 | a card without `keep:` | `task:verify` | no `kept` or `keptDropped` field in any command record | integration |
