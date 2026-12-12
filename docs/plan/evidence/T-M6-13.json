@@ -1,7 +1,7 @@
 {
   "id": "T-M6-13",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-12T04:24:01.792Z",
     "base": "d23eedb57ae4d111f5f7484e13f537bd892e82a3",
@@ -13,8 +13,142 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M6-13",
-  "worktree": ".claude/worktrees/T-M6-13"
+  "worktree": ".claude/worktrees/T-M6-13",
+  "verified": {
+    "at": "2026-12-12T04:24:16.384Z",
+    "head": "2141b0b9a68e665ce7ff150e0e2b15fe73c83a2c",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/secret-patterns.test.mjs",
+        "exit": 0,
+        "ms": 92,
+        "tail": [
+          "ok 2 - T-M6-13 an OpenAI key is still found at a boundary",
+          "  ---",
+          "  duration_ms: 0.398322",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: T-M6-13 an Anthropic key is still found at a boundary",
+          "ok 3 - T-M6-13 an Anthropic key is still found at a boundary",
+          "  ---",
+          "  duration_ms: 0.172426",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 53.930857"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 161,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 258,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 778 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 209,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 334 markdown file(s) · 442 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/secret-patterns.test.mjs'",
+        "exit": 0,
+        "ms": 87,
+        "tail": [
+          "ok 2 - T-M6-13 an OpenAI key is still found at a boundary",
+          "  ---",
+          "  duration_ms: 0.311037",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: T-M6-13 an Anthropic key is still found at a boundary",
+          "ok 3 - T-M6-13 an Anthropic key is still found at a boundary",
+          "  ---",
+          "  duration_ms: 0.15877",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 53.35014"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "kit/tools-saf/lib/secrets.mjs",
+        "test/unit/secret-patterns.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "kit/tools-saf/lib/secrets.mjs": "635d2049f9b3e46d341f70f971d0e78c158bb855",
+        "test/unit/secret-patterns.test.mjs": "9ca5838a9b84cc3a6adadcccd55e86d9b70a9096"
+      }
+    },
+    "scenarios": {
+      "required": [],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 4,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 27,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/secret-patterns.test.mjs"
+      ]
+    }
+  }
 }
