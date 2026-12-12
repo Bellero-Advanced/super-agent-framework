@@ -20,5 +20,6 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M3 SAF builds itself — done
 - M4 Skill packs and reinstall — done
 - M5 The owner sees progress, and work cannot bloat — done
-- M6 Ideas, machine care and live work — planned
+- M6 AI-SDLC: the UX/UI loop and field fixes — planned
 - M7 Creative and domain packs — planned
+- M8 Ideas, machine care and live work — planned

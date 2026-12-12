@@ -71,14 +71,19 @@ prompts still apply). So:
     `choices.mjs`). For each path the person gives, the skill runs `pack show`, shows its output as printed, says in one
     line that a skill is instructions agents will follow, and asks "Install this pack?" — Yes · No, with **no**
     recommended marker. Yes → the entry with the printed hash; No → nothing.
+    On a re-run where `skills.external` already holds entries, the skill lists them, says they stay as they are
+    (upgrade checks their hashes on every run), and asks only for new folders; to remove a pack the person deletes its
+    entry (T-M6-12, review backlog B-126).
 
 ### Install safety (from the T-M3-13 review)
 
 The install is the first step that writes pack content into a project, so it trusts nothing it read earlier.
 
 14. Every install (setup, dry run, upgrade) runs `readPack` again for each entry — an earlier `pack show` is never
-    trusted — and passes the names already taken (core skills, kit packs, `saf-setup`, the skills of earlier entries)
-    so a clash (rule 5) is found at install time.
+    trusted — and passes the names already taken (core skills, kit packs, `saf-setup`, the skills of earlier entries,
+    and every skill folder in `.claude/skills/` that SAF did not write — no manifest entry) so a clash (rule 5) is
+    found at install time: a pack never replaces a hand-written skill. A clash with an earlier pack's **name** and a
+    clash with an earlier skill's name have different messages (T-M6-12, B-119 · B-120).
 15. Each installed file and `saf-pack.json` is opened once without following a symbolic link (`O_NOFOLLOW` where the
     OS has it; elsewhere the `lstat` before and the `fstat` after the open agree on device, inode and type) and the open
     handle is checked with `fstat`: a regular file within `PACK_LIMITS`. Anything else → the pack is invalid.
@@ -88,6 +93,9 @@ The install is the first step that writes pack content into a project, so it tru
 17. The "inside `.claude/skills/`" check (edge cases) compares the real paths (`realpath`) of the pack folder and of the
     project's `.claude/skills/`, so a symbolic link in a parent folder cannot hide a pack that would install over itself;
     the real parent folder of every destination stays inside the project's real `.claude/skills/<skill>/`.
+    A pack whose real folder is the project's real `.claude` folder, or lies inside it, is refused the same way. A
+    destination file that is itself a symbolic link is never written through: the pack is not installed for that
+    file and the warning names the link (T-M6-12, B-118 · B-121).
 
 ## 4. Data
 
@@ -114,6 +122,8 @@ The install is the first step that writes pack content into a project, so it tru
 | PACK-AC-06 | the installed pack with one file edited by hand | the entry is removed, setup runs again | unedited pack files are removed, the edited one is kept and listed | unit |
 | PACK-AC-07 | `choices.mjs`, `questions.md`, `SKILL.md` | the docs test runs | `skills.external` is a group-5 value question with one explanation in en and th and a Key-column row; the skill runs `pack show` before asking and the install question has no "(recommended)" | unit |
 | PACK-AC-08 | (a) a `skills.external` path reached through a symlinked folder whose real path is inside the project's `.claude/skills/`; (b) two entries whose packs both list a skill `team-review`; (c) an installed pack whose `skills/<skill>/SKILL.md` is then replaced by a symbolic link to a file with the same text | setup, then `upgrade` for (c) | (a) and the second entry of (b) install nothing and warn naming the reason (inside `.claude/skills/` · the clash); the first entry of (b) installs; (c) installed files byte-identical and the warning names the link | unit |
+| PACK-AC-09 | (a) a `skills.external` path whose real folder is the project's `.claude`; (b) a hand-written `.claude/skills/team-review/SKILL.md` with no manifest entry and a pack that lists `team-review`; (c) an installed pack whose destination `SKILL.md` was replaced by a symbolic link to a file outside the project with the **same** text (so its hash still equals the manifest), then the pack's `SKILL.md` changes and its entry gets the new hash | setup; upgrade for (c) | (a) and (b) install nothing and warn naming the reason (inside `.claude` · the hand-written skill); the hand-written file is byte-identical; (c) the outside file is byte-identical (today upgrade writes the new text through the link), the warning names the link | unit |
+| PACK-AC-10 | a pack named `alpha` after an earlier pack that has a skill named `alpha`; a pack named like an earlier pack | setup | the first warning says the name is used by a skill of the earlier pack; the second says it is used by another pack | unit |
 
 ## 7. Out of scope
 

@@ -183,6 +183,10 @@ takes the project value and the local value is gone, and a string or array `env`
     other plan files stay where they are (`STATE.md` is regenerated in place as on every run), and the dry run says
     why in one line. Adopt still archives
     the agent folders (`.claude/agents`, `.claude/commands`, `.claude/rules`) as today.
+    The same holds with adopt off: a first run never archives or replaces a milestone or card file of a plan that
+    `loadPlan` reads (T-M6-12, review backlog B-132). A `docs/plan` file that cannot be read while the plan is looked
+    at is named with its reason and the run stops before writing anything — never a raw error (B-133). The dry run and
+    the output say the plan-kept reason in one line, not twice (B-137).
 
 ### Skill wording on a re-run (`SKILL.md`)
 
@@ -237,6 +241,8 @@ takes the project value and the local value is gone, and a string or array `env`
 | RERUN-AC-20 | `settings.json` holding `[]`; a re-run with an edited `CLAUDE.md` while `docs/archive/pre-saf/CLAUDE.md` already exists | `setup --dry-run`; then `generate` | the settings warning and dry-run line say "is not a JSON object" (not "not valid JSON") and the warning names the archive path; the dry-run line of `CLAUDE.md` ends with `→ docs/archive/pre-saf/CLAUDE.md.1` (the name `archiveDest` gives), equal to the real run's `archived:` line | unit |
 | RERUN-AC-21 | D-019 decided; a project with `docs/plan/milestones/M1.md`, cards and `docs/plan/evidence/*.json` but no `.saf/manifest.json`, plus an unknown file in `.claude/agents/` | `setup --dry-run`; then `generate` | nothing under `docs/plan/` is archived or moved; evidence and `STATE.md` bytes before the status rewrite are where they were; edited living files are `keep-edited`; the agents file is still adopted; the dry run prints the one-line reason | unit |
 | RERUN-AC-22 | `docs/upgrade.md` and `kit/claude/skills/saf-setup/SKILL.md` | the docs test runs | `docs/upgrade.md` says a deleted living file is created again and has no unconditional "never reset"; the skill's re-run step shows the quoting for both shells, says how a dry-run line splits, and names the per-file `same` lines as the ones it leaves out | unit |
+| RERUN-AC-23 | a project with a SAF plan (an edited `M1.md`, cards, evidence) and no manifest, adopt **off** | `setup --dry-run`; then setup | no plan file archived or replaced; the plan-kept reason printed exactly once in each | unit |
+| RERUN-AC-24 | the same project with one card file unreadable (no read permission; skipped on Windows) | setup with adopt on | exit 1 with one line naming the file by its project-relative path and the reason, no stack trace and no absolute path; nothing written | unit |
 
 ## 6. Out of scope
 
