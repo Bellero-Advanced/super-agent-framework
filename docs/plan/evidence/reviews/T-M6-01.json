@@ -1,0 +1,17 @@
+{
+  "id": "T-M6-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-12T04:26:49.127Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "union write/stage failure not rolled back; non-UTF-8 bytes replaced in union merge",
+      "head": "62808f371bb5c2b7c0f241791baebfe179450335",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-12T04:23:03.539Z"
+    }
+  ]
+}
