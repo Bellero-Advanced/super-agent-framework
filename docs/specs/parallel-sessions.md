@@ -39,7 +39,11 @@ respect.
    card files of that folder and the ids in the milestone's `cards:`, two digits at least. The file is created with an
    exclusive create; when another session took that id first the command tries the next one, at most
    `NEW_CARD_LIMITS.tries` times. It prints the path and the line to add to the milestone's `cards:` — it never edits
-   the milestone file.
+   the milestone file. The card is complete from the moment its name exists (field feedback G14): the command writes
+   the whole file under a temporary name in the same folder and links it into place (`linkSync`, which fails when the
+   id is taken), so no session ever reads an empty or half-written card, and the written card passes
+   `npm run task:state -- --check` as it is (its "Done when" placeholder is a lint finding, not a plan error). Never
+   reserve an id by creating an empty file.
 6. Refused, nothing written, with the reason: an unknown milestone · a milestone with `status: done` · an `active`
    milestone without `--added <reason>` (a reason of `ADDED_REASONS`) · a role that is not enabled · a size other than
    M or L · a title with a line break or longer than `NEW_CARD_LIMITS.title` characters · no free id within the tries.
@@ -91,7 +95,7 @@ respect.
 | PAR-AC-02 | two lane branches that each add a different line under `## Unreleased` of `CHANGELOG.md`; the first merged | `task:merge` of the second | merged with both lines kept; the output names `CHANGELOG.md` as union-merged | integration |
 | PAR-AC-03 | the same, plus a real conflict in `src/a.js` | `task:merge` of the second | exit 4 naming `src/a.js`; the main folder is as before (merge aborted) | integration |
 | PAR-AC-04 | a milestone folder with `T-M1-01.md` and `T-M1-03.md`, and `cards:` naming `T-M1-04` | `task:new M1 --title "x"` | writes `T-M1-05.md` with id, milestone, title, size M, role implementer; prints the `cards:` line; the milestone file is unchanged | unit |
-| PAR-AC-05 | the same folder | two `task:new M1` processes started together | two files with different ids, neither overwritten | integration |
+| PAR-AC-05 | the same folder | two `task:new M1` processes started together, and a `task:state --check` run in a loop beside them | two files with different ids, neither overwritten; every `task:state --check` run passes (no empty or half-written card is ever seen) | integration |
 | PAR-AC-06 | an active milestone without `--added`; a done milestone; role `ghost`; size `S`; a title with a line break | `task:new` | each refused with the reason, nothing written | unit |
 | PAR-AC-07 | a held merge lock (a live process id) | `task:merge` of another card; `task:start` of a main-folder card; `task:abandon` | each refused naming the locked card; with a stale process id `task:merge` takes the lock over with one line | integration |
 | PAR-AC-08 | a held lock; hook input JSON for `git commit -m x` in the main folder, `git -C . stash` in the main folder, `git commit` in a lane worktree, `npm test` in the main folder | `saf hook pre-bash` | exit 2 / 2 / 0 / 0; without a lock file every input exits 0 | unit |
