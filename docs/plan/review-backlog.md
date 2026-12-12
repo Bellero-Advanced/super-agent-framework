@@ -203,3 +203,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-140 → folded · 2026-12-12 · T-M6-12
 - B-141 → folded · 2026-12-12 · T-M6-12
 - B-142 → folded · 2026-12-12 · T-M6-12
+- B-143 · 2026-12-12 · T-M6-13 · kit/tools-saf/lib/secrets.mjs · lintable · since T-M6-13 an OpenAI or Anthropic key right after an escape (\n \r \t in a logged string) or a %XX encoding is no longer found; widen the lookbehind for escapes (designer call on %XX, which would re-match %2Fsk- slugs), pinned by a test
+- B-144 · 2026-12-12 · T-M6-13 · kit/tools-saf/lib/secrets.mjs · lintable · the - and _ members of the key lookbehind and the Bearer, JSON, URL / and ?key= placements have no test (test/unit/secret-patterns.test.mjs)
+- B-145 · 2026-12-12 · T-M6-13 · docs/plan/notes/M6-research.md · - · line 87 still carries the percent-encoded letter from the F-027 workaround; restore the real URL now that check-secrets has a word boundary
