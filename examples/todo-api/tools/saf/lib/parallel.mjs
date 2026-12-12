@@ -19,9 +19,12 @@ export function laneOf(plan, card) {
   return role?.lane ?? "code";
 }
 
-/** Touch patterns that count for overlap: drop the files that never count as touched. */
+/** Lane a card in progress really holds: a lane worktree (evidence lane number) or the main folder. */
+const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
+
+/** Touch patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
 export function comparableTouch(plan, card) {
-  const ignored = [...alwaysAllowed(plan.config), card.file].map((g) => globToRegExp(g));
+  const ignored = [...alwaysAllowed(plan.config), ...(plan.config.workflow.sharedAppend ?? []), card.file].map((g) => globToRegExp(g));
   return card.touch.filter((p) => {
     const xs = preparePattern(p);
     return !xs || !xs.every((x) => ignored.some((re) => re.test(x)));
@@ -54,7 +57,7 @@ export function pickParallel(plan, m) {
   }
   const skipped = [];
   const used = { code: 0, main: 0 };
-  for (const c of active) used[laneOf(plan, c)]++;
+  for (const c of active) used[heldLane(plan, c)]++;
   const holders = [...active];
   let soloHolder = active.find((c) => isSolo(plan, c))?.id;
   const solo = (plan.config.workflow.solo ?? []).join(", ");

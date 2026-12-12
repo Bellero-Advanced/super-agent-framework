@@ -150,6 +150,7 @@ const DEFAULTS = {
     measure: { enabled: true, waitMs: 20 * 60 * 1000, maxLoadPerCore: 0.5, names: { test: { idle: false }, e2e: { idle: false }, perf: { idle: true }, adhoc: { idle: true } } },
     perfBudgets: "",
     alwaysAllowed: [],
+    sharedAppend: ["CHANGELOG.md"],
     commandTimeoutMs: 30 * 60 * 1000,
     selfFix: "off",
   },

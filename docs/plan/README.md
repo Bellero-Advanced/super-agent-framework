@@ -106,16 +106,17 @@ Other cards run in the main folder, one at a time.
 - inside the lane: work, then `npm run task:verify -- <id>` (writes evidence on the lane branch only) · `npm run task:env` prints the lane's ports
 - back in the main folder: `npm run task:merge -- <id>` merges one card, runs the merge checks (`npm run saf:refresh -- --check` · `npm test` · `npm run check-secrets` · `npm run docs:check`) and refreshes status.
   Exit 3 = refused (not passed / dirty main) · 4 = conflict (merge rolled back) · 5 = merge checks failed (merge rolled back)
+- an append-only file listed in `workflow.sharedAppend` (default `CHANGELOG.md`) does not make cards overlap, and `npm run task:merge -- <id>` keeps the lines of both sides when only such files conflict
 - with `workflow.testMode` = `milestone` the merge checks skip the full test suite (the gate runs it); when the gate fails,
   `npm run task:culprit -- <M>` finds the card that broke it
 
-## 7. Evidence rules
+## 6. Evidence rules
 
 - "Done" means a real run: attach the command output, never a guess or a ticked box
 - `docs/plan/evidence/` is written by the engine; never edit or delete it by hand
 - If a check is flaky, fix the flakiness first — never retry until green and call it done
 
-## 8. Friction log
+## 7. Friction log
 
 When the workflow itself gets in the way of a card, record it in `docs/plan/friction.md` — one append-only file. Kinds:
 `review-bounce` (a spec review failed because of a gap in SAF, not in the card's work) · `command-failed` (an engine command
