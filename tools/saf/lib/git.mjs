@@ -155,11 +155,15 @@ export function conflictedFiles(cwd) {
 
 /** One side of a conflicted file during a merge: stage 1 = base, 2 = ours, 3 = theirs · null when that side has no such file. */
 export function stageFile(cwd, n, rel) {
-  return tryGit(cwd, ["show", `:${n}:${rel}`]);
+  try {
+    return git(cwd, ["show", `:${n}:${rel}`], { encoding: "buffer" });
+  } catch {
+    return null;
+  }
 }
 
 /**
- * The lines of both sides of a conflicted file kept (`git merge-file --union` of ours, base, theirs) — the result, or null
+ * The lines of both sides of a conflicted file kept (`git merge-file --union` of ours, base, theirs) — the result as bytes (never decoded), or null
  * when a side is missing (deleted on one side) so there is nothing to union. A file added on both sides has an empty base.
  */
 export function unionOfStages(cwd, rel) {
@@ -168,12 +172,12 @@ export function unionOfStages(cwd, rel) {
   if (ours === null || theirs === null) return null;
   const dir = mkdtempSync(join(tmpdir(), "saf-union-"));
   try {
-    const paths = [["ours", ours], ["base", stageFile(cwd, 1, rel) ?? ""], ["theirs", theirs]].map(([name, text]) => {
+    const paths = [["ours", ours], ["base", stageFile(cwd, 1, rel) ?? Buffer.alloc(0)], ["theirs", theirs]].map(([name, text]) => {
       const p = join(dir, name);
       writeFileSync(p, text);
       return p;
     });
-    return git(cwd, ["merge-file", "--union", "-p", ...paths]);
+    return git(cwd, ["merge-file", "--union", "-p", ...paths], { encoding: "buffer" });
   } catch {
     return null;
   } finally {
