@@ -16,7 +16,7 @@ const cli = (root, ...args) => spawnSync(process.execPath, [BIN, ...args], { cwd
 function cardFile({ id, touch = ["src/**"], dontTouch = [], spec = [], scenarios = [], done = ["true"] }) {
   const list = (k, v) => (v.length ? `${k}:\n${v.map((x) => `  - ${JSON.stringify(x)}`).join("\n")}\n` : `${k}: []\n`);
   const m = id.split("-")[1];
-  return `---\nid: ${id}\nmilestone: ${m}\ntitle: card ${id}\nsize: M\nrole: implementer\n${list("spec", spec)}${list("touch", touch)}${list("dont_touch", dontTouch)}${list("scenarios", scenarios)}---\n\n# ${id}\n\n## Done when\n\n${done.map((d) => `- ${d}`).join("\n")}\n`;
+  return `---\nid: ${id}\nmilestone: ${m}\ntitle: card ${id}\nsize: M\nrole: implementer\ndev_server: none\n${list("spec", spec)}${list("touch", touch)}${list("dont_touch", dontTouch)}${list("scenarios", scenarios)}---\n\n# ${id}\n\n## Done when\n\n${done.map((d) => `- ${d}`).join("\n")}\n`;
 }
 
 /** A temp project with the cards written as given (plan loaded from disk, lint reads the same disk). */

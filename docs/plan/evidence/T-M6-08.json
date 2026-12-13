@@ -1,7 +1,7 @@
 {
   "id": "T-M6-08",
   "milestone": "M6",
-  "status": "failed",
+  "status": "done",
   "started": {
     "at": "2026-12-13T21:14:25.406Z",
     "base": "517907888924d23999dd04f8ebb9fae969160bab",
@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M6-08",
   "worktree": ".claude/worktrees/T-M6-08",
   "verified": {
-    "at": "2026-12-13T21:29:12.042Z",
-    "head": "0118c3edfbd32d3c4480f0074d12484bea387303",
-    "pass": false,
+    "at": "2026-12-13T21:29:57.718Z",
+    "head": "e8f23f7fc3154605fe9181c2484c4c73561badf8",
+    "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/ready-lint.test.mjs",
         "exit": 0,
-        "ms": 1084,
+        "ms": 1094,
         "tail": [
           "ok 20 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
           "  ---",
-          "  duration_ms: 57.095126",
+          "  duration_ms: 57.357773",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "ok 21 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "  ---",
-          "  duration_ms: 33.052388",
+          "  duration_ms: 34.640089",
           "  type: 'test'",
           "  ...",
           "1..21",
@@ -46,80 +46,40 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1048.797882"
+          "# duration_ms 1059.320527"
         ]
       },
       {
         "cmd": "node --test test/unit/card-lint.test.mjs test/unit/setup-choices.test.mjs test/unit/generate.test.mjs",
-        "exit": 1,
-        "ms": 2194,
+        "exit": 0,
+        "ms": 2213,
         "tail": [
-          "  duration_ms: 236.703164",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-04 a bad group, language or flag combination exits 2 and lists the valid values",
-          "ok 32 - SETUP-AC-04 a bad group, language or flag combination exits 2 and lists the valid values",
-          "  ---",
-          "  duration_ms: 350.824346",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-05 every explanation has four short fields in en and th, no numbers or model ids, and covers each option exactly once",
-          "ok 33 - SETUP-AC-05 every explanation has four short fields in en and th, no numbers or model ids, and covers each option exactly once",
-          "  ---",
-          "  duration_ms: 1.627727",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-06 every choice question of every group has entries for all its values, every value question exactly one, identity none, and the flow group is adopt and commit",
-          "ok 34 - SETUP-AC-06 every choice question of every group has entries for all its values, every value question exactly one, identity none, and the flow group is adopt and commit",
-          "  ---",
-          "  duration_ms: 0.732404",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-06 choices --group prints every entry of groups 5-8 and flow in both languages",
-          "ok 35 - SETUP-AC-06 choices --group prints every entry of groups 5-8 and flow in both languages",
-          "  ---",
-          "  duration_ms: 818.850216",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-07 config-reference names every schema leaf in the section of its top-level key, and every printed anchor is a lowercase heading anchor",
-          "ok 36 - SETUP-AC-07 config-reference names every schema leaf in the section of its top-level key, and every printed anchor is a lowercase heading anchor",
-          "  ---",
-          "  duration_ms: 120.908882",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-07 the printed anchor of a key whose top-level part is camelCase is lowercase",
-          "ok 37 - SETUP-AC-07 the printed anchor of a key whose top-level part is camelCase is lowercase",
-          "  ---",
-          "  duration_ms: 0.510104",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
           "ok 38 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
           "  ---",
-          "  duration_ms: 0.831691",
+          "  duration_ms: 0.722505",
           "  type: 'test'",
           "  ...",
           "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "ok 39 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "  ---",
-          "  duration_ms: 0.966256",
+          "  duration_ms: 0.886807",
           "  type: 'test'",
           "  ...",
           "1..39",
           "# tests 39",
           "# suites 0",
-          "# pass 32",
-          "# fail 7",
+          "# pass 39",
+          "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2160.630778"
+          "# duration_ms 2180.84695"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 154,
+        "ms": 169,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -129,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 360,
+        "ms": 365,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -156,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 206,
+        "ms": 207,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -166,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 254,
+        "ms": 260,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -174,30 +134,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/ready-lint.test.mjs'",
+        "cmd": "node --test 'test/unit/card-lint.test.mjs' 'test/unit/ready-lint.test.mjs'",
         "exit": 0,
-        "ms": 1074,
+        "ms": 1533,
         "tail": [
-          "ok 20 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
+          "ok 32 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
           "  ---",
-          "  duration_ms: 54.755502",
+          "  duration_ms: 61.100747",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
-          "ok 21 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
+          "ok 33 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "  ---",
-          "  duration_ms: 34.461472",
+          "  duration_ms: 34.174118",
           "  type: 'test'",
           "  ...",
-          "1..21",
-          "# tests 21",
+          "1..33",
+          "# tests 33",
           "# suites 0",
-          "# pass 21",
+          "# pass 33",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1042.408695"
+          "# duration_ms 1499.03912"
         ]
       }
     ],
@@ -228,6 +188,7 @@
         "kit/tools-saf/templates/en/docs/plan/tasks/_template.md",
         "kit/tools-saf/templates/th/docs/plan/README.md",
         "kit/tools-saf/templates/th/docs/plan/tasks/_template.md",
+        "test/unit/card-lint.test.mjs",
         "test/unit/ready-lint.test.mjs"
       ],
       "outside": [],
@@ -258,6 +219,7 @@
         "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "77ad2091ef94acf04e3a39801fac52c3123947f4",
         "kit/tools-saf/templates/th/docs/plan/README.md": "8615e0c3950d4e6d66741bd730156306e1b5412c",
         "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "e5cd8305ca44f42fb98b6bc7ea0c47c9d20a9efa",
+        "test/unit/card-lint.test.mjs": "ddc6e86c25c6f3d55916067ed72775f3840d05ba",
         "test/unit/ready-lint.test.mjs": "eb152f4d3eb6802b53f2be18038f3541f32029d5"
       }
     },
@@ -290,7 +252,7 @@
         "stop": 3200
       },
       "test": {
-        "lines": 333,
+        "lines": 335,
         "cap": 1200,
         "stop": 2400
       },
@@ -306,6 +268,7 @@
     ],
     "targeted": {
       "files": [
+        "test/unit/card-lint.test.mjs",
         "test/unit/ready-lint.test.mjs"
       ]
     }
