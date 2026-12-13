@@ -170,8 +170,9 @@ export function unionOfStages(cwd, rel) {
   const ours = stageFile(cwd, 2, rel);
   const theirs = stageFile(cwd, 3, rel);
   if (ours === null || theirs === null) return null;
-  const dir = mkdtempSync(join(tmpdir(), "saf-union-"));
+  let dir;
   try {
+    dir = mkdtempSync(join(tmpdir(), "saf-union-"));
     const paths = [["ours", ours], ["base", stageFile(cwd, 1, rel) ?? Buffer.alloc(0)], ["theirs", theirs]].map(([name, text]) => {
       const p = join(dir, name);
       writeFileSync(p, text);
@@ -181,7 +182,11 @@ export function unionOfStages(cwd, rel) {
   } catch {
     return null;
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    try {
+      if (dir) rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // a leftover temp folder must not break the merge
+    }
   }
 }
 
