@@ -1,7 +1,7 @@
 {
   "id": "T-M6-08",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-13T21:14:25.406Z",
     "base": "517907888924d23999dd04f8ebb9fae969160bab",
@@ -13,8 +13,249 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M6-08",
-  "worktree": ".claude/worktrees/T-M6-08"
+  "worktree": ".claude/worktrees/T-M6-08",
+  "verified": {
+    "at": "2026-12-13T21:22:13.424Z",
+    "head": "15e3494e72880f6088225291b5830d19816b6177",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/ready-lint.test.mjs",
+        "exit": 0,
+        "ms": 795,
+        "tail": [
+          "ok 17 - B-105 backlog-open finds a row id as a whole word: B-100 is not named by B-1000",
+          "  ---",
+          "  duration_ms: 30.675484",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means",
+          "ok 18 - B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means",
+          "  ---",
+          "  duration_ms: 0.895774",
+          "  type: 'test'",
+          "  ...",
+          "1..18",
+          "# tests 18",
+          "# suites 0",
+          "# pass 18",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 756.075501"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/card-lint.test.mjs test/unit/setup-choices.test.mjs test/unit/generate.test.mjs",
+        "exit": 0,
+        "ms": 2259,
+        "tail": [
+          "ok 38 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
+          "  ---",
+          "  duration_ms: 0.667373",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+          "ok 39 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
+          "  ---",
+          "  duration_ms: 0.984792",
+          "  type: 'test'",
+          "  ...",
+          "1..39",
+          "# tests 39",
+          "# suites 0",
+          "# pass 39",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2226.524696"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 159,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 371,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 284 · gaps 19 · gaps of started cards 0 · started in another folder 3"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 205,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 345 markdown file(s) · 469 local link(s) · 149 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 260,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 823 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/ready-lint.test.mjs'",
+        "exit": 0,
+        "ms": 763,
+        "tail": [
+          "ok 17 - B-105 backlog-open finds a row id as a whole word: B-100 is not named by B-1000",
+          "  ---",
+          "  duration_ms: 29.547201",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means",
+          "ok 18 - B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means",
+          "  ---",
+          "  duration_ms: 1.529852",
+          "  type: 'test'",
+          "  ...",
+          "1..18",
+          "# tests 18",
+          "# suites 0",
+          "# pass 18",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 730.687713"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/implementer-medium.md",
+        ".claude/agents/implementer.md",
+        ".claude/agents/qa-runner.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "docs/plan/README.md",
+        "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/README.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/agents/implementer.md",
+        "kit/tools-saf/templates/agents/qa-runner.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md",
+        "test/unit/ready-lint.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/implementer-medium.md": "b5eb5a3d1376d4de9b8b5e2b1702d5d5e8f06edf",
+        ".claude/agents/implementer.md": "b511789cc8e5a165f22610236ef08c44cb0c4e1d",
+        ".claude/agents/qa-runner.md": "32240f49f3110d4246683272d832f75f049d9a97",
+        "CHANGELOG.md": "2476356933dd639e3746b990308dfbb701a03e18",
+        "docs/card-lifecycle.md": "bdc5ababfcdb34c3d6ad30c98e9abf0e9ef737fa",
+        "docs/config-reference.md": "6745495b5bae99dc23ad978f1b583926c8d1d1c9",
+        "docs/plan/README.md": "8f0abb201243bf3f6221f262842aafe32fe67749",
+        "docs/plan/tasks/_template.md": "81d54c5c1556f8dbeed3a3a369adcd48c0a00623",
+        "examples/todo-api/docs/plan/README.md": "31fc3598028be7e10e24f5d67e8807d1da40257f",
+        "examples/todo-api/docs/plan/tasks/_template.md": "473ccdbb75d87070887c1ebe467e1cce27f4e6d4",
+        "kit/tools-saf/lib/choices.mjs": "db8c802d24aab845a6939628c17f767ee34d0119",
+        "kit/tools-saf/lib/config.mjs": "f420b3e24ea2c3df330003c6815cac4ac21556d5",
+        "kit/tools-saf/lib/generate.mjs": "f5c9bca6884b5e62ccf2f40cbe3a4a762bb5e0e9",
+        "kit/tools-saf/lib/lint.mjs": "df815150c0be8661a58ce535750693bc45e86f8e",
+        "kit/tools-saf/lib/parallel.mjs": "8cf75c432c4cfee616e423d648513b3a0b17b6a5",
+        "kit/tools-saf/lib/plan.mjs": "d1103281d8235c3d55b8df40bae36eec5f02bc66",
+        "kit/tools-saf/lib/text.mjs": "0c18ad76c235fbf5d3f8ef72612b950a2ec3d7ce",
+        "kit/tools-saf/schema/saf.config.schema.json": "2392f093200cc385413e7413043892a4ff8de044",
+        "kit/tools-saf/templates/agents/implementer.md": "86d65965c085e53714c59c0f62e31e92171fa2ce",
+        "kit/tools-saf/templates/agents/qa-runner.md": "a39c01dfcb71ab406a015c6ca3c786e09b2158d2",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "19b0bf5d2e541484a5e4e939cf332d0dc1fe551d",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "77ad2091ef94acf04e3a39801fac52c3123947f4",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "553a8186f6ead888c6687bf8ac19f0f759bf9ddd",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "e5cd8305ca44f42fb98b6bc7ea0c47c9d20a9efa",
+        "test/unit/ready-lint.test.mjs": "5dd67e83b6dd3defdd6c0d42c02c7be13f62a144"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "SDLC-AC-05",
+        "SDLC-AC-06",
+        "SDLC-AC-07",
+        "SDLC-AC-08",
+        "SDLC-AC-09",
+        "SDLC-AC-16"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 260,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 268,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/ready-lint.test.mjs"
+      ]
+    }
+  }
 }
