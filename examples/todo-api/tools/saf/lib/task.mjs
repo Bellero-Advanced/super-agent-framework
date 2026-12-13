@@ -188,7 +188,7 @@ export function requireCard(plan, id) {
   const card = plan.cards.get(id);
   if (card) return card;
   const loose = plan.unlisted?.get(id);
-  if (loose) throw new TaskError(`${id} cannot start — ${unlistedFinding(plan, loose).message}`);
+  if (loose) throw new TaskError(`${id}: ${unlistedFinding(plan, loose).message}`);
   if (cardStatus(plan, id) === "legacy") throw new TaskError(`${id} was done before cards existed (see done_before_cards in the milestone file)`);
   throw new TaskError(`no card ${id} in ${TASK_DIR}/`);
 }
@@ -391,15 +391,15 @@ function resumeLane(ctx, id) {
 
 // ── start / abandon ─────────────────────────────────────────────────────────
 
-/**
- * @param {{base?:string, restart?:boolean, worktree?:boolean, resume?:boolean}} opts
- */
 /** Spec parallel-sessions rule 9: a command that commits or moves the main folder's branch waits while `task:merge` holds the lock. */
 export function refuseWhileMerging(ctx) {
   const why = lockedWhy(ctx.root);
   if (why) throw new TaskError(why);
 }
 
+/**
+ * @param {{base?:string, restart?:boolean, worktree?:boolean, resume?:boolean}} opts
+ */
 export function startCard(ctx, id, opts = {}) {
   refuseInLane(ctx, "task:start");
   refuseWhileMerging(ctx);

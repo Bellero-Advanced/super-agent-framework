@@ -75,7 +75,7 @@ import {
  *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
  *     (docs/plan/evidence/approvals/<target>.json · main folder only · exit 0 · 1 refused · 2 usage)
  *   task culprit <M> [--cmd "<command>"]   which card broke the full suite (exit 0 found · 2 fails before the first card · 3 passes at HEAD)
- *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones) (exit 0 no error · 1 an error · 2 usage or refused)
+ *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones and card files no milestone lists yet) (exit 0 no error · 1 an error · 2 usage or refused)
  *     (reads the card, the files it names and the plan; runs no command and writes nothing · task start runs it first and refuses a card with an error)
  *   task prerun <id>   which "Done when" commands of a card that has not started already pass (exit 0 none unmarked · 1 some do · 2 usage or refused)
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
@@ -500,7 +500,7 @@ async function task(sub, rest) {
         }
         const merging = lockedWhy(root); // spec parallel-sessions rule 9: no commit or push of the main folder while task:merge holds the lock
         if (merging) {
-          out(`✗ ${merging} — nothing was changed`);
+          err(`✗ ${merging} — nothing was changed`);
           return 1;
         }
         return (steps[0] === "--prepare" ? prepareRelease : tagRelease)(ctx, words[0], { out });
@@ -857,8 +857,8 @@ async function main() {
         if (guidance) out(JSON.stringify({ hookSpecificOutput: { hookEventName: "Stop", additionalContext: guidance } }));
         return 0;
       }
-      err("usage: hook session-start|check-stop|pre-bash");
-      return 2;
+      err("usage: hook session-start|check-stop|pre-bash — unknown hook, nothing was checked");
+      return 0; // a settings file may name a hook this engine does not know: exit 2 here would block every tool call it is attached to
     }
     case "docs-check": {
       const root = findRoot();

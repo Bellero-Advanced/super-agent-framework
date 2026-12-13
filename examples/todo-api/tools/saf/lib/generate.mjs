@@ -479,6 +479,20 @@ function applyRetire(root, entries, files, report) {
 /** The one warning a kept no-longer-shipped file gets (`report.kept` holds the plain path). */
 const keptWarning = (e) => `${e.path}: ${REASONS["keep-unplanned"]}`;
 
+/** Does this list of hook groups (one event of `settings.hooks`) already run `command`? A group whose `hooks` is not a list is skipped, with one warning in `report`. */
+function hasHook(groups, command, where, report) {
+  let odd = false;
+  const found = groups.some((g) => {
+    if (!Array.isArray(g?.hooks)) {
+      odd = true;
+      return false;
+    }
+    return g.hooks.some((h) => h?.command === command);
+  });
+  if (odd) report.warnings.push(`${where} has an entry whose hooks is not a list — skipped`);
+  return found;
+}
+
 /** The hooks setup and upgrade add to `.claude/settings.json`: event → command, with the tool `matcher` of a tool hook (spec parallel-sessions rule 10) and its time limit in seconds. */
 export const HOOKS = {
   SessionStart: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook session-start', timeout: 30 },
@@ -548,11 +562,16 @@ function planSettings(root, taken, report) {
     delete s.env;
     report.warnings.push(`moved the env block of ${SETTINGS} into ${SETTINGS_LOCAL} (not tracked) — values were not printed`);
   }
-  s.hooks ??= {};
   const hooks = [];
-  for (const [event, { command, matcher, timeout }] of Object.entries(HOOKS)) {
+  if (s.hooks !== undefined && !isObject(s.hooks)) report.warnings.push(`${SETTINGS} hooks is not an object — no hook was added`);
+  else s.hooks ??= {};
+  for (const [event, { command, matcher, timeout }] of isObject(s.hooks) ? Object.entries(HOOKS) : []) {
     const groups = (s.hooks[event] ??= []);
-    if (groups.some((g) => (g.hooks ?? []).some((h) => h.command === command))) continue;
+    if (!Array.isArray(groups)) {
+      report.warnings.push(`${SETTINGS} hooks.${event} is not a list — the hook was not added`);
+      continue;
+    }
+    if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
     groups.push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] });
     hooks.push(event);
   }
@@ -942,13 +961,6 @@ export function planDiffs(plan) {
   return lines.length ? lines : ["no file to show a diff for"];
 }
 
-/**
- * Upgrade step (the engine itself is copied by the installer): bring the kit-owned agent files up to date with the new
- * templates — `/saf` commands and skills (core + the packs in saf.config.json) — rendered with the project's settings.
- * A file is written when it is missing or unchanged since SAF wrote it; edited files are kept and listed.
- * Commands and skills an older SAF shipped that are no longer planned are removed when unedited (never files SAF did not write).
- * Project docs (CLAUDE.md, docs/, plan) are not touched — re-run setup for those.
- */
 /** The hooks `upgrade` adds to a `.claude/settings.json` that lacks them (data: the other hooks are the project's to keep or remove). */
 export const UPGRADE_HOOKS = ["PreToolUse"];
 
@@ -970,7 +982,7 @@ function addUpgradeHooks(root, report) {
       report.warnings.push(`${SETTINGS} hooks.${event} is not a list — the hook was not added`);
       continue;
     }
-    if (groups.some((g) => (g?.hooks ?? []).some((h) => h?.command === command))) continue;
+    if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
     s.hooks[event] = [...groups, { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] }];
     added.push(event);
   }
@@ -979,6 +991,13 @@ function addUpgradeHooks(root, report) {
   report.written.push(`${SETTINGS} (hook ${added.join(", ")} added)`);
 }
 
+/**
+ * Upgrade step (the engine itself is copied by the installer): bring the kit-owned agent files up to date with the new
+ * templates — `/saf` commands and skills (core + the packs in saf.config.json) — rendered with the project's settings.
+ * A file is written when it is missing or unchanged since SAF wrote it; edited files are kept and listed.
+ * Commands and skills an older SAF shipped that are no longer planned are removed when unedited (never files SAF did not write).
+ * Project docs (CLAUDE.md, docs/, plan) are not touched — re-run setup for those.
+ */
 export function refreshKitFiles(root) {
   const report = { written: [], archived: [], kept: [], removed: [], warnings: [] };
   const manifest = readManifest(root);

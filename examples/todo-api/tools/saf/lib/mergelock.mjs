@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, linkSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { commonGitDir } from "./git.mjs";
 
@@ -17,8 +17,8 @@ const GIT_VALUE_OPTIONS = ["-C", "-c", "--git-dir", "--work-tree", "--namespace"
 
 /** Raised when another `task:merge` holds the lock. */
 export class MergeLockHeld extends Error {
-  constructor(lock) {
-    super(`a merge of ${lock.card} has been running since ${lock.at} (process ${lock.pid})`);
+  constructor(lock, path) {
+    super(`a merge of ${lock.card} has been running since ${lock.at} (process ${lock.pid}; lock file ${path})`);
     this.lock = lock;
   }
 }
@@ -104,7 +104,7 @@ export function lockState(root, alive = pidAlive) {
 /** The refusal line of a command that moves the main folder's branch, or null when no merge is running. */
 export function lockedWhy(root, alive = pidAlive) {
   const s = lockState(root, alive);
-  return s.state === "held" ? `a merge of ${s.card} is running (task:merge, started ${s.at}) — wait for it to finish, then run this again` : null;
+  return s.state === "held" ? `a merge of ${s.card} is running (task:merge, started ${s.at}, process ${s.pid}; lock file ${lockPath(root)} — if that process is not a task:merge any more, delete the file) — wait for it to finish, then run this again` : null;
 }
 
 function link(path, info) {
@@ -138,7 +138,7 @@ export function takeMergeLock(root, card, { now = () => new Date().toISOString()
     if (link(path, info)) return { tookOver, release: () => releaseMergeLock(path, info.token) };
     const held = readLock(path);
     if (!held) continue; // released between the two calls
-    if (!held.broken && alive(held.pid)) throw new MergeLockHeld(held);
+    if (!held.broken && alive(held.pid)) throw new MergeLockHeld(held, path);
     // stale: remove exactly what was read, then try the exclusive create again (a rival that does the same loses the create)
     const again = readLock(path);
     if (again && JSON.stringify(again) === JSON.stringify(held)) {
@@ -150,7 +150,7 @@ export function takeMergeLock(root, card, { now = () => new Date().toISOString()
       }
     }
   }
-  throw new MergeLockHeld(readLock(path) ?? { card: "?", at: "?", pid: 0 });
+  throw new MergeLockHeld(readLock(path) ?? { card: "?", at: "?", pid: 0 }, path);
 }
 
 /** Remove the lock when it is still ours (the token matches). */
@@ -206,6 +206,15 @@ export function simpleCommands(line) {
   return out;
 }
 
+const realOf = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+const sameFolder = (a, b) => !!a && !!b && realOf(a) === realOf(b);
+
 /** What one simple command does to the main folder: `{ sub, cwd }` of a git call (after `-C` and the other global options), or null for anything else. */
 function gitCall(words, cwd) {
   let i = 0;
@@ -224,9 +233,9 @@ function gitCall(words, cwd) {
 
 /**
  * The hook's decision for one Bash command: the git sub-commands of MERGE_LOCK_GIT that would run in the main folder, as a list of words, or null.
- * `cwd` is where the tool runs; a leading `cd <dir>` moves it. Only the folder's own `.git` decides (a linked worktree has a `.git` file).
+ * `cwd` is where the tool runs; a leading `cd <dir>` moves it. The target must be the main folder of the project whose git common folder is `common`: its own `.git` is a folder (a linked worktree has a `.git` file) and that folder is the lock's — another repository, or one nested in the project, is not held.
  */
-export function mainFolderGit(command, cwd) {
+export function mainFolderGit(command, cwd, common = commonDirOf(cwd)) {
   let at = cwd;
   for (const words of simpleCommands(command)) {
     if (words[0] === "cd" && words[1] !== undefined) {
@@ -234,7 +243,7 @@ export function mainFolderGit(command, cwd) {
       continue;
     }
     const call = gitCall(words, at);
-    if (call && MERGE_LOCK_GIT.includes(call.sub) && worktreeOf(call.cwd)?.main) return `git ${call.sub}`;
+    if (call && MERGE_LOCK_GIT.includes(call.sub) && worktreeOf(call.cwd)?.main && sameFolder(commonDirOf(call.cwd), common)) return `git ${call.sub}`;
   }
   return null;
 }
@@ -259,6 +268,6 @@ export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   const command = input?.tool_input?.command;
   if (typeof command !== "string") return { code: 0, line: "saf hook pre-bash: the hook input has no tool_input.command — nothing was checked" };
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : root;
-  const hit = mainFolderGit(command, cwd);
-  return hit ? { code: 2, line: `a merge of ${lock.card} is running (task:merge, started ${lock.at}) — ${hit} in the main folder would swallow it: wait for the merge to finish` } : { code: 0 };
+  const hit = mainFolderGit(command, cwd, commonDirOf(root));
+  return hit ? { code: 2, line: `a merge of ${lock.card} is running (task:merge, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the merge to finish (if that process is not a task:merge any more, delete the lock file)` } : { code: 0 };
 }
