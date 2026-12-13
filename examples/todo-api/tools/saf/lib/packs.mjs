@@ -66,6 +66,8 @@ const M = {
   longTool: (p, n) => `${p} asks for a tool whose name is longer than ${n} characters`,
   clash: (name, with_) => `skill "${name}" clashes with ${with_}`,
   packTaken: (n) => `pack name "${n}" is already used by another pack`,
+  packNameIsSkill: (n) => `pack name "${n}" is already used by a skill of an earlier pack`,
+  insideClaude: (p) => `${p} is inside ${PACK.ownSkillsFolder[0]}/ — the folder SAF installs skills into; keep a pack outside it`,
   caseClash: (p) => `${p} differs from another file only by upper and lower case`,
   changedWhileRead: (p) => `${p} changed while it was being read`,
   insideSkills: (p) => `${p} is inside ${PACK.ownSkillsFolder.join("/")}/ — installing it would copy it over itself`,
@@ -163,7 +165,7 @@ function walk(root, problems) {
  * device, inode and type as the `lstat` saw). The bytes come from that handle; the file is never read by name again.
  * @returns {{buf:Buffer}|{problem:string}|{tooBig:true}}
  */
-function readChecked(root, rel, max) {
+export function readChecked(root, rel, max) {
   const abs = join(root, ...rel.split("/"));
   const shown = safe(rel);
   let before;
@@ -283,24 +285,28 @@ export function withinOrSame(child, parent) {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
-function clashOf(skill, taken) {
+function clashOf(skill, { taken, takenSkills, handWritten }) {
   if (CORE_SKILLS.includes(skill)) return "a core skill";
   if (SKILL_PACKS.includes(skill)) return "a kit skill pack";
   if (PACK.reserved.includes(skill)) return "the setup skill";
-  if (taken.has(skill)) return "a skill of another pack";
+  if (handWritten.has(skill)) return `a hand-written skill in ${PACK.ownSkillsFolder.join("/")}/ (SAF did not write it)`;
+  if (taken.has(skill) || takenSkills.has(skill)) return "a skill of another pack";
   return null;
 }
 
 /**
- * Read one pack folder. Never throws for a bad pack: `{ ok: false, problems }`. `taken` = names already used by other packs.
+ * Read one pack folder. Never throws for a bad pack: `{ ok: false, problems }`. The names already taken (rules 5 and 14):
+ * `taken` — names that block both a pack name and a skill name; `takenPacks` — names of earlier packs; `takenSkills` — skills of earlier packs;
+ * `handWritten` — skill folders of the project that SAF did not write.
  * `project` (the project root, install time) adds the rule 17 check: the REAL path of the pack folder may not be the project's real
- * `.claude/skills/` or inside it. `texts` holds the text of each installed file (LF, no leading BOM) as it was hashed (rule 16).
+ * `.claude` folder or inside it. `texts` holds the text of each installed file (LF, no leading BOM) as it was hashed (rule 16).
  * @returns {{ ok:boolean, name?:string, version?:string, description?:string, skills:{name:string,description:string,tools:string[],files:string[]}[],
  *   files:{path:string,size:number}[], texts:Record<string,string>, refused:{path:string,why:string}[], problems:string[], hash:string|null }}
  */
-export function readPack(dir, { taken = [], project } = {}) {
+export function readPack(dir, { taken = [], takenPacks = [], takenSkills = [], handWritten = [], project } = {}) {
   const root = resolve(String(dir));
-  const takenSet = new Set(taken);
+  const names = { taken: new Set(taken), takenSkills: new Set(takenSkills), handWritten: new Set(handWritten) };
+  const packsTaken = new Set([...taken, ...takenPacks]);
   const problems = [];
   const result = { ok: false, skills: [], files: [], texts: {}, refused: [], problems, hash: null };
   const real = realOf(root);
@@ -309,6 +315,7 @@ export function readPack(dir, { taken = [], project } = {}) {
     return segments.some((seg, i) => seg === PACK.ownSkillsFolder[0] && segments[i + 1] === PACK.ownSkillsFolder[1]);
   }) || (project !== undefined && withinOrSame(real, join(realOf(resolve(String(project))), ...PACK.ownSkillsFolder)));
   if (inside) problems.push(M.insideSkills(safe(root)));
+  else if (project !== undefined && withinOrSame(real, join(realOf(resolve(String(project))), PACK.ownSkillsFolder[0]))) problems.push(M.insideClaude(safe(root)));
   let rootStat;
   try {
     rootStat = lstatSync(root);
@@ -333,7 +340,8 @@ export function readPack(dir, { taken = [], project } = {}) {
   }
   if (!manifest) return result;
   Object.assign(result, { name: manifest.name, version: manifest.version, description: manifest.description });
-  if (takenSet.has(manifest.name)) problems.push(M.packTaken(manifest.name));
+  if (packsTaken.has(manifest.name)) problems.push(M.packTaken(manifest.name));
+  else if (names.takenSkills.has(manifest.name)) problems.push(M.packNameIsSkill(manifest.name));
 
   const skillOf = (rel) => {
     const [top, skill] = rel.split("/");
@@ -363,7 +371,7 @@ export function readPack(dir, { taken = [], project } = {}) {
 
   const present = new Set(result.files.map((f) => f.path));
   for (const skill of manifest.skills) {
-    const clash = clashOf(skill, takenSet);
+    const clash = clashOf(skill, names);
     if (clash) problems.push(M.clash(skill, clash));
     const file = `${PACK.skillsDir}/${skill}/${PACK.skillFile}`;
     if (!entries.some((e) => e.path.startsWith(`${PACK.skillsDir}/${skill}/`))) {

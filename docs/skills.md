@@ -34,7 +34,8 @@ Key: `skills.packs` in `saf.config.json`. Leaving it out uses the recommendation
 | `game` | game | balance in data tables, server authority, deterministic simulation, frame and asset budgets, playtest evidence |
 
 Change packs by re-running `/saf-setup` (or `node tools/saf/bin/saf.mjs setup --answers …`). A pack you drop is removed
-if you did not edit it; edited skill files are kept. Your own skills in `.claude/skills/` are never touched.
+if you did not edit it; edited skill files are kept. Your own skills in `.claude/skills/` are never touched, and a pack
+from another repository never replaces one: a pack that lists a skill you wrote by hand is not installed (the run says so).
 
 ## Packs from other repositories
 
@@ -63,7 +64,7 @@ my-pack/
 { "name": "team-pack", "version": "1.2.0", "description": "Our team skills", "skills": ["my-skill"] }
 ```
 
-- `name` and every skill name: lower-case letters, digits and `-`, at most 64 characters. A skill may not be named like
+- `name` and every skill name match the name pattern (`PACK.namePattern` in `kit/tools-saf/lib/packs.mjs`; lower-case letters, digits and `-`, starting with a letter or digit); `saf pack show` names a name that does not fit. A skill may not be named like
   a core skill, an optional pack or `saf-setup`
 - `version` and `description`: non-empty text
 - `skills`: a non-empty list of different names; each needs `skills/<name>/SKILL.md`
@@ -121,7 +122,9 @@ that the content is good.
 `path` is relative to the project root, or absolute. Setup and `upgrade` read the pack again at that moment and install it
 only while the pack is valid and its hash equals the entry. The pack's skill files are rendered with your project's
 commands and written to `.claude/skills/<skill>/`, nowhere else, and `.saf/manifest.json` records the pack (name, path,
-version, hash, skills) and each file. A pack folder inside `.claude/skills/` is refused, also when a symbolic link leads to it.
+version, hash, skills) and each file. A pack folder inside `.claude/` is refused, also when a symbolic
+link leads to it. A pack never replaces a skill folder in `.claude/skills/` that SAF did not write, and never writes through
+a symbolic link: the run warns and names the reason.
 
 When the content changed (a new submodule commit), the pack is **not** installed or updated: what was installed stays
 byte-identical and the run warns with the pack, the new hash and the files that would change. Read the change again with

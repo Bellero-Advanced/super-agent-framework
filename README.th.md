@@ -22,7 +22,7 @@ npx create-saf             # คัดลอกเครื่องมือ (t
 claude                     # แล้วพิมพ์: /saf-setup
 ```
 
-`/saf-setup` ถามคุณเป็นกลุ่มสั้นๆ (ทุกข้อมีค่าแนะนำ) สร้างทุกอย่าง รันการ์ดแรก แล้วให้ designer ร่าง milestone แรก และหยุดรอคุณกด Go
+`/saf-setup` ถามคุณเป็นกลุ่มสั้นๆ (ทุกข้อมีค่าแนะนำ ยกเว้น "Install this pack?") สร้างทุกอย่าง รันการ์ดแรก แล้วให้ designer ร่าง milestone แรก และหยุดรอคุณกด Go
 
 ไม่ใช้ `create` ของ npm: `npx github:Bellero-Advanced/super-agent-framework init` · ไม่ต้องตอบคำถาม:
 `npx create-saf --answers answers.json` ([docs/install.md](docs/install.md))
