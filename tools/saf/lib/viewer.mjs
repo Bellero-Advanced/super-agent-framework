@@ -58,9 +58,17 @@ export function renderEvidencePage(plan, mid) {
   const label = (st) => (Object.hasOwn(t.status, st) ? t.status[st] : st);
   /** Rule 14: the last `RUN_LIMITS.tailFail` lines, and one line saying how many earlier ones were left out. */
   const shownTail = (lines) => (lines.length > RUN_LIMITS.tailFail ? [v.tailOmitted(lines.length - RUN_LIMITS.tailFail), ...lines.slice(-RUN_LIMITS.tailFail)] : lines).join("\n");
+  /** Rule 10 of verify-evidence: the lines the card asked to keep come above the tail. */
+  const keptBlock = (c) => (Array.isArray(c.kept) && c.kept.length ? el("p", "", el("strong", "", esc(v.kept))) + el("pre", "", esc(c.kept.join("\n"))) + (c.keptDropped ? el("p", "muted", esc(v.keptDropped(c.keptDropped))) : "") : "");
   const block = (c) =>
     el("div", "", `${el("code", "", esc(c.cmd))} ${el("span", c.exit === 0 ? "ok" : "bad", esc(v.exit(c.exit)))} · ${esc(v.duration(c.ms))}`) +
+    keptBlock(c) +
     el("pre", "", esc(shownTail(arr(c.tail))) || esc(v.noOutput));
+  /** Rule 6: a file that was not counted, with why. */
+  const ignoredText = (x) => {
+    const why = v.ignoredReason[x?.reason];
+    return `${x?.file}: ${typeof why === "function" ? why(x.reason === "plan-only" ? arr(x.commits).map((c) => String(c).slice(0, 7)) : x.card) : (why ?? x?.reason)}`;
+  };
   const field = (label, items) => el("p", "", `${el("strong", "", esc(label))}`) + (items.length ? list(items) : el("p", "muted", esc(v.none)));
 
   // ── exit gates ──
@@ -114,9 +122,11 @@ export function renderEvidencePage(plan, mid) {
       if (vv.targeted) out.push(el("h3", "", esc(v.targeted)), vv.targeted.fallback ? el("p", "", esc(v.targetedFallback(vv.targeted.fallback))) : list(arr(vv.targeted.files)));
       const f = vv.files ?? {};
       out.push(field(v.changed, arr(f.changed)), field(v.outside, arr(f.outside)), field(v.forbidden, arr(f.forbidden)));
+      if (arr(f.overlap).length) out.push(field(v.overlap, arr(f.overlap).map((x) => `${x?.file} — ${x?.card}`)));
+      if (arr(vv.ignored).length) out.push(field(v.ignored, arr(vv.ignored).map(ignoredText)));
       out.push(field(v.scenarios, arr(vv.scenarios?.required)), field(v.missing, arr(vv.scenarios?.missing)));
       if (!vv.pass) {
-        const why = [...arr(vv.commands).filter((c) => c.exit !== 0).map((c) => `${c.cmd} — ${v.exit(c.exit)}`), ...arr(f.outside).map((x) => `${v.outside}: ${x}`), ...arr(f.forbidden).map((x) => `${v.forbidden}: ${x}`), ...arr(vv.scenarios?.missing).map((x) => `${v.missing}: ${x}`)];
+        const why = [...arr(vv.commands).filter((c) => c.exit !== 0).map((c) => `${c.cmd} — ${v.exit(c.exit)}`), ...arr(f.outside).map((x) => `${v.outside}: ${x}`), ...arr(f.forbidden).map((x) => `${v.forbidden}: ${x}`), ...arr(f.overlap).map((x) => `${v.overlap}: ${x?.file} — ${x?.card}`), ...arr(vv.scenarios?.missing).map((x) => `${v.missing}: ${x}`)];
         out.push(el("h3", "", esc(v.why)), list(why));
       }
     }

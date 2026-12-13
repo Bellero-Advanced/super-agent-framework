@@ -13,6 +13,7 @@ touch:
   - src/feature/**
   - test/feature/**
 dont_touch: {{dontTouchYaml}}
+keep: []  # บรรทัดผลลัพธ์ของคำสั่งใน "เกณฑ์ผ่าน" ที่ต้องเก็บไว้ในหลักฐาน เขียนเป็น regular expression (ขีดจำกัดอยู่ใน `KEEP_LIMITS` ที่ `tools/saf/lib/run.mjs`) — เช่น ["p95=\\d+"]
 scenarios:
   - FEAT-AC-01
 ---

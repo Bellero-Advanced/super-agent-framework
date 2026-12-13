@@ -7,6 +7,7 @@ import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
   commitSubject,
+  commitsTouching,
   conflictedFiles,
   currentBranch,
   diffNames,
@@ -52,6 +53,7 @@ import {
   isSideCard,
   sideLaneMax,
   alwaysAllowed,
+  isPlanPath,
   cardStatus,
   doneCount,
   formatTime,
@@ -504,18 +506,34 @@ export function abandonCard(ctx, id) {
 
 // ── verify ──────────────────────────────────────────────────────────────────
 
-/** Files the card really changed, compared with touch / dont_touch. */
-export function cardFiles(ctx, card, ev, filesBase = ev.started.base) {
+/** The other cards in progress in this folder (spec verify-evidence rule 4): id and the paths each one's `touch` covers. A lane card shares its folder with none. */
+function otherActiveCards(ctx, card, ev, plan) {
+  if (ev.lane) return [];
+  const p = plan ?? loadPlan(ctx.root, ctx.config);
+  return activeCards(p)
+    .filter((c) => c.id !== card.id && !p.evidence.get(c.id)?.lane)
+    .map((c) => ({ id: c.id, res: [...c.touch.map((g) => globToRegExp(toGlob(g))), ...(c.repo === ROOT_REPO ? [] : [globToRegExp(c.repo), globToRegExp(`${c.repo}/**`)])] }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * Files the card really changed, compared with touch / dont_touch (spec verify-evidence rules 1-4).
+ * `ignored` = files that changed but are not this card's (`during-run` · `plan-only` · `other-card`), `overlap` = files in the
+ * card's touch and in the touch of another card in progress, `raw` = every changed file before that. `opts.first` = the `raw` of
+ * the list taken before the commands (rule 2); `opts.plan` = the plan already loaded.
+ */
+export function cardFiles(ctx, card, ev, filesBase = ev.started.base, opts = {}) {
   const root = ctx.root;
   const allowed = [...alwaysAllowed(ctx.config), card.file].map((g) => globToRegExp(g));
   const touch = card.touch.map((g) => globToRegExp(toGlob(g)));
   const dont = card.dontTouch.map((g) => globToRegExp(toGlob(g)));
+  const inTouch = (f) => touch.some((re) => re.test(f));
   const hashes = {};
-  const changed = [];
+  const raw = [];
   const consider = (f, hash, before) => {
     if (allowed.some((re) => re.test(f))) return;
     if (before === hash) return; // dirty before the card started and untouched since → not this card's
-    changed.push(f);
+    raw.push(f);
     hashes[f] = hash;
   };
   for (const f of changedSince(root, filesBase)) consider(f, fileHash(root, f), ev.started.dirty[f]);
@@ -523,13 +541,63 @@ export function cardFiles(ctx, card, ev, filesBase = ev.started.base) {
     const sub = join(root, card.repo);
     for (const f of changedSince(sub, ev.started.repoBase)) consider(`${card.repo}/${f}`, fileHash(sub, f), ev.started.repoDirty?.[f]);
   }
-  changed.sort();
+  raw.sort();
+  const others = otherActiveCards(ctx, card, ev, opts.plan);
+  const shared = (ctx.config.workflow.sharedAppend ?? []).map((g) => globToRegExp(g));
+  const planCandidates = raw.filter((f) => !inTouch(f) && !others.some((o) => o.res.some((re) => re.test(f))) && isPlanPath(f) && !opts.first?.includes(f));
+  const committed = new Set(raw.filter((f) => !inTouch(f) && isPlanPath(f)));
+  const uncommitted = committed.size ? new Set(changedSince(root, "HEAD")) : new Set();
+  const history = commitsTouching(root, filesBase, [...committed].filter((f) => !uncommitted.has(f)));
+  const changed = [];
+  const ignored = [];
+  const overlap = [];
+  const ignore = (file, reason, more = {}) => ignored.push({ file, reason, ...more, hash: hashes[file] });
+  for (const f of raw) {
+    const other = others.find((o) => o.res.some((re) => re.test(f)));
+    if (inTouch(f)) {
+      if (other && !shared.some((re) => re.test(f))) overlap.push({ file: f, card: other.id });
+    } else if (other) {
+      ignore(f, "other-card", { card: other.id });
+      continue;
+    } else if (isPlanPath(f)) {
+      const theirs = history.get(f) ?? [];
+      if (opts.first && planCandidates.includes(f)) {
+        ignore(f, "during-run");
+        continue;
+      }
+      if (!uncommitted.has(f) && theirs.length && theirs.every((c) => !c.files.some(inTouch))) {
+        ignore(f, "plan-only", { commits: theirs.map((c) => c.id) });
+        continue;
+      }
+    }
+    changed.push(f);
+  }
+  const counted = Object.fromEntries(changed.map((f) => [f, hashes[f]]));
   return {
     changed,
-    outside: changed.filter((f) => !touch.some((re) => re.test(f))),
+    outside: changed.filter((f) => !inTouch(f)),
     forbidden: changed.filter((f) => dont.some((re) => re.test(f))),
-    hashes,
+    hashes: counted,
+    ignored,
+    overlap,
+    raw,
   };
+}
+
+/** `verified.files` as stored: the counted files; `overlap` only when there is one, so evidence of a card without it is as before. */
+const filesRecord = (files) => ({ changed: files.changed, outside: files.outside, forbidden: files.forbidden, hashes: files.hashes, ...(files.overlap.length ? { overlap: files.overlap } : {}) });
+/** `verified.ignored` as stored, only when a file was left out. */
+const ignoredRecord = (files) => (files.ignored.length ? { ignored: files.ignored } : {});
+
+/** Prints the files that are not counted and the overlaps (spec verify-evidence rules 2-4). */
+function logFileNotes(ctx, files, seen = []) {
+  const t = textFor(ctx.config.people.docLanguage);
+  for (const x of files.ignored.filter((y) => !seen.some((z) => z.file === y.file && z.reason === y.reason))) {
+    if (x.reason === "during-run") ctx.log?.(t.notCounted.duringRun(x.file));
+    else if (x.reason === "plan-only") ctx.log?.(t.notCounted.planOnly(x.file, x.commits.map((c) => c.slice(0, 7))));
+    else ctx.log?.(t.notCounted.otherCard(x.file, x.card));
+  }
+  for (const x of files.overlap) ctx.log?.(t.overlap(x.file, x.card));
 }
 
 /** Paths that count as test files for the size cap, besides the test-file names scenarios.mjs knows (data, not logic). */
@@ -563,11 +631,11 @@ export function cardScenarios(root, ids) {
   return { required: ids, missing: ids.filter((id) => !hits.get(id)?.length) };
 }
 
-async function runAll(ctx, cmds) {
+async function runAll(ctx, cmds, keep = []) {
   const out = [];
   for (const c of cmds) {
     ctx.log?.(`▶ ${c}`);
-    const r = await ctx.run(c);
+    const r = await ctx.run(c, keep.length ? { keep } : undefined);
     if (r.exit === 0) ctx.log?.(`  ✓ passed (${seconds(r.ms)})`);
     else ctx.log?.([`  ✗ exit ${r.exit} (${seconds(r.ms)})`, ...r.tail.map((l) => `    │ ${l}`)].join("\n"));
     out.push(r);
@@ -597,11 +665,11 @@ function fallbackReason(config, files) {
  * Which commands verify runs (spec test-mode rules 9-14): full-suite criteria are replaced by one targeted run when the
  * mode defers them and a targeted run is possible; otherwise every criterion runs and `targeted.fallback` says why.
  */
-function planVerifyRun(ctx, card, ev, filesBase, inLane) {
+function planVerifyRun(ctx, card, ev, filesBase, inLane, first) {
   const full = card.criteria.filter((c) => isFullSuite(ctx.config, c));
   if (!full.length || !defersAtVerify(ctx.config, inLane)) return { run: card.criteria, deferred: [], targeted: null };
   // files are listed before the run, so the selection uses the card's real changes
-  const files = targetedFiles(ctx.root, card, cardFiles(ctx, card, ev, filesBase).changed);
+  const files = targetedFiles(ctx.root, card, first.changed);
   const command = targetedCommand(ctx.config, files);
   if (!command) return { run: card.criteria, deferred: [], targeted: { fallback: fallbackReason(ctx.config, files) } };
   return { run: [...card.criteria.filter((c) => !full.includes(c)), command], deferred: full, targeted: { files } };
@@ -630,7 +698,7 @@ function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) 
   const { reviewFailed: _reopened, ...kept } = ev;
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
-  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files, scenarios, size, testMode: mode, ...extra } };
+  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...extra } };
   writeJson(ctx.root, evidencePath(ev.id), next);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   return next;
@@ -639,6 +707,12 @@ function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) 
 /** Rule 7: the size is above a hard stop before any command — no command runs, the attempt is recorded as failed. */
 function stopCard(ctx, lane, ev, card, size, files, head) {
   ctx.log?.(sizeStopLine(ev.id, size));
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head);
+}
+
+/** Rule 2 of verify-evidence (fail fast): a file already counted against the card before any command ran — no command runs, the attempt is recorded as failed. */
+function filesStop(ctx, lane, ev, card, size, files, head) {
+  ctx.log?.(textFor(ctx.config.people.docLanguage).filesStop(ev.id, files.outside.length + files.forbidden.length + files.overlap.length));
   return failBeforeCommands(ctx, lane, ev, card, size, files, head);
 }
 
@@ -670,30 +744,33 @@ export async function verifyCard(ctx, id) {
   const filesBase = lane ? laneFilesBase(ctx.root, ev) : ev.started.base;
   const head = resolveCommit(ctx.root, "HEAD") ?? "";
   for (const key of ctx.config.workflow.sizesLegacy ?? []) ctx.log?.(`  ${legacySizeLine(key)}`);
-  const first = cardFiles(ctx, card, ev, filesBase);
+  const first = cardFiles(ctx, card, ev, filesBase, { plan });
+  logFileNotes(ctx, first);
   const before = cardSize(ctx, card, first, filesBase);
   if (before.stopped.length) return stopCard(ctx, lane, ev, card, before, first, head);
   const approved = changedApproved(ctx.root, first.changed);
   if (approved.length) return approvalStop(ctx, lane, ev, card, before, first, approved, head);
-  const { run, deferred, targeted } = planVerifyRun(ctx, card, ev, filesBase, !!lane);
+  if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, ev, card, before, first, head);
+  const { run, deferred, targeted } = planVerifyRun(ctx, card, ev, filesBase, !!lane, first);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
   if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
   else if (targeted?.fallback) ctx.log?.(`  ! full suite runs at verify (test mode ${mode.mode} from ${mode.source}): ${targeted.fallback}`);
-  const commands = await runAll(ctx, run);
+  const commands = await runAll(ctx, run, card.keep);
   // compare files after running the commands — junk files left outside .gitignore are caught too
-  const files = cardFiles(ctx, card, ev, filesBase);
+  const files = cardFiles(ctx, card, ev, filesBase, { plan, first: first.raw });
+  logFileNotes(ctx, files, first.ignored);
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const size = cardSize(ctx, card, files, filesBase);
   // a command may have rewritten an approved file: check again, after the commands
   const approvedAfter = changedApproved(ctx.root, files.changed);
   for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
-  const pass = commands.every((c) => c.exit === 0) && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !scenarios.missing.length;
+  const pass = commands.every((c) => c.exit === 0) && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
   const at = nowIso(ctx);
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = ev; // the marker only lasts until this verify
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files, scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
@@ -811,7 +888,9 @@ function precheck(ctx, id) {
   // the lane verified with its own always-allowed list: count the branch's globs only when its config is the verified one
   const verifiedConfig = !changedOnBranch.includes(CONFIG_FILE) || (v.files.changed.includes(CONFIG_FILE) && v.files.hashes[CONFIG_FILE] === fileHash(dir, CONFIG_FILE));
   const branchSkip = (verifiedConfig ? branchAllowed(root, branch) : []).map((g) => globToRegExp(g));
-  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f))));
+  // a file the verify did not count (spec verify-evidence rule 5) is left out while it still has the recorded content
+  const notCounted = new Set((Array.isArray(v.ignored) ? v.ignored : []).filter((x) => x && typeof x.file === "string" && x.hash === fileHash(dir, x.file)).map((x) => x.file));
+  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f))) && !notCounted.has(f));
   const verified = [...v.files.changed].sort();
   const off = [...files.filter((f) => !verified.includes(f) || v.files.hashes[f] !== fileHash(dir, f)), ...verified.filter((f) => !files.includes(f))];
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
@@ -838,7 +917,7 @@ export async function mergeCard(ctx, id, opts = {}) {
   const mains = activeCards(plan)
     .map((c) => ({ c, e: plan.evidence.get(c.id) }))
     .filter((x) => x.e && !x.e.lane)
-    .map((x) => ({ ...x, own: new Set(cardFiles(ctx, x.c, x.e).changed) }));
+    .map((x) => ({ ...x, own: new Set(cardFiles(ctx, x.c, x.e, x.e.started.base, { plan }).changed) }));
   const ours = [STATE_FILE, MIRROR_FILE, ...mains.map((x) => evidencePath(x.e.id))];
   const saved = ours.map((f) => [f, existsSync(join(root, f)) ? readFileSync(join(root, f)) : null]);
   const rollback = () => {
