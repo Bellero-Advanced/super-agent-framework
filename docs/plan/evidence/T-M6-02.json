@@ -1,7 +1,7 @@
 {
   "id": "T-M6-02",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-13T09:00:34.035Z",
     "base": "f47f234fd3e90778295c838e707d2dab65144e5a",
@@ -13,8 +13,232 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M6-02",
-  "worktree": ".claude/worktrees/T-M6-02"
+  "worktree": ".claude/worktrees/T-M6-02",
+  "verified": {
+    "at": "2026-12-13T09:07:11.085Z",
+    "head": "f521b50f749fb7540a8991f8afd036062c901529",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/verify-evidence.test.mjs",
+        "exit": 0,
+        "ms": 1866,
+        "tail": [
+          "ok 12 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+          "  ---",
+          "  duration_ms: 42.078216",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "ok 13 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "  ---",
+          "  duration_ms: 94.658574",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1833.986797"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/task.test.mjs test/unit/merge-allowed.test.mjs test/unit/evidence-viewer.test.mjs test/unit/test-mode-verify.test.mjs",
+        "exit": 0,
+        "ms": 1297,
+        "tail": [
+          "ok 30 - TMODE-AC-08 every-card mode: criteria run exactly as written, nothing deferred",
+          "  ---",
+          "  duration_ms: 54.746845",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: TMODE-AC-05 a card with no full-suite command runs as written in every mode (rule 14)",
+          "ok 31 - TMODE-AC-05 a card with no full-suite command runs as written in every mode (rule 14)",
+          "  ---",
+          "  duration_ms: 54.794875",
+          "  type: 'test'",
+          "  ...",
+          "1..31",
+          "# tests 31",
+          "# suites 0",
+          "# pass 30",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 1",
+          "# todo 0",
+          "# duration_ms 1266.969966"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 145,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 334,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (not started) | — | ✗ gap |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (not started) | — | ✗ gap |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (not started) | — | ✗ gap |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (not started) | — | ✗ gap |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (in progress) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 255 · gaps 48 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 187,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 334 markdown file(s) · 449 local link(s) · 129 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 230,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 784 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/verify-evidence.test.mjs'",
+        "exit": 0,
+        "ms": 1859,
+        "tail": [
+          "ok 12 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+          "  ---",
+          "  duration_ms: 41.206669",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "ok 13 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "  ---",
+          "  duration_ms: 94.68836",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1831.684215"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
+        "kit/tools-saf/lib/git.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/run.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/lib/viewer.mjs",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md",
+        "test/unit/verify-evidence.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "517b561065f5cafd1c01daa2f7e773b8298473cc",
+        "docs/card-lifecycle.md": "97e071fdcced1bc001426deb9a08970d545cdbc9",
+        "docs/plan/tasks/_template.md": "09f1ad2d30416f05a04a375f272b078e38268f7b",
+        "examples/todo-api/docs/plan/tasks/_template.md": "09f1ad2d30416f05a04a375f272b078e38268f7b",
+        "kit/tools-saf/lib/git.mjs": "b768cc9653b4fbf63475596690fd9bbd158b4397",
+        "kit/tools-saf/lib/plan.mjs": "0f9f15449279067b811674e8dff9a6346a977cfe",
+        "kit/tools-saf/lib/report.mjs": "86529b9cfc91c9a0974bc6e1bbaa1fe6beec4f4a",
+        "kit/tools-saf/lib/run.mjs": "01e5049637448aff0edf63d1eba6f8bb3eeee2ba",
+        "kit/tools-saf/lib/task.mjs": "c9b29394f6ba4ea751476691c32aa494ee6604ed",
+        "kit/tools-saf/lib/text.mjs": "98cf11150173cbf3cc638e5ff47611950b49d0dd",
+        "kit/tools-saf/lib/viewer.mjs": "6191ffab785e13ce4ae24f87a066097b674f58e2",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "dab327d44df13234bfbb37d498c3d93c39cd82c6",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "b9c6395706014b1b414ad06cfb32ccbb3315abcf",
+        "test/unit/verify-evidence.test.mjs": "13c08da01bf9f4c4cd55f165118e8be1bdbe68f7"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "VEV-AC-01",
+        "VEV-AC-02",
+        "VEV-AC-03",
+        "VEV-AC-04",
+        "VEV-AC-05",
+        "VEV-AC-06",
+        "VEV-AC-07",
+        "VEV-AC-08",
+        "VEV-AC-09",
+        "VEV-AC-10",
+        "VEV-AC-11"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 293,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 253,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/verify-evidence.test.mjs"
+      ]
+    }
+  }
 }
