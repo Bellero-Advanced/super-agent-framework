@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { after, test } from "node:test";
-import { cleanup, commitAll, lib, planRepo, write } from "../helpers.mjs";
+import { cleanup, commitAll, gitRepo, lib, planRepo, write } from "../helpers.mjs";
 
 /** Definition of ready as lint rules (docs/specs/sdlc-artifacts.md rules 9-16). */
 const plan = await lib("plan.mjs");
@@ -91,4 +93,45 @@ test("SDLC-AC-05 task:next: a card behind a taste card without a pick waits for 
   assert.equal(parallel.pickParallel(load(p), m()).skipped.find((s) => s.id === B)?.reason, "waits for the owner: ready-pick");
   pick(p, A);
   assert.deepEqual(plan.nextCards(load(p), m()), [B]);
+});
+
+const UI = { project: { type: "web-app" } };
+
+test("SDLC-AC-07 dev-server: a UI card without dev_server: is warned about, with required or none it is not, and an unknown value is a plan issue", async () => {
+  const p = await project({ config: UI, cards: { [A]: cardText(A, { touch: ["web/app.css"] }) } });
+  const hits = rule(p, A, "dev-server");
+  assert.equal(hits.length, 1, JSON.stringify(findings(p, A)));
+  assert.equal(hits[0].level, "warn");
+  assert.ok(hits[0].message.includes("dev_server: required"), hits[0].message);
+  for (const value of ["required", "allowed", "none"]) {
+    write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { touch: ["web/app.css"], front: `dev_server: ${value}\n` }));
+    assert.deepEqual(rule(p, A, "dev-server"), [], value);
+    assert.deepEqual(load(p).issues, [], value);
+    assert.equal(load(p).cards.get(A).devServer, value);
+  }
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { touch: ["web/app.css"], front: "dev_server: maybe\n" }));
+  const issues = load(p).issues.filter((i) => i.includes("dev_server"));
+  assert.equal(issues.length, 1, load(p).issues.join("\n"));
+  assert.ok(issues[0].includes("maybe") && issues[0].includes("required, allowed, none"), issues[0]);
+});
+
+test("SDLC-AC-07 dev-server: a taste card is a UI card, a card that touches no UI file or a project without the UI rule is not", async () => {
+  const p = await project({ config: { project: { type: "api" } }, cards: { [A]: cardText(A, TASTE), [B]: cardText(B, { touch: ["web/app.css"] }) } });
+  assert.equal(rule(p, A, "dev-server").length, 1, "a taste card without dev_server: is warned about in any project");
+  assert.deepEqual(rule(p, B, "dev-server"), [], "the project has no UI rule: its web/ files are not UI files");
+  const ui = await project({ config: UI, cards: { [A]: cardText(A, { touch: ["docs/x.md", "src/server/a.js"] }) } });
+  assert.deepEqual(rule(ui, A, "dev-server"), []);
+});
+
+test("SDLC-AC-07 dev-server: the rule can be silenced on a Done when line with a reason, and setup writes the same UI_PATHS into the UI rule", async () => {
+  const mark = "— lint ok: dev-server: static page, no server needed";
+  const p = await project({ config: UI, cards: { [A]: cardText(A, { touch: ["web/app.css"] }).replace("- `true`", `- \`true\` ${mark}`) } });
+  assert.deepEqual(rule(p, A, "dev-server"), []);
+  assert.deepEqual(rule(p, A, "lint-mark"), []);
+  const config = await lib("config.mjs");
+  const { generate } = await lib("generate.mjs");
+  const root = gitRepo();
+  generate(root, { stack: { packageManager: "none" }, project: { type: "web-app" } }, { now: new Date("2026-01-02T00:00:00Z") });
+  const rulesText = readFileSync(join(root, ".claude/rules/ui.md"), "utf8");
+  for (const glob of config.UI_PATHS) assert.ok(rulesText.includes(glob), `${glob} in the UI rule`);
 });

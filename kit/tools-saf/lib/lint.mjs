@@ -1,4 +1,5 @@
 import { currentFileApprovals } from "./approvals.mjs";
+import { UI_PATHS, hasUiRule } from "./config.mjs";
 import { rowsForCard } from "./backlog.mjs";
 import { diskIo } from "./plan.mjs";
 import { listRepoFiles } from "./git.mjs";
@@ -34,11 +35,15 @@ export const LINT_RULES = {
   "ready-pick": { level: "error", message: (taste) => `depends on taste card ${taste}, which has no recorded owner pick — the owner picks an option first, then task:approve ${taste} --files <mock files> --pick <option> --said "<words>"` },
   "ready-question": { level: "error", message: (n) => `the card has ${n} unanswered item(s) under "## ${OWNER_QUESTION_HEADINGS[0]}" — the owner answers, then tick each item ([x])` },
   "ready-scenarios": { level: "warn", message: (spec, n) => `spec ${spec} lists ${n} acceptance scenario(s) but the card has no scenarios: — name the ones it builds so each gets a test` },
+  "dev-server": { level: "warn", message: (why) => `${why} — add dev_server: required (the agent starts the dev server on the lane's port), allowed or none to the card's frontmatter` },
   "lint-mark": { level: "error", message: (text) => text },
 };
 
 /** `listed`: how many test names `touch-tests` prints before "and <n> more". */
 export const LINT_LIMITS = { listed: 8 };
+
+/** Rule 15 of docs/specs/sdlc-artifacts.md: the rules about the card as a whole that a "Done when" line can silence with `— lint ok: <rule>: <reason>` (the owner-wait errors cannot — only the owner answers them). */
+export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios"];
 
 /** Rule 9: where a project's test files are when `stack.commands.testFiles` holds no glob. */
 export const LINT_TEST_GLOBS = ["test/**", "**/*.test.*"];
@@ -257,7 +262,12 @@ export function lintCard(plan, card, io) {
   }
   const covered = (file) => matchesAny(file, card.touch);
   const src = read(card.file) ?? "";
-  for (const item of doneItems(src)) {
+  const items = doneItems(src);
+  const silenced = new Set(items.filter((i) => i.mark?.reason && Object.hasOwn(LINT_RULES, i.mark.rule)).map((i) => i.mark.rule));
+  const addCard = (rule, ...args) => {
+    if (!(LINT_SILENCEABLE.includes(rule) && silenced.has(rule))) add(rule, ...args);
+  };
+  for (const item of items) {
     const found = [];
     const note = (rule, ...args) => found.push([rule, args]);
     const { tokens, unreadable } = shellTokens(item.cmd);
@@ -298,10 +308,16 @@ export function lintCard(plan, card, io) {
     for (const s of present) {
       const n = parseSpecScenarios(read(s) ?? "", s).scenarios.length;
       if (n) {
-        add("ready-scenarios", s, n);
+        addCard("ready-scenarios", s, n);
         break;
       }
     }
+  }
+
+  // rule 12: a UI card (a touch entry the UI rule's paths cover, as rule 3 reads "covers") or a taste card says whether the agent starts the dev server
+  if (!card.devServer) {
+    if (card.taste) addCard("dev-server", "a taste card is judged by sight");
+    else if (plan.config && hasUiRule(plan.config) && card.touch.some((t) => UI_PATHS.some((u) => shadows(t, u)))) addCard("dev-server", "the card touches UI files");
   }
 
   const changed = card.touch.filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)));

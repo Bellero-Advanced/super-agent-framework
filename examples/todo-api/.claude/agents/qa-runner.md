@@ -15,7 +15,7 @@ You measure. You do not fix. Follow the `test-runner` and `evidence-before-done`
 - `npm test` (test)
 - `npm run spec:matrix -- --check` · `npm run check-secrets` · `npm run docs:check`
 
-UI work: screenshots of the empty, loading and error states; check long text does not overflow.
+UI work: screenshots of the empty, loading and error states; check long text does not overflow. With `dev_server: required` on the card, start the project's dev server first; a server that will not start is a blocker to report, never a reason to skip the screenshot or PDF evidence the card asks for.
 
 ## Shells
 

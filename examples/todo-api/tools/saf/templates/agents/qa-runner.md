@@ -23,7 +23,7 @@ You measure. You do not fix. Follow the `test-runner` and `evidence-before-done`
 - performance budgets: `{{workflow.perfBudgets}}`
 {{/if}}
 
-UI work: screenshots of the empty, loading and error states; check long text does not overflow.
+UI work: screenshots of the empty, loading and error states; check long text does not overflow. With `dev_server: required` on the card, start the project's dev server{{#if lanesOn}} on the lane's own port (`{{cmd.taskEnv}}`){{/if}} first; a server that will not start is a blocker to report, never a reason to skip the screenshot or PDF evidence the card asks for.
 
 ## Shells
 
