@@ -253,3 +253,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-184 · 2026-12-13 · T-M6-09 · kit/tools-saf/lib/task.mjs · - · merge lock: conflict exit 4 path has no PAR-AC-10 test (covered by the same finally); stale take-over has a narrow race between second read and unlinkSync (mergelock.mjs:144); retry 3 and id ceiling 999 are magic values (mergelock.mjs:137, newcard.mjs:263)
 - B-185 · 2026-12-13 · T-M6-09 · docs/specs/parallel-sessions.md · - · rule 10 MERGE_LOCK_GIT leaves out add, rm, mv, restore, apply (they write the index the merge commit takes in); pre-bash parsing misses then/do/!/exec/timeout/nohup/bash -c/$(…)/backslash-newline and blocks heredoc bodies — best-effort, document or widen; PAR-AC-05 loop barely samples the write window
 - B-186 · 2026-12-13 · T-M6-09 · docs/install.md · - · still says SAF adds its two hooks and does not say upgrade now edits settings.json (PreToolUse)
+- B-098 → folded · 2026-12-13 · T-M6-09
+- B-156 → folded · 2026-12-13 · T-M6-09
+- B-187 · 2026-12-13 · T-M6-09 · kit/tools-saf/lib/mergelock.mjs · lintable · pre-bash: a cd inside a subshell is treated as lasting after it, so (cd other && git pull); git commit in the main folder passes; cd -, cd ~, cd $VAR, bare cd likewise
