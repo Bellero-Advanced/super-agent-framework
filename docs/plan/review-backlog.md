@@ -259,3 +259,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-188 · 2026-12-13 · T-M6-10 · kit/tools-saf/lib/plan.mjs · lintable · docs/plan/retros/** (like reports/** and briefs/**) is not in alwaysAllowed/PLAN_PATHS, so an uncommitted retro file in the main folder counts against an in-progress card
 - B-094 → folded · 2026-12-13 · T-M6-10
 - B-189 · 2026-12-13 · T-M6-10 · docs/ai-sdlc.md · lintable · 'two or three HTML options' copies TASTE_LIMITS (same pattern as B-165; docs/card-lifecycle.md:243 too); retro ageNote printed even with no card in progress
+- B-190 · 2026-12-13 · T-M6-12 · kit/tools-saf/lib/report.mjs · lintable · formatTime(gates.at, tz) at report.mjs:77 is not wrapped, so gate evidence with a bad verified.at still crashes task:report (B-045 rest)
+- B-191 · 2026-12-13 · T-M6-12 · kit/tools-saf/lib/generate.mjs · - · an unreadable docs/plan folder (walk readdirSync/lstatSync) throws raw EACCES with an absolute path; rule 37 names files only. REVIEW_FAILED table in plan.mjs:664 belongs in text.mjs; task.mjs:769 'see the plan problems' with no started gives no plan problem
