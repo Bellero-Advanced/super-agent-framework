@@ -880,6 +880,13 @@ export async function mergeCard(ctx, id, opts = {}) {
     }
     throw new MergeStop(`${why}${stuck ? `\n  ✗ ${stuck}` : " — merge undone"}${warn}`, code);
   };
+  const safeUnion = (cwd, f) => {
+    try {
+      return unionOfStages(cwd, f);
+    } catch {
+      return null;
+    }
+  };
   let unions = [];
   try {
     gitWrite(root, ["merge", "--no-ff", "--no-commit", `refs/heads/${branch}`]);
@@ -888,7 +895,7 @@ export async function mergeCard(ctx, id, opts = {}) {
     const clash = conflictedFiles(root);
     const shared = (ctx.config.workflow.sharedAppend ?? []).map((g) => globToRegExp(g));
     // every conflicted file is a shared append-only file → keep the lines of both sides · any other → nothing is resolved
-    unions = clash.length && clash.every((f) => shared.some((re) => re.test(f))) ? clash.map((f) => [f, unionOfStages(root, f)]) : [];
+    unions = clash.length && clash.every((f) => shared.some((re) => re.test(f))) ? clash.map((f) => [f, safeUnion(root, f)]) : [];
     if (!unions.length || unions.some(([, text]) => text === null)) {
       await fail(`conflict in ${clash.length} file(s) (not resolved automatically): ${clash.join(" · ")}`, 4);
     }
