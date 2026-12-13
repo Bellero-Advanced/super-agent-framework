@@ -47,7 +47,7 @@ test("PAR-AC-05 a card file no milestone lists and with no evidence is not a pla
   assert.deepEqual(pickParallel(plan, activeMilestone(plan)).parallel.code, ["T-M1-01"]);
   assert.deepEqual(stateCheck({ root, config }).issues, []);
   assert.ok(!readFileSync(join(root, "docs/plan/STATE.md"), "utf8").includes("T-M1-03"), "STATE.md does not list it");
-  assert.throws(() => startCard(fakeCtx(root, config), "T-M1-03"), /T-M1-03 cannot start — no milestone lists this card yet — add the line "  - T-M1-03" under cards: in docs\/plan\/milestones\/M1\.md/);
+  assert.throws(() => startCard(fakeCtx(root, config), "T-M1-03"), /T-M1-03: no milestone lists this card yet — add the line "  - T-M1-03" under cards: in docs\/plan\/milestones\/M1\.md/);
   const r = lintPlan(plan, ["T-M1-03"], lintIo(root));
   assert.equal(r.errors, 1);
   assert.match(lintLine(r.findings[0]), /^T-M1-03 error card-unlisted: .*add the line "  - T-M1-03" under cards: in docs\/plan\/milestones\/M1\.md/);

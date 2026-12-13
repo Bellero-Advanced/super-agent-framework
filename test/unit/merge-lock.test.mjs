@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { after, test } from "node:test";
@@ -58,12 +58,13 @@ test("PAR-AC-07 a held lock refuses task:merge, task:start, task:abandon and the
     assert.match(e.message, /merge of T-M9-09 has been running since 2026-12-13T10:00:00\.000Z/);
     return true;
   });
-  assert.throws(() => task.startCard(fakeCtx(root, config), B, { restart: true }), /merge of T-M9-09 is running \(task:merge, started 2026-12-13T10:00:00\.000Z\)/);
+  assert.throws(() => task.startCard(fakeCtx(root, config), B, { restart: true }), /merge of T-M9-09 is running \(task:merge, started 2026-12-13T10:00:00\.000Z, process \d+; lock file .*MERGE_LOCK/);
   assert.throws(() => task.abandonCard(fakeCtx(root, config), B), /merge of T-M9-09 is running/);
   for (const step of ["--prepare", "--tag"]) {
     const r = await saf(root, "task", "release", "M1", step);
     assert.equal(r.code, 1, r.stderr);
-    assert.match(r.stdout, /merge of T-M9-09 is running.*nothing was changed/);
+    assert.match(r.stderr, /merge of T-M9-09 is running.*process \d+; lock file .*MERGE_LOCK.*nothing was changed/);
+    assert.equal(r.stdout, "", "the refusal goes to stderr");
   }
   assert.doesNotMatch((await saf(root, "task", "release", "M1")).stdout, /merge of T-M9-09/, "the dry run writes nothing, so the lock does not hold it");
   assert.equal(git(root, "rev-parse", "HEAD"), before);
@@ -158,6 +159,24 @@ test("PAR-AC-08 with the lock held, a git write in the main folder exits 2 with 
       assert.match(r.stderr, /merge of T-M9-09 is running .* wait for the merge to finish/);
     } else assert.equal(r.stderr, "", "allowed without a word");
   }
+  // another repository (separate, or nested in the project) is not held by this project's lock
+  const other = gitRepo();
+  const nested = join(root, "vendor", "nested");
+  mkdirSync(nested, { recursive: true });
+  gitRepo(nested);
+  for (const [cwd, command] of [
+    [other, "git commit -m x"],
+    [root, `cd ${JSON.stringify(other)} && git commit -m x`],
+    [root, `git -C ${JSON.stringify(other)} stash`],
+    [root, `git -C ${JSON.stringify(nested)} commit -m x`],
+    [nested, "git commit -m x"],
+  ]) {
+    const r = hook(cwd, command);
+    assert.equal(r.status, 0, `${command} (in ${cwd}): ${r.stderr}`);
+  }
+  assert.equal(hook(root, `git -C ${JSON.stringify(other)} stash && git commit -m x`).status, 2, "a later git write in the main folder is still seen");
+  const named = hook(root, "git commit -m x").stderr;
+  assert.match(named, new RegExp(`process ${process.pid}; lock file .*MERGE_LOCK`), "the line names the process id and the lock file");
   for (const sub of lock.MERGE_LOCK_GIT) assert.equal(hook(root, `git ${sub}`).status, 2, sub);
   assert.deepEqual(lock.MERGE_LOCK_GIT, ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am"]);
   const broken = spawnSync(process.execPath, [SAF, "hook", "pre-bash"], { cwd: root, encoding: "utf8", input: "{not json" });
@@ -165,6 +184,12 @@ test("PAR-AC-08 with the lock held, a git write in the main folder exits 2 with 
   assert.equal(broken.stderr.trim().split("\n").length, 1, "one line on stderr");
   holdLock(root, { pid: deadPid() });
   assert.equal(hook(root, "git commit -m x").status, 0, "a stale lock blocks nothing");
+});
+
+test("PAR-AC-08 a hook name the engine does not know exits 0, never 2", () => {
+  const r = spawnSync(process.execPath, [SAF, "hook", "pre-sleep"], { cwd: REPO, encoding: "utf8", input: "{}" });
+  assert.equal(r.status, 0);
+  assert.equal(r.stderr.trim().split("\n").length, 1, "one line on stderr");
 });
 
 test("PAR-AC-08 without a lock file every input exits 0, and the input is not read", async () => {
@@ -222,4 +247,20 @@ test("PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds
   writeFileSync(file, "{not json");
   assert.ok(refreshKitFiles(root).warnings.some((w) => /settings\.json could not be read/.test(w)));
   assert.equal(readFileSync(file, "utf8"), "{not json", "an unreadable file is left as it is");
+});
+
+test("PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning", async () => {
+  const ANSWERS = { stack: { packageManager: "npm" }, workflow: { measure: { enabled: false } }, firstMilestone: { goal: "Ship the first screen. More later." } };
+  const { generate, refreshKitFiles } = await lib("generate.mjs");
+  const root = gitRepo();
+  const file = join(root, ".claude/settings.json");
+  write(root, ".claude/settings.json", { hooks: { PreToolUse: [{ matcher: "Edit", hooks: "echo mine" }], Stop: [{ hooks: [{ type: "command", command: "echo mine" }] }], SessionStart: { odd: true } } });
+  const { report } = generate(root, ANSWERS, { now: new Date("2026-01-02T03:04:05Z") });
+  assert.ok(report.warnings.some((w) => /hooks\.PreToolUse has an entry whose hooks is not a list — skipped/.test(w)), report.warnings.join("\n"));
+  assert.ok(report.warnings.some((w) => /hooks\.SessionStart is not a list/.test(w)));
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 2, "the odd entry stays, the hook is added next to it");
+  write(root, ".claude/settings.json", { hooks: { PreToolUse: [{ hooks: 7 }] } });
+  const up = refreshKitFiles(root);
+  assert.ok(up.warnings.some((w) => /hooks\.PreToolUse has an entry whose hooks is not a list — skipped/.test(w)), up.warnings.join("\n"));
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 2);
 });
