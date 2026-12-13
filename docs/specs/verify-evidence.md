@@ -30,6 +30,9 @@ card can name the output lines its evidence must keep.
    last. A file outside `touch` that matches `PLAN_PATHS`, was not changed in the first list, and is changed in the
    second, is not counted: verify prints `not counted: <file> — changed during verify, not by this card` and records it
    in `verified.ignored` with reason `during-run`.
+   **Fail fast (field feedback G16).** Rules 3 and 4 are applied to the first list as well: a file outside `touch` that
+   still counts there fails the attempt before any command runs (`failBeforeCommands`, as the size stop does), so a
+   long test suite is not run for a card that will fail on its files anyway.
 3. **Designer amendments.** A file outside `touch` that matches `PLAN_PATHS`, has no uncommitted change, and was
    changed since the card's start commit **only** by commits that change no file in the card's own `touch` (commits
    that are not the card's; field feedback G1c follow-up: a main-session commit that closes a submodule card — a
@@ -101,6 +104,7 @@ card can name the output lines its evidence must keep.
 | VEV-AC-08 | a passing lane card whose `verified.ignored` holds `docs/specs/x.md` changed on the branch with the recorded hash | `task:merge` | not refused for that file | integration |
 | VEV-AC-09 | the late starter: card A (main folder, `touch: [src/a.js]`) started at t0; card B (`touch: [web/**]`) started at t1 after t0 and in progress (its evidence written by the test as a second main-folder card has it — a submodule card in SAF); B's file `web/x.js` changed after t1; A's command edits `src/a.js`. Then the same with B started before A and `web/x.js` changed again after t0 | `task:verify` of A | passes both times; prints `not counted: web/x.js — in the touch of <B> (in progress)`; `verified.ignored` holds it with reason `other-card` and B's id; `verified.files.changed` is `[src/a.js]` | integration |
 | VEV-AC-10 | A with `touch: [src/a.js, CHANGELOG.md]` and B in progress with `touch: [src/a.js, CHANGELOG.md, web/**]`; `src/a.js` and `CHANGELOG.md` changed; `workflow.sharedAppend` default | `task:verify` of A | fails naming `src/a.js` as a real overlap with B; `CHANGELOG.md` is A's own and not named; after B is abandoned, A passes | integration |
+| VEV-AC-11 | a started card with `touch: [src/a.js]` and an uncommitted `src/other.js` before verify; its one "Done when" command writes a marker file | `task:verify` | fails naming `src/other.js` outside touch; the marker file does not exist (no command ran); the attempt is recorded as failed | integration |
 
 Today VEV-AC-01, 03, 05, 06, 08, 09 and 10 fail: every changed file counts and `keep` is ignored. VEV-AC-09 fails on
 `web/x.js` outside touch in both orders (in the second the file changed again after A's start, which the test does).

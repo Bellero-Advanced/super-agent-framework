@@ -50,6 +50,9 @@ metrics computed from evidence only (never estimated), and a retro note at miles
 9. Lint rule `ready-pick` (error): a card that depends on a card with `taste: true` while that taste card has no
    recorded owner pick (`task:approve <taste card> --pick …`).
 10. Lint rule `ready-question` (error): a card whose `## Owner questions` section holds an unchecked item (`- [ ]`).
+    Rules 9 and 10 are errors, so `task:start` refuses the card (card-lint rule 13); `task:next` and
+    `task:next --parallel` leave such a card out too and name why (`waits for the owner: <rule>`) — field feedback G16:
+    a card waiting for the owner's pick was offered and started.
 11. Lint rule `ready-scenarios` (warn): a card with a spec whose Acceptance table has rows, but no `scenarios:`.
 12. A card may set `dev_server:` to one of `DEV_SERVER` (`required` · `allowed` · `none`); another value is a plan
     issue. Lint rule `dev-server` (warn): a UI card — its `touch` overlaps the UI rule's paths (`UI_PATHS`, the one
@@ -119,7 +122,7 @@ metrics computed from evidence only (never estimated), and a retro note at miles
 | SDLC-AC-03 | a card `kind: discovery` with `touch: [docs/x.md, src/a.js]`; then one without `output:`; then `kind: spike` | `task:state --check` | an issue naming `src/a.js`; an issue naming `output`; an issue naming the kind | unit |
 | SDLC-AC-04 | a started discovery card whose `output` file is empty after its commands | `task:verify` | fails with a line naming the file; with the file written it passes | integration |
 | SDLC-AC-05 | card B depends on taste card A without a pick; then A's pick recorded | `task:lint B` | `ready-pick` error, then none | unit |
-| SDLC-AC-06 | a card with `## Owner questions` holding `- [ ] which colour?`; then `- [x] which colour?` | `task:lint <id>` | `ready-question` error, then none | unit |
+| SDLC-AC-06 | a card with `## Owner questions` holding `- [ ] which colour?`; then `- [x] which colour?` | `task:lint <id>` | `ready-question` error, then none; `task:next --parallel` leaves the card out with `waits for the owner: ready-question`, then lists it | unit |
 | SDLC-AC-07 | a project with the UI rule; a card touching `web/app.css` without `dev_server:`; then with `dev_server: required`; then `dev_server: maybe` | `task:lint` · `task:state --check` | a `dev-server` warning; none; a plan issue naming the value | unit |
 | SDLC-AC-08 | `workflow.lintRequires: [{ touch: "web/**", command: "npm run lint", level: "error", why: "web code is linted" }, { touch: "test/**", file: "test/runner.mjs", level: "warn", why: "register new tests" }]`; a card touching `web/a.ts` and `test/b.test.mjs` without either | `task:lint <id>` | one `path-requires` error with "web code is linted" and one warning with "register new tests"; adding the command and the file to `touch` clears both | unit |
 | SDLC-AC-09 | `workflow.lintRequires: [{ touch: "web/**", level: "error", why: "x" }]` | config validation | refused naming the entry | unit |
