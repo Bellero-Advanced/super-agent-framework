@@ -6,7 +6,7 @@ import { listRepoFiles } from "./git.mjs";
 import { expandBraces, globToRegExp, matchesAny, toGlob, touchOverlaps } from "./glob.mjs";
 import { codeSpans, findSection, sections } from "./markdown.mjs";
 import { parseSpecScenarios } from "./matrix.mjs";
-import { BRIEF_DIR, CRITERIA_HEADINGS, OWNER_QUESTION_HEADINGS, RISK_TRIGGER, criteriaCommands, hasRiskTrigger, riskItems, tastePicked } from "./plan.mjs";
+import { BRIEF_DIR, CRITERIA_HEADINGS, OWNER_QUESTION_HEADINGS, OWNER_WAIT_RULES, RISK_TRIGGER, criteriaCommands, hasRiskTrigger, riskItems, tastePicked } from "./plan.mjs";
 import { isTestFile } from "./scenarios.mjs";
 
 /**
@@ -44,8 +44,8 @@ export const LINT_RULES = {
 /** `listed`: how many test names `touch-tests` prints before "and <n> more". */
 export const LINT_LIMITS = { listed: 8 };
 
-/** Rule 15 of docs/specs/sdlc-artifacts.md: the rules about the card as a whole that a "Done when" line can silence with `— lint ok: <rule>: <reason>` (the owner-wait errors cannot — only the owner answers them). */
-export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios"];
+/** Rule 15 of docs/specs/sdlc-artifacts.md: the rules about the card as a whole that a "Done when" line can silence with `— lint ok: <rule>: <reason>` (`ready-pick` and `ready-question` cannot — only the owner's answer clears them, and a mark naming one is a `lint-mark` error). */
+export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios", "package-unreadable"];
 
 /** Rule 9: file names so common that a test mentioning one says nothing about the card (`touch-tests` leaves them out). */
 export const LINT_COMMON_NAMES = ["package.json", "package-lock.json", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", ".gitignore", "index.js", "index.mjs", "index.ts"];
@@ -256,22 +256,22 @@ export function lintCard(plan, card, io) {
     if (d) add("dont-touch-shadow", t, d);
   }
 
-  const pm = plan.config?.stack?.packageManager ?? "npm";
-  let scripts = null;
-  if (io.has("package.json")) {
-    try {
-      scripts = JSON.parse(read("package.json") ?? "{}").scripts ?? {};
-    } catch {
-      if (pm !== "none") add("package-unreadable");
-    }
-  }
-  const covered = (file) => matchesAny(file, card.touch);
   const src = read(card.file) ?? "";
   const items = doneItems(src);
   const silenced = new Set(items.filter((i) => i.mark?.reason && Object.hasOwn(LINT_RULES, i.mark.rule)).map((i) => i.mark.rule));
   const addCard = (rule, ...args) => {
     if (!(LINT_SILENCEABLE.includes(rule) && silenced.has(rule))) add(rule, ...args);
   };
+  const pm = plan.config?.stack?.packageManager ?? "npm";
+  let scripts = null;
+  if (io.has("package.json")) {
+    try {
+      scripts = JSON.parse(read("package.json") ?? "{}").scripts ?? {};
+    } catch {
+      if (pm !== "none") addCard("package-unreadable");
+    }
+  }
+  const covered = (file) => matchesAny(file, card.touch);
   for (const item of items) {
     const found = [];
     const note = (rule, ...args) => found.push([rule, args]);
@@ -290,7 +290,7 @@ export function lintCard(plan, card, io) {
       for (const f of missing) if (!covered(f)) note("file-missing", item.cmd, f);
       if (node.test && files.length >= 2 && missing.length) note("test-alone", item.cmd, missing);
     }
-    const bad = item.mark && !Object.hasOwn(LINT_RULES, item.mark.rule) ? "names no lint rule" : item.mark && !item.mark.reason ? "needs a reason" : item.mark?.rule === "lint-mark" ? "cannot silence lint-mark" : null;
+    const bad = item.mark && !Object.hasOwn(LINT_RULES, item.mark.rule) ? "names no lint rule" : item.mark && !item.mark.reason ? "needs a reason" : item.mark?.rule === "lint-mark" ? "cannot silence lint-mark" : OWNER_WAIT_RULES.includes(item.mark?.rule) ? `cannot silence ${item.mark.rule} — only the owner's answer clears it` : null;
     if (bad) {
       add("lint-mark", `"— lint ok: ${item.mark.raw}" ${bad} — write \`— lint ok: <rule>: <reason>\` with a rule of: ${Object.keys(LINT_RULES).filter((r) => r !== "lint-mark").join(", ")}`);
     }
@@ -319,10 +319,10 @@ export function lintCard(plan, card, io) {
     }
   }
 
-  // rule 12: a UI card (a touch entry the UI rule's paths cover, as rule 3 reads "covers") or a taste card says whether the agent starts the dev server
+  // rule 12: a UI card (its touch overlaps the UI rule's paths) or a taste card says whether the agent starts the dev server
   if (!card.devServer) {
     if (card.taste) addCard("dev-server", "a taste card is judged by sight");
-    else if (plan.config && hasUiRule(plan.config) && card.touch.some((t) => UI_PATHS.some((u) => shadows(t, u)))) addCard("dev-server", "the card touches UI files");
+    else if (plan.config && hasUiRule(plan.config) && touchOverlaps(card.touch, UI_PATHS).length) addCard("dev-server", "the card touches UI files");
   }
 
   // rule 14: the project's own demands (workflow.lintRequires) on a card whose touch overlaps an entry's glob

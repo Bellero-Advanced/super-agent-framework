@@ -355,10 +355,10 @@ unless it is named).
 - the script and file checks of a "Done when" command stop at a `cd` (the files after it are not the project's); `pnpm start`,
   `yarn build` and the like are read as scripts, not as package-manager commands; a backlog row counts as named only when its id
   stands alone (`B-100` is not found inside `B-1000`)
-- a "Done when" item can silence one finding of its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark that names no
-  rule, or has no reason, is itself an error (`lint-mark`). The same mark silences a rule about the card as a whole when the rule is in
-  `LINT_SILENCEABLE` (`tools/saf/lib/lint.mjs`: `ready-scenarios`, `dev-server`, `path-requires`); `ready-pick` and `ready-question`
-  cannot be silenced — only the owner's answer clears them
+- a "Done when" item can silence every finding of one rule for its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark
+  that names no rule, or has no reason, is itself an error (`lint-mark`). The same mark silences a rule about the card as a whole when the rule is in
+  `LINT_SILENCEABLE` (`tools/saf/lib/lint.mjs`: `ready-scenarios`, `dev-server`, `path-requires`, `package-unreadable`); a mark that
+  names `ready-pick` or `ready-question` is a `lint-mark` error — only the owner's answer clears them
 - `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are
   printed and the card starts; the designer runs `task:lint` on every new card before the hand-over
 
@@ -373,7 +373,7 @@ A card is ready when the lint finds none of these — a check, not a meeting:
 - `task:start` refuses a card with either error; `task:next` and `task:next --parallel` leave it out and say
   `waits for the owner: <rule>`
 - `ready-scenarios` (warn): the card's spec has acceptance scenarios, the card has no `scenarios:`
-- `dev-server` (warn): a card whose `touch` is covered by the UI rule's paths (`UI_PATHS` in `tools/saf/lib/config.mjs`, when the
+- `dev-server` (warn): a card whose `touch` overlaps the UI rule's paths (`UI_PATHS` in `tools/saf/lib/config.mjs`, when the
   project has the UI rule) or a taste card sets no `dev_server:`. The field is one of `required` (the agent starts the project's dev
   server on the lane's port, `task:env`, before screenshot or PDF evidence; a server that will not start is a blocker to report),
   `allowed` or `none`; another value is a plan problem
