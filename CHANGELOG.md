@@ -5,6 +5,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Added
+
+- A card can name the output lines its evidence must keep: `keep:` in the card frontmatter lists regular expressions, and `task:verify` stores every matching line of each "Done when" command (not only the last lines) as `commands[i].kept`
+
+### Fixed
+
+- A long `task:verify` no longer fails on plan files another session edits while it runs, or that a designer amended in commits that are not the card's: they are printed as `not counted:` and recorded in `verified.ignored` (field feedback G1, friction F-020)
+- A file that another card in progress in the same folder lists in its `touch` is no longer counted against the card that verifies first, whichever card started first; a file in both cards' `touch` fails as a real overlap (field feedback G1b)
+- A file outside `touch` that already counts before the commands run now fails the card before any command runs (field feedback G16)
+
 ### Changed
 
 - Cards that share only an append-only file such as `CHANGELOG.md` can now run in parallel, and `task:merge` keeps the lines of both sides when only those files conflict: new setting `workflow.sharedAppend` (default `["CHANGELOG.md"]`)

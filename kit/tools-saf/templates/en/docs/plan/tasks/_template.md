@@ -13,6 +13,7 @@ touch:
   - src/feature/**
   - test/feature/**
 dont_touch: {{dontTouchYaml}}
+keep: []  # output lines of a "Done when" command to keep in the evidence, as regular expressions (the limits: `KEEP_LIMITS` in `tools/saf/lib/run.mjs`) — e.g. ["p95=\\d+"]
 scenarios:
   - FEAT-AC-01
 ---
