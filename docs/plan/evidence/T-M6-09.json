@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M6-09",
   "worktree": ".claude/worktrees/T-M6-09",
   "verified": {
-    "at": "2026-12-13T21:45:41.484Z",
-    "head": "ad1b80c975f797cd396f6d6b782c2c2954158626",
+    "at": "2026-12-13T21:48:06.793Z",
+    "head": "025902f6fb673891b242c499cb1b1da5be0ee40f",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/task-new.test.mjs",
         "exit": 0,
-        "ms": 751,
+        "ms": 818,
         "tail": [
           "ok 4 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 216.430352",
+          "  duration_ms: 212.012893",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "ok 5 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 154.529059",
+          "  duration_ms: 156.66677",
           "  type: 'test'",
           "  ...",
           "1..5",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 718.486339"
+          "# duration_ms 783.330917"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 4184,
+        "ms": 3427,
         "tail": [
           "ok 9 - PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
           "  ---",
-          "  duration_ms: 984.397476",
+          "  duration_ms: 547.514198",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "ok 10 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 68.159534",
+          "  duration_ms: 37.158092",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4148.651265"
+          "# duration_ms 3398.065765"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-allowed.test.mjs test/unit/settings-env-merge.test.mjs test/unit/release-run.test.mjs",
         "exit": 0,
-        "ms": 7557,
+        "ms": 6872,
         "tail": [
           "ok 42 - RERUN-AC-13 local env []: the local file is archived, the new one is its other keys plus the moved block",
           "  ---",
-          "  duration_ms: 102.714122",
+          "  duration_ms: 93.004388",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-12 a collision takes the next free archive name when one exists",
           "ok 43 - RERUN-AC-12 a collision takes the next free archive name when one exists",
           "  ---",
-          "  duration_ms: 99.124668",
+          "  duration_ms: 94.753624",
           "  type: 'test'",
           "  ...",
           "1..43",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7509.143501"
+          "# duration_ms 6840.438245"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 163,
+        "ms": 150,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 368,
+        "ms": 361,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 208,
+        "ms": 202,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 274,
+        "ms": 249,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -161,30 +161,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/task-new.test.mjs'",
+        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/plan.test.mjs' 'test/unit/setup-dry-run.test.mjs' 'test/unit/task-new.test.mjs'",
         "exit": 0,
-        "ms": 3280,
+        "ms": 3518,
         "tail": [
-          "ok 14 - PAR-AC-06 every refusal says why and writes nothing",
+          "ok 30 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 226.727026",
+          "  duration_ms: 243.624809",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
-          "ok 15 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
+          "ok 31 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 153.477111",
+          "  duration_ms: 165.53788",
           "  type: 'test'",
           "  ...",
-          "1..15",
-          "# tests 15",
+          "1..31",
+          "# tests 31",
           "# suites 0",
-          "# pass 15",
+          "# pass 31",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3248.432696"
+          "# duration_ms 3483.802005"
         ]
       }
     ],
@@ -205,8 +205,10 @@
         "kit/tools-saf/bin/saf.mjs",
         "kit/tools-saf/lib/config.mjs",
         "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/lint.mjs",
         "kit/tools-saf/lib/mergelock.mjs",
         "kit/tools-saf/lib/newcard.mjs",
+        "kit/tools-saf/lib/plan.mjs",
         "kit/tools-saf/lib/task.mjs",
         "kit/tools-saf/templates/agents/designer.md",
         "kit/tools-saf/templates/agents/implementer.md",
@@ -217,6 +219,8 @@
         "kit/tools-saf/templates/th/commands/saf.md",
         "package.json",
         "test/unit/merge-lock.test.mjs",
+        "test/unit/plan.test.mjs",
+        "test/unit/setup-dry-run.test.mjs",
         "test/unit/task-new.test.mjs"
       ],
       "outside": [],
@@ -229,17 +233,19 @@
         ".claude/agents/release-operator.md": "cf41f463c4fc01985ca0c8d2549ac7d31d17d279",
         ".claude/commands/saf.md": "32220c0fd54439e5ab8301eaf465a7dfc5d26762",
         ".claude/settings.json": "787916ce5e50d0b33adfc55ee5dcf27b5ee0cfb4",
-        "CHANGELOG.md": "862de960d02991a476d251716ec81c76b3795b27",
+        "CHANGELOG.md": "fb1ea3d897406bb37fd7f2f99be9e391d74aece3",
         "CLAUDE.md": "5f0116cf6a090c05144addd880f10c5f3d515d39",
-        "docs/card-lifecycle.md": "c1b3c135b7de146aa7ef0363a15e5c449fc7c669",
+        "docs/card-lifecycle.md": "e3603d3ccf438ed78ea88848e7a939be82bc35da",
         "examples/todo-api/.claude/settings.json": "787916ce5e50d0b33adfc55ee5dcf27b5ee0cfb4",
         "examples/todo-api/package.json": "a3771bb417c9c5ce61f9e0e6ebeab0fff23bcb20",
-        "kit/tools-saf/bin/saf.mjs": "a0b5c8f6fd4d1456991a1f99af647c0835df9444",
+        "kit/tools-saf/bin/saf.mjs": "209659cef0f3c206e5c9132ef3217fd1c91d780f",
         "kit/tools-saf/lib/config.mjs": "577709199a9acc188495d8622de7e4e44c81eb68",
         "kit/tools-saf/lib/generate.mjs": "fee1c8f9253df00b6181a0aff9cf2f41f9492104",
+        "kit/tools-saf/lib/lint.mjs": "08722b2240505c7f6adc6ffc2ac9986fcff69468",
         "kit/tools-saf/lib/mergelock.mjs": "91f74f5104e273e9b039cc444c7521f05f3b6d64",
         "kit/tools-saf/lib/newcard.mjs": "0f26ab903c784e5277631218412872eed47b0548",
-        "kit/tools-saf/lib/task.mjs": "a43586dc15e75a31bdd362a47182d28d54f91819",
+        "kit/tools-saf/lib/plan.mjs": "a979cd7efdb09f2e821884a384bdacef27d45d03",
+        "kit/tools-saf/lib/task.mjs": "764750d934a9aac2a99c8c41d087b530df26833e",
         "kit/tools-saf/templates/agents/designer.md": "de27f2ea82e9cd4be750bd72a9a91d03aa3e4805",
         "kit/tools-saf/templates/agents/implementer.md": "e16e4a530481dea8643dce32b77432b70aeee860",
         "kit/tools-saf/templates/agents/release-operator.md": "32b2bb5ce76931c725ab3a529f8e46b05bdaf80d",
@@ -249,9 +255,21 @@
         "kit/tools-saf/templates/th/commands/saf.md": "1475edbf0f0dcf569d2d2ccf262cf9fde2aba3ab",
         "package.json": "10d01c053ac1021fed981e6f01353ac2d9227f3f",
         "test/unit/merge-lock.test.mjs": "9416233670a91689c8ebcbb988781d242d85e875",
-        "test/unit/task-new.test.mjs": "b3f0f578766af98c8f2846f7e17ed76ce3d6356d"
+        "test/unit/plan.test.mjs": "5ea8a199ba1403e8185c316ae16e4ce56f7efdf5",
+        "test/unit/setup-dry-run.test.mjs": "be49f02ef8250ed10ca168d31c1e9afaaeb192a9",
+        "test/unit/task-new.test.mjs": "eb74fcab8375d903bd90dc88caa58cb246bcd387"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/parallel-sessions.md",
+        "reason": "plan-only",
+        "commits": [
+          "025902f6fb673891b242c499cb1b1da5be0ee40f"
+        ],
+        "hash": "485b67aeb77cf369f523a715ecacf46347e370cd"
+      }
+    ],
     "scenarios": {
       "required": [
         "PAR-AC-04",
@@ -267,12 +285,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 554,
+        "lines": 578,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 361,
+        "lines": 394,
         "cap": 1200,
         "stop": 2400
       },
@@ -289,6 +307,8 @@
     "targeted": {
       "files": [
         "test/unit/merge-lock.test.mjs",
+        "test/unit/plan.test.mjs",
+        "test/unit/setup-dry-run.test.mjs",
         "test/unit/task-new.test.mjs"
       ]
     }

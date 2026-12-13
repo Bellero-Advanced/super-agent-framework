@@ -39,6 +39,7 @@ export const LINT_RULES = {
   "path-requires": { level: "warn", message: (why, need) => `${why} — ${need}` }, // the level is the entry's own (workflow.lintRequires, rule 14)
   "package-unreadable": { level: "warn", message: () => "package.json cannot be read as JSON — the script checks of \"Done when\" are skipped" },
   "lint-mark": { level: "error", message: (text) => text },
+  "card-unlisted": { level: "error", message: (file, id) => `no milestone lists this card yet — add the line "  - ${id}" under cards: in ${file}, then run task:state --check` }, // spec parallel-sessions rule 5
 };
 
 /** `listed`: how many test names `touch-tests` prints before "and <n> more". */
@@ -374,15 +375,18 @@ export function defaultLintIds(plan) {
     if (m.status !== "active" && m.status !== "planned") continue;
     for (const id of m.cards) if (plan.cards.has(id) && !plan.evidence.has(id) && !ids.includes(id)) ids.push(id);
   }
-  return ids;
+  return [...ids, ...[...(plan.unlisted?.keys() ?? [])].sort()];
 }
+
+/** Rule 5 of parallel-sessions: the one finding of a card file no milestone lists yet. */
+export const unlistedFinding = (plan, card) => ({ id: card.id, level: "error", rule: "card-unlisted", message: LINT_RULES["card-unlisted"].message(plan.milestones.find((m) => m.id === card.milestone)?.file ?? `docs/plan/milestones/${card.milestone}.md`, card.id) });
 
 /** Lint the named cards (no ids → `defaultLintIds`). → { ids, findings, errors, warnings } */
 export function lintPlan(plan, ids, io) {
   const cache = new Map();
   const cached = { ...io, read: (rel) => (cache.has(rel) ? cache.get(rel) : cache.set(rel, io.read(rel)).get(rel)) };
   const picked = ids?.length ? ids : defaultLintIds(plan);
-  const findings = picked.flatMap((id) => (plan.cards.has(id) ? lintCard(plan, plan.cards.get(id), cached) : []));
+  const findings = picked.flatMap((id) => (plan.cards.has(id) ? lintCard(plan, plan.cards.get(id), cached) : plan.unlisted?.has(id) ? [unlistedFinding(plan, plan.unlisted.get(id))] : []));
   return { ids: picked, findings, errors: findings.filter((f) => f.level === "error").length, warnings: findings.filter((f) => f.level === "warn").length };
 }
 

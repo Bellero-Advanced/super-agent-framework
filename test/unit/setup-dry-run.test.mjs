@@ -65,7 +65,7 @@ test("RERUN-AC-03 planSetup on a set-up project with edits changes no byte and n
   assert.equal(plan.actions.find((a) => a.path === "CLAUDE.md").action, "replace-edited");
   assert.equal(plan.actions.find((a) => a.path === "docs/DECISIONS.md").action, "keep-edited");
   assert.equal(plan.merges.settings.envMoved, true);
-  assert.deepEqual(plan.merges.settings.hooks, ["SessionStart", "Stop"]);
+  assert.deepEqual(plan.merges.settings.hooks, ["SessionStart", "Stop", "PreToolUse"]);
 });
 
 test("RERUN-AC-03 planSetup in an empty folder writes nothing — no .saf/, no archive, no folder at all", () => {
