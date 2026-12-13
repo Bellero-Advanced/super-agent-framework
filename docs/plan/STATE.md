@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 3/13
+## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 4/13
 
-- In progress: **T-M6-03** Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way — started 2026-12-13 09:12 · not verified yet · lane 1 · .claude/worktrees/T-M6-03 · **T-M6-04** A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings — started 2026-12-13 09:12 · not verified yet · lane 2 · .claude/worktrees/T-M6-04
+- In progress: **T-M6-04** A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings — started 2026-12-13 09:12 · not verified yet · lane 2 · .claude/worktrees/T-M6-04
 - Next: no card can start yet — T-M6-05 waits for T-M6-04 · T-M6-06 waits for T-M6-05 · T-M6-07 waits for T-M6-06 · T-M6-08 waits for T-M6-07 · T-M6-09 waits for T-M6-08 · T-M6-10 waits for T-M6-09 · T-M6-11 waits for T-M6-06 · T-M6-12 waits for T-M6-10 must pass first
 - budget 12 · planned 12 · added 1 (self-fix 1)
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [T-M6-01](tasks/M6/T-M6-01.md) | Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines | ✓ passed | [T-M6-01.json](evidence/T-M6-01.json) · passed 2026-12-13 08:59 (7 commands) · full suite deferred to gate |
 | [T-M6-02](tasks/M6/T-M6-02.md) | A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names | ✓ passed | [T-M6-02.json](evidence/T-M6-02.json) · passed 2026-12-13 09:07 (7 commands) · full suite deferred to gate |
-| [T-M6-03](tasks/M6/T-M6-03.md) | Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way | ▶ in progress | [T-M6-03.json](evidence/T-M6-03.json) · started 2026-12-13 09:12 · not verified yet |
+| [T-M6-03](tasks/M6/T-M6-03.md) | Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way | ✓ passed | [T-M6-03.json](evidence/T-M6-03.json) · passed 2026-12-13 09:20 (7 commands) · full suite deferred to gate |
 | [T-M6-04](tasks/M6/T-M6-04.md) | A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings | ▶ in progress | [T-M6-04.json](evidence/T-M6-04.json) · started 2026-12-13 09:12 · not verified yet |
 | [T-M6-05](tasks/M6/T-M6-05.md) | A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright | · not started | – |
 | [T-M6-06](tasks/M6/T-M6-06.md) | A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round | · not started | – |
@@ -39,8 +39,8 @@
 
 ## Latest evidence
 
+- T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way — passed 2026-12-13 09:20 (7 commands) · full suite deferred to gate
 - T-M6-04 A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings — started 2026-12-13 09:12 · not verified yet
-- T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way — started 2026-12-13 09:12 · not verified yet
 - T-M6-02 A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names — passed 2026-12-13 09:07 (7 commands) · full suite deferred to gate
 - T-M6-01 Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines — passed 2026-12-13 08:59 (7 commands) · full suite deferred to gate
 - T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key — passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate
