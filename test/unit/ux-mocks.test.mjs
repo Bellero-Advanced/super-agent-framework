@@ -241,3 +241,21 @@ test("UXL-AC-02 a symbolic link as an option's index.html is not a file of the o
   assert.match(r.stdout + r.stderr, /\bb\b.*index\.html/);
   assert.ok(relative(root, join(root, MOCKS)).length > 0);
 });
+
+test("UXL-AC-02 a brief with Windows line endings and headings in other case passes; the lines follow the document language", async () => {
+  const root = await project({ brief: BRIEF.replace(/\n/g, "\r\n").replace(`## ${MOCK_BRIEF_HEADINGS[0]}`, `## ${MOCK_BRIEF_HEADINGS[0].toUpperCase()}`), config: { people: { docLanguage: "th" } } });
+  assert.equal(run(root, [CARD]).status, 0);
+  mkdirSync(join(root, MOCKS, "c"));
+  mkdirSync(join(root, MOCKS, "d"));
+  const r = run(root, [CARD]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /มี 4 ตัวเลือก/);
+});
+
+test("the uxui-producer role and its agent template carry every rule of the spec", async () => {
+  const { ROLE_LIBRARY } = await lib("config.mjs");
+  assert.deepEqual({ ...ROLE_LIBRARY["uxui-producer"], summary: "" }, { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "" });
+  const t = readFileSync(join(REPO, "kit", "tools-saf", "templates", "agents", "uxui-producer.md"), "utf8");
+  for (const needle of ["touch", "never edit product code", "TASTE_LIMITS.min", "TASTE_LIMITS.max", "index.html", "{{uiLanguagesText}}", "loading · empty · error · success · disabled", "MOCK_BRIEF_HEADINGS", "{{cmd.taskMocks}}", "impeccable", "picked", "optional companion", "never ask for it, read it or print it"])
+    assert.ok(t.toLowerCase().includes(needle.toLowerCase()), needle);
+});
