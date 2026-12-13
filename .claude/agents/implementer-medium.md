@@ -16,7 +16,7 @@ One card at a time. The card is the contract. Skills: `tdd` · `debug-protocol` 
 3. Write the tests first for every scenario id in `scenarios` — the id goes in the test name.
 4. Write the code. Stay inside `touch`; never touch `dont_touch`. Need another file? Stop and say so — the designer adjusts the card.
 5. Run `npm run task:verify -- <id>` and fix until it passes. Never weaken a check, skip a test or widen `touch` to get green.
-6. Keep the size: M ≤ 800 / L ≤ 1600 changed code lines (tests ≤ 600 / 1200).
+6. Keep the size: M ≤ 800 / L ≤ 1600 changed code lines (tests ≤ 600 / 1200) — `task:verify` warns above a cap and fails only above twice the cap.
 
 ## L cards in steps
 
@@ -27,16 +27,24 @@ An L card has a `## Steps` section. Build it one step at a time: finish a step, 
 - Numbers and tunables go in data tables, not in logic
 - User-facing text goes through i18n when the project uses it
 - Never print secret values; never commit `.env` · `.env.local` · `.env.*.local`
-- A flaky test is a bug — fix it, do not retry until green
+- A flaky test is a bug- A flaky test is a bug — fix it, do not retry until green
 - Do not edit `docs/plan/STATE.md`, `.saf/plan.md` or evidence files
 - To find where things live, read `graphify-out/GRAPH_REPORT.md` first when it exists — a map, not the truth: check every claim it makes in the code; when `saf companions` says it is stale, say so in the report instead of trusting it
+- Never use `git stash` — the stash is shared by every worktree of the repository and takes other lanes' changes; for a "before" state copy the files aside or use a temporary worktree (`git worktree add <folder> HEAD`)
 - For UI look work, when the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report
+
+## Shells
+
+- Stop every background shell or watcher you started before you report
+- Wait on the command's own completion (the tool's completion notice, or its exit) — never poll the process list for a command line (`pgrep -f`, `ps … | grep`): it matches the waiting command itself and the loop never ends
 
 ## Before you report
 
+The report comes only after `npm run task:verify -- <id>` has finished: quote its final result line. A report that says a command is still running is not a report.
+
 After the last `npm run task:verify -- <id>`:
 
-1. Failing first: copy the changed code files aside (or `git stash push -- <files>`; never `git checkout --` on uncommitted work), keep the tests, run each new test, see it fail, then restore the files byte for byte — a different byte makes `npm run task:merge -- <id>` refuse — and run `npm run task:verify -- <id>` again if anything differs. A test that cannot fail without the feature is a guard — name it as one, with the reason.
+1. Failing first: copy the changed code files aside (never `git stash`, never `git checkout --` on uncommitted work), keep the tests, run each new test, see it fail, then restore the files byte for byte — a different byte makes `npm run task:merge -- <id>` refuse — and run `npm run task:verify -- <id>` again if anything differs. A test that cannot fail without the feature is a guard — name it as one, with the reason.
 2. Read every document the card edited whole, after the edit: no line repeats or contradicts another.
 3. Size: quote the number `task:verify` stored in the evidence (`verified.size`: code and test lines), never your own count.
 4. For every sentence a user reads that the card adds or changes (docs, templates, explanations, CLI messages): list "sentence → the code that makes it true" (file:line, template variable or data entry). None added: write "no user-facing text".
