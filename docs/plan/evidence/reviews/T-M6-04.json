@@ -1,0 +1,18 @@
+{
+  "id": "T-M6-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T09:19:47.756Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "images of different captions stack instead of side by side; UXL-AC-07 test does not assert the side-by-side layout",
+      "head": "8c94c54818b573abdf53195937a6405dc6e530ff",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-13T09:16:56.238Z"
+    }
+  ]
+}
