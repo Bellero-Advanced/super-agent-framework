@@ -49,6 +49,7 @@ npm run task:start -- <id> --worktree  # open a lane in its own worktree (code-l
 npm run task:merge -- <id>             # merge one lane card back (exit 3 refused · 4 conflict · 5 merge checks failed)
 npm run task:next -- --parallel        # read only: cards that can start together
 npm run task:env                       # export lines (ports) for servers you start by hand inside a lane
+npm run task:new -- <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]  # write the next card file of a milestone: the id comes from an exclusive create, so two sessions never get the same id · prints the line to add to the milestone's cards: — main folder only
 npm run task:state                     # rebuild STATE.md + .saf/plan.md (--check = verify only)
 npm run task:probe                     # prove a fresh session knows the current card from the hook
 npm run task:report -- <M>             # milestone report from evidence
@@ -56,7 +57,7 @@ npm run task:culprit -- <M>            # the exit gate's full suite failed: find
 npm run task:friction                  # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 npm run task:backlog                   # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
 npm run task:order                     # the owner's standing orders: allow or forbid an action, with exceptions, in docs/plan/orders.md (add · revoke · no argument lists the active orders) — add and revoke: main folder only
-npm run task:lint -- <id>              # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
+npm run task:lint -- <id>              # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence of the active and planned milestones, and every card file no milestone lists yet) — read only
 npm run task:prerun -- <id>            # before a card starts: which of its "Done when" commands already pass (a proving command must fail first) — read only
 npm run task:page -- <file>            # write a review file as one page next to it: verdict · axes · images side by side · findings (no script, no network)
 npm run task:mocks -- <card> --shots   # check the 2–3 mock options of a card (docs/design/mocks/<card>/) and print the owner's pick command; --shots adds full-page PNGs with the project's own Playwright, without it "HTML only"

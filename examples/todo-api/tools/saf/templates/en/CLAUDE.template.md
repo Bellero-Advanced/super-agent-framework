@@ -57,6 +57,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskNext}}             # read only: cards that can start together
 {{cmd.taskEnv}}              # export lines (ports) for servers you start by hand inside a lane
 {{/if}}
+{{cmd.taskNew}}              # write the next card file of a milestone: the id comes from an exclusive create, so two sessions never get the same id · prints the line to add to the milestone's cards: — main folder only
 {{cmd.taskState}}            # rebuild STATE.md + .saf/plan.md (--check = verify only)
 {{cmd.taskProbe}}            # prove a fresh session knows the current card from the hook
 {{cmd.taskReport}}           # milestone report from evidence
@@ -64,7 +65,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskFriction}}         # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 {{cmd.taskBacklog}}          # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
 {{cmd.taskOrder}}            # the {{owner}}'s standing orders: allow or forbid an action, with exceptions, in docs/plan/orders.md (add · revoke · no argument lists the active orders) — add and revoke: main folder only
-{{cmd.taskLint}}           # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
+{{cmd.taskLint}}           # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence of the active and planned milestones, and every card file no milestone lists yet) — read only
 {{cmd.taskPrerun}}         # before a card starts: which of its "Done when" commands already pass (a proving command must fail first) — read only
 {{cmd.taskPage}}           # write a review file as one page next to it: verdict · axes · images side by side · findings (no script, no network)
 {{cmd.taskMocks}}           # check the 2–3 mock options of a card (docs/design/mocks/<card>/) and print the {{owner}}'s pick command; --shots adds full-page PNGs with the project's own Playwright, without it "HTML only"

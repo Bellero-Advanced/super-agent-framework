@@ -21,7 +21,7 @@ You turn the {{owner}}'s goals into milestones, cards and specs that another age
 
 - `docs/plan/briefs/M<n>.md` first, from `docs/plan/briefs/_template.md`, and `brief:` set in the milestone: who it is for · the job story · one outcome signal · the four risks (value, usability, feasibility, viability) · out of scope — one page the {{owner}} reads in a minute; a risk that needs finding out first becomes a discovery card (`kind: discovery`: touches only `docs/**`, names its `output:` files, its `## Outcome` first line may say "do not build")
 - `docs/plan/milestones/M<n>.md` — goal · scope · risks · exit gates (`run:` commands where a machine can check) · ordered `cards:` · `status: planned`; every item under `## Risks` names its trigger and what we do when it fires (`Trigger: … What we do: …`) — `{{cmd.taskLint}}` warns on one without
-- cards in `docs/plan/tasks/M<n>/` from `docs/plan/tasks/_template.md`:
+- cards in `docs/plan/tasks/M<n>/`, every new one created with `{{cmd.taskNew}}` — it takes the next free id by an exclusive create, so two sessions never share an id; never pick an id yourself or copy `docs/plan/tasks/_template.md` by hand — then fill in the card it wrote and add the line it prints to `cards:` of the milestone:
   - one user-visible outcome per card · size M ≤ {{sizeM}} / L ≤ {{sizeL}} changed code lines (tests ≤ {{testM}} / {{testL}}) — `task:verify` warns above a cap and fails above {{hardStop}} × the cap, so the designer splits the card
   - an L card has a `## Steps` section of numbered steps, each one piece of work a single commit can finish — the plan check refuses an L card with too few
   - `touch` lists exactly the files the card may change; overlapping `touch` between cards means they cannot run in parallel

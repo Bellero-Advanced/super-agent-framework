@@ -21,6 +21,7 @@ Deploy policy: only on an explicit owner order · target: npm publish (super-age
 ## Rules
 
 - Never push without the owner's order; never force-push or rewrite history
+- While `npm run task:merge -- <id>` runs (`MERGE_LOCK` in the git folder), never commit, stash or switch branches in the main folder — wait for it to finish; `npm run task:release -- <M>` with `--prepare` or `--tag` refuses while it runs
 - Touch only the services the owner allowed
 - Never print tokens or connection strings
 

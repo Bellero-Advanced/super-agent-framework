@@ -14,6 +14,8 @@ import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countB
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
+import { lockedWhy, preBash } from "../lib/mergelock.mjs";
+import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
 import { LANE_NAME, laneOf, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
@@ -58,9 +60,9 @@ import {
  *   task start <id> [--base <commit>] [--restart] [--worktree [--resume]]
  *   task verify <id|M>  [--verbose]        card: the only way to "done" · milestone: exit gates
  *   task abandon <id> · task merge <id>    (merge exit 3 refused · 4 conflict · 5 merge checks failed)
+ *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
  *     (task next lists the active milestone's cards first, then side cards of planned milestones — --json has a `side` list)
-
  *   task backlog [add --card <id> --file <path> [--lintable] <note…> | close <B-id> folded <card id> | dropped <reason…>]
  *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
  *   task order [add --allow|--forbid --action <text> --except <text|none> --said <words> | revoke <O-id> --said <words>]
@@ -73,7 +75,7 @@ import {
  *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
  *     (docs/plan/evidence/approvals/<target>.json · main folder only · exit 0 · 1 refused · 2 usage)
  *   task culprit <M> [--cmd "<command>"]   which card broke the full suite (exit 0 found · 2 fails before the first card · 3 passes at HEAD)
- *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones) (exit 0 no error · 1 an error · 2 usage or refused)
+ *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones and card files no milestone lists yet) (exit 0 no error · 1 an error · 2 usage or refused)
  *     (reads the card, the files it names and the plan; runs no command and writes nothing · task start runs it first and refuses a card with an error)
  *   task prerun <id>   which "Done when" commands of a card that has not started already pass (exit 0 none unmarked · 1 some do · 2 usage or refused)
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
@@ -85,7 +87,7 @@ import {
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
- *   hook session-start · hook check-stop    (Claude Code hooks)
+ *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
  *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · companions [--json] · config --check · version
@@ -219,6 +221,35 @@ async function task(sub, rest) {
       if (r.next) out(`  can start next (task:next --parallel): code lane ${r.next.parallel.code.join(", ") || "none"} · main-folder lane ${r.next.parallel.main.join(", ") || "none"}`);
       return 0;
     }
+    case "new": {
+      const usage = `usage: ${c("task:new", `<M> --title "<text>" [--size ${NEW_CARD_LIMITS.sizes.join("|")}] [--role <role>] [--added <reason>]`)}`;
+      const fields = {};
+      const words = [];
+      for (let i = 0; i < rest.length; i++) {
+        const a = rest[i];
+        const key = { "--title": "title", "--size": "size", "--role": "role", "--added": "added" }[a];
+        if (key && fields[key] === undefined && rest[i + 1] !== undefined && !rest[i + 1].startsWith("--")) fields[key] = rest[++i];
+        else if (a.startsWith("--")) {
+          err(`✗ ${key ? (fields[key] === undefined ? `${a} needs a value` : `${a} is given twice`) : `unknown option ${a} (write --option value, not --option=value)`} — ${usage}`);
+          return 2;
+        } else words.push(a);
+      }
+      if (words.length !== 1 || !MILESTONE_ID.test(words[0])) {
+        err(`✗ ${words.length ? `"${words[0]}" is not a milestone id` : "give a milestone id"} — ${usage}`);
+        return 2;
+      }
+      refuseInLane(ctx, "task:new");
+      let made;
+      try {
+        made = newCard(root, config, words[0], fields);
+      } catch (e) {
+        if (e instanceof NewCardError) throw new TaskError(`${e.message} — nothing written · ${usage}`);
+        throw e;
+      }
+      out(`✓ wrote ${made.file}`);
+      out(`  add this line under cards: in ${made.milestoneFile}: ${made.line}   (task:new never edits the milestone file — until then ${c("task:start", "<id>")} and ${c("task:lint", "<id>")} refuse the card)`);
+      return 0;
+    }
     case "state": {
       if (flag("--check")) {
         const r = stateCheck(ctx);
@@ -329,7 +360,7 @@ async function task(sub, rest) {
         err(["✗ the plan has problems — fix them first (task:state --check):", ...plan.issues.map((i) => `  ✗ ${i}`)].join("\n"));
         return 2;
       }
-      const unknown = rest.filter((id) => !plan.cards.has(id));
+      const unknown = rest.filter((id) => !plan.cards.has(id) && !plan.unlisted.has(id));
       if (unknown.length) {
         err(`✗ no card ${unknown.join(", ")} — ${usage}`);
         return 2;
@@ -466,6 +497,11 @@ async function task(sub, rest) {
         if (lane) {
           err(`✗ ${steps[0]} pushes from the main folder only — this folder is the worktree of lane ${lane.lane}, card ${lane.card}: run ${c("task:release", `${words[0]} ${steps[0]}`)} there`);
           return 2;
+        }
+        const merging = lockedWhy(root); // spec parallel-sessions rule 9: no commit or push of the main folder while task:merge holds the lock
+        if (merging) {
+          err(`✗ ${merging} — nothing was changed`);
+          return 1;
         }
         return (steps[0] === "--prepare" ? prepareRelease : tagRelease)(ctx, words[0], { out });
       }
@@ -797,6 +833,12 @@ async function main() {
     case "task":
       return task(sub, more);
     case "hook": {
+      if (sub === "pre-bash") {
+        // rule 10: no lock file → exit 0 before the input is read and before the config is loaded (this hook runs on every Bash call)
+        const decision = preBash(process.cwd(), readStdin);
+        if (decision.line) err(decision.line);
+        return decision.code;
+      }
       const root = findRoot();
       const config = loadConfig(root);
       const ctx = ctxFor(root, config);
@@ -815,8 +857,8 @@ async function main() {
         if (guidance) out(JSON.stringify({ hookSpecificOutput: { hookEventName: "Stop", additionalContext: guidance } }));
         return 0;
       }
-      err("usage: hook session-start|check-stop");
-      return 2;
+      err("usage: hook session-start|check-stop|pre-bash — unknown hook, nothing was checked");
+      return 0; // a settings file may name a hook this engine does not know: exit 2 here would block every tool call it is attached to
     }
     case "docs-check": {
       const root = findRoot();
