@@ -1,0 +1,19 @@
+{
+  "id": "T-M6-12",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T22:35:08.471Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "malformed manifest packs: kept files lose their record and a second run deletes them (B-116, B-136)",
+      "axis": "spec",
+      "head": "ffc7c11879d2e69c9cfb944316e63ebe646c9d7a",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-13T22:28:50.593Z"
+    }
+  ]
+}
