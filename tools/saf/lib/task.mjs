@@ -36,6 +36,7 @@ import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { lintIo, lintLine, lintPlan } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
+import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
 import {
   EVIDENCE_DIR,
@@ -391,8 +392,15 @@ function resumeLane(ctx, id) {
 /**
  * @param {{base?:string, restart?:boolean, worktree?:boolean, resume?:boolean}} opts
  */
+/** Spec parallel-sessions rule 9: a command that commits or moves the main folder's branch waits while `task:merge` holds the lock. */
+export function refuseWhileMerging(ctx) {
+  const why = lockedWhy(ctx.root);
+  if (why) throw new TaskError(why);
+}
+
 export function startCard(ctx, id, opts = {}) {
   refuseInLane(ctx, "task:start");
+  refuseWhileMerging(ctx);
   if (opts.resume && !opts.worktree) throw new TaskError("--resume only works with --worktree");
   if (opts.worktree && opts.base) throw new TaskError("--worktree cannot be combined with --base (a lane starts at the main folder's HEAD)");
   if (opts.worktree && !ctx.config.workflow.worktrees) throw new TaskError("worktree lanes are turned off in saf.config.json (workflow.worktrees)");
@@ -480,6 +488,7 @@ export function startCard(ctx, id, opts = {}) {
 /** Give up an unfinished card (evidence removed → "not started"). Lane worktree and branch are kept for a human to decide. */
 export function abandonCard(ctx, id) {
   refuseInLane(ctx, "task:abandon");
+  refuseWhileMerging(ctx);
   const plan = loadPlan(ctx.root, ctx.config);
   requireCard(plan, id);
   const status = cardStatus(plan, id);
@@ -913,9 +922,26 @@ function precheck(ctx, id) {
 }
 
 /**
+ * Spec parallel-sessions rule 8: the merge holds MERGE_LOCK from before it changes anything until every way out (merged · refused · conflict · check failed · error).
  * @param {{checks?:string[]}} opts checks default to workflow.mergeChecks, without the full-suite commands when the test mode defers them to the exit gate
  */
 export async function mergeCard(ctx, id, opts = {}) {
+  let lock;
+  try {
+    lock = takeMergeLock(ctx.root, id, { now: () => nowIso(ctx) });
+  } catch (e) {
+    if (e instanceof MergeLockHeld) throw new MergeStop(`refused before merging — ${e.message}: wait for it to finish (a lock whose process is gone is taken over by the next task:merge)`, 3);
+    throw e;
+  }
+  try {
+    if (lock.tookOver) ctx.log?.(`stale merge lock of ${lock.tookOver.card} (started ${lock.tookOver.at}, process ${lock.tookOver.pid} is not running) — taken over`);
+    return await mergeLocked(ctx, id, opts);
+  } finally {
+    lock.release();
+  }
+}
+
+async function mergeLocked(ctx, id, opts) {
   const root = ctx.root;
   const checks = opts.checks ?? mergeChecksFor(ctx.config);
   const skipped = opts.checks ? [] : (ctx.config.workflow.mergeChecks ?? []).filter((c) => !checks.includes(c));
