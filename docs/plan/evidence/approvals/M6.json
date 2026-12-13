@@ -1,0 +1,13 @@
+{
+  "target": "M6",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-13T21:01:06.889Z",
+      "kind": "slice",
+      "said": "เลือกแบบแบ่งกลุ่มตามสถานะ ใช้ได้ ไปต่อ",
+      "gate": "owner-slice",
+      "head": "702d1a246e0882012f6cfdcce9baba7f2ed2474e"
+    }
+  ]
+}
