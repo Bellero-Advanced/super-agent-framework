@@ -18,7 +18,7 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 |---|---|
 | What we build and for whom | [CLAUDE.md](../CLAUDE.md) (pitch) — move to its own doc when it grows |
 | System specs with acceptance scenarios | `docs/specs/` (template [specs/_template.md](specs/_template.md)) |
-| User-facing docs (shipped on GitHub, not in the npm package) | [../README.md](../README.md) · `docs/*.md` (install · card-lifecycle · setup-questions · config-reference · skills · roles · upgrade · releasing · faq) |
+| User-facing docs (shipped on GitHub, not in the npm package) | [../README.md](../README.md) · `docs/*.md` (install · card-lifecycle · ai-sdlc · setup-questions · config-reference · skills · roles · upgrade · releasing · faq) |
 | Release (automatic release, kill switch, tag workflow, npm trusted publishing), roadmap, contributing | [releasing.md](releasing.md) · [../CHANGELOG.md](../CHANGELOG.md) · [../ROADMAP.md](../ROADMAP.md) · [../CONTRIBUTING.md](../CONTRIBUTING.md) · `.github/workflows/release.yml` · release checks `scripts/release-check.mjs` |
 | Companion tools (impeccable · graphify): detect, install, privacy, conflicts | [companions.md](companions.md) · rules [specs/companion-tools.md](specs/companion-tools.md) · table `COMPANIONS` in `kit/tools-saf/lib/companions.mjs` |
 | A real project taken through two milestones | `examples/todo-api/` |
@@ -37,7 +37,9 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | Workflow friction (append-only) | [plan/friction.md](plan/friction.md) · commands `npm run task:friction` · rules [specs/friction-log.md](specs/friction-log.md) |
 | Review rounds (spec and UX results of a card, the review stop) | [card-lifecycle.md](card-lifecycle.md#when-reviews-stop) · commands `npm run task:review` · rules [specs/review-rounds.md](specs/review-rounds.md) · [specs/review-stop.md](specs/review-stop.md) |
 | UX/UI loop (mock options → UX review → owner pick → build) | [card-lifecycle.md](card-lifecycle.md#uxui-loop) · rules [specs/ux-loop.md](specs/ux-loop.md) · commands `npm run task:mocks` · `npm run task:page` |
-| Non-blocking review findings (review backlog, append-only) | docs/plan/review-backlog.md (created by the first row) · commands `npm run task:backlog` · rules [specs/review-backlog.md](specs/review-backlog.md) · older per-milestone files stay as history in `docs/plan/notes/` |
+| Non-blocking review findings (review backlog, append-only) | [plan/review-backlog.md](plan/review-backlog.md) (created by the first row) · commands `npm run task:backlog` · rules [specs/review-backlog.md](specs/review-backlog.md) · older per-milestone files stay as history in `docs/plan/notes/` |
+| AI-SDLC map (phase → SAF artifact and gate → sources · flow metrics · what SAF leaves out) | [ai-sdlc.md](ai-sdlc.md) · rules [specs/sdlc-artifacts.md](specs/sdlc-artifacts.md) |
+| Retro notes (one per milestone: generated part and the owner's Start · Stop · Continue lines) | `docs/plan/retros/<M>.md` (created by the first `npm run task:retro -- <M>`) · [card-lifecycle.md](card-lifecycle.md#milestone-close-report-and-retro) · rules [specs/sdlc-artifacts.md](specs/sdlc-artifacts.md) |
 | Standing orders (the owner's allow and forbid orders, append-only) | docs/plan/orders.md (created by the first order) · commands `npm run task:order` · rules [specs/standing-orders.md](specs/standing-orders.md) · [card-lifecycle.md](card-lifecycle.md) section "Standing orders" |
 
 ## 4. Code is the truth
