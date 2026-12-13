@@ -54,6 +54,8 @@ When the owner approves a concrete thing in chat (a file, a sample, a screen), r
 
 {{#if lanesOn}}
 A lane card whose spec review failed (`{{cmd.taskReview}}` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes the friction file: the main session commits that file (`friction.md` in the plan folder) alone in the main folder.
+
+While `{{cmd.taskMerge}}` runs, nobody commits, stashes or switches branches in the main folder — a commit there swallows the half-done merge. `{{cmd.taskMerge}}` holds `MERGE_LOCK` in the git folder; `{{cmd.taskStart}}`, `{{cmd.taskAbandon}}` and `{{cmd.taskRelease}}` with `--prepare` or `--tag` refuse while it is held, and a hook (`PreToolUse` on Bash) blocks `git commit`, `merge`, `rebase`, `stash`, `reset`, `checkout`, `switch`, `cherry-pick`, `revert`, `pull` and `am` in the main folder. Wait for the merge to finish, then go on.
 {{/if}}
 
 The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.

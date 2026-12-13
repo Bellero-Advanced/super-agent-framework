@@ -27,6 +27,9 @@ Deploy policy: {{#if deployOwner}}only on an explicit {{owner}} order{{else}}all
 ## Rules
 
 - {{#if pushOwner}}Never push without the {{owner}}'s order{{#if policies.autoDeployBranches}} (pushing {{policies.autoDeployBranches}} deploys automatically and counts as a release){{/if}}{{else}}Pushing is allowed{{#if policies.protectedBranches}} (protected branches: {{policies.protectedBranches}}){{/if}}{{#if policies.autoDeployBranches}}, except to {{policies.autoDeployBranches}} — that push deploys automatically and counts as a release{{/if}}{{/if}}; never force-push or rewrite history
+{{#if lanesOn}}
+- While `{{cmd.taskMerge}}` runs (`MERGE_LOCK` in the git folder), never commit, stash or switch branches in the main folder — wait for it to finish; `{{cmd.taskRelease}}` with `--prepare` or `--tag` refuses while it runs
+{{/if}}
 - Touch only the services the {{owner}} allowed{{#if policies.externalServices}}: {{policies.externalServices}}{{/if}}
 - Never print tokens or connection strings
 

@@ -66,6 +66,8 @@ Status is never typed by hand — it is computed from three kinds of files:
 
 ## Card format
 
+A new card file comes from `task:new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]` (main folder only): it takes the next number after the highest card file and `cards:` id of the milestone and creates `docs/plan/tasks/<M>/T-<M>-<nn>.md` from `docs/plan/tasks/_template.md` with an exclusive create, trying the next number when another session took it first (at most `NEW_CARD_LIMITS.tries` times, `lib/newcard.mjs`). The file is written whole under a temporary name and linked into place, so no session reads a half-written card. It refuses an unknown or finished milestone, an active milestone without `--added` (one of `ADDED_REASONS`), a role that is not enabled, a size other than M or L, and a title with a line break or longer than `NEW_CARD_LIMITS.title`. It prints the line to add to `cards:` and never edits the milestone file — until you add it, `task:state --check` says the card is not listed. The template's placeholders (spec, scenario, touch, "Done when") are for the designer to replace; `task:lint` reports the ones that are wrong.
+
 ```markdown
 ---
 id: T-M1-03
@@ -141,6 +143,7 @@ data-engineer, builder custom roles; `roles.lanes` can move a role, see [roles.m
   lines of both sides (`git merge-file --union` against the common base), staged, and the output says
   `union-merged <file> (workflow.sharedAppend)`; a conflict in any other file stays exit 4 and nothing is resolved — and so does a
   shared file that was deleted on one side or cannot be merged line by line (binary).
+  While it works, `task:merge` holds `MERGE_LOCK` in the git folder (shared by every worktree): a second `task:merge` exits **3** naming the card and the start time, and `task:start` (main folder), `task:abandon` and `task:release <M> --prepare|--tag` refuse with the same facts — a commit in the main folder in the middle of a merge would swallow it. The lock is removed on every way out (merged, refused, conflict, failed check, error). A lock whose process is not running is stale: the next `task:merge` says so in one line and takes it over. The `PreToolUse` hook on Bash (`saf hook pre-bash`) also stops `git commit`, `merge`, `rebase`, `stash`, `reset`, `checkout`, `switch`, `cherry-pick`, `revert`, `pull` and `am` run in the main folder while a live lock exists (exit 2, one line); with no lock it exits 0 at once, and an input it cannot read exits 0 with one line on stderr — it never blocks by mistake.
   The "changed after verification" check skips files allowed by the main folder's `workflow.alwaysAllowed` or the branch's, so a card that adds a glob merges in one step; the branch's list counts only when the branch's `saf.config.json` is unchanged or is the one the lane verified.
 
 By default the roles of the main-folder lane (designer, spec-reviewer, art-producer, release-operator, …) run in the main
@@ -504,5 +507,6 @@ the owner's Go.
 - **SessionStart** prints the milestone, cards done, the card in progress with its criteria and `touch`, the next cards and
   the latest evidence — inside a lane, only that lane's card.
 - **Stop** reminds the session when a started card has not passed yet (once per round; `SAF_STOP_HOOK=off` disables it).
+- **PreToolUse** (matcher `Bash`) runs `saf hook pre-bash` before every Bash call: with no `MERGE_LOCK` it returns at once; while `task:merge` holds the lock it blocks the git sub-commands that write the main folder (see [Parallel lanes](#parallel-lanes)).
 - `task:probe` proves the hook works: two fresh `claude -p` sessions without tools — with hooks it must know the card,
   with hooks disabled it must not.
