@@ -50,12 +50,13 @@ test("SDLC-AC-17 every outside link of the page is one the research note lists, 
 });
 
 test("SDLC-AC-17 the page explains each flow metric by the name the report uses, and the report links to the page", () => {
+  assert.ok(PAGE.includes("## Flow metrics"), "the anchor of FLOW_SOURCES_URL");
   const section = PAGE.slice(PAGE.indexOf("## Flow metrics"), PAGE.indexOf("## What SAF leaves out")).replaceAll("`", "");
   for (const key of flow.FLOW_METRIC_ORDER) {
     const { name, meaning } = flow.FLOW_METRICS[key].en;
     assert.ok(section.includes(`| ${name} | ${meaning} |`), `${name} with its meaning`);
   }
-  assert.equal(flow.FLOW_SOURCES_URL, "https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/ai-sdlc.md");
+  assert.equal(flow.FLOW_SOURCES_URL, "https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/ai-sdlc.md#flow-metrics");
 });
 
 test("SDLC-AC-17 the index has a row each for the AI-SDLC map and the retro notes, and the lifecycle page has the close section", () => {

@@ -26,8 +26,8 @@ export const FLOW_METRICS = {
     th: { name: "งานแก้ซ้ำ", meaning: "การ์ดที่เพิ่มเข้ามาเพราะ review-bounce หรือ fix" },
   },
   aging: {
-    en: { name: "Aging work in progress", meaning: "cards started and not done, with their age now; the oldest first" },
-    th: { name: "งานค้างที่อายุมากสุด", meaning: "การ์ดที่เริ่มแล้วแต่ยังไม่เสร็จ พร้อมอายุ ณ ตอนนี้ · เก่าสุดก่อน" },
+    en: { name: "Aging work in progress", meaning: "the number of cards started and not done, and the oldest of them with its age now" },
+    th: { name: "งานที่ค้างอยู่", meaning: "จำนวนการ์ดที่เริ่มแล้วแต่ยังไม่เสร็จ และการ์ดที่เก่าที่สุดในกลุ่มนั้นพร้อมอายุ ณ ตอนนี้" },
   },
 };
 export const FLOW_METRIC_ORDER = Object.keys(FLOW_METRICS);
@@ -36,7 +36,7 @@ export const FLOW_METRIC_ORDER = Object.keys(FLOW_METRICS);
 export const REWORK_REASONS = ["review-bounce", "fix"];
 
 /** Where the research sources and the metric definitions are written (rule 19, the page of rule 22). */
-export const FLOW_SOURCES_URL = "https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/ai-sdlc.md";
+export const FLOW_SOURCES_URL = "https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/ai-sdlc.md#flow-metrics";
 
 /** Evidence statuses that count as a card in flight; any other status of a card with evidence is "no times". */
 const IN_FLIGHT = ["in_progress", "failed"];
@@ -80,6 +80,23 @@ function attemptsOf(ev) {
   return now === null || before === null ? null : now + before;
 }
 
+/**
+ * The first passing verify of this start, from the review rounds: a failed review reopens the card and the next verify overwrites
+ * `verified.at` and adds to `attempts`, so the evidence alone only knows the last pass. Each round stores the `verifyAt` and `verifyAttempts`
+ * of the pass it reviewed (reviews.mjs). The earliest round whose `verifyAt` is not before `startedMs` gives { at, ms, attempts } (attempts
+ * counted over every start), or null when no round has usable fields — the caller then uses the evidence as it is.
+ */
+function firstPass(ev, rounds, startedMs) {
+  const before = ev.before === undefined ? 0 : count(ev.before?.attempts ?? 0);
+  if (before === null || !Array.isArray(rounds)) return null;
+  for (const r of rounds) {
+    const ms = timeOf(r?.verifyAt);
+    if (ms === null || ms < startedMs) continue;
+    return count(r.verifyAttempts) ? { at: r.verifyAt, ms, attempts: before + r.verifyAttempts } : null;
+  }
+  return null;
+}
+
 const asMs = (now) => {
   const ms = now instanceof Date ? now.getTime() : typeof now === "number" ? now : timeOf(now);
   if (!Number.isFinite(ms)) throw new TypeError("flowOf needs a time for now (a Date, milliseconds or an ISO text)");
@@ -118,7 +135,8 @@ export function flowOf(plan, mid, now) {
       else if (verified < started) noTimes.push({ id, why: "verified.at before started.at" });
       else {
         kept.add(id);
-        done.push({ id, startedAt: ev.started.at, verifiedAt: ev.verified.at, cycleMs: verified - started, attempts: attemptsOf(ev) });
+        const first = firstPass(ev, plan.reviews?.get(id), started);
+        done.push(first ? { id, startedAt: ev.started.at, verifiedAt: first.at, cycleMs: first.ms - started, attempts: first.attempts } : { id, startedAt: ev.started.at, verifiedAt: ev.verified.at, cycleMs: verified - started, attempts: attemptsOf(ev) });
       }
     } else if (IN_FLIGHT.includes(status)) {
       if (started === null) noTimes.push({ id, why: "started.at" });

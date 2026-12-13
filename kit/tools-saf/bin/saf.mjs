@@ -351,7 +351,7 @@ async function task(sub, rest) {
         if (!created) out(rt.kept(file));
       } catch (e) {
         if (!(e instanceof RetroError)) throw e;
-        throw new TaskError(`${e.message} — nothing written`);
+        throw new TaskError(`${e.message} — ${textFor(config.people.docLanguage).retro.nothingWritten}`);
       }
       return 0;
     }
