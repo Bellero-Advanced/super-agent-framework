@@ -1,7 +1,7 @@
 {
   "id": "T-M6-10",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-13T21:58:07.469Z",
     "base": "2615868f1aed2a1679a691218769e1cc44c6f3d8",
@@ -13,8 +13,292 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M6-10",
-  "worktree": ".claude/worktrees/T-M6-10"
+  "worktree": ".claude/worktrees/T-M6-10",
+  "verified": {
+    "at": "2026-12-13T22:13:15.623Z",
+    "head": "28eb0aeae2a4f9d7a84971a92312223c249ce2e5",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/flow-metrics.test.mjs",
+        "exit": 0,
+        "ms": 321,
+        "tail": [
+          "ok 8 - SDLC-AC-10 a card that passed verify 1, failed its review and passed verify 2 counts as first-pass, with its cycle ending at verify 1",
+          "  ---",
+          "  duration_ms: 0.96661",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SDLC-AC-10 the Thai aging name reads as a count plus the oldest card, and the report links the metric anchor",
+          "ok 9 - SDLC-AC-10 the Thai aging name reads as a count plus the oldest card, and the report links the metric anchor",
+          "  ---",
+          "  duration_ms: 0.326018",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 274.534303"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/retro.test.mjs",
+        "exit": 0,
+        "ms": 3538,
+        "tail": [
+          "ok 9 - SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
+          "  ---",
+          "  duration_ms: 307.435267",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SDLC-AC-12 a retro file that cannot be read is refused in the document language with nothing written; the note says an age changes on a re-run",
+          "ok 10 - SDLC-AC-12 a retro file that cannot be read is refused in the document language with nothing written; the note says an age changes on a re-run",
+          "  ---",
+          "  duration_ms: 603.540725",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3504.734863"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/ai-sdlc-docs.test.mjs",
+        "exit": 0,
+        "ms": 87,
+        "tail": [
+          "ok 4 - SDLC-AC-17 the page explains each flow metric by the name the report uses, and the report links to the page",
+          "  ---",
+          "  duration_ms: 0.233181",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SDLC-AC-17 the index has a row each for the AI-SDLC map and the retro notes, and the lifecycle page has the close section",
+          "ok 5 - SDLC-AC-17 the index has a row each for the AI-SDLC map and the retro notes, and the lifecycle page has the close section",
+          "  ---",
+          "  duration_ms: 0.527839",
+          "  type: 'test'",
+          "  ...",
+          "1..5",
+          "# tests 5",
+          "# suites 0",
+          "# pass 5",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 56.301658"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/effort-view.test.mjs test/unit/slice-gate.test.mjs",
+        "exit": 0,
+        "ms": 934,
+        "tail": [
+          "ok 6 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
+          "  ---",
+          "  duration_ms: 281.081323",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "ok 7 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "  ---",
+          "  duration_ms: 39.227444",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 901.957766"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 156,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 377,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 298 · gaps 5 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 208,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 346 markdown file(s) · 480 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 260,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 846 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/ai-sdlc-docs.test.mjs' 'test/unit/flow-metrics.test.mjs' 'test/unit/retro.test.mjs'",
+        "exit": 0,
+        "ms": 3428,
+        "tail": [
+          "ok 23 - SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
+          "  ---",
+          "  duration_ms: 301.429954",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SDLC-AC-12 a retro file that cannot be read is refused in the document language with nothing written; the note says an age changes on a re-run",
+          "ok 24 - SDLC-AC-12 a retro file that cannot be read is refused in the document language with nothing written; the note says an age changes on a re-run",
+          "  ---",
+          "  duration_ms: 611.874922",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3396.51948"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/INDEX.md",
+        "docs/ai-sdlc.md",
+        "docs/card-lifecycle.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/flow.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/retro.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "package.json",
+        "test/unit/ai-sdlc-docs.test.mjs",
+        "test/unit/flow-metrics.test.mjs",
+        "test/unit/retro.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "f8c4957875d3b170bafcb672d0446aa7d68605d9",
+        "CLAUDE.md": "f9c17c071984339219c61d1ccb2ac402674aef06",
+        "docs/INDEX.md": "e21fb22ee198e0fb5d00f20fa268809b200b93e3",
+        "docs/ai-sdlc.md": "c79dd1460961938695ac20988be67af0b507347d",
+        "docs/card-lifecycle.md": "d1a281210de248f43623294369bf5b862fff0924",
+        "examples/todo-api/package.json": "4f384cbd02fb6b79fbc1f6559ae9ba7cbf99865b",
+        "kit/tools-saf/bin/saf.mjs": "fd31eab1950400ce19ddfef50a3917127a763cb7",
+        "kit/tools-saf/lib/config.mjs": "f31e394a8cf045d0b029565b7b5d5a1dbebabda7",
+        "kit/tools-saf/lib/flow.mjs": "450c813dbcac98953b12b5e21de55db343338fc6",
+        "kit/tools-saf/lib/generate.mjs": "658bf21cd0185e42f3051ef1da3e3b184c7deb27",
+        "kit/tools-saf/lib/report.mjs": "bb8b33e121fb18ae1e267ca567245ab20dbab5fd",
+        "kit/tools-saf/lib/retro.mjs": "86513e7cd401667087b050e9c65581f3cb7f16bb",
+        "kit/tools-saf/lib/text.mjs": "14d1f8f8038b62622960abb2434f32bf8da54506",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "94a22661482afc2b9011283c411c89c103deed1c",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "a452ca823fe8e9fdde9cf0cb0aa5e7e0bf2c8bc8",
+        "package.json": "1481dfe99f0ad51a9126fab87415a463caf154a4",
+        "test/unit/ai-sdlc-docs.test.mjs": "4b0e5e0705828dcaefc8de79f805bbd8de139b2c",
+        "test/unit/flow-metrics.test.mjs": "b63432403ac11faccfcffd87eabb233472155a88",
+        "test/unit/retro.test.mjs": "37bcc01c0e134aa2dd793453a92bfe24342ad595"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "SDLC-AC-10",
+        "SDLC-AC-11",
+        "SDLC-AC-12",
+        "SDLC-AC-17"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 610,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 444,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/ai-sdlc-docs.test.mjs",
+        "test/unit/flow-metrics.test.mjs",
+        "test/unit/retro.test.mjs"
+      ]
+    }
+  }
 }
