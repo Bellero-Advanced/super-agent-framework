@@ -24,7 +24,7 @@ import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/re
 import { renderReport, reportPath } from "../lib/report.mjs";
 import { writeReviewDiff } from "../lib/reviewdiff.mjs";
 import { ApprovalError, approvalLines, approvalsPath, checkApprovals, readApprovals, recordApproval } from "../lib/approvals.mjs";
-import { REVIEW_KINDS, listRounds, recordReview, reviewsPath } from "../lib/reviews.mjs";
+import { REVIEW_AXES, kindList, listRounds, recordReview, reviewsPath } from "../lib/reviews.mjs";
 import { htmlPath, renderEvidencePage } from "../lib/viewer.mjs";
 import { taskRunner } from "../lib/run.mjs";
 import { textFor } from "../lib/text.mjs";
@@ -67,7 +67,7 @@ import {
  *     (the standing orders docs/plan/orders.md: no sub-command lists the active orders · add/revoke are refused in a lane)
  *   task friction [add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…> | close <F-id> carded|fixed|dropped <card id or reason…> | draft]
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
- *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>]   record one spec review round (no result lists the rounds)
+ *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>] [--axis <spec|ux>] [--page <file>]   record one review round (no result lists the rounds · --page: the review file of task:page, its verdict must equal the result)
  *     (docs/plan/evidence/reviews/<id>.json · fail reopens the card for verify · main folder only · exit 0 recorded · 1 refused · 2 usage)
  *   task approve <target> --said <owner words> (--files <p>[,<p>…] [--pick <t>] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>)   record one owner approval
  *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
@@ -485,12 +485,12 @@ async function task(sub, rest) {
   }
 }
 
-const REVIEW_FLAGS = ["--kind", "--note", "--area"];
+const REVIEW_FLAGS = ["--kind", "--note", "--area", "--axis", "--page"];
 
 /** `task review` — docs/specs/review-rounds.md. A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
 function review(ctx, args) {
   const c = (s, a) => scriptCommand(ctx.config.stack.packageManager, s, a);
-  const usage = `${c("task:review", "<id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>]")} (kinds: ${Object.keys(REVIEW_KINDS).join(", ")})`;
+  const usage = `${c("task:review", `<id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>] [--axis <${Object.keys(REVIEW_AXES).join("|")}>] [--page <file>]`)} (kinds: ${kindList})`;
   const bad = (why) => {
     err(`✗ ${why} — usage: ${usage}`);
     return 2;
@@ -506,13 +506,14 @@ function review(ctx, args) {
   const [id, result, ...extra] = words;
   if (!id || extra.length) return bad(id ? `unexpected argument "${extra[0]}"` : "give a card id");
   if (result === undefined) {
-    if (Object.keys(fields).length) return bad("--kind, --note and --area go with pass or fail");
+    if (Object.keys(fields).length) return bad("--kind, --note, --area, --axis and --page go with pass or fail");
     for (const l of listRounds(ctx, id)) out(l);
     return 0;
   }
   if (!["pass", "fail"].includes(result)) return bad(`the result is pass or fail, not "${result}"`);
   const kinds = (fields.kind ?? "").split(",").map((k) => k.trim()).filter(Boolean);
-  const done = recordReview(ctx, id, result, { kinds, note: fields.note, area: fields.area });
+  const page = fields.page === undefined ? undefined : relative(ctx.root, resolve(fields.page)).split(sep).join("/");
+  const done = recordReview({ ...ctx, parseReviewFile }, id, result, { kinds, note: fields.note, area: fields.area, axis: fields.axis, page });
   out(`✓ ${id} review round ${done.round}: ${result}${kinds.length ? ` (${kinds.join(", ")})` : ""}`);
   if (done.friction) out(`  friction ${done.friction} recorded in ${FRICTION_FILE} (commit it alone: git commit -m "chore(plan): friction ${done.friction}" -- ${FRICTION_FILE})`);
   if (result === "fail") out(done.worktree ? `  fix it in ${done.worktree}, run ${c("task:verify", id)} there again and commit the evidence on the card branch` : `  the card is reopened: fix it, then run ${c("task:verify", id)} again (no --restart)`);

@@ -89,6 +89,7 @@ export const ROLE_LIBRARY = {
   "security-auditor": { core: false, tier: "planner", lane: "main", effort: "high", tools: "Read, Grep, Glob, Bash", summary: "Audits code and config for security issues and reports by severity. Never fixes outside a card." },
   "data-engineer": { core: false, tier: "builder", lane: "code", effort: "high", tools: "", summary: "Builds data pipelines, evaluations and model integrations with measured results." },
   "uxui-producer": { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "Makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright. Never edits product code." },
+  "ux-reviewer": { core: false, tier: "planner", lane: "main", effort: "high", tools: "Read, Grep, Glob, Write, Bash", summary: "Scores mocks and built screens on heuristics, WCAG 2.2 AA, design tokens, states and the picked option; writes one review file. Never edits product code or mocks." },
   "content-writer": { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit", summary: "Writes user-facing copy and translations through the project's i18n system." },
 };
 export const CORE_ROLES = Object.keys(ROLE_LIBRARY).filter((r) => ROLE_LIBRARY[r].core);

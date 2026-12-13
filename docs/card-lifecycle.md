@@ -231,6 +231,23 @@ the verdict, the axes, the images side by side grouped by caption, the findings 
 language, the same file giving the same bytes. A kind is one entry of `REVIEW_PAGES` in `lib/design.mjs` (its axes with
 labels in each language, `blocking`, `maxSeverity`); a new kind adds an entry and no code.
 
+## UX/UI loop
+
+A project that enables the `uxui-producer` and `ux-reviewer` roles can pick the look of a screen before it is built and check
+it after. The loop for a card that builds a screen:
+
+1. `uxui-producer` makes two or three mock options in `docs/design/mocks/<card>/` and checks them with `task:mocks`.
+2. `ux-reviewer` scores the mocks and writes `docs/design/reviews/<card>.md`; `task:page` turns it into a page.
+3. The owner picks one option; the main session records it with `task:approve <card> --pick <option> --files …`, so a later change of that option stops the card that makes it.
+4. The builder builds the screen; the picked option outranks the prose of the spec on look, and a difference is named in the report.
+5. `task:verify` passes; then the spec review and the `ux-reviewer` on the build. The main session records the UX round with
+   `task:review <id> pass|fail --axis ux --page <review file>`: the page must be the card's own file and its verdict must equal the result.
+6. The owner gate.
+
+Each round stores its axis (`spec` or `ux`; a round from before the axis existed reads as `spec`) and the page path, and
+`task:review <id>` lists both. A UX fail needs a kind (`ux` for a UX problem); the review stop counts failed rounds of every axis together, so a
+spec fail and a UX fail hold the card. Rules: [specs/ux-loop.md](specs/ux-loop.md).
+
 ## Measure lock
 
 `measure <name> -- <command>` runs heavy commands (full test suite, e2e, perf) one at a time per machine, across all
