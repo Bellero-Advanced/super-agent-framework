@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { cleanup, lib, tmp, write } from "../helpers.mjs";
 
 /** Pack install safety, second round (docs/specs/skill-packs.md rules 14 and 17 · review backlog B-115 … B-136 · T-M6-12). */
-const { generate: gen, refreshKitFiles } = await lib("generate.mjs");
+const { generate: gen, planSetup, refreshKitFiles } = await lib("generate.mjs");
 const { packHash, readPack, readChecked } = await lib("packs.mjs");
 after(cleanup);
 
@@ -152,7 +152,26 @@ test("B-116 a respelled path in the entry still finds the pack's record: a misma
   assert.deepEqual(Object.keys(manifestOf(root).packs), ["team-pack"], "the record stays too");
 });
 
-test("B-116 a manifest whose packs value is not an object: a pack that cannot install keeps the files it installed before", () => {
+/** Run the same setup twice more: the pack files stay, nothing is removed and the manifest stops changing (rule 10 · "a second run changes nothing"). */
+function assertSettled(root, answers_, installed) {
+  const first = generate(root, answers_);
+  assert.deepEqual(skillsTree(root), installed);
+  assert.deepEqual(first.removed, []);
+  const manifest = manifestOf(root);
+  assert.ok(manifest.packs && typeof manifest.packs === "object" && !Array.isArray(manifest.packs), "a record of the pack is written");
+  const skills = Object.values(manifest.packs).flatMap((r) => r.skills);
+  assert.deepEqual([...skills].sort(), ["alpha", "beta"], "the record names the skill folders that stayed");
+  const second = generate(root, answers_);
+  assert.deepEqual(skillsTree(root), installed, "the second run deletes nothing");
+  assert.deepEqual(second.removed, []);
+  assert.deepEqual(manifestOf(root), manifest, "the manifest is stable");
+  const upgraded = refreshKitFiles(root);
+  assert.deepEqual(skillsTree(root), installed, "upgrade deletes nothing either");
+  assert.deepEqual(upgraded.removed, []);
+  assert.deepEqual(manifestOf(root).packs, manifest.packs);
+}
+
+test("B-116 a manifest whose packs value is not an object: a pack that cannot install keeps the files it installed before, now and on every later run", () => {
   const src = pack();
   const root = project();
   generate(root, answers(entry(src)));
@@ -161,12 +180,10 @@ test("B-116 a manifest whose packs value is not an object: a pack that cannot in
   manifest.packs = "broken";
   writeFileSync(at(root, ".saf/manifest.json"), JSON.stringify(manifest));
   writeFileSync(at(src, "skills/alpha/SKILL.md"), skillText("alpha", "Changed body."));
-  const report = generate(root, answers({ path: src, sha256: "0".repeat(64) }));
-  assert.deepEqual(skillsTree(root), installed);
-  assert.deepEqual(report.removed, []);
+  assertSettled(root, answers({ path: src, sha256: "0".repeat(64) }), installed);
 });
 
-test("B-136 a packs record whose skills value is not a list never throws and keeps the installed files", () => {
+test("B-136 a packs record whose skills value is not a list never throws and keeps the installed files, now and on every later run", () => {
   const src = pack();
   const root = project();
   generate(root, answers(entry(src)));
@@ -179,9 +196,23 @@ test("B-136 a packs record whose skills value is not a list never throws and kee
   assert.doesNotThrow(() => {
     report = generate(root, answers({ path: src, sha256: "0".repeat(64) }));
   });
-  assert.deepEqual(skillsTree(root), installed);
   assert.ok(warned(report, /content hash is now/).length);
-  assert.doesNotThrow(() => refreshKitFiles(root));
+  assertSettled(root, answers({ path: src, sha256: "0".repeat(64) }), installed);
+  assert.deepEqual(Object.keys(manifestOf(root).packs), ["team-pack"], "the record keeps its key");
+});
+
+test("B-120 a dangling symbolic link at .claude/skills/<skill> counts as hand-written: the dry run and the real run both refuse the pack and nothing is written through it", (t) => {
+  const src = pack("team-pack", ["alpha"]);
+  const root = project();
+  const gone = join(tmp("saf-safety-gone-"), "missing");
+  if (!link(gone, at(root, ".claude/skills/alpha"))) return t.skip("this OS refused to create a symbolic link");
+  const dry = planSetup(root, answers(entry(src)));
+  assert.ok(dry.report.warnings.some((w) => /hand-written skill/.test(w)), dry.report.warnings.join("\n"));
+  assert.ok(!dry.actions.some((a) => a.path.startsWith(".claude/skills/alpha/")));
+  const report = generate(root, answers(entry(src)));
+  assert.ok(warned(report, /hand-written skill/).length, report.warnings.join("\n"));
+  assert.ok(!existsSync(gone), "nothing was created behind the link");
+  assert.equal(manifestOf(root).packs, undefined);
 });
 
 test("B-122 the mismatch warning lists project paths only", () => {

@@ -41,7 +41,7 @@ test("B-138 a failed verified with a files record that holds no lists still name
 test("B-139 started that is a text, an array or has a non-text time loads with an issue and reads as not started", async () => {
   for (const started of ["x", [], { at: 5 }]) {
     const { plan } = await withEvidence({ id: "T-M1-01", milestone: "M1", status: "in_progress", started });
-    assert.ok(plan.issues.includes(`${EV}: started has no time — read as not started`), plan.issues.join("\n"));
+    assert.ok(plan.issues.includes(`${EV}: started has no time — its time is shown as -`), plan.issues.join("\n"));
     assert.equal("started" in plan.evidence.get("T-M1-01"), false);
     renders(plan);
     assert.match(renderState(plan), /started - · not verified yet/);

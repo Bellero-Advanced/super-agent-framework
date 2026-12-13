@@ -64,7 +64,7 @@ my-pack/
 { "name": "team-pack", "version": "1.2.0", "description": "Our team skills", "skills": ["my-skill"] }
 ```
 
-- `name` and every skill name match the name pattern (`PACK.namePattern` in `kit/tools-saf/lib/packs.mjs`; lower-case letters, digits and `-`, starting with a letter or digit); `saf pack show` names a name that does not fit. A skill may not be named like
+- `name` and every skill name match the name pattern, `PACK.namePattern` in `tools/saf/lib/packs.mjs`; `saf pack show` names a name that does not fit. A skill may not be named like
   a core skill, an optional pack or `saf-setup`
 - `version` and `description`: non-empty text
 - `skills`: a non-empty list of different names; each needs `skills/<name>/SKILL.md`
