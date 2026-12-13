@@ -48,7 +48,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.taskStart}}  # เริ่มการ์ด (บันทึกจุดเริ่มไว้เทียบไฟล์ที่แตะ)
 {{cmd.taskVerify}}  # ทางเดียวที่การ์ดเป็น "เสร็จ" · task:verify <M> = ตรวจประตูออก milestone
 {{cmd.taskAbandon}}  # เลิกการ์ดที่ยังไม่เสร็จ
-{{cmd.taskReview}}  # บันทึกผลเทียบสเปกหนึ่งรอบ: pass หรือ fail พร้อม --kind (fail เปิดการ์ดให้ตรวจใหม่) — รันที่โฟลเดอร์หลักเท่านั้น
+{{cmd.taskReview}}  # บันทึกผลรีวิวหนึ่งรอบ: pass หรือ fail พร้อม --kind (fail เปิดการ์ดให้ตรวจใหม่) · --axis <spec|ux> (ค่าเริ่มต้น spec) · --page <file> (หน้ารีวิว UX จาก task:page) · ไม่ใส่ pass|fail = แสดงรายการรอบ — รันที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskApprove}}  # บันทึกสิ่งที่เจ้าของงานอนุมัติในแชท (คำพูด ตัวเลือก sha256 ของแต่ละไฟล์) — จากนั้น `task:verify` ไม่ให้การ์ดที่แก้ไฟล์ที่อนุมัติแล้วผ่าน · `task:approve --check` เทียบทั้งหมด — รันที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskDiff}}  # เขียน diff สำหรับ reviewer ของการ์ดที่เริ่มแล้ว (เฉพาะไฟล์ที่ task:verify นับ) แล้วพิมพ์ path
 {{#if lanesOn}}

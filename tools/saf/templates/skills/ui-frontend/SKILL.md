@@ -25,6 +25,10 @@ description: Building or changing a screen or component — states, keyboard and
 - **Server decides** — the UI shows server results; it never computes prices, permissions or outcomes on its own
 - **Components** — reuse the existing component before writing a new one; one component, one job
 
+## The picked mock
+
+- When the owner picked a mock option for the screen, the picked option outranks the prose of the spec on look; name every difference you could not avoid in the report. A `ux-reviewer` checks the build against that option (axis `pick-match`)
+
 ## Companion
 
 - When the `impeccable` skill is available in the session, run its audit before the change and its polish or critique after, and put its findings in the report (guide: https://github.com/Bellero-Advanced/super-agent-framework/blob/main/docs/companions.md)

@@ -48,7 +48,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskStart}}            # start a card (records the starting point to compare files)
 {{cmd.taskVerify}}           # the only way a card becomes "done" · task:verify <M> = milestone exit gates
 {{cmd.taskAbandon}}          # give up an unfinished card
-{{cmd.taskReview}}          # record a spec review round: pass, or fail with --kind (a fail reopens the card for verify) — main folder only
+{{cmd.taskReview}}          # record a review round: pass, or fail with --kind (a fail reopens the card for verify) · --axis <spec|ux> (default spec) · --page <file> (the UX review page of task:page) · with no pass|fail it lists the rounds — main folder only
 {{cmd.taskApprove}}  # record what the owner approved in chat (words, pick, sha256 of each file) — `task:verify` then fails a card that changes an approved file · `task:approve --check` compares them all · main folder only
 {{cmd.taskDiff}}            # write the reviewer's diff of a started card (exactly the files task:verify counts) and print its path
 {{#if lanesOn}}
