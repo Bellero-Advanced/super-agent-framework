@@ -207,6 +207,7 @@ export function templateData(config, detected, opts = {}) {
       taskMerge: c("task:merge", "<id>"),
       taskReview: c("task:review", "<id> pass|fail [--kind <k>[,<k>…]] [--note <text>] [--area <area>]"),
       taskApprove: c("task:approve", '<target> --said "<owner words>" --files <path>[,<path>…] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>'),
+      taskNew: c("task:new", '<M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]'),
       taskState: c("task:state"),
       taskStateCheck: c("task:state", "--check"),
       taskNext: c("task:next", "--parallel"),
