@@ -28,7 +28,7 @@ owner says Go on a milestone
 A card is **done** only when `task:verify` passes. A failed verify keeps the card open and records why (failed commands ·
 files outside `touch` · files in `dont_touch` · scenarios without a test).
 
-Before a card starts, `npm run task:lint` checks it statically and `npm run task:prerun -- <id>` runs its "Done when" commands to see that each proving command fails first. A review written as a file (verdict · axes · images · findings) becomes one page for the owner with `npm run task:page -- <file>`.
+Before a card starts, `npm run task:lint -- <id>` checks it statically and `npm run task:prerun -- <id>` runs its "Done when" commands to see that each proving command fails first. A review written as a file (verdict · axes · images · findings) becomes one page for the owner with `npm run task:page -- <file>`.
 
 How often the **full** test suite runs is `workflow.testMode` (`every-card` · `targeted` · `milestone`; default
 `milestone`). In the deferred modes a card proves itself with its own tests and its evidence says "full suite deferred to

@@ -1,7 +1,7 @@
 {
   "id": "T-M6-04",
   "milestone": "M6",
-  "status": "failed",
+  "status": "done",
   "started": {
     "at": "2026-12-13T09:12:58.161Z",
     "base": "8a7676ea3543a41a67f3891e0dfe8509c330f1c9",
@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M6-04",
   "worktree": ".claude/worktrees/T-M6-04",
   "verified": {
-    "at": "2026-12-13T09:16:10.278Z",
-    "head": "075531720390b9a4f6766682dbf842b22422dd2d",
-    "pass": false,
+    "at": "2026-12-13T09:16:28.088Z",
+    "head": "ec5f46c80eb34a2fae62ae8e8a7da5ada4d6a1ec",
+    "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/review-page.test.mjs",
         "exit": 0,
-        "ms": 1130,
+        "ms": 1088,
         "tail": [
           "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
           "  ---",
-          "  duration_ms: 873.743123",
+          "  duration_ms: 834.376874",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.918065",
+          "  duration_ms: 1.141809",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1095.233237"
+          "# duration_ms 1053.715636"
         ]
       },
       {
         "cmd": "node --test test/unit/evidence-viewer.test.mjs",
         "exit": 0,
-        "ms": 473,
+        "ms": 478,
         "tail": [
           "ok 5 - VIEW-AC-01 a milestone without any evidence lists every card as not started and every gate as not checked",
           "  ---",
-          "  duration_ms: 0.814951",
+          "  duration_ms: 0.916102",
           "  type: 'test'",
           "  ...",
           "# Subtest: VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "ok 6 - VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "  ---",
-          "  duration_ms: 2.758125",
+          "  duration_ms: 2.493063",
           "  type: 'test'",
           "  ...",
           "1..6",
@@ -73,34 +73,29 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 444.065138"
+          "# duration_ms 448.234479"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
-        "exit": 1,
-        "ms": 156,
+        "exit": 0,
+        "ms": 157,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
-          "check: copies differ from kit/ (4)",
-          "  differs: tools/saf/templates/en/docs/plan/README.md",
-          "  differs: tools/saf/templates/th/docs/plan/README.md",
-          "  differs: examples/todo-api/tools/saf/templates/en/docs/plan/README.md",
-          "  differs: examples/todo-api/tools/saf/templates/th/docs/plan/README.md",
-          "fix: npm run saf:refresh"
+          "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 347,
+        "ms": 338,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
-          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (in progress) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (in progress) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (in progress) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
           "| UXL-AC-10 | ux-loop:142 | T-M6-06 (not started) | — | ✗ gap |",
           "| UXL-AC-11 | ux-loop:143 | T-M6-06 (not started) | — | ✗ gap |",
           "| UXL-AC-12 | ux-loop:144 | T-M6-06 (not started) | — | ✗ gap |",
@@ -121,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 196,
+        "ms": 203,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -131,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 244,
+        "ms": 252,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -141,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/review-page.test.mjs'",
         "exit": 0,
-        "ms": 1107,
+        "ms": 1104,
         "tail": [
           "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
           "  ---",
-          "  duration_ms: 847.338946",
+          "  duration_ms: 841.613665",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.583984",
+          "  duration_ms: 1.022143",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -162,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1078.887468"
+          "# duration_ms 1070.34523"
         ]
       }
     ],
