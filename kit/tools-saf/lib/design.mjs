@@ -1,0 +1,202 @@
+import { posix } from "node:path";
+import { frontmatter, sections } from "./markdown.mjs";
+import { CSS, el, esc } from "./viewer.mjs";
+import { textFor } from "./text.mjs";
+import { parseYaml } from "./yaml.mjs";
+
+/**
+ * Design files — where they live and the review page (`task:page`). Spec: docs/specs/ux-loop.md rules 9–13.
+ * A review kind is ONE entry of REVIEW_PAGES: no code outside the table names a kind (M7 adds `art`).
+ */
+
+export const DESIGN_DIRS = { mocks: "docs/design/mocks", reviews: "docs/design/reviews" };
+
+/** Limits of a review file. `words`: the most words in one cell of the axes table. */
+export const PAGE_LIMITS = { words: 25 };
+
+export const SUBJECTS = ["mock", "build"];
+export const RESULTS = ["pass", "fail"];
+
+/**
+ * kind → axes (in table order) · `labels`: language → axis → label (the pass rule is in the label; a language the table lacks reads `en`)
+ * · `kindLabel` · `blocking`: a finding of this severity or higher fails the review · `maxSeverity`.
+ */
+export const REVIEW_PAGES = {
+  ux: {
+    axes: ["heuristics", "accessibility", "design-system", "states", "pick-match"],
+    kindLabel: { en: "UX review", th: "รีวิว UX" },
+    labels: {
+      en: {
+        heuristics: "Heuristics — no problem of severity 3 (NN/g scale 0–3)",
+        accessibility: "Accessibility — no WCAG A/AA violation; focus, target size, keyboard and contrast checked",
+        "design-system": "Design system — no raw colour or size value where a token exists",
+        states: "States — loading, empty, error, success and disabled all shown",
+        "pick-match": "Pick match — follows the picked option, or names the difference",
+      },
+      th: {
+        heuristics: "หลักการใช้งาน — ไม่มีปัญหาระดับ 3 (สเกล NN/g 0–3)",
+        accessibility: "การเข้าถึง — ไม่มีข้อผิดพลาด WCAG A/AA · ตรวจโฟกัส ขนาดปุ่ม คีย์บอร์ด คอนทราสต์แล้ว",
+        "design-system": "ดีไซน์ซิสเต็ม — ไม่มีค่าสีหรือขนาดดิบในที่ที่มีโทเค็น",
+        states: "สถานะ — แสดงครบ กำลังโหลด · ว่าง · ผิดพลาด · สำเร็จ · ปิดใช้งาน",
+        "pick-match": "ตรงกับที่เลือก — ทำตามตัวเลือกที่เลือก หรือบอกความต่าง",
+      },
+    },
+    blocking: 3,
+    maxSeverity: 3,
+  },
+};
+
+const wordCount = (s) => s.split(/\s+/).filter(Boolean).length;
+const SEPARATOR = /^:?-{2,}:?$/;
+const ABSOLUTE = /^([\\/]|[A-Za-z]:)/;
+const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/;
+
+/** The verdict of rule 11: `fail` when an axis fails or a finding reaches `blocking`. */
+export const computeVerdict = (axes, findings, page) => (axes.some((a) => a.result === "fail") || findings.some((f) => f.severity >= page.blocking) ? "fail" : "pass");
+
+const tableCells = (text) => {
+  const t = text.trim();
+  if (!t.startsWith("|")) return null;
+  return t.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+};
+
+/**
+ * Review file text → `{ review }` or `{ problems: string[] }` (one line each, rules 9–11).
+ * `opts.cards`: ids of the plan (a Set; no check when absent) · `opts.isFile(path)`: is this project-relative path a file inside the project
+ * · `opts.pages`: the table (default REVIEW_PAGES) · `opts.dir`: folder of the review file, project-relative (the images get a `src` relative to it).
+ */
+export function parseReviewFile(text, file, opts = {}) {
+  const pages = opts.pages ?? REVIEW_PAGES;
+  const problems = [];
+  const bad = (m) => problems.push(`${file}: ${m}`);
+  const fm = frontmatter(text);
+  if (!fm) return { problems: [`${file}: no front matter (card · kind · subject · verdict)`] };
+  let data;
+  try {
+    data = parseYaml(fm.yaml) ?? {};
+  } catch (e) {
+    return { problems: [`${file}: front matter is not readable (${e.message})`] };
+  }
+  const str = (k) => (typeof data[k] === "string" ? data[k] : data[k] === undefined || data[k] === null ? "" : String(data[k]));
+  const card = str("card");
+  const kind = str("kind");
+  const subject = str("subject");
+  const verdict = str("verdict");
+  if (opts.cards && !opts.cards.has(card)) bad(`unknown card "${card}"`);
+  const page = Object.hasOwn(pages, kind) ? pages[kind] : null;
+  if (!page) bad(`unknown kind "${kind}" (known: ${Object.keys(pages).join(", ")})`);
+  if (!SUBJECTS.includes(subject)) bad(`subject must be ${SUBJECTS.join(" or ")}, not "${subject}"`);
+  if (!RESULTS.includes(verdict)) bad(`verdict must be ${RESULTS.join(" or ")}, not "${verdict}"`);
+
+  const secs = sections(text);
+  const sec = (name) => [...secs].find(([k]) => k.trim().toLowerCase() === name)?.[1];
+  const items = (name) =>
+    (sec(name) ?? [])
+      .filter((l) => !l.inFence && l.text.trim() !== "")
+      .map((l) => ({ n: l.n, text: l.text.trim() }))
+      .filter((l) => !/^([-*]\s+)?none\.?$/i.test(l.text));
+
+  // ── axes ──
+  const axes = [];
+  if (!sec("axes")) bad("no ## Axes section");
+  else {
+    let rows = items("axes").map((l) => ({ n: l.n, cells: tableCells(l.text) }));
+    for (const r of rows) if (!r.cells) bad(`line ${r.n}: an axes row is "| axis | pass or fail | short words |"`);
+    rows = rows.filter((r) => r.cells);
+    if (rows[1]?.cells.every((c) => SEPARATOR.test(c))) rows = rows.slice(2);
+    else rows = rows.filter((r) => !r.cells.every((c) => SEPARATOR.test(c)) && r.cells[0]?.toLowerCase() !== "axis");
+    const seen = new Set();
+    for (const r of rows) {
+      const [axis = "", result = "", words = ""] = r.cells;
+      if (r.cells.length < 3) bad(`line ${r.n}: axis "${axis}" needs three cells: axis · pass or fail · short words`);
+      if (page && !page.axes.includes(axis)) bad(`line ${r.n}: axis "${axis}" is not an axis of kind ${kind}`);
+      else if (seen.has(axis)) bad(`line ${r.n}: axis "${axis}" is repeated`);
+      seen.add(axis);
+      if (!RESULTS.includes(result)) bad(`line ${r.n}: axis "${axis}" result must be pass or fail, not "${result}"`);
+      if (wordCount(words) > PAGE_LIMITS.words) bad(`line ${r.n}: axis "${axis}" has ${wordCount(words)} words — at most ${PAGE_LIMITS.words}`);
+      axes.push({ axis, result, words });
+    }
+    if (page) for (const a of page.axes) if (!seen.has(a)) bad(`axis "${a}" is missing from ## Axes`);
+  }
+
+  // ── images ──
+  const images = [];
+  for (const l of items("images")) {
+    const m = l.text.match(/^[-*]\s+(\S+)\s+[—–-]\s+(.+)$/);
+    if (!m) {
+      bad(`line ${l.n}: an image is "- <path> — <caption>"`);
+      continue;
+    }
+    const [, path, caption] = m;
+    if (ABSOLUTE.test(path) || path.includes("\\")) bad(`line ${l.n}: image "${path}" must be a relative path inside the project`);
+    else if (SCHEME.test(path)) bad(`line ${l.n}: image "${path}" has a scheme — only a file of the project is allowed`);
+    else {
+      const norm = posix.normalize(path);
+      if (norm === ".." || norm.startsWith("../")) bad(`line ${l.n}: image "${path}" leaves the project`);
+      else if (opts.isFile && !opts.isFile(norm)) bad(`line ${l.n}: image "${path}" names no file`);
+      else images.push({ path: norm, caption, src: posix.relative(opts.dir ?? ".", norm) });
+    }
+  }
+
+  // ── findings ──
+  const findings = [];
+  for (const l of items("findings")) {
+    const m = l.text.match(/^[-*]\s+severity\s+(-?\d+)\s*[·:-]\s*(.+)$/i);
+    if (!m) {
+      bad(`line ${l.n}: a finding is "- severity <n> · <text>"`);
+      continue;
+    }
+    const severity = Number(m[1]);
+    if (page && (severity < 0 || severity > page.maxSeverity)) bad(`line ${l.n}: severity ${severity} is out of range 0..${page.maxSeverity}`);
+    findings.push({ severity, text: m[2] });
+  }
+
+  if (page && RESULTS.includes(verdict) && !problems.length) {
+    const computed = computeVerdict(axes, findings, page);
+    if (computed !== verdict) bad(`verdict is ${verdict} but the axes and findings give ${computed}`);
+  }
+  if (problems.length) return { problems };
+  return { review: { card, kind, subject, verdict, axes, images, findings, file } };
+}
+
+const imgSrc = (src) => (src.startsWith("../") ? "" : "./") + src.split("/").map((s) => (s === ".." ? s : encodeURIComponent(s))).join("/");
+
+const PAGE_CSS = `${CSS}
+.verdict{display:inline-block;padding:.2rem .8rem;border:2px solid currentColor;border-radius:.4rem;font-size:1.3rem;font-weight:700}
+.groups{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{max-width:100%;height:auto;border:1px solid #ccc}
+figure{margin:0}figcaption{font-weight:600;margin-bottom:.3rem}`;
+
+/** Review (the `review` of parseReviewFile) → one HTML page in language `lang` (rule 12). Same input = same bytes. */
+export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
+  const t = textFor(lang).reviewPage;
+  const page = pages[review.kind];
+  if (!page) throw new Error(`no review kind ${review.kind}`);
+  const pick = (table) => (table && Object.hasOwn(table, lang) ? table[lang] : table?.en) ?? {};
+  const labels = pick(page.labels);
+  const enLabels = page.labels?.en ?? {};
+  const kindLabel = (Object.hasOwn(page.kindLabel ?? {}, lang) ? page.kindLabel[lang] : page.kindLabel?.en) ?? review.kind;
+  const cls = review.verdict === "pass" ? "ok" : "bad";
+  const byAxis = new Map(review.axes.map((a) => [a.axis, a]));
+  const axisRows = page.axes.map((a) => {
+    const row = byAxis.get(a);
+    return el("tr", "", el("td", "", esc(labels[a] ?? enLabels[a] ?? a)) + el("td", row?.result === "pass" ? "ok" : "bad", esc(t.verdicts[row?.result] ?? row?.result ?? "—")) + el("td", "", esc(row?.words ?? "")));
+  });
+  const groups = [];
+  for (const im of review.images) {
+    let g = groups.find((x) => x.caption === im.caption);
+    if (!g) groups.push((g = { caption: im.caption, items: [] }));
+    g.items.push(im);
+  }
+  const figures = groups.map((g) => el("figure", "", el("figcaption", "", esc(g.caption)) + el("div", "row", g.items.map((im) => `<img src="${esc(imgSrc(im.src))}" alt="${esc(g.caption)}">`).join(""))));
+  const findings = review.findings.map((f) => el("li", "", `${el("strong", "", esc(t.severity(f.severity)))} · ${esc(f.text)}`));
+  const title = t.title(review.card, kindLabel);
+  const body = [
+    el("header", "", el("h1", "", esc(title)) + el("p", "", `${esc(t.subject[review.subject] ?? review.subject)} · ${esc(t.card)} ${esc(review.card)}`) + el("p", "", `${esc(t.verdict)}: ${el("span", `verdict ${cls}`, esc(t.verdicts[review.verdict] ?? review.verdict))}`)),
+    el("section", "", el("h2", "", esc(t.axes)) + el("table", "", el("thead", "", el("tr", "", [t.axis, t.result, t.words].map((x) => el("th", "", esc(x))).join(""))) + el("tbody", "", axisRows.join("")))),
+    el("section", "", el("h2", "", esc(t.images)) + (figures.length ? el("div", "groups", figures.join("")) : el("p", "muted", esc(t.noImages)))),
+    el("section", "", el("h2", "", esc(t.findings)) + (findings.length ? el("ul", "", findings.join("")) : el("p", "muted", esc(t.noFindings)))),
+    el("p", "muted", esc(t.note(review.file ?? "the review file"))),
+  ].join("\n");
+  return `<!DOCTYPE html>\n<html lang="${esc(t.htmlLang)}"><head><meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file:; style-src 'unsafe-inline'">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>${PAGE_CSS}</style></head>\n<body><main>\n${body}\n</main></body></html>\n`;
+}

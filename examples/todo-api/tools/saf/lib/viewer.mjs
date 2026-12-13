@@ -23,12 +23,12 @@ export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ENTITY[c]).
 /** Text-table strings carry markdown: escape first, then a backticked part becomes `<code>` (rule 12). */
 const md = (v) => esc(v).replace(/`([^`]*)`/g, (_, x) => `<code>${x}</code>`);
 
-const el = (tag, cls, inner) => `<${tag}${cls ? ` class="${cls}"` : ""}>${inner}</${tag}>`;
+export const el = (tag, cls, inner) => `<${tag}${cls ? ` class="${cls}"` : ""}>${inner}</${tag}>`;
 const STATUS_CLASS = new Set(["legacy", "done", "failed", "in_progress", "todo"]);
 const list = (items) => (items.length ? el("ul", "", items.map((x) => el("li", "", el("code", "", esc(x)))).join("")) : "");
 const arr = (v) => (Array.isArray(v) ? v : []);
 
-const CSS = `body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#fafafa;color:#1b1b1b}
+export const CSS = `body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#fafafa;color:#1b1b1b}
 main{max-width:64rem;margin:0 auto;padding:1rem}
 h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ccc}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#eee}

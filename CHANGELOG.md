@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `task:page <file>` turns a review file (`docs/design/reviews/<card>.md`: verdict, scored axes, images, findings) into one page with no script and no network, the verdict first and the images side by side; a review kind is one entry of `REVIEW_PAGES`
 - A card can name the output lines its evidence must keep: `keep:` in the card frontmatter lists regular expressions, and `task:verify` stores every matching line of each "Done when" command (not only the last lines) as `commands[i].kept`
 
 ### Fixed
