@@ -94,13 +94,13 @@ Specs live in `docs/specs/` (copy [../specs/_template.md](../specs/_template.md)
 scenarios with ids like `AUTH-AC-01`. `npm run spec:matrix` maps scenarios to tests; `npm run spec:matrix -- --check` fails when a
 started card lacks a test for one of its scenarios.
 
-## 7. Evidence rules
+## 5. Evidence rules
 
 - "Done" means a real run: attach the command output, never a guess or a ticked box
 - `docs/plan/evidence/` is written by the engine; never edit or delete it by hand
 - If a check is flaky, fix the flakiness first — never retry until green and call it done
 
-## 8. Friction log
+## 6. Friction log
 
 When the workflow itself gets in the way of a card, record it in `docs/plan/friction.md` — one append-only file. Kinds:
 `review-bounce` (a spec review failed because of a gap in SAF, not in the card's work) · `command-failed` (an engine command

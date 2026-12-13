@@ -114,7 +114,8 @@ With `workflow.worktrees` on, cards whose role works in the **code lane** (by de
 data-engineer, builder custom roles; `roles.lanes` can move a role, see [roles.md](roles.md#moving-a-role-to-the-other-lane)) can run side by side:
 
 - `task:next --parallel` lists a safe set: no `touch` overlap (unsure = overlap), caps per lane, solo paths alone, one card
-  per submodule — and explains why other cards wait. `--json` for scripts.
+  per submodule — and explains why other cards wait. `--json` for scripts. A `touch` entry covered by `workflow.sharedAppend`
+  (default `CHANGELOG.md`) never counts as an overlap, so cards that only share an append-only file run side by side.
 - `task:start <id> --worktree` — commit plan files first. Step 1 creates the worktree on `card/<id>`, step 2 commits the
   evidence on the main branch, steps 3–5 bring the worktree up to date, write a lane label and install dependencies.
   A failure in steps 3–5 exits **6**: fix the cause, then `--resume`.
@@ -123,6 +124,9 @@ data-engineer, builder custom roles; `roles.lanes` can move a role, see [roles.m
 - In the main folder: `task:merge <id>` merges one card with `--no-ff`, installs dependencies if lock files changed, runs
   the merge checks and refreshes status. Exit **3** refused (not passed, dirty folder, changed after verification) · **4**
   conflict · **5** a merge check failed — 4 and 5 are rolled back completely.
+  When `git merge` stops with conflicts only in files matched by `workflow.sharedAppend`, each is resolved by keeping the
+  lines of both sides (`git merge-file --union` against the common base), staged, and the output says
+  `union-merged <file> (workflow.sharedAppend)`; a conflict in any other file stays exit 4 and nothing is resolved.
   The "changed after verification" check skips files allowed by the main folder's `workflow.alwaysAllowed` or the branch's, so a card that adds a glob merges in one step.
 
 By default the roles of the main-folder lane (designer, spec-reviewer, art-producer, release-operator, …) run in the main

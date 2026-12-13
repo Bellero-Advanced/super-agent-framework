@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- Cards that share only an append-only file such as `CHANGELOG.md` can now run in parallel, and `task:merge` keeps the lines of both sides when only those files conflict: new setting `workflow.sharedAppend` (default `["CHANGELOG.md"]`)
+
 ## 0.4.0 — 2026-12-09
 
 ### Added

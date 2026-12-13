@@ -28,6 +28,7 @@ import {
   showFile,
   submoduleReady,
   topLevel,
+  unionOfStages,
 } from "./git.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { stopRefusal } from "./reviews.mjs";
@@ -879,14 +880,32 @@ export async function mergeCard(ctx, id, opts = {}) {
     }
     throw new MergeStop(`${why}${stuck ? `\n  ✗ ${stuck}` : " — merge undone"}${warn}`, code);
   };
+  const safeUnion = (cwd, f) => {
+    try {
+      return unionOfStages(cwd, f);
+    } catch {
+      return null;
+    }
+  };
+  let unions = [];
   try {
     gitWrite(root, ["merge", "--no-ff", "--no-commit", `refs/heads/${branch}`]);
   } catch (e) {
     if (!mergeInProgress(root)) throw new MergeStop(`refused before merging — git merge failed: ${errText(e)}`, 3);
     const clash = conflictedFiles(root);
-    await fail(`conflict in ${clash.length} file(s) (not resolved automatically): ${clash.join(" · ")}`, 4);
+    const shared = (ctx.config.workflow.sharedAppend ?? []).map((g) => globToRegExp(g));
+    // every conflicted file is a shared append-only file → keep the lines of both sides · any other → nothing is resolved
+    unions = clash.length && clash.every((f) => shared.some((re) => re.test(f))) ? clash.map((f) => [f, safeUnion(root, f)]) : [];
+    if (!unions.length || unions.some(([, text]) => text === null)) {
+      await fail(`conflict in ${clash.length} file(s) (not resolved automatically): ${clash.join(" · ")}`, 4);
+    }
   }
   try {
+    for (const [f, text] of unions) {
+      writeFileSync(join(root, f), text);
+      gitWrite(root, ["add", "--", f]);
+      ctx.log?.(`union-merged ${f} (workflow.sharedAppend)`);
+    }
     const merged = dirtySnapshot(root);
     const inst = ctx.config.workflow.mergeInstall;
     const lockish = inst?.cmd && Object.keys(merged).some((f) => inst.files.includes(f.split("/").pop()));
