@@ -4,8 +4,8 @@
 
 ## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 7/13
 
-- In progress: none
-- Next: T-M6-07 A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger · T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake
+- In progress: **T-M6-07** A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger — started 2026-12-13 21:01 · not verified yet · lane 1 · .claude/worktrees/T-M6-07
+- Next: T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake
 - budget 12 · planned 12 · added 1 (self-fix 1)
 
 | Card | Work | Status | Evidence |
@@ -16,7 +16,7 @@
 | [T-M6-04](tasks/M6/T-M6-04.md) | A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings | ✓ passed | [T-M6-04.json](evidence/T-M6-04.json) · passed 2026-12-13 09:21 (7 commands) · full suite deferred to gate |
 | [T-M6-05](tasks/M6/T-M6-05.md) | A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright | ✓ passed | [T-M6-05.json](evidence/T-M6-05.json) · passed 2026-12-13 09:36 (7 commands) · full suite deferred to gate |
 | [T-M6-06](tasks/M6/T-M6-06.md) | A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round | ✓ passed | [T-M6-06.json](evidence/T-M6-06.json) · passed 2026-12-13 12:05 (7 commands) · full suite deferred to gate |
-| [T-M6-07](tasks/M6/T-M6-07.md) | A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger | · not started | – |
+| [T-M6-07](tasks/M6/T-M6-07.md) | A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger | ▶ in progress | [T-M6-07.json](evidence/T-M6-07.json) · started 2026-12-13 21:01 · not verified yet |
 | [T-M6-08](tasks/M6/T-M6-08.md) | task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses | · not started | – |
 | [T-M6-09](tasks/M6/T-M6-09.md) | task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway | · not started | – |
 | [T-M6-10](tasks/M6/T-M6-10.md) | task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle | · not started | – |
@@ -39,11 +39,11 @@
 
 ## Latest evidence
 
+- T-M6-07 A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger — started 2026-12-13 21:01 · not verified yet
 - T-M6-06 A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round — passed 2026-12-13 12:05 (7 commands) · full suite deferred to gate
 - T-M6-05 A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright — passed 2026-12-13 09:36 (7 commands) · full suite deferred to gate
 - T-M6-04 A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings — passed 2026-12-13 09:21 (7 commands) · full suite deferred to gate
 - T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way — passed 2026-12-13 09:20 (7 commands) · full suite deferred to gate
-- T-M6-02 A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names — passed 2026-12-13 09:07 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
