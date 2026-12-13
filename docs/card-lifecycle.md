@@ -226,7 +226,7 @@ owner opens in a browser. The file has front matter — `card` (an id of the pla
 - `## Findings` — list items `- severity <n> · <text>`, or `none`
 
 The verdict is `fail` when any axis fails or any finding reaches the kind's `blocking` severity; a file whose `verdict`
-differs is refused. `task:page` prints one line per problem and writes nothing, or writes `<file>.html` beside the file:
+differs is refused. `task:page` prints one line per problem and writes nothing, or writes `<name>.html` next to the `.md`:
 the verdict, the axes, the images side by side grouped by caption, the findings — no script, no network, in the document
 language, the same file giving the same bytes. A kind is one entry of `REVIEW_PAGES` in `lib/design.mjs` (its axes with
 labels in each language, `blocking`, `maxSeverity`); a new kind adds an entry and no code.

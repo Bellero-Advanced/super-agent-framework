@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choices.mjs";
 import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
@@ -77,7 +77,7 @@ import {
  *     (reads the card, the files it names and the plan; runs no command and writes nothing · task start runs it first and refuses a card with an error)
  *   task prerun <id>   which "Done when" commands of a card that has not started already pass (exit 0 none unmarked · 1 some do · 2 usage or refused)
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
- *   task page <file>   write a review file (docs/design/reviews/<card>.md) as one page <file>.html: verdict · axes · images · findings (exit 0 written · 1 refused · 2 usage)
+ *   task page <file>   write a review file (docs/design/reviews/<card>.md) as one page <name>.html next to the .md: verdict · axes · images · findings (exit 0 written · 1 refused · 2 usage)
  *     (a refused file prints one line per problem and writes nothing · no script, no network · same file = same bytes)
  *   task diff <id>   write the reviewer's diff of a started card to .saf/memory/review/<id>.diff (exit 0 written · 1 git failed · 2 usage or refused)
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
@@ -368,12 +368,27 @@ async function task(sub, rest) {
           return false;
         }
       };
-      const r = parseReviewFile(readFileSync(abs, "utf8"), rel, { cards: new Set(loadPlan(root, config).cards.keys()), isFile, dir: dirname(rel) });
+      let text;
+      try {
+        text = readFileSync(abs, "utf8");
+      } catch (e) {
+        err(`✗ ${words[0]} cannot be read (${e.code ?? "error"}) — usage: ${c("task:page", "<file>")}`);
+        return 2;
+      }
+      const r = parseReviewFile(text, rel, { cards: new Set(loadPlan(root, config).cards.keys()), isFile, dir: dirname(rel) });
       if (r.problems) {
         for (const p of r.problems) err(`✗ ${p}`);
         return 1;
       }
       const target = join(root, rel.replace(/\.md$/i, ".html"));
+      let existing = null;
+      try {
+        existing = lstatSync(target);
+      } catch {}
+      if (existing && !existing.isFile()) {
+        err(`✗ ${rel.replace(/\.md$/i, ".html")} exists and is not a plain file (a link or a folder) — nothing written`);
+        return 1;
+      }
       writeFileSync(target, renderReviewPage(r.review, config.people.docLanguage));
       out(`wrote ${rel.replace(/\.md$/i, ".html")}`);
       return 0;

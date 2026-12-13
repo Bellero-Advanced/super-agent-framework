@@ -163,8 +163,9 @@ const imgSrc = (src) => (src.startsWith("../") ? "" : "./") + src.split("/").map
 
 const PAGE_CSS = `${CSS}
 .verdict{display:inline-block;padding:.2rem .8rem;border:2px solid currentColor;border-radius:.4rem;font-size:1.3rem;font-weight:700}
+.groups{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{max-width:100%;height:auto;border:1px solid #ccc}
-figure{margin:0 0 1rem}figcaption{font-weight:600;margin-bottom:.3rem}`;
+figure{margin:0}figcaption{font-weight:600;margin-bottom:.3rem}`;
 
 /** Review (the `review` of parseReviewFile) → one HTML page in language `lang` (rule 12). Same input = same bytes. */
 export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
@@ -193,7 +194,7 @@ export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
   const body = [
     el("header", "", el("h1", "", esc(title)) + el("p", "", `${esc(t.subject[review.subject] ?? review.subject)} · ${esc(t.card)} ${esc(review.card)}`) + el("p", "", `${esc(t.verdict)}: ${el("span", `verdict ${cls}`, esc(t.verdicts[review.verdict] ?? review.verdict))}`)),
     el("section", "", el("h2", "", esc(t.axes)) + el("table", "", el("thead", "", el("tr", "", [t.axis, t.result, t.words].map((x) => el("th", "", esc(x))).join(""))) + el("tbody", "", axisRows.join("")))),
-    el("section", "", el("h2", "", esc(t.images)) + (figures.length ? figures.join("") : el("p", "muted", esc(t.noImages)))),
+    el("section", "", el("h2", "", esc(t.images)) + (figures.length ? el("div", "groups", figures.join("")) : el("p", "muted", esc(t.noImages)))),
     el("section", "", el("h2", "", esc(t.findings)) + (findings.length ? el("ul", "", findings.join("")) : el("p", "muted", esc(t.noFindings)))),
     el("p", "muted", esc(t.note(review.file ?? "the review file"))),
   ].join("\n");

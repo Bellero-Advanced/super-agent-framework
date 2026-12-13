@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, lib, planRepo, write } from "../helpers.mjs";
@@ -45,6 +45,9 @@ test("UXL-AC-07 a valid ux review becomes one escaped page with relative images 
   assert.ok(html.includes('src="../mocks/T-M1-01/a/390.png"'));
   assert.ok(!/src="(https?:|file:|\/)/.test(html));
   assert.equal((html.match(/<img /g) ?? []).length, 2);
+  const groups = html.match(/<div class="groups">([\s\S]*?)<\/div>\s*<\/section>/)?.[1] ?? "";
+  assert.equal((groups.match(/<figure>/g) ?? []).length, 2, "both caption figures sit in one side-by-side container");
+  assert.ok(html.includes(".groups{display:flex;flex-wrap:wrap"));
   assert.ok(!/\r/.test(html));
   const th = renderReviewPage(parseReviewFile(readFileSync(join(root, rel), "utf8"), rel, { dir: "docs/design/reviews" }).review, "th");
   assert.ok(th.includes('<html lang="th">') && th.includes("ผลสรุป") && th.includes("ดีไซน์ซิสเต็ม"));
@@ -89,4 +92,34 @@ test("UXL-AC-09 an extra kind in a test-only pages table renders with its own ax
   assert.ok(html.includes("Style fits") && html.includes("Palette fits") && html.includes("Art review"));
   assert.ok(!html.includes("Heuristics"));
   assert.ok(parseReviewFile(text.replace("kind: art", "kind: ux"), "r.md", { cards: new Set(["T-M1-01"]) }).problems, "ux still needs its own axes");
+});
+
+test("UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line", async () => {
+  const root = await project();
+  const outside = join(root, "..", `outside-${process.pid}.png`);
+  write(join(root, ".."), `outside-${process.pid}.png`, "x");
+  let linked = true;
+  try {
+    symlinkSync(outside, join(root, "docs/design/mocks/T-M1-01/a/link.png"));
+    symlinkSync(join(root, "docs/plan/README.md"), join(root, "docs/design/reviews/L.html"));
+  } catch {
+    linked = false; // no symlink right on this machine
+  }
+  if (linked) {
+    write(root, "docs/design/reviews/img.md", file({ images: "- docs/design/mocks/T-M1-01/a/link.png — sneaky" }));
+    const a = page(root, "docs/design/reviews/img.md");
+    assert.equal(a.status, 1);
+    assert.match(a.stderr, /names no file/);
+    write(root, "docs/design/reviews/L.md", file());
+    const b = page(root, "docs/design/reviews/L.md");
+    assert.equal(b.status, 1);
+    assert.match(b.stderr, /not a plain file/);
+    assert.ok(!readFileSync(join(root, "docs/plan/README.md"), "utf8").includes("<!DOCTYPE"));
+  }
+  mkdirSync(join(root, "docs/design/reviews/dir.md"), { recursive: true });
+  const c = page(root, "docs/design/reviews/dir.md");
+  assert.equal(c.status, 2);
+  assert.match(c.stderr, /cannot be read/);
+  assert.ok(!/\n\s+at /.test(c.stderr), "no stack trace");
+  rmSync(outside, { force: true });
 });
