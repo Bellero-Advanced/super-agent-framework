@@ -504,8 +504,8 @@ the owner's Go.
 
 ## Milestone close: report and retro
 
-When the cards of a milestone are done, two commands look back; both read the files only and never commit (run them in the main
-folder — inside a lane worktree they are refused):
+When the cards of a milestone are done, two commands look back. Each reads the plan files, writes one file and never commits (run
+them in the main folder — inside a lane worktree they are refused):
 
 - `npm run task:report -- <M>` writes `docs/plan/reports/<M>.md`; its "Flow" section holds the flow numbers measured from the
   evidence: cycle time, throughput, first-pass share, review fail share, rework and the age of cards still in progress. A card whose

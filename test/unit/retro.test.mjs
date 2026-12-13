@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
@@ -184,4 +184,18 @@ test("SDLC-AC-11 text with a pipe or a comment opener cannot break the table or 
   assert.equal(text.split(START).length, 2, "one start marker");
   assert.match(text, /a \\\| b &lt;!--/);
   assert.equal(cli(root, "task", "retro", "M1").status, 0, "and the file stays usable");
+});
+
+test("SDLC-AC-12 a retro file that cannot be read is refused in the document language with nothing written; the note says an age changes on a re-run", async () => {
+  for (const [lang, rt] of [["en", TEXT.en.retro], ["th", TEXT.th.retro]]) {
+    const { root } = await fixture(lang === "th" ? { people: { docLanguage: "th" } } : {});
+    mkdirSync(join(root, FILE), { recursive: true });
+    const run = cli(root, "task", "retro", "M1");
+    assert.equal(run.status, 1);
+    assert.ok(run.stderr.includes(rt.unreadable(FILE, "EISDIR")), run.stderr);
+    assert.ok(run.stderr.includes(rt.nothingWritten), run.stderr);
+  }
+  const { root } = await fixture();
+  assert.equal(cli(root, "task", "retro", "M1").status, 0);
+  assert.ok(read(root).includes(TEXT.en.retro.ageNote));
 });

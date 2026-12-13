@@ -141,3 +141,34 @@ test("B-050 the effort table ranks L cards after M cards, and a card whose revie
   assert.match(rows[0], /^\| M \| medium \| 1 \| 0\? \|/);
   assert.match(rows[1], /^\| L \| medium \| 1 \| 0 \|/);
 });
+
+test("SDLC-AC-10 a card that passed verify 1, failed its review and passed verify 2 counts as first-pass, with its cycle ending at verify 1", () => {
+  const ev = { id: "T-M1-01", status: "done", attempts: 2, started: { at: "2026-01-02T10:00:00.000Z" }, verified: { at: "2026-01-02T15:00:00.000Z", pass: true } };
+  const rounds = [
+    { ...round(1, "fail"), verifyAttempts: 1, verifyAt: "2026-01-02T11:00:00.000Z" },
+    { ...round(2, "pass"), verifyAttempts: 2, verifyAt: "2026-01-02T15:00:00.000Z" },
+  ];
+  const plan = (reviews, evidence = ev) => ({ milestones: [{ id: "M1", cards: ["T-M1-01"] }], cards: new Map(), evidence: new Map([["T-M1-01", evidence]]), reviews: new Map(reviews), unreadableReviews: new Map() });
+  const f = flow.flowOf(plan([["T-M1-01", rounds]]), "M1", NOW);
+  assert.deepEqual(f.firstPass, { n: 1, of: 1 });
+  assert.equal(f.done[0].cycleMs, 60 * 60000, "the cycle ends at the first passing verify");
+  assert.equal(f.done[0].verifiedAt, "2026-01-02T11:00:00.000Z");
+  // rounds of an older start (verifyAt before started.at) are skipped; the earliest round of this start counts
+  const restarted = { ...ev, started: { at: "2026-01-02T12:00:00.000Z" }, before: { starts: 1, attempts: 2 }, attempts: 1 };
+  const old = [{ ...round(1, "fail"), verifyAttempts: 1, verifyAt: "2026-01-02T11:00:00.000Z" }, { ...round(2, "fail"), verifyAttempts: 1, verifyAt: "2026-01-02T13:00:00.000Z" }];
+  const r = flow.flowOf(plan([["T-M1-01", old]], restarted), "M1", NOW);
+  assert.deepEqual(r.firstPass, { n: 0, of: 1 }, "earlier starts' attempts count");
+  assert.equal(r.done[0].cycleMs, 60 * 60000);
+  // rounds without the fields (written before they existed) fall back to the evidence as it is
+  const plain = flow.flowOf(plan([["T-M1-01", [round(1, "fail"), round(2, "pass")]]]), "M1", NOW);
+  assert.deepEqual(plain.firstPass, { n: 0, of: 1 });
+  assert.equal(plain.done[0].cycleMs, 5 * 3600000);
+  // a card reviewed only after its second verify cannot be told apart: its first recorded pass is that one
+  assert.deepEqual(flow.flowOf(plan([["T-M1-01", [{ ...round(1, "pass"), verifyAttempts: 2, verifyAt: "2026-01-02T15:00:00.000Z" }]]]), "M1", NOW).firstPass, { n: 0, of: 1 });
+});
+
+test("SDLC-AC-10 the Thai aging name reads as a count plus the oldest card, and the report links the metric anchor", () => {
+  assert.match(flow.FLOW_METRICS.aging.en.meaning, /number of cards.*oldest/);
+  assert.match(flow.FLOW_METRICS.aging.th.meaning, /จำนวนการ์ด.*เก่าที่สุด/);
+  assert.ok(flow.FLOW_SOURCES_URL.endsWith("/docs/ai-sdlc.md#flow-metrics"));
+});

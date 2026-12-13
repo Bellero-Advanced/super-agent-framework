@@ -80,7 +80,7 @@ export function renderRetroPart(plan, mid, now) {
   }
 
   out.push("", ...budgetRows(plan, m, { ...t.report, budgetTitle: rt.budget }, tz));
-  out.push("", rt.flow, "", ...flowBody(plan, mid, t.report, tz, now));
+  out.push("", rt.flow, "", rt.ageNote, "", ...flowBody(plan, mid, t.report, tz, now));
   return out;
 }
 
@@ -129,7 +129,7 @@ export function writeRetro(root, plan, mid, now = new Date()) {
     try {
       existing = readFileSync(abs, "utf8");
     } catch (e) {
-      throw new RetroError(`${retroPath(mid)} cannot be read (${e.code ?? "error"})`);
+      throw new RetroError(textFor(plan.config.people.docLanguage).retro.unreadable(retroPath(mid), e.code ?? "error"));
     }
   }
   const text = placeRetro(plan, mid, existing, now);
