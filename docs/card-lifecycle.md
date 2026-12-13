@@ -502,6 +502,23 @@ committed — commit it alone right away: the next `task:merge` refuses a main f
 nothing. Everything that does not qualify (another kind, size L, the cap reached, `selfFix` off) waits for the designer and
 the owner's Go.
 
+## Milestone close: report and retro
+
+When the cards of a milestone are done, two commands look back. Each reads the plan files, writes one file and never commits (run
+them in the main folder — inside a lane worktree they are refused):
+
+- `npm run task:report -- <M>` writes `docs/plan/reports/<M>.md`; its "Flow" section holds the flow numbers measured from the
+  evidence: cycle time, throughput, first-pass share, review fail share, rework and the age of cards still in progress. A card whose
+  evidence has no usable `started.at` or `verified.at` is listed as "no times" and left out of the numbers. Targets and forecasts
+  are not written ([the page that explains each number](ai-sdlc.md#flow-metrics)).
+- `npm run task:retro -- <M>` writes `docs/plan/retros/<M>.md`: between two marker lines the friction entries of the milestone's
+  cards, held cards with the owner's answers, failed review kinds counted, review-backlog rows added by and folded into its cards,
+  the added cards against the budget and the flow table; below them the owner's three lines, Start · Stop · Continue. A re-run
+  rewrites only what lies between the markers and keeps every other byte; a file with a marker missing, doubled or out of order
+  is refused with the reason and left as it is.
+
+The life cycle these commands close is mapped in [ai-sdlc.md](ai-sdlc.md).
+
 ## Hooks
 
 - **SessionStart** prints the milestone, cards done, the card in progress with its criteria and `touch`, the next cards and

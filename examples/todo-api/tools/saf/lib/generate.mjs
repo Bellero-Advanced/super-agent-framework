@@ -214,6 +214,7 @@ export function templateData(config, detected, opts = {}) {
       taskProbe: c("task:probe"),
       taskEnv: c("task:env"),
       taskReport: c("task:report", "<M>"),
+      taskRetro: c("task:retro", "<M>"),
       taskCulprit: c("task:culprit", "<M>"),
       taskRelease: c("task:release", "<M>"),
       taskReleasePrepare: c("task:release", "<M> --prepare"),

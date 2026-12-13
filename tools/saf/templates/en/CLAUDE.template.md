@@ -61,6 +61,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskState}}            # rebuild STATE.md + .saf/plan.md (--check = verify only)
 {{cmd.taskProbe}}            # prove a fresh session knows the current card from the hook
 {{cmd.taskReport}}           # milestone report from evidence
+{{cmd.taskRetro}}            # write the retro note of a milestone: friction · held cards · failed review kinds · backlog · budget · flow, then the {{owner}}'s Start · Stop · Continue lines (a re-run keeps those lines) — main folder only
 {{cmd.taskCulprit}}          # the exit gate's full suite failed: find the card that broke it (--cmd "<command>" picks the command)
 {{cmd.taskFriction}}         # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 {{cmd.taskBacklog}}          # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
