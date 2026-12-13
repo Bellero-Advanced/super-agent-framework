@@ -17,6 +17,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Agent rules from field feedback: implementer, qa-runner and release-operator stop the shells they started and never poll `pgrep -f`, report only after `task:verify` has finished, never use `git stash` (use a copy or a temporary worktree); the tests rule has "Lanes run at the same time"; `/saf` waits for the agent's report before saying passed
 - Cards that share only an append-only file such as `CHANGELOG.md` can now run in parallel, and `task:merge` keeps the lines of both sides when only those files conflict: new setting `workflow.sharedAppend` (default `["CHANGELOG.md"]`)
 
 ## 0.4.0 — 2026-12-09

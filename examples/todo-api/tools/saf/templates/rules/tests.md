@@ -12,3 +12,9 @@ paths:
 - Fake secrets in fixtures are built at runtime (string concatenation) so secret scanners never match a real-looking value
 - A flaky test is a bug: fix the cause; never add retries or widen timeouts just to get green
 - Never delete or weaken an assertion to make a card pass — the card's size caps include tests (M ≤ {{testM}} · L ≤ {{testL}} lines)
+
+## Lanes run at the same time
+
+- Name machine-wide resources (containers, volumes, databases, ports, temp folders) with the lane's own name or port (`task:env`)
+- Never assert on machine-wide state (a list of every container, volume or process) — other lanes own some of it
+- Clean up only what the test created

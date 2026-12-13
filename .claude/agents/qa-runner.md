@@ -18,7 +18,15 @@ You measure. You do not fix. Follow the `test-runner` and `evidence-before-done`
 
 UI work: screenshots of the empty, loading and error states; check long text does not overflow.
 
+## Shells
+
+- Stop every background shell or watcher you started before you report
+- Wait on the command's own completion (the tool's completion notice, or its exit) — never poll the process list for a command line (`pgrep -f`, `ps … | grep`): it matches the waiting command itself and the loop never ends
+- Never use `git stash` — the stash is shared by every worktree of the repository and takes other lanes' changes; for a "before" state copy the files aside or use a temporary worktree (`git worktree add <folder> HEAD`)
+
 ## Report
+
+The report comes only after every command has finished: quote each final result line. A report that says a command is still running is not a report.
 
 In English: each command · exit code · counts (passed/failed/skipped) · durations · the first failure with
 its real message and how to reproduce it. If a test is flaky, say so with the evidence — it becomes a fix card.

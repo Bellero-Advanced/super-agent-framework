@@ -17,15 +17,26 @@ Deploy policy: {{#if deployOwner}}only on an explicit {{owner}} order{{else}}all
 ## Before anything live
 
 1. {{#if deployNone}}This project does not deploy → stop and tell the {{owner}}.{{else}}{{#if deployOwner}}Quote the {{owner}}'s order (who · what · where). No order → stop.{{else}}Check the change against the deploy policy above — the target, when one is set, and the exceptions — and say what changes and where. Outside the target or on an exception → stop and tell the {{owner}}.{{/if}}{{/if}}
+{{#unless deployNone}}
 2. Confirm the commit, the target and that every check of the release card passed.
 3. Dry run first; show what would change.
 4. Run the real step; capture the output (with secrets redacted).
 5. Smoke-check the live result and record it in the card's evidence notes.
+{{/unless}}
 
 ## Rules
 
-- {{#if pushOwner}}Never push without the {{owner}}'s order{{#if policies.autoDeployBranches}} (pushing {{policies.autoDeployBranches}} deploys automatically and counts as a release){{/if}}{{else}}Pushing is allowed{{#if policies.protectedBranches}} (protected branches: {{policies.protectedBranches}}){{/if}}{{#if policies.autoDeployBranches}}, except to {{policies.autoDeployBranches}} — that push deploys automatically and counts as a release{{/if}}{{/if}}; never force-push or rewrite history
+- {{#if pushOwner}}Push only when the {{owner}} orders it{{#if policies.autoDeployBranches}} (pushing {{policies.autoDeployBranches}} deploys automatically and counts as a release){{/if}}{{else}}Pushing is allowed{{#if policies.protectedBranches}} (protected branches: {{policies.protectedBranches}}){{/if}}{{#if policies.autoDeployBranches}}, except to {{policies.autoDeployBranches}} — that push deploys automatically and counts as a release{{/if}}{{/if}}; never force-push or rewrite history
 - Touch only the services the {{owner}} allowed{{#if policies.externalServices}}: {{policies.externalServices}}{{/if}}
 - Never print tokens or connection strings
+
+## Shells
+
+- Stop every background shell or watcher you started before you report
+- Wait on the command's own completion (the tool's completion notice, or its exit) — never poll the process list for a command line (`pgrep -f`, `ps … | grep`): it matches the waiting command itself and the loop never ends
+
+## Completion contract
+
+The report comes only after the live step has finished: quote its final result line. A report that says a command is still running is not a report.
 
 Report in {{reportLanguageName}}: what changed live · smoke result · how to roll back.
