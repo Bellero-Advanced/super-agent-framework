@@ -24,6 +24,7 @@ import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
+import { RetroError, writeRetro } from "../lib/retro.mjs";
 import { writeReviewDiff } from "../lib/reviewdiff.mjs";
 import { ApprovalError, approvalLines, approvalsPath, checkApprovals, readApprovals, recordApproval } from "../lib/approvals.mjs";
 import { REVIEW_AXES, kindList, listRounds, recordReview, reviewsPath } from "../lib/reviews.mjs";
@@ -63,6 +64,7 @@ import {
  *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
  *     (task next lists the active milestone's cards first, then side cards of planned milestones — --json has a `side` list)
+ *   task retro <M>   write docs/plan/retros/<M>.md: friction · held cards · failed review kinds · backlog · budget · flow between two marker lines, and the owner's Start · Stop · Continue lines below them (a re-run keeps everything outside the markers · exit 0 written · 1 refused: lane, unknown milestone or broken markers)
  *   task backlog [add --card <id> --file <path> [--lintable] <note…> | close <B-id> folded <card id> | dropped <reason…>]
  *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
  *   task order [add --allow|--forbid --action <text> --except <text|none> --said <words> | revoke <O-id> --said <words>]
@@ -166,7 +168,7 @@ async function task(sub, rest) {
   const c = (s, a) => scriptCommand(config.stack.packageManager, s, a);
   const requireId = () => {
     const id = positional();
-    if (!id) throw new TaskError(`give an id, e.g. ${c(`task:${sub}`, ["report", "culprit"].includes(sub) ? "M1" : "T-M1-01")}`);
+    if (!id) throw new TaskError(`give an id, e.g. ${c(`task:${sub}`, ["report", "culprit", "retro"].includes(sub) ? "M1" : "T-M1-01")}`);
     return id;
   };
   const ctx = ctxFor(root, config, flag("--verbose"));
@@ -334,6 +336,22 @@ async function task(sub, rest) {
       if (flag("--html")) {
         writeFileSync(join(root, htmlPath(id)), renderEvidencePage(plan, id));
         out(`wrote ${htmlPath(id)}`);
+      }
+      return 0;
+    }
+    case "retro": {
+      refuseInLane(ctx, "task:retro");
+      const id = requireId();
+      const plan = loadPlan(root, config);
+      if (!plan.milestones.some((m) => m.id === id)) throw new TaskError(textFor(config.people.docLanguage).retro.noMilestone(id));
+      try {
+        const { file, created } = writeRetro(root, plan, id, ctx.now?.() ?? new Date());
+        const rt = textFor(config.people.docLanguage).retro;
+        out(rt.wrote(file));
+        if (!created) out(rt.kept(file));
+      } catch (e) {
+        if (!(e instanceof RetroError)) throw e;
+        throw new TaskError(`${e.message} — nothing written`);
       }
       return 0;
     }

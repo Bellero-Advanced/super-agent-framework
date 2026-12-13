@@ -61,6 +61,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.taskState}}  # สร้าง STATE.md + .saf/plan.md ใหม่ (--check = ตรวจอย่างเดียว)
 {{cmd.taskProbe}}  # พิสูจน์ว่า session ใหม่รู้การ์ดปัจจุบันจาก hook จริง
 {{cmd.taskReport}}  # รายงาน milestone จากหลักฐาน
+{{cmd.taskRetro}}  # เขียนบันทึกย้อนมองของ milestone: friction · การ์ดที่ถูกพัก · ชนิดรีวิวที่ไม่ผ่าน · backlog · งบ · flow แล้วตามด้วยบรรทัด Start · Stop · Continue ของ{{owner}} (รันซ้ำจะไม่แตะบรรทัดเหล่านั้น) — รันในโฟลเดอร์หลักเท่านั้น
 {{cmd.taskCulprit}}  # ประตูออกรัน test ทั้งชุดแล้วล้ม: หาการ์ดที่ทำให้ล้ม (--cmd "<คำสั่ง>" เลือกคำสั่งเอง)
 {{cmd.taskFriction}}  # workflow ขวางการทำการ์ด: จดลง docs/plan/friction.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงรายการที่ยังเปิดหรือออกการ์ดแล้ว) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
 {{cmd.taskBacklog}}          # ข้อสังเกตเล็กจากรีวิวที่รอได้: แถวใน docs/plan/review-backlog.md (add · close · ไม่ใส่อาร์กิวเมนต์ = แสดงแถวที่ยังเปิด) — add กับ close รันได้ที่โฟลเดอร์หลักเท่านั้น
