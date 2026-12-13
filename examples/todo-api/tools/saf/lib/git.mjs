@@ -113,6 +113,30 @@ export function dirtySnapshot(cwd) {
   return out;
 }
 
+/**
+ * The commits after `base` (up to HEAD) that change any of `files`, per file: `Map(file → [{ id, files }])`, `files` = every
+ * file that commit changed (submodule pointers left out), oldest first. One git call whatever the number of commits.
+ */
+export function commitsTouching(cwd, base, files) {
+  const wanted = new Set(files);
+  const out = new Map();
+  if (!wanted.size) return out;
+  const raw = tryGit(cwd, ["log", "--reverse", "--no-renames", "--ignore-submodules=all", "--name-only", "-z", "--format=%x01%H", `${base}..HEAD`, "--"]);
+  let commit = null;
+  const close = () => {
+    if (!commit) return;
+    for (const f of commit.files) if (wanted.has(f)) out.set(f, [...(out.get(f) ?? []), commit]);
+  };
+  for (const token of splitZ(raw)) {
+    if (token.startsWith("\u0001")) {
+      close();
+      commit = { id: token.slice(1), files: [] };
+    } else if (commit) commit.files.push(token.replace(/^\n/, ""));
+  }
+  close();
+  return out;
+}
+
 export function isAncestor(cwd, a, b) {
   try {
     git(cwd, ["merge-base", "--is-ancestor", a, b]);

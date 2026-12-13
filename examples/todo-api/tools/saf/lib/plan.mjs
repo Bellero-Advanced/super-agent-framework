@@ -7,6 +7,8 @@ import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./ba
 import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./orders.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
+import { globToRegExp } from "./glob.mjs";
+import { KEEP_LIMITS } from "./run.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
 import { TASTE_LIMITS, cardHeld, parseReviews } from "./reviews.mjs";
 import { stripComment } from "./yaml.mjs";
@@ -33,6 +35,10 @@ export const EVIDENCE_DIR = `${PLAN_DIR}/evidence`;
 export const STATE_FILE = `${PLAN_DIR}/STATE.md`;
 export const MIRROR_FILE = ".saf/plan.md";
 export const SPEC_DIR = "docs/specs/";
+/** Spec verify-evidence rule 1: the plan and decision files. A change to one that is not the card's is not counted against it (data, not logic). */
+export const PLAN_PATHS = [`${MILESTONE_DIR}/**`, `${TASK_DIR}/**`, "docs/specs/**", "docs/DECISIONS.md", "docs/INDEX.md", `${PLAN_DIR}/notes/**`, `${PLAN_DIR}/feedback/**`];
+const PLAN_PATH_RES = PLAN_PATHS.map((g) => globToRegExp(g));
+export const isPlanPath = (f) => PLAN_PATH_RES.some((re) => re.test(f));
 export const ROOT_REPO = ".";
 
 export const CARD_ID = /^T-(M\d+)-\d{2,3}$/;
@@ -151,9 +157,23 @@ export function parseCard(src, file, roles) {
   if (live !== undefined && !["true", "false"].includes(live)) stepIssues.push(`${file}: live must be true or false`);
   const orders = strList(data.orders);
   if (orders.length && live !== "true") stepIssues.push(`${file}: orders: names standing orders but the card is not live: true — only a card that acts on a live system names orders`);
+  // spec verify-evidence rule 7: `keep` is a short list of patterns that compile
+  const keep = strList(data.keep);
+  if (keep.length > KEEP_LIMITS.patterns) stepIssues.push(`${file}: keep: has ${keep.length} patterns — at most ${KEEP_LIMITS.patterns}`);
+  for (const p of keep) {
+    if (p.length > KEEP_LIMITS.patternChars) stepIssues.push(`${file}: keep: pattern "${p.slice(0, 20)}…" is longer than ${KEEP_LIMITS.patternChars} characters`);
+    else {
+      try {
+        new RegExp(p);
+      } catch (e) {
+        stepIssues.push(`${file}: keep: pattern "${p}" is not a regular expression (${e.message})`);
+      }
+    }
+  }
   return {
     card: {
       id,
+      keep,
       taste: taste === "true",
       live: live === "true",
       orders,
@@ -513,6 +533,7 @@ export function verifySummary(plan, ev) {
   if (failed.length) why.push(t.whyCommands(failed.join(" · ")));
   if (v.files.outside.length) why.push(t.whyOutside(v.files.outside.length));
   if (v.files.forbidden.length) why.push(t.whyForbidden(v.files.forbidden.length));
+  if (v.files.overlap?.length) why.push(t.whyOverlap(v.files.overlap.length));
   if (v.scenarios.missing.length) why.push(t.whyScenarios(v.scenarios.missing.join(", ")));
   return t.failed(timeOf(plan, v.at), why.join(" · "));
 }
