@@ -51,7 +51,7 @@ A card that reached the review-stop limit of failed rounds is held: report it to
 When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `{{cmd.taskApprove}}`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
 
 {{#if lanesOn}}
-A lane card whose spec review failed (`{{cmd.taskReview}}` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes `docs/plan/friction.md`: the main session commits that file alone in the main folder.
+A lane card whose spec review failed (`{{cmd.taskReview}}` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes the friction file: the main session commits that file (`friction.md` in the plan folder) alone in the main folder.
 {{/if}}
 
 The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.

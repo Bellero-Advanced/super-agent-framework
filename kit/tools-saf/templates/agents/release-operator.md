@@ -26,7 +26,7 @@ Deploy policy: {{#if deployOwner}}only on an explicit {{owner}} order{{else}}all
 
 ## Rules
 
-- {{#if pushOwner}}Push only when the {{owner}} orders it{{#if policies.autoDeployBranches}} (pushing {{policies.autoDeployBranches}} deploys automatically and counts as a release){{/if}}{{else}}Pushing is allowed{{#if policies.protectedBranches}} (protected branches: {{policies.protectedBranches}}){{/if}}{{#if policies.autoDeployBranches}}, except to {{policies.autoDeployBranches}} — that push deploys automatically and counts as a release{{/if}}{{/if}}; never force-push or rewrite history
+- {{#if pushOwner}}Never push without the {{owner}}'s order{{#if policies.autoDeployBranches}} (pushing {{policies.autoDeployBranches}} deploys automatically and counts as a release){{/if}}{{else}}Pushing is allowed{{#if policies.protectedBranches}} (protected branches: {{policies.protectedBranches}}){{/if}}{{#if policies.autoDeployBranches}}, except to {{policies.autoDeployBranches}} — that push deploys automatically and counts as a release{{/if}}{{/if}}; never force-push or rewrite history
 - Touch only the services the {{owner}} allowed{{#if policies.externalServices}}: {{policies.externalServices}}{{/if}}
 - Never print tokens or connection strings
 

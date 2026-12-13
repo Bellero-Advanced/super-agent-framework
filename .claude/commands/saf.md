@@ -50,7 +50,7 @@ A card that reached the review-stop limit of failed rounds is held: report it to
 
 When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `npm run task:approve -- <target> --said "<owner words>" --files <path>[,<path>…] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
 
-A lane card whose spec review failed (`npm run task:review -- <id> pass|fail [--kind <k>[,<k>…]] [--note <text>] [--area <area>]` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `npm run task:verify -- <id>` there and commits the fix and the evidence on the card branch before `npm run task:merge -- <id>`. With `--kind framework` the command also writes `docs/plan/friction.md`: the main session commits that file alone in the main folder.
+A lane card whose spec review failed (`npm run task:review -- <id> pass|fail [--kind <k>[,<k>…]] [--note <text>] [--area <area>]` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `npm run task:verify -- <id>` there and commits the fix and the evidence on the card branch before `npm run task:merge -- <id>`. With `--kind framework` the command also writes the friction file: the main session commits that file (`friction.md` in the plan folder) alone in the main folder.
 
 The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.
 
