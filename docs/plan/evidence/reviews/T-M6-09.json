@@ -1,0 +1,19 @@
+{
+  "id": "T-M6-09",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T21:54:41.139Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "pre-bash hook blocks git in any repository, not only this project's main folder (security)",
+      "axis": "spec",
+      "head": "ce48e01e5ee477d72e681f8eed931b1b47e66c9c",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-13T21:49:16.099Z"
+    }
+  ]
+}
