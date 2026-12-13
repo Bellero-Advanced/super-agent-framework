@@ -1,6 +1,6 @@
 import { LOCAL_CONFIG_FILE, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
-import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
+import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
 
 /**
  * Which cards may run at the same time. Pure functions — no disk access.
@@ -46,6 +46,16 @@ export const sideIds = (plan, ids) => [...new Set(ids.filter((id) => isSideCard(
 
 export const startableCards = (plan, m) => nextCards(plan, { ...m, cards: walkOrder(plan, m) }, Infinity);
 
+/** Rules 9-10: the cards of the walk that could start but wait for the owner — `[{ id, reason }]`, reason `waits for the owner: <rule>`. */
+export function ownerWaiting(plan, m) {
+  return walkOrder(plan, m)
+    .filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length && plan.cards.has(id))
+    .flatMap((id) => {
+      const rule = ownerWait(plan, plan.cards.get(id));
+      return rule ? [{ id, reason: `waits for the owner: ${rule}` }] : [];
+    });
+}
+
 const pairText = (pairs) => pairs.map(([x, y]) => `${x} ↔ ${y}`).join(", ");
 
 export function pickParallel(plan, m) {
@@ -72,6 +82,11 @@ export function pickParallel(plan, m) {
     const wait = unmetDepends(plan, id);
     if (wait.length) {
       skipped.push({ id, reason: `waits for ${wait.join(", ")}` });
+      continue;
+    }
+    const owner = ownerWait(plan, card);
+    if (owner) {
+      skipped.push({ id, reason: `waits for the owner: ${owner}` });
       continue;
     }
     const clash = holders.map((h) => ({ h, pairs: cardOverlaps(plan, card, h) })).find((x) => x.pairs.length);

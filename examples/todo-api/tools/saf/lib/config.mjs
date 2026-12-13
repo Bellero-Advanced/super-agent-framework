@@ -117,6 +117,11 @@ export function recommendPacks(c) {
   return SKILL_PACKS.filter((p) => out.has(p));
 }
 
+/** Rule 12 of docs/specs/sdlc-artifacts.md: the project types with a UI, and the files the UI rule (`.claude/rules/ui.md`) loads for — setup writes it, `task:lint` (`dev-server`) reads it. */
+export const UI_TYPES = ["web-app", "mobile", "game", "erp"];
+export const UI_PATHS = ["src/**/*.{tsx,jsx,vue,svelte,astro,html,css,scss}", "app/**/*.{tsx,jsx,vue,svelte}", "client/**", "web/**", "components/**", "pages/**"];
+export const hasUiRule = (config) => UI_TYPES.includes(config.project.type) || !!config.people.i18nRequired;
+
 export const PROJECT_TYPES = ["web-app", "mobile", "game", "api", "erp", "data-ai", "library-cli", "other"];
 
 const DEFAULTS = {
@@ -155,6 +160,7 @@ const DEFAULTS = {
     sharedAppend: ["CHANGELOG.md"],
     commandTimeoutMs: 30 * 60 * 1000,
     selfFix: "off",
+    lintRequires: [],
   },
   policies: {
     push: "owner-order",
@@ -314,7 +320,14 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw)];
+}
+
+/** Rule 14 of docs/specs/sdlc-artifacts.md: one error per `workflow.lintRequires` entry that sets neither `command` nor `file` — it names the entry (the other fields are checked by the schema). */
+function lintRequiresErrors(raw) {
+  const list = raw?.workflow?.lintRequires;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((e, i) => (isObj(e) && typeof e.command !== "string" && typeof e.file !== "string" ? [`$.workflow.lintRequires[${i}]: the entry for touch ${JSON.stringify(e.touch)} needs a command or a file — what the card must run or must have in touch`] : []));
 }
 
 /** One error per custom role named like a variant agent of an enabled role (the file `.claude/agents/<name>.md` would clash). */
