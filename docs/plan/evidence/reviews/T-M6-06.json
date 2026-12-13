@@ -1,0 +1,18 @@
+{
+  "id": "T-M6-06",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T12:03:58.566Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "report omits the page path (rule 18); B-012 test greps source instead of testing behaviour",
+      "head": "4e852b2a669a13265dbc99a648c813e81a8707af",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-13T12:00:34.127Z"
+    }
+  ]
+}
