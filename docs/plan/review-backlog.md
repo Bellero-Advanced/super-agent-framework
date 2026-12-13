@@ -234,3 +234,13 @@ Small review findings that do not justify another review round: a stale comment,
 - B-171 · 2026-12-13 · T-M6-06 · kit/tools-saf/lib/reviews.mjs · - · with --axis ux --kind framework the friction summary still says 'the spec review of X bounced'
 - B-172 · 2026-12-13 · T-M6-06 · test/unit/ux-review.test.mjs · lintable · UXL-AC-01 checks only the role name in en saf choices output, and only two rules of the rendered producer file
 - B-173 · 2026-12-13 · T-M6-04 · kit/tools-saf/lib/design.mjs · - · review page has no place for the reviewer's recommendation: the demo ux-reviewer wrote it as a severity-0 finding and a ## Note section the page ignores; add an optional ## Recommendation/Note section to the review format (spec ux-loop rule 9) and show it under the verdict
+- B-093 → folded · 2026-12-13 · T-M6-07
+- B-152 → folded · 2026-12-13 · T-M6-07
+- B-153 → folded · 2026-12-13 · T-M6-07
+- B-100 → folded · 2026-12-13 · T-M6-07
+- B-042 → folded · 2026-12-13 · T-M6-07
+- B-147 → folded · 2026-12-13 · T-M6-07
+- B-174 · 2026-12-13 · T-M6-07 · kit/tools-saf/lib/plan.mjs · lintable · riskItems counts an indented sub-bullet (What we do: …) and lines inside a code fence in ## Risks as separate risks, so risk-trigger warns on them; default kind written as "build" literal instead of CARD_KINDS[0] (also report.mjs:198, task.mjs:591 "discovery"); docs/plan/briefs/** not in PLAN_PATHS
+- B-175 · 2026-12-13 · T-M6-07 · kit/tools-saf/lib/report.mjs · - · discovery cards listed from m.cards only (side_cards left out); outcomeSignalNone says 'has no outcome line' when the brief file is missing
+- B-176 · 2026-12-13 · T-M6-07 · kit/tools-saf/templates/en/docs/plan/milestones/M0.md · - · M0 is active and ships without a brief, so every fresh setup's first task:start warns brief-missing; ship an M0 brief or exempt the setup milestone; brief template's '_ files ignored' line is empty (engine never lists briefs)
+- B-177 · 2026-12-13 · T-M6-07 · CHANGELOG.md · - · T-M6-07 line implies only 'do not build' outcomes are listed by task:report; every discovery card is listed. B-093's GITIGNORE fix reaches only new setups (upgrade does not merge .gitignore); this repo and examples/todo-api still lack the lock lines
