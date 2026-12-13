@@ -1,0 +1,13 @@
+{
+  "target": "T-M6-01",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-13T08:43:39.282Z",
+      "kind": "stop",
+      "said": "more ตามแนะนำ",
+      "pick": "more",
+      "head": "138aec88510f76dbed342f3e9fe972a8c2008010"
+    }
+  ]
+}
