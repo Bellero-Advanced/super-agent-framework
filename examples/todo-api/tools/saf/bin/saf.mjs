@@ -14,6 +14,7 @@ import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countB
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
+import { lockedWhy } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
@@ -497,6 +498,11 @@ async function task(sub, rest) {
         if (lane) {
           err(`✗ ${steps[0]} pushes from the main folder only — this folder is the worktree of lane ${lane.lane}, card ${lane.card}: run ${c("task:release", `${words[0]} ${steps[0]}`)} there`);
           return 2;
+        }
+        const merging = lockedWhy(root); // spec parallel-sessions rule 9: no commit or push of the main folder while task:merge holds the lock
+        if (merging) {
+          out(`✗ ${merging} — nothing was changed`);
+          return 1;
         }
         return (steps[0] === "--prepare" ? prepareRelease : tagRelease)(ctx, words[0], { out });
       }
