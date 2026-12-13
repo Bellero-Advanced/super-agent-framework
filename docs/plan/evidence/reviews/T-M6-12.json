@@ -14,6 +14,20 @@
       "head": "05210974ea1a01c8d06a071eb846217108ff3d72",
       "verifyAttempts": 3,
       "verifyAt": "2026-12-13T22:28:50.593Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-13T22:38:23.320Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "rebuilt pack record claims other packs' skills; a later valid pack is refused as a clash",
+      "axis": "spec",
+      "head": "79ff3c7966cb6c2379d95bd36d29f621a1b0457a",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-13T22:36:26.561Z"
     }
   ]
 }
