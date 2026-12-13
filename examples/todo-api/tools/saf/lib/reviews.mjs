@@ -136,8 +136,13 @@ function checkPage(ctx, plan, id, result, rel) {
   const norm = String(rel).split("\\").join("/").replace(/^\.\//, "");
   const abs = join(root, norm);
   if (!/\.md$/i.test(norm) || norm.startsWith("../") || !existsSync(abs)) throw new TaskError(`--page ${rel} is not an existing review file (.md) inside this project — nothing written`);
-  const real = realpathSync(abs);
-  if (!real.startsWith(realpathSync(root) + sep) || !statSync(real).isFile()) throw new TaskError(`--page ${rel} is not an existing review file (.md) inside this project — nothing written`);
+  const notFile = new TaskError(`--page ${rel} is not an existing review file (.md) inside this project — nothing written`);
+  try {
+    const real = realpathSync(abs);
+    if (!real.startsWith(realpathSync(root) + sep) || !statSync(real).isFile()) throw notFile;
+  } catch {
+    throw notFile;
+  }
   const isFile = (p) => {
     try {
       return statSync(join(root, p)).isFile();
@@ -147,7 +152,13 @@ function checkPage(ctx, plan, id, result, rel) {
   };
   // the parser comes with the context: design.mjs imports the viewer, which imports plan.mjs, which imports this file — a static import would be a cycle
   if (typeof ctx.parseReviewFile !== "function") throw new TaskError("this caller gave no review file parser (ctx.parseReviewFile) — nothing written");
-  const got = ctx.parseReviewFile(readFileSync(abs, "utf8"), norm, { cards: new Set(plan.cards.keys()), isFile, dir: dirname(norm) });
+  let text;
+  try {
+    text = readFileSync(abs, "utf8");
+  } catch (e) {
+    throw new TaskError(`--page ${rel} cannot be read (${e.code ?? "error"}) — nothing written`);
+  }
+  const got = ctx.parseReviewFile(text, norm, { cards: new Set(plan.cards.keys()), isFile, dir: dirname(norm) });
   if (got.problems) throw new TaskError(`${got.problems.join(" · ")} — nothing written`);
   if (got.review.card !== id) throw new TaskError(`--page ${norm} is the review of ${got.review.card}, not ${id} — nothing written`);
   if (got.review.verdict !== result) throw new TaskError(`--page ${norm} has the verdict ${got.review.verdict}, the result is ${result} — a ${result} needs a page that computes ${result}; nothing written`);
@@ -186,7 +197,7 @@ export function recordReview(ctx, id, result, opts = {}) {
   const branch = ev.lane && !merged ? (ev.branch ?? `${config.workflow.branchPrefix}${id}`) : null;
   const seen = branch ? branchEvidence(root, branch, id) : ev;
   const verifyCmd = c("task:verify", id);
-  if (branch && seen?.lane !== ev.lane) throw new TaskError(`the evidence on branch ${branch} is of lane ${seen?.lane ?? "-"}, the main evidence says lane ${ev.lane} — nothing written`);
+  if (branch && seen && seen.lane !== ev.lane) throw new TaskError(`the evidence on branch ${branch} is of lane ${seen.lane ?? "-"}, the main evidence says lane ${ev.lane} — nothing written`);
   if (!(seen?.status === "done" && seen.verified?.pass)) {
     throw new TaskError(branch ? `the evidence on branch ${branch} has not "passed" — run ${verifyCmd} in ${ev.worktree ?? "its worktree"} and commit the evidence on the card branch first` : `${id} has not passed task:verify (status ${ev.status}) — run ${verifyCmd} first`);
   }

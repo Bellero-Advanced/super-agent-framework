@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M6-06",
   "worktree": ".claude/worktrees/T-M6-06",
   "verified": {
-    "at": "2026-12-13T12:00:34.127Z",
-    "head": "fbbf628ae14d523c485e2dfdce6e4fc87a54770b",
+    "at": "2026-12-13T12:05:02.821Z",
+    "head": "4e852b2a669a13265dbc99a648c813e81a8707af",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/ux-review.test.mjs",
         "exit": 0,
-        "ms": 921,
+        "ms": 1049,
         "tail": [
-          "ok 8 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence",
+          "ok 8 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file",
           "  ---",
-          "  duration_ms: 0.290799",
+          "  duration_ms: 107.91841",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
           "ok 9 - B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
           "  ---",
-          "  duration_ms: 0.772036",
+          "  duration_ms: 0.744194",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 886.309632"
+          "# duration_ms 1015.750687"
         ]
       },
       {
         "cmd": "node --test test/unit/review-rounds.test.mjs test/unit/review-stop.test.mjs",
         "exit": 0,
-        "ms": 2276,
+        "ms": 2278,
         "tail": [
           "ok 16 - STOP-AC-06 a done card is never held, whatever its old rounds were and without an answer",
           "  ---",
-          "  duration_ms: 83.920517",
+          "  duration_ms: 83.815454",
           "  type: 'test'",
           "  ...",
           "# Subtest: STOP-AC-01 an unreadable reviews file makes verify refuse the card instead of reading it as not held",
           "ok 17 - STOP-AC-01 an unreadable reviews file makes verify refuse the card instead of reading it as not held",
           "  ---",
-          "  duration_ms: 59.597065",
+          "  duration_ms: 59.935127",
           "  type: 'test'",
           "  ...",
           "1..17",
@@ -73,30 +73,32 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2245.951967"
+          "# duration_ms 2246.325347"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 150,
+        "ms": 149,
         "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 331,
+        "ms": 329,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
           "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
           "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (in progress) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
-          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (in progress) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (in progress) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
           "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
           "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
           "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
@@ -114,33 +116,37 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 186,
+        "ms": 196,
         "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 338 markdown file(s) · 459 local link(s) · 144 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 242,
+        "ms": 236,
         "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 805 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/setup-choices-facts.test.mjs' 'test/unit/ux-review.test.mjs'",
         "exit": 0,
-        "ms": 932,
+        "ms": 1045,
         "tail": [
-          "ok 13 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence",
+          "ok 13 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file",
           "  ---",
-          "  duration_ms: 0.261032",
+          "  duration_ms: 106.379047",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
           "ok 14 - B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
           "  ---",
-          "  duration_ms: 0.698298",
+          "  duration_ms: 0.746329",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -151,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 902.499105"
+          "# duration_ms 1013.246778"
         ]
       }
     ],
@@ -170,6 +176,7 @@
         "kit/tools-saf/lib/config.mjs",
         "kit/tools-saf/lib/report.mjs",
         "kit/tools-saf/lib/reviews.mjs",
+        "kit/tools-saf/lib/text.mjs",
         "kit/tools-saf/templates/agents/implementer.md",
         "kit/tools-saf/templates/agents/ux-reviewer.md",
         "kit/tools-saf/templates/en/CLAUDE.template.md",
@@ -183,28 +190,29 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/agents/implementer-medium.md": "26b0834dd4cc45ae953ad8dee82eefeb83852c10",
-        ".claude/agents/implementer.md": "88464d8bbe3824af839a7657391deb5122a34783",
+        ".claude/agents/implementer-medium.md": "16919ac8649333b2bc7cff140a8796a293bff90d",
+        ".claude/agents/implementer.md": "7aa1a5e6d69a74ddf11e051adb6faa9eae977158",
         ".claude/commands/saf.md": "64adbd82a800aa8a65ccc36947e7898def4275a2",
         "CHANGELOG.md": "a6dbd62deafdb798771a51d8b91a427acae24fd4",
         "CLAUDE.md": "ef3e78679b37d02ef85dcbaf1de233a020d85411",
         "docs/INDEX.md": "f79399e0875f3f1399a94243697e3beaf9bfac74",
-        "docs/card-lifecycle.md": "8f17cbd85bb607f8e788f7ce8eea361bb16d14e6",
+        "docs/card-lifecycle.md": "5bc9d8aaa77fce112c5b34b16f06c99ccd51c03f",
         "docs/roles.md": "141ebbbf8ca7955c1cb7d837f28c2dab631a5897",
         "kit/tools-saf/bin/saf.mjs": "42547b39c5bf8ff711aee6a8adae1f51c6598139",
         "kit/tools-saf/lib/choices.mjs": "885e1638b8c6bc796ba3348713de52c0c08ad8bf",
         "kit/tools-saf/lib/config.mjs": "04514c195bdf6aa0bb5c5deaae2db2a83366be63",
-        "kit/tools-saf/lib/report.mjs": "6f9095df6533d48d86381d09b9448401486b718c",
-        "kit/tools-saf/lib/reviews.mjs": "778a5c423805e8a5ff0a0062d875998ef5f4abbf",
-        "kit/tools-saf/templates/agents/implementer.md": "e96932d5fac98d1b93a61f0740896af3ea6f4f40",
-        "kit/tools-saf/templates/agents/ux-reviewer.md": "a4cb3193f159fc655f62671baca001ed25d900fc",
+        "kit/tools-saf/lib/report.mjs": "784d86541657a911837dd43552b20448634ce7aa",
+        "kit/tools-saf/lib/reviews.mjs": "39951bd0f434d819eb907a6623a3f09187713646",
+        "kit/tools-saf/lib/text.mjs": "bcee2ffd58ab830b69167ebcfcef2d46d3a92525",
+        "kit/tools-saf/templates/agents/implementer.md": "eeda96919aef51b216c411776fb499a02862b5e2",
+        "kit/tools-saf/templates/agents/ux-reviewer.md": "6cc463e5042f9afea95b079f18a875b18b885c33",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "2f8f07e2f4809645e34d379fb36170b7dc238d5e",
         "kit/tools-saf/templates/en/commands/saf.md": "a5b77e37a105ed3582abeca37f1493d37c98b5f3",
         "kit/tools-saf/templates/skills/ui-frontend/SKILL.md": "990b02548adad7d90fcdb625a94e2501d506ff3d",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "2603b2e9aa324ef037e19ac2496634b3116549fa",
-        "kit/tools-saf/templates/th/commands/saf.md": "f868df59624a81da5b5673ad618558eb12a39edd",
+        "kit/tools-saf/templates/th/commands/saf.md": "e78757b5b77a18d7de77e605a1d5db6f44d97b99",
         "test/unit/setup-choices-facts.test.mjs": "c2f55bd7659b09b8104d7353a25682794e87c4cc",
-        "test/unit/ux-review.test.mjs": "cf1ba827a40da05605a6cd9b86d7aea39595481f"
+        "test/unit/ux-review.test.mjs": "bbeaae6edacb92de23e782e36f135a0cfe608c96"
       }
     },
     "scenarios": {
@@ -219,12 +227,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 151,
+        "lines": 168,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 161,
+        "lines": 173,
         "cap": 600,
         "stop": 1200
       },

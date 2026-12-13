@@ -245,7 +245,7 @@ it after. The loop for a card that builds a screen:
 6. The owner gate.
 
 Each round stores its axis (`spec` or `ux`; a round from before the axis existed reads as `spec`) and the page path, and
-`task:review <id>` lists both. A UX fail needs `--kind ux`; the review stop counts failed rounds of every axis together, so a
+`task:review <id>` lists both. A UX fail needs a kind (`ux` for a UX problem); the review stop counts failed rounds of every axis together, so a
 spec fail and a UX fail hold the card. Rules: [specs/ux-loop.md](specs/ux-loop.md).
 
 ## Measure lock

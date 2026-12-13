@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { REPO, cleanup, fakeCtx, gitRepo, lib, planRepo, write } from "../helpers.mjs";
+import { REPO, cleanup, commitAll, fakeCtx, gitRepo, lib, planRepo, write } from "../helpers.mjs";
 
 const rv = await lib("reviews.mjs");
 const task = await lib("task.mjs");
@@ -47,7 +47,7 @@ test("UXL-AC-01 setup with both roles writes the two agent files with the rules,
   assert.ok(producer.includes("task:mocks") && producer.includes("never edit product code"));
   assert.match(reviewer, /^tools: Read, Grep, Glob, Write, Bash$/m);
   const lower = reviewer.toLowerCase();
-  for (const needle of ["never edit product code or mocks", "docs/design/reviews", "REVIEW_PAGES.ux", "pass rule", "@axe-core/playwright", "only when the project has it", "manual", "task:page", "--axis ux --page", "review backlog", "separate from", "no pick yet", "severity 3", "24 × 24", "focus", "keyboard", "contrast", "token", "loading · empty · error · success · disabled"])
+  for (const needle of ["never edit product code or mocks", "docs/design/reviews", "REVIEW_PAGES.ux", "pass rule", "@axe-core/playwright", "only when the project has it", "manual", "task:page", "--axis ux --page", "review backlog", "separate from", "no pick yet", "blocking", "24 × 24", "focus", "keyboard", "contrast", "token", "loading · empty · error · success · disabled"])
     assert.ok(lower.includes(needle.toLowerCase()), needle);
   assert.ok(!reviewer.includes("{{"), "every placeholder is filled");
   for (const lang of ["en", "th"]) {
@@ -91,6 +91,7 @@ test("UXL-AC-10 the report shows the axis of the rounds", async () => {
   const plan = loadPlan(root, config);
   const md = renderReport({ plan, files: [rv.reviewsPath(ID)], read: (f) => read(root, f) }, "M1");
   assert.match(md, /ux 1/);
+  assert.ok(md.includes(`page ${PAGE}`), "the page path is in the review cell");
 });
 
 test("UXL-AC-11 a pass with a failing page, an unknown axis, another card's page, a missing page are each refused and nothing is written", async () => {
@@ -138,9 +139,20 @@ test("REVIEW_KINDS has ux, REVIEW_AXES has spec and ux, and the usage line print
   assert.ok(r.stderr.includes(rv.REVIEW_KINDS.ux), "the description of a kind is printed");
 });
 
-test("B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence", async () => {
-  const src = readFileSync(join(REPO, "kit", "tools-saf", "lib", "reviews.mjs"), "utf8");
-  assert.match(src, /seen\?\.lane !== ev\.lane/);
+test("B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file", async () => {
+  const { root, config } = await planRepo({ cards: [{ id: ID, touch: ["src/**"] }] });
+  const ctx = fakeCtx(root, config, { now: () => new Date("2026-03-04T10:00:00.000Z"), parseReviewFile });
+  const ev = task.startCard(ctx, ID, { worktree: true });
+  const lane = join(root, ev.worktree);
+  write(lane, "src/a.ts", "1\n");
+  await task.verifyCard(fakeCtx(lane, config), ID);
+  const file = join(lane, task.evidencePath(ID));
+  const onBranch = JSON.parse(readFileSync(file, "utf8"));
+  onBranch.lane = 2;
+  writeFileSync(file, `${JSON.stringify(onBranch, null, 2)}\n`);
+  commitAll(lane, `${ID} work`);
+  assert.throws(() => rv.recordReview(ctx, ID, "pass"), /lane 2.*lane 1/);
+  assert.equal(existsSync(join(root, rv.reviewsPath(ID))), false);
 });
 
 test("B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags", () => {
