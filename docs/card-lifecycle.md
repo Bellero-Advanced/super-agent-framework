@@ -215,6 +215,22 @@ Which mode to pick (what it is, good for, cost, pick when) is in the setup quest
 [questions.md](../kit/claude/skills/saf-setup/questions.md#test-mode--explain-each-choice-before-asking). SAF's own repository
 uses `targeted`, because its cards change the engine that writes the evidence.
 
+## Review page
+
+A review of a screen is one short file, `docs/design/reviews/<card>.md`, and `task:page <file>` turns it into one page the
+owner opens in a browser. The file has front matter — `card` (an id of the plan), `kind` (a review kind, today `ux`),
+`subject` (`mock` or `build`), `verdict` (`pass` or `fail`) — and three sections:
+
+- `## Axes` — a table, one row per axis of the kind: `| axis | pass or fail | a few words |` (at most `PAGE_LIMITS.words` words)
+- `## Images` — list items `- <path> — <caption>`; the path is relative to the project root and names a file inside it
+- `## Findings` — list items `- severity <n> · <text>`, or `none`
+
+The verdict is `fail` when any axis fails or any finding reaches the kind's `blocking` severity; a file whose `verdict`
+differs is refused. `task:page` prints one line per problem and writes nothing, or writes `<file>.html` beside the file:
+the verdict, the axes, the images side by side grouped by caption, the findings — no script, no network, in the document
+language, the same file giving the same bytes. A kind is one entry of `REVIEW_PAGES` in `lib/design.mjs` (its axes with
+labels in each language, `blocking`, `maxSeverity`); a new kind adds an entry and no code.
+
 ## Measure lock
 
 `measure <name> -- <command>` runs heavy commands (full test suite, e2e, perf) one at a time per machine, across all
