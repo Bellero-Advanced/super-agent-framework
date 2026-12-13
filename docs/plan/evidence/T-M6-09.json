@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 5,
+  "attempts": 6,
   "lane": 1,
   "branch": "card/T-M6-09",
   "worktree": ".claude/worktrees/T-M6-09",
   "verified": {
-    "at": "2026-12-13T21:49:16.099Z",
-    "head": "e3f477521e8a3188d1575719308254994496de2c",
+    "at": "2026-12-13T21:56:31.821Z",
+    "head": "e4241b8d52ccc73c3ef7afd2e575044c867456a6",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/task-new.test.mjs",
         "exit": 0,
-        "ms": 829,
+        "ms": 801,
         "tail": [
           "ok 4 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 219.692831",
+          "  duration_ms: 210.533506",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "ok 5 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 149.138369",
+          "  duration_ms: 150.365088",
           "  type: 'test'",
           "  ...",
           "1..5",
@@ -46,50 +46,50 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 793.651657"
+          "# duration_ms 767.862489"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 3328,
+        "ms": 3692,
         "tail": [
-          "ok 9 - PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
+          "ok 11 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 551.724076",
+          "  duration_ms: 36.33746",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
-          "ok 10 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 12 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 38.679456",
+          "  duration_ms: 14.043236",
           "  type: 'test'",
           "  ...",
-          "1..10",
-          "# tests 10",
+          "1..12",
+          "# tests 12",
           "# suites 0",
-          "# pass 10",
+          "# pass 12",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3299.160215"
+          "# duration_ms 3664.964471"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-allowed.test.mjs test/unit/settings-env-merge.test.mjs test/unit/release-run.test.mjs",
         "exit": 0,
-        "ms": 6867,
+        "ms": 6441,
         "tail": [
           "ok 42 - RERUN-AC-13 local env []: the local file is archived, the new one is its other keys plus the moved block",
           "  ---",
-          "  duration_ms: 92.226379",
+          "  duration_ms: 91.801103",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-12 a collision takes the next free archive name when one exists",
           "ok 43 - RERUN-AC-12 a collision takes the next free archive name when one exists",
           "  ---",
-          "  duration_ms: 95.644279",
+          "  duration_ms: 86.160341",
           "  type: 'test'",
           "  ...",
           "1..43",
@@ -100,21 +100,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 6832.135433"
+          "# duration_ms 6409.288884"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 150,
+        "ms": 143,
         "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 355,
+        "ms": 342,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -141,44 +143,48 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 199,
+        "ms": 189,
         "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 345 markdown file(s) · 470 local link(s) · 162 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 249,
+        "ms": 235,
         "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 834 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/plan.test.mjs' 'test/unit/setup-dry-run.test.mjs' 'test/unit/task-new.test.mjs'",
         "exit": 0,
-        "ms": 3388,
+        "ms": 3627,
         "tail": [
-          "ok 30 - PAR-AC-06 every refusal says why and writes nothing",
+          "ok 32 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 226.753137",
+          "  duration_ms: 229.893343",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
-          "ok 31 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
+          "ok 33 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 162.076156",
+          "  duration_ms: 155.911041",
           "  type: 'test'",
           "  ...",
-          "1..31",
-          "# tests 31",
+          "1..33",
+          "# tests 33",
           "# suites 0",
-          "# pass 31",
+          "# pass 33",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3354.844456"
+          "# duration_ms 3596.97019"
         ]
       }
     ],
@@ -228,28 +234,28 @@
         ".claude/commands/saf.md": "32220c0fd54439e5ab8301eaf465a7dfc5d26762",
         ".claude/settings.json": "787916ce5e50d0b33adfc55ee5dcf27b5ee0cfb4",
         "CHANGELOG.md": "fb1ea3d897406bb37fd7f2f99be9e391d74aece3",
-        "CLAUDE.md": "5f0116cf6a090c05144addd880f10c5f3d515d39",
-        "docs/card-lifecycle.md": "e3603d3ccf438ed78ea88848e7a939be82bc35da",
+        "CLAUDE.md": "9317d98408b33550e9d529c697f5ab55227c3eee",
+        "docs/card-lifecycle.md": "2349fc655af6bb03b89dbc6881a3544efac5eec9",
         "examples/todo-api/.claude/settings.json": "787916ce5e50d0b33adfc55ee5dcf27b5ee0cfb4",
         "examples/todo-api/package.json": "a3771bb417c9c5ce61f9e0e6ebeab0fff23bcb20",
-        "kit/tools-saf/bin/saf.mjs": "209659cef0f3c206e5c9132ef3217fd1c91d780f",
+        "kit/tools-saf/bin/saf.mjs": "c0b080e0c1887e7410e5f6f6f597291377f35ffa",
         "kit/tools-saf/lib/config.mjs": "577709199a9acc188495d8622de7e4e44c81eb68",
-        "kit/tools-saf/lib/generate.mjs": "fee1c8f9253df00b6181a0aff9cf2f41f9492104",
+        "kit/tools-saf/lib/generate.mjs": "65d26f8efac611106bee593bf8d460d19cb170a7",
         "kit/tools-saf/lib/lint.mjs": "08722b2240505c7f6adc6ffc2ac9986fcff69468",
-        "kit/tools-saf/lib/mergelock.mjs": "91f74f5104e273e9b039cc444c7521f05f3b6d64",
+        "kit/tools-saf/lib/mergelock.mjs": "7fbda1b2c204f00f3e599bf9d4d0d5ca0eaec41d",
         "kit/tools-saf/lib/newcard.mjs": "0f26ab903c784e5277631218412872eed47b0548",
         "kit/tools-saf/lib/plan.mjs": "a979cd7efdb09f2e821884a384bdacef27d45d03",
-        "kit/tools-saf/lib/task.mjs": "764750d934a9aac2a99c8c41d087b530df26833e",
+        "kit/tools-saf/lib/task.mjs": "296614632162b8e4ff0f95520ce3a1b1fab008d9",
         "kit/tools-saf/templates/agents/designer.md": "de27f2ea82e9cd4be750bd72a9a91d03aa3e4805",
         "kit/tools-saf/templates/agents/implementer.md": "e16e4a530481dea8643dce32b77432b70aeee860",
         "kit/tools-saf/templates/agents/release-operator.md": "32b2bb5ce76931c725ab3a529f8e46b05bdaf80d",
-        "kit/tools-saf/templates/en/CLAUDE.template.md": "723f03a5a1fd0a0469a50a236ace8f592cd3bf11",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "8486f991d0123cbcbbb25fb2be411cfe757254f4",
         "kit/tools-saf/templates/en/commands/saf.md": "67738fda7117a6d3de0f0fecc8d0c43ce0b762a1",
-        "kit/tools-saf/templates/th/CLAUDE.template.md": "39d2d5aa9a39e683556e3fdfffffa90781eb0f45",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "6b71aa3dc58a76f4e5e894d4e5fe5473becca1ff",
         "kit/tools-saf/templates/th/commands/saf.md": "1475edbf0f0dcf569d2d2ccf262cf9fde2aba3ab",
         "package.json": "10d01c053ac1021fed981e6f01353ac2d9227f3f",
-        "test/unit/merge-lock.test.mjs": "9416233670a91689c8ebcbb988781d242d85e875",
-        "test/unit/plan.test.mjs": "5ea8a199ba1403e8185c316ae16e4ce56f7efdf5",
+        "test/unit/merge-lock.test.mjs": "76bdd786305774ec8c7068954754e145eb549bdd",
+        "test/unit/plan.test.mjs": "7a22b7d7cc6432509e9fb583dd2cd26cfaa7b25c",
         "test/unit/setup-dry-run.test.mjs": "be49f02ef8250ed10ca168d31c1e9afaaeb192a9",
         "test/unit/task-new.test.mjs": "908e4aea5de2e5eee7c638897de6e78a6ead6fbb"
       }
@@ -279,12 +285,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 578,
+        "lines": 614,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 396,
+        "lines": 437,
         "cap": 1200,
         "stop": 2400
       },
