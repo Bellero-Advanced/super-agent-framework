@@ -15,6 +15,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The release workflow's wait for a just-published package now asks with a growing delay for a bounded total time, long enough for the registry (it was 12 fixed tries, which failed the 0.3.1 release while npm was still catching up); `release-check workflow` refuses a wait that does not fit the job's time limit (friction F-026)
+- A release check that prints `saf-check-timeout` itself, or exits 0 just as its time limit ends, is no longer reported as a timeout; Ctrl-C now also stops the check's whole process group (on Linux and macOS), and a stop signal sent to the check supervisor is reported by `task:release --prepare` as `stopped` (review findings B-113, B-114)
 - A long `task:verify` no longer fails on plan files another session edits while it runs, or that a designer amended in commits that are not the card's: they are printed as `not counted:` and recorded in `verified.ignored` (field feedback G1, friction F-020)
 - A file that another card in progress in the same folder lists in its `touch` is no longer counted against the card that verifies first, whichever card started first; a file in both cards' `touch` fails as a real overlap (field feedback G1b)
 - A file outside `touch` that already counts before the commands run now fails the card before any command runs (field feedback G16)
