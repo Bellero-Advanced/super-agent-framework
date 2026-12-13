@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M6-05",
   "worktree": ".claude/worktrees/T-M6-05",
   "verified": {
-    "at": "2026-12-13T09:27:52.225Z",
-    "head": "df9ea2c3ed5311a0ecf5512aa5f371476db52652",
+    "at": "2026-12-13T09:36:01.601Z",
+    "head": "6b5da69e3042ecba7cf3dbc803f87a85ec97dc11",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/ux-mocks.test.mjs",
         "exit": 0,
-        "ms": 2017,
+        "ms": 2982,
         "tail": [
-          "ok 16 - UXL-AC-02 a brief with Windows line endings and headings in other case passes; the lines follow the document language",
+          "ok 22 - UXL-AC-02 the printed pick command quotes every value for a POSIX shell; names with a comma are a problem; control characters print escaped",
           "  ---",
-          "  duration_ms: 122.527304",
+          "  duration_ms: 291.198568",
           "  type: 'test'",
           "  ...",
-          "# Subtest: the uxui-producer role and its agent template carry every rule of the spec",
-          "ok 17 - the uxui-producer role and its agent template carry every rule of the spec",
+          "# Subtest: UXL-AC-02 a hidden folder in the card's mock folder is not an option",
+          "ok 23 - UXL-AC-02 a hidden folder in the card's mock folder is not an option",
           "  ---",
-          "  duration_ms: 0.373416",
+          "  duration_ms: 76.464613",
           "  type: 'test'",
           "  ...",
-          "1..17",
-          "# tests 17",
+          "1..23",
+          "# tests 23",
           "# suites 0",
-          "# pass 17",
+          "# pass 23",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1985.693113"
+          "# duration_ms 2947.940773"
         ]
       },
       {
         "cmd": "node --test test/unit/setup-choices.test.mjs test/unit/role-lanes.test.mjs",
         "exit": 0,
-        "ms": 2039,
+        "ms": 1975,
         "tail": [
           "ok 23 - SETUP-AC-08 SKILL.md runs choices --group before each group in Step 1 and choices --not-asked with the adjust option in Step 2",
           "  ---",
-          "  duration_ms: 0.603471",
+          "  duration_ms: 0.607821",
           "  type: 'test'",
           "  ...",
           "# Subtest: SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "ok 24 - SETUP-AC-09 SKILL.md asks the adopt question in Step 1 and passes exactly one adopt flag in Step 3; questions.md recommends yes outside the Key tables",
           "  ---",
-          "  duration_ms: 1.021972",
+          "  duration_ms: 0.824161",
           "  type: 'test'",
           "  ...",
           "1..24",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2008.596756"
+          "# duration_ms 1946.322442"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 139,
+        "ms": 149,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,10 +89,10 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 322,
+        "ms": 328,
         "tail": [
-          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (in progress) | test/unit/ux-mocks.test.mjs +2 | ✓ 3 test(s) |",
-          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (in progress) | test/unit/ux-mocks.test.mjs +2 | ✓ 3 test(s) |",
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
           "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
           "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 183,
+        "ms": 191,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 243,
+        "ms": 237,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/ux-mocks.test.mjs'",
         "exit": 0,
-        "ms": 2040,
+        "ms": 3050,
         "tail": [
-          "ok 16 - UXL-AC-02 a brief with Windows line endings and headings in other case passes; the lines follow the document language",
+          "ok 22 - UXL-AC-02 the printed pick command quotes every value for a POSIX shell; names with a comma are a problem; control characters print escaped",
           "  ---",
-          "  duration_ms: 125.50745",
+          "  duration_ms: 292.47173",
           "  type: 'test'",
           "  ...",
-          "# Subtest: the uxui-producer role and its agent template carry every rule of the spec",
-          "ok 17 - the uxui-producer role and its agent template carry every rule of the spec",
+          "# Subtest: UXL-AC-02 a hidden folder in the card's mock folder is not an option",
+          "ok 23 - UXL-AC-02 a hidden folder in the card's mock folder is not an option",
           "  ---",
-          "  duration_ms: 0.406559",
+          "  duration_ms: 76.413194",
           "  type: 'test'",
           "  ...",
-          "1..17",
-          "# tests 17",
+          "1..23",
+          "# tests 23",
           "# suites 0",
-          "# pass 17",
+          "# pass 23",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2010.367745"
+          "# duration_ms 3021.884495"
         ]
       }
     ],
@@ -185,20 +185,20 @@
       "hashes": {
         "CHANGELOG.md": "92b37d5bebf5e2c0c2bae12cf4c8b6492219790e",
         "CLAUDE.md": "a882de8bf26215af1712f17d769f81338d1135b4",
-        "docs/companions.md": "621e294df074fa6e46c8fa1b5c1f087bc2f72788",
+        "docs/companions.md": "080e30981f71ae38d438a52a1a860db65ab168d1",
         "docs/roles.md": "7b5b47f25919e478f29d878e77876274e7127a11",
         "examples/todo-api/package.json": "472cba417f8a402e34716f201ee7f084c11a4ef3",
-        "kit/tools-saf/bin/saf.mjs": "eaef13fa17657d2fed6b1828cfa1a5ebf5059bd4",
-        "kit/tools-saf/lib/choices.mjs": "3584e53a766e0f500591a67d320854e4486f797d",
+        "kit/tools-saf/bin/saf.mjs": "a44613b7cbb9633530f6ec75a30ba32103787951",
+        "kit/tools-saf/lib/choices.mjs": "44bdf3fae700e20f37b3a2b3bb9981203627fd92",
         "kit/tools-saf/lib/config.mjs": "237dc5a2145ab9e41833b4c7c8f75dc70da110e6",
-        "kit/tools-saf/lib/design.mjs": "13799d9ba95d20c29aeed86cbebf6acdd3736e45",
+        "kit/tools-saf/lib/design.mjs": "c94cbb9e73e76c81dc14db1fd85f01d85f11edf0",
         "kit/tools-saf/lib/generate.mjs": "b5b089dcd2df4afc608fca0ddd0634a26e3f159c",
-        "kit/tools-saf/lib/text.mjs": "8ff461af1d4b0819b888afb94f2c7a5780fd814d",
+        "kit/tools-saf/lib/text.mjs": "a9bd35f79975634d4831cbc4071a34f9c6f7007a",
         "kit/tools-saf/templates/agents/uxui-producer.md": "a122df5fad0bab17290b7ba4780428cf9351365a",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "e4b3effdf084d97684f33e7b4731939fe0235517",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "fc4642821c9f3c052527b4c8096c5f7fb8189e05",
         "package.json": "8ff1b9c298f680c3cd0ca7901f56cf576c39144e",
-        "test/unit/ux-mocks.test.mjs": "f8e78b33ef422b7b3a40e03ff65f7b0a4fc9b256"
+        "test/unit/ux-mocks.test.mjs": "aa6d6dc6a712342c6563245f527f77a24f7c7a55"
       }
     },
     "scenarios": {
@@ -214,12 +214,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 322,
+        "lines": 404,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 261,
+        "lines": 388,
         "cap": 1200,
         "stop": 2400
       },
