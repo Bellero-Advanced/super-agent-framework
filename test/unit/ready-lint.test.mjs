@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { cleanup, commitAll, gitRepo, lib, planRepo, write } from "../helpers.mjs";
+import { REPO, cleanup, commitAll, gitRepo, lib, planRepo, write } from "../helpers.mjs";
 
 /** Definition of ready as lint rules (docs/specs/sdlc-artifacts.md rules 9-16). */
 const plan = await lib("plan.mjs");
@@ -134,4 +134,135 @@ test("SDLC-AC-07 dev-server: the rule can be silenced on a Done when line with a
   generate(root, { stack: { packageManager: "none" }, project: { type: "web-app" } }, { now: new Date("2026-01-02T00:00:00Z") });
   const rulesText = readFileSync(join(root, ".claude/rules/ui.md"), "utf8");
   for (const glob of config.UI_PATHS) assert.ok(rulesText.includes(glob), `${glob} in the UI rule`);
+});
+
+const REQUIRES = [
+  { touch: "web/**", command: "npm run lint", level: "error", why: "web code is linted" },
+  { touch: "test/**", file: "test/runner.mjs", level: "warn", why: "register new tests" },
+];
+
+test("SDLC-AC-08 path-requires: a missing command is an error and a missing file a warning, each with its why, and the command and the file in the card clear both", async () => {
+  const p = await project({ config: { workflow: { lintRequires: REQUIRES } }, cards: { [A]: cardText(A, { touch: ["web/a.ts", "test/b.test.mjs"] }) } });
+  const hits = rule(p, A, "path-requires");
+  assert.deepEqual(hits.map((h) => h.level), ["error", "warn"], JSON.stringify(hits));
+  assert.ok(hits[0].message.includes("web code is linted") && hits[0].message.includes("npm run lint"), hits[0].message);
+  assert.ok(hits[1].message.includes("register new tests") && hits[1].message.includes("test/runner.mjs"), hits[1].message);
+  const fixed = cardText(A, { touch: ["web/a.ts", "test/b.test.mjs", "test/runner.mjs"], done: "npm run lint && node --test test/b.test.mjs" });
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, fixed);
+  assert.deepEqual(rule(p, A, "path-requires"), []);
+  // a card whose touch overlaps neither glob is left alone, and so is a project without the setting
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { touch: ["docs/x.md"] }));
+  assert.deepEqual(rule(p, A, "path-requires"), []);
+  const none = await project({ cards: { [A]: cardText(A, { touch: ["web/a.ts"] }) } });
+  assert.deepEqual(rule(none, A, "path-requires"), []);
+  // a command-only demand: the error refuses task:start through the lint's error count
+  const only = await project({ config: { workflow: { lintRequires: [REQUIRES[0]] } }, cards: { [A]: cardText(A, { touch: ["web/a.ts"] }) } });
+  assert.equal(lint.lintPlan(load(only), [A], lint.lintIo(only.root)).errors >= 1, true);
+});
+
+test("SDLC-AC-08 path-requires: a Done when mark with a reason silences it, one without a reason does not", async () => {
+  const front = { config: { workflow: { lintRequires: [REQUIRES[0]] } } };
+  const marked = (mark) => cardText(A, { touch: ["web/a.ts"] }).replace("- `true`", `- \`true\` ${mark}`);
+  const p = await project({ ...front, cards: { [A]: marked("— lint ok: path-requires: generated files, linted upstream") } });
+  assert.deepEqual(rule(p, A, "path-requires"), []);
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, marked("— lint ok: path-requires"));
+  assert.equal(rule(p, A, "path-requires").length, 1);
+  assert.equal(rule(p, A, "lint-mark").length, 1);
+});
+
+test("SDLC-AC-09 workflow.lintRequires: an entry with neither command nor file is refused naming the entry, a complete one and the default are accepted", async () => {
+  const { validateConfig, resolveConfig } = await lib("config.mjs");
+  const errors = validateConfig({ workflow: { lintRequires: [{ touch: "web/**", level: "error", why: "x" }] } });
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.ok(errors[0].includes("lintRequires[0]") && errors[0].includes("web/**") && errors[0].includes("command or a file"), errors[0]);
+  assert.deepEqual(validateConfig({ workflow: { lintRequires: REQUIRES } }), []);
+  assert.deepEqual(resolveConfig({ version: 1 }).workflow.lintRequires, []);
+  assert.ok(validateConfig({ workflow: { lintRequires: [{ touch: "a", command: "b", level: "fatal", why: "x" }] } }).some((e) => e.includes("lintRequires[0].level")));
+  assert.ok(validateConfig({ workflow: { lintRequires: [{ command: "b", level: "warn", why: "x" }] } }).some((e) => e.includes('missing required "touch"')));
+});
+
+test("SDLC-AC-16 the plan README names the ready checks in every language and in this repository", () => {
+  const files = [
+    join(REPO, "kit", "tools-saf", "templates", "en", "docs", "plan", "README.md"),
+    join(REPO, "kit", "tools-saf", "templates", "th", "docs", "plan", "README.md"),
+    join(REPO, "docs", "plan", "README.md"),
+  ];
+  for (const f of files) {
+    const text = readFileSync(f, "utf8");
+    for (const name of ["ready-pick", "ready-question", "ready-scenarios", "dev-server", "path-requires"]) assert.ok(text.includes(`\`${name}\``), `${f} names ${name}`);
+    assert.ok(lint.LINT_RULES["path-requires"] && Object.keys(lint.LINT_RULES).includes("dev-server"));
+  }
+});
+
+// ── the review-backlog rows folded into this card (B-101 … B-105, B-107) ──
+
+const PNPM = { stack: { packageManager: "pnpm" } };
+const pkg = (scripts) => JSON.stringify({ name: "x", scripts });
+
+test("B-101 the script check stops at a cd, as the file checks do", async () => {
+  const p = await project({ config: PNPM, files: { "package.json": pkg({ test: "x" }) }, cards: { [A]: cardText(A, { done: "cd sub && pnpm run nosuch" }) } });
+  assert.deepEqual(rule(p, A, "script-missing"), []);
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: "pnpm run nosuch" }));
+  assert.equal(rule(p, A, "script-missing").length, 1);
+});
+
+test("B-102 pnpm start, pnpm build and yarn dev are scripts, not package-manager commands", async () => {
+  const p = await project({ config: PNPM, files: { "package.json": pkg({ test: "x" }) }, cards: { [A]: cardText(A, { done: "pnpm build" }) } });
+  assert.equal(rule(p, A, "script-missing").length, 1, JSON.stringify(findings(p, A)));
+  for (const word of ["start", "dev"]) {
+    write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: `pnpm ${word}` }));
+    assert.equal(rule(p, A, "script-missing").length, 1, word);
+  }
+  write(p.root, "package.json", pkg({ build: "x", start: "y", dev: "z" }));
+  for (const word of ["build", "start", "dev"]) {
+    write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: `pnpm ${word}` }));
+    assert.deepEqual(rule(p, A, "script-missing"), [], word);
+  }
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: "pnpm install" }));
+  assert.deepEqual(rule(p, A, "script-missing"), [], "install is the manager's own command");
+});
+
+test("B-103 an unreadable package.json is reported instead of skipping the script rules in silence", async () => {
+  const p = await project({ config: PNPM, files: { "package.json": "{ not json" }, cards: { [A]: cardText(A, { done: "pnpm run nosuch" }) } });
+  const hits = rule(p, A, "package-unreadable");
+  assert.equal(hits.length, 1, JSON.stringify(findings(p, A)));
+  assert.equal(hits[0].level, "warn");
+  write(p.root, "package.json", pkg({ nosuch: "x" }));
+  assert.deepEqual(rule(p, A, "package-unreadable"), []);
+});
+
+test("B-104 touch-tests lists test files only, and leaves out a test that only mentions a very common name", async () => {
+  const p = await project({
+    cards: { [A]: cardText(A, { touch: ["lib/thing.mjs", "package.json", "CLAUDE.md"] }) },
+    files: {
+      "lib/thing.mjs": "//\n",
+      "package.json": "{}\n",
+      "CLAUDE.md": "x\n",
+      "test/thing.test.mjs": 'import "../lib/thing.mjs";\n',
+      "test/helpers.mjs": 'import "../lib/thing.mjs";\n',
+      "test/pkg.test.mjs": 'readFileSync("package.json"); readFileSync("CLAUDE.md");\n',
+    },
+  });
+  const hits = rule(p, A, "touch-tests");
+  assert.equal(hits.length, 1, JSON.stringify(findings(p, A)));
+  assert.ok(hits[0].message.includes("test/thing.test.mjs"), hits[0].message);
+  assert.ok(!hits[0].message.includes("helpers") && !hits[0].message.includes("pkg.test"), hits[0].message);
+  // a project that names its own test glob still gets the files that glob holds
+  const own = await project({ config: { stack: { packageManager: "none", commands: { testFiles: "spec/**" } } }, cards: { [A]: cardText(A, { touch: ["lib/thing.mjs"] }) }, files: { "lib/thing.mjs": "//\n", "spec/a.mjs": 'import "../lib/thing.mjs";\n' } });
+  assert.ok(rule(own, A, "touch-tests")[0]?.message.includes("spec/a.mjs"), JSON.stringify(findings(own, A)));
+});
+
+test("B-105 backlog-open finds a row id as a whole word: B-100 is not named by B-1000", async () => {
+  const row = (id) => `- ${id} · 2026-01-01 · T-M1-09 · lib/a.mjs · - · stale comment\n`;
+  const backlog = `# Review backlog\n\n<!-- rows: append only -->\n${row("B-100")}`;
+  const p = await project({ cards: { [A]: cardText(A, { touch: ["lib/a.mjs"] }).replace("- `true`", "- `true` — covers B-1000 and B-1001") } , files: { "lib/a.mjs": "a\n", "docs/plan/review-backlog.md": backlog } });
+  assert.equal(rule(p, A, "backlog-open").length, 1, JSON.stringify(findings(p, A)));
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { touch: ["lib/a.mjs"] }).replace("- `true`", "- `true` — covers B-100."));
+  assert.deepEqual(rule(p, A, "backlog-open"), []);
+});
+
+test("B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means", () => {
+  const text = readFileSync(join(REPO, "docs", "card-lifecycle.md"), "utf8").replace(/\s+/g, " ");
+  assert.match(text, /With no id it lints every card without evidence in the active milestone and in every planned milestone/);
+  assert.match(text, /`approved-file` \(a file in `touch` has a current owner approval/);
 });
