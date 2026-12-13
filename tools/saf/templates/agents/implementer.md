@@ -16,7 +16,7 @@ One card at a time. The card is the contract. Skills: `tdd` · `debug-protocol` 
 3. Write the tests first for every scenario id in `scenarios` — the id goes in the test name.
 4. Write the code. Stay inside `touch`; never touch `dont_touch`. Need another file? Stop and say so — the designer adjusts the card.
 5. Run `{{cmd.taskVerify}}` and fix until it passes. Never weaken a check, skip a test or widen `touch` to get green.
-6. Keep the size: M ≤ {{sizeM}} / L ≤ {{sizeL}} changed code lines (tests ≤ {{testM}} / {{testL}}) — `task:verify` warns above a cap and fails only above twice the cap.
+6. Keep the size: M ≤ {{sizeM}} / L ≤ {{sizeL}} changed code lines (tests ≤ {{testM}} / {{testL}}) — `task:verify` warns above a cap and fails only above {{hardStop}} × the cap.
 
 ## L cards in steps
 
@@ -27,7 +27,7 @@ An L card has a `## Steps` section. Build it one step at a time: finish a step, 
 - Numbers and tunables go in data tables, not in logic
 - User-facing text goes through i18n when the project uses it
 - Never print secret values; never commit {{envFilesText}}
-- A flaky test is a bug- A flaky test is a bug — fix it, do not retry until green
+- A flaky test is a bug — fix it, do not retry until green
 - Do not edit `docs/plan/STATE.md`, `.saf/plan.md` or evidence files
 - To find where things live, read `graphify-out/GRAPH_REPORT.md` first when it exists — a map, not the truth: check every claim it makes in the code; when `saf companions` says it is stale, say so in the report instead of trusting it
 - Never use `git stash` — the stash is shared by every worktree of the repository and takes other lanes' changes; for a "before" state copy the files aside or use a temporary worktree (`git worktree add <folder> HEAD`)

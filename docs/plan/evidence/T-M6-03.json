@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M6-03",
   "worktree": ".claude/worktrees/T-M6-03",
   "verified": {
-    "at": "2026-12-13T09:14:40.158Z",
-    "head": "21329eac537168ccecf100100e5b51159733aded",
+    "at": "2026-12-13T09:17:48.157Z",
+    "head": "9f76e8cca92ce83edb1d95d2443db8fd9a162852",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/agent-shells.test.mjs",
         "exit": 0,
-        "ms": 177,
+        "ms": 174,
         "tail": [
           "ok 3 - AGENT-AC-07 /saf says the main session waits for the report and never says passed before reading it (en, th)",
           "  ---",
-          "  duration_ms: 19.489352",
+          "  duration_ms: 18.731288",
           "  type: 'test'",
           "  ...",
           "# Subtest: AGENT-AC-08 the tests rule has the section Lanes run at the same time with the three points",
           "ok 4 - AGENT-AC-08 the tests rule has the section Lanes run at the same time with the three points",
           "  ---",
-          "  duration_ms: 9.463886",
+          "  duration_ms: 10.332717",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 144.97015"
+          "# duration_ms 143.116767"
         ]
       },
       {
         "cmd": "node --test test/unit/agent-instructions.test.mjs",
         "exit": 0,
-        "ms": 199,
+        "ms": 196,
         "tail": [
           "ok 3 - AGENT-AC-03 planSetup on this repository reports 'same' for every .claude/agents file of an enabled role",
           "  ---",
-          "  duration_ms: 48.16875",
+          "  duration_ms: 45.462101",
           "  type: 'test'",
           "  ...",
           "# Subtest: AGENT-AC-04 the description line of both roles is unchanged in the template and in the rendering",
           "ok 4 - AGENT-AC-04 the description line of both roles is unchanged in the template and in the rendering",
           "  ---",
-          "  duration_ms: 11.016361",
+          "  duration_ms: 10.667139",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 171.404925"
+          "# duration_ms 167.638934"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 144,
+        "ms": 140,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 321,
+        "ms": 323,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
@@ -116,11 +116,11 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 194,
+        "ms": 188,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
-          "✓ docs:check passed — 334 markdown file(s) · 450 local link(s) · 133 command(s) in agent docs · 5 agent(s)"
+          "✓ docs:check passed — 334 markdown file(s) · 450 local link(s) · 134 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/agent-shells.test.mjs'",
         "exit": 0,
-        "ms": 173,
+        "ms": 180,
         "tail": [
           "ok 3 - AGENT-AC-07 /saf says the main session waits for the report and never says passed before reading it (en, th)",
           "  ---",
-          "  duration_ms: 18.956294",
+          "  duration_ms: 21.531032",
           "  type: 'test'",
           "  ...",
           "# Subtest: AGENT-AC-08 the tests rule has the section Lanes run at the same time with the three points",
           "ok 4 - AGENT-AC-08 the tests rule has the section Lanes run at the same time with the three points",
           "  ---",
-          "  duration_ms: 9.453355",
+          "  duration_ms: 10.012572",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 145.048809"
+          "# duration_ms 150.462798"
         ]
       }
     ],
@@ -182,20 +182,20 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/agents/implementer-medium.md": "9d1e10e34772335419538b6d358a1f16412c7044",
-        ".claude/agents/implementer.md": "75a39d1999d29e571770f011da4dc56c0abdebf5",
+        ".claude/agents/implementer-medium.md": "f2539fff7fa8be57dcf4f51d87a9c49d8ba90a98",
+        ".claude/agents/implementer.md": "d8e2f631e0be3eb31f037db6a30c203c0ee69d26",
         ".claude/agents/qa-runner.md": "8ead2cb9da298247695008d6f2bf5d7ebef49b95",
-        ".claude/agents/release-operator.md": "308036eb57dfab4723edf07320b834bfa7c2e54c",
-        ".claude/commands/saf.md": "9e0314d8b5b3f9553b8700fa353e7b38913be56e",
+        ".claude/agents/release-operator.md": "261a647d596863b34ad54784507b7b491626fb4c",
+        ".claude/commands/saf.md": "4c3907a87f1156e48028a224d6c7a48c15000194",
         ".claude/rules/tests.md": "ccdadb7273ee1003aec5fbf39cf9c70d3070c808",
-        "CHANGELOG.md": "55c175763d6bb6efe66b3c0279f6df0b48f989e1",
+        "CHANGELOG.md": "27d24e91dce0c77935d46c6ef31ea911e9810e73",
         "examples/todo-api/.claude/rules/tests.md": "ccdadb7273ee1003aec5fbf39cf9c70d3070c808",
-        "kit/tools-saf/templates/agents/implementer.md": "658df8d490f84bb6dd17374d44fdd0ba24b7d38a",
+        "kit/tools-saf/templates/agents/implementer.md": "2d6048767a3f03968eb12bade242c481ba89afa1",
         "kit/tools-saf/templates/agents/qa-runner.md": "85ae56451b36bc4c6f6af1942137632ffdc4fa1f",
-        "kit/tools-saf/templates/agents/release-operator.md": "b7864fb11be23f442f96013bf35b8fef4b113cf8",
-        "kit/tools-saf/templates/en/commands/saf.md": "ebbe956ba2c744fce1fb8515a776b83ab36771a3",
+        "kit/tools-saf/templates/agents/release-operator.md": "690493e67ca4515d06e6eb3107e58a2379cce4a2",
+        "kit/tools-saf/templates/en/commands/saf.md": "7f211a3379586c605bf1fe74eea35816498c11a5",
         "kit/tools-saf/templates/rules/tests.md": "02e4872335091aba527aa0f651e79d59dab234e2",
-        "kit/tools-saf/templates/th/commands/saf.md": "06176dc7a9b2c4c38e00590e29cff746e2905414",
+        "kit/tools-saf/templates/th/commands/saf.md": "7e4b1255d952b42367471904ae7e1a6eb06423c9",
         "test/unit/agent-shells.test.mjs": "6aa00c9065357dd21c6e9670a754abbb92a278c3"
       }
     },
@@ -211,7 +211,7 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 137,
+        "lines": 131,
         "cap": 800,
         "stop": 1600
       },
