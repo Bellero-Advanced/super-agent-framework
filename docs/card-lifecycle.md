@@ -139,8 +139,9 @@ data-engineer, builder custom roles; `roles.lanes` can move a role, see [roles.m
   conflict · **5** a merge check failed — 4 and 5 are rolled back completely.
   When `git merge` stops with conflicts only in files matched by `workflow.sharedAppend`, each is resolved by keeping the
   lines of both sides (`git merge-file --union` against the common base), staged, and the output says
-  `union-merged <file> (workflow.sharedAppend)`; a conflict in any other file stays exit 4 and nothing is resolved.
-  The "changed after verification" check skips files allowed by the main folder's `workflow.alwaysAllowed` or the branch's, so a card that adds a glob merges in one step.
+  `union-merged <file> (workflow.sharedAppend)`; a conflict in any other file stays exit 4 and nothing is resolved — and so does a
+  shared file that was deleted on one side or cannot be merged line by line (binary).
+  The "changed after verification" check skips files allowed by the main folder's `workflow.alwaysAllowed` or the branch's, so a card that adds a glob merges in one step; the branch's list counts only when the branch's `saf.config.json` is unchanged or is the one the lane verified.
 
 By default the roles of the main-folder lane (designer, spec-reviewer, art-producer, release-operator, …) run in the main
 folder, one at a time, and so do submodule cards, which cannot move; `roles.lanes` can move a library role other than designer, spec-reviewer and release-operator to the code lane ([roles.md](roles.md#moving-a-role-to-the-other-lane)). With lanes off, every card runs in the main folder, one at a time. The main lane is fixed at one card
@@ -203,8 +204,8 @@ passes without a real test run when its "Done when" names one; the mode only mov
   it at its own verify); in `every-card` mode it runs at every verify and merge.
 - **When the gate fails**, `task:culprit <M>` finds the card: it tests the milestone's committed history in a temporary
   worktree (binary search, the main folder is never touched, nothing is written in `docs/plan/`) and names the card and commit.
-  Exit **0** found · **2** already failing before the first card · **3** passes at HEAD (flaky, or already fixed) · **1** error
-  (for example no card of the milestone has started). `--cmd "<command>"` picks another command.
+  Exit **0** found · **2** already failing before the first card, or an id that is not a milestone id · **3** passes at HEAD (flaky, or already fixed) · **1** error
+  (for example no card of the milestone has started) · **130** / **143** the search was stopped by Ctrl-C or a termination signal. `--cmd "<command>"` picks another command.
 - **Per machine.** Pick a mode for your own machine without touching tracked files: `SAF_TEST_MODE=<mode>` for one shell, or an
   untracked `saf.config.local.json` (it may also hold `workflow.lanes.code`, `workflow.sideLanes.max` and `models.effort`; [config-reference.md](config-reference.md#safconfiglocaljson)).
   Mode order: env, local file, `saf.config.json`, default. Generated files never depend on either. `saf.config.local.json` is
@@ -386,7 +387,7 @@ and the commit at the time. Records are only appended, and the newest approval o
 - the command runs in the main folder only (a lane worktree refuses it), writes only the approvals file and never commits: commit it
   alone with `git commit -m "chore(plan): approval <target> <n>" -- docs/plan/evidence/approvals/<target>.json`
 - `task:verify <id>` fails a card, before any command runs, when a file the card changed has an approval and its bytes now differ
-  (a deleted file counts as changed). The owner sees the change and approves again, or the change is undone. `task:merge` checks
+  (a deleted file counts as changed); it checks again after the commands, so a command that rewrites an approved file fails the card too. The owner sees the change and approves again, or the change is undone. `task:merge` checks
   the lane's files again against the approvals in the main folder
 - line endings count: a checkout that converts them changes the hash, so approve files on the machine that keeps them
 
