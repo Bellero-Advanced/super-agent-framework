@@ -264,6 +264,7 @@ function plannedFiles(config, data, detected, root, packs) {
     [L("docs/plan/milestones/M0.md"), "docs/plan/milestones/M0.md"],
     [L("docs/plan/tasks/T-M0-01.md"), "docs/plan/tasks/M0/T-M0-01.md"],
     [L("docs/plan/tasks/_template.md"), "docs/plan/tasks/_template.md"],
+    [L("docs/plan/briefs/_template.md"), "docs/plan/briefs/_template.md"],
     [L("docs/specs/_template.md"), "docs/specs/_template.md"],
   ];
   if (data.m1) files.push([L("docs/plan/milestones/M1.md"), "docs/plan/milestones/M1.md"]);

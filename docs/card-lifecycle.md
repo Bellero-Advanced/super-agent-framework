@@ -300,6 +300,33 @@ recorded in `docs/plan/review-backlog.md`, one append-only file, with the file i
   the agent writes a `backlog:` line in its report and the main session records it
 - older per-milestone files in `docs/plan/notes/` stay as history
 
+## Problem brief
+
+A milestone starts from one page that says what problem it solves, before any card is written. The brief is
+`docs/plan/briefs/<M>.md`, written by the designer from `docs/plan/briefs/_template.md` (the kit ships it in every document
+language), and the milestone file points to it with `brief: docs/plan/briefs/<M>.md`. It has five headings: who it is for · the
+job story ("When … I want to … so I can …") · one outcome signal · the four risks (value, usability, feasibility, viability) · out
+of scope.
+
+- the plan check (`task:state --check`) reports a `brief:` that is not under `docs/plan/briefs/`, a file that is missing, and a
+  heading that is missing; the headings are `BRIEF_HEADINGS` in `tools/saf/lib/plan.mjs`
+- `task:lint` warns with `brief-missing` for a card of a planned or active milestone without `brief:` — a warning never blocks
+- `task:report <M>` shows the outcome-signal line of the brief right after "What the owner can see"
+- every item under the milestone's `## Risks` names a trigger and what we do when it fires (`Trigger: … What we do: …`, a
+  pre-mortem); `task:lint` warns with `risk-trigger` on an item without a trigger
+
+## Discovery cards
+
+Some work is finding out whether to build at all. A card with `kind: discovery` (`CARD_KINDS`: `build`, the default, and
+`discovery`) writes documents only:
+
+- every `touch` entry lies inside `DISCOVERY_PATHS` (`docs/**`); the plan check names an entry outside it
+- `output:` lists the files the card must write; the plan check refuses a discovery card without it
+- `task:verify` runs the commands as for any card, then fails the card when an `output` file is missing or empty — one line per
+  file; the commands stay recorded
+- the card may end in "do not build": the first line of its `## Outcome` section (for example `do not build: no user asked`) is
+  what `task:report` lists next to the milestone's discovery cards
+
 ## Card lint
 
 A card can be wrong before any code is written: a test that pins the changed list is not in `touch`, a `node --test a b`
@@ -316,7 +343,8 @@ without evidence in the active milestone and in every planned milestone.
 - warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (tests
   outside `touch` that mention a file the card changes) · `backlog-open` (an open review-backlog row on a file in `touch` that the
   card does not name) · `approved-file` (a file in `touch` has an owner approval) · `live-order` (a `release-operator` card
-  without `live: true`)
+  without `live: true`) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
+  item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief))
 - a "Done when" item can silence one finding of its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark that names no
   rule, or has no reason, is itself an error (`lint-mark`)
 - `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are

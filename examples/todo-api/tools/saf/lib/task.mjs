@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, normalize, sep } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { CONFIG_FILE, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
@@ -586,6 +586,17 @@ export function cardFiles(ctx, card, ev, filesBase = ev.started.base, opts = {})
 
 /** `verified.files` as stored: the counted files; `overlap` only when there is one, so evidence of a card without it is as before. */
 const filesRecord = (files) => ({ changed: files.changed, outside: files.outside, forbidden: files.forbidden, hashes: files.hashes, ...(files.overlap.length ? { overlap: files.overlap } : {}) });
+/** Spec sdlc-artifacts rule 6: the `output` files of a discovery card that are missing, empty or not inside the project → [{ file, problem }], one per file; none for a build card. */
+export function outputProblems(root, card) {
+  if (card.kind !== "discovery") return [];
+  return card.output.flatMap((file) => {
+    const path = normalize(file);
+    if (path.split(sep)[0] === ".." || isAbsolute(path)) return [{ file, problem: "outside" }];
+    if (!existsSync(join(root, path)) || !statSync(join(root, path)).isFile()) return [{ file, problem: "missing" }];
+    return readFileSync(join(root, path), "utf8").trim() ? [] : [{ file, problem: "empty" }];
+  });
+}
+
 /** `verified.ignored` as stored, only when a file was left out. */
 const ignoredRecord = (files) => (files.ignored.length ? { ignored: files.ignored } : {});
 
@@ -764,13 +775,15 @@ export async function verifyCard(ctx, id) {
   // a command may have rewritten an approved file: check again, after the commands
   const approvedAfter = changedApproved(ctx.root, files.changed);
   for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
-  const pass = commands.every((c) => c.exit === 0) && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
+  const outputs = outputProblems(ctx.root, card);
+  for (const o of outputs) ctx.log?.(textFor(ctx.config.people.docLanguage).output[o.problem](o.file));
+  const pass = commands.every((c) => c.exit === 0) && !outputs.length && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
   const at = nowIso(ctx);
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = ev; // the marker only lasts until this verify
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }

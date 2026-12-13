@@ -13,6 +13,9 @@ touch:
   - src/feature/**
   - test/feature/**
 dont_touch: {{dontTouchYaml}}
+# kind: discovery  # a card that finds out whether to build at all: it touches only docs/** and may end in "do not build" (default: build)
+# output:  # a discovery card names the files it must write — verify fails while one is missing or empty
+#   - docs/discovery/<topic>.md
 keep: []  # output lines of a "Done when" command to keep in the evidence, as regular expressions (the limits: `KEEP_LIMITS` in `tools/saf/lib/run.mjs`) — e.g. ["p95=\\d+"]
 scenarios:
   - FEAT-AC-01
@@ -31,6 +34,10 @@ The user-visible reason in one or two sentences. Link the spec section.
 ## What to do
 
 - Concrete steps. Name files and functions. No time estimates.
+
+## Outcome
+
+Only for a discovery card (`kind: discovery`): the first line says what was found out — for example `do not build: no user asked for it` — and `task:report` shows that line. Delete this section on any other card.
 
 ## Options
 
