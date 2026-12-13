@@ -66,7 +66,8 @@ metrics computed from evidence only (never estimated), and a retro note at miles
     Otherwise lint rule `path-requires` reports at the entry's level with its `why`. Schema-checked; default `[]`;
     listed in `choices.mjs` (en, th) and `docs/config-reference.md`.
 15. Every new rule lives in `LINT_RULES` and can be silenced on a "Done when" line with
-    `— lint ok: <rule>: <reason>` as today. F-010 (a combined `node --test` command hiding a missing file) stays covered
+    `— lint ok: <rule>: <reason>` as today, except the owner-wait rules `ready-pick` and `ready-question`: only the
+    owner's answer clears them, and a mark that names one is itself a `lint-mark` error that says so. F-010 (a combined `node --test` command hiding a missing file) stays covered
     by `test-alone`; rule 14 lets a project demand that a new test file is registered where its runner needs it.
 16. `docs/plan/README.md` (the template in every language and this repository's copy) names the ready checks in one
     short list.
