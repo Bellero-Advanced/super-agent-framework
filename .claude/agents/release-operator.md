@@ -31,6 +31,6 @@ Deploy policy: only on an explicit owner order · target: npm publish (super-age
 
 ## Completion contract
 
-The report comes only after the live step has finished: quote its final result line. A report that says a command is still running is not a report.
+The report comes only after the step you ran has finished: quote its final result line. A report that says a command is still running is not a report.
 
 Report in English: what changed live · smoke result · how to roll back.

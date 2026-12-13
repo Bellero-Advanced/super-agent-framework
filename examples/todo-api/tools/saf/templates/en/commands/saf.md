@@ -38,7 +38,7 @@ Unclear between two routes → ask one short question with a recommendation.
 | real tests | `qa-runner` | when the card touches UI · multiplayer · performance |
 | land | main session | commit{{#if lanesOn}} · lane card → `{{cmd.taskMerge}}`{{/if}} |
 
-Give the `spec-reviewer` the card id, the review types the card needs (a comma list of `text` · `data` · `security` · `refactor`, as its agent file defines them; none fits → name none){{#if tokenSaving.reviewerDiff}} and the path `{{cmd.taskDiff}}` prints: the file holds exactly the files `{{cmd.taskVerify}}` counted as the card's — never build a diff by hand{{/if}}.
+Give the `spec-reviewer` the card id, the review types the card needs (a comma list of `text` · `data` · `security` · `refactor`, as its agent file defines them; none fits → name no type){{#if tokenSaving.reviewerDiff}} and the path `{{cmd.taskDiff}}` prints: the file holds exactly the files `{{cmd.taskVerify}}` counted as the card's — never build a diff by hand{{/if}}.
 
 After every spec review the main session records the result with `{{cmd.taskReview}}` (`pass`, or `fail` with the kinds that
 apply). On `fail` the card is open again: the builder fixes it and runs `{{cmd.taskVerify}}` again, no restart. `task:review` does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone{{#if lanesOn}} (before `{{cmd.taskMerge}}`){{/if}}
@@ -51,10 +51,10 @@ A card that reached the review-stop limit of failed rounds is held: report it to
 When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `{{cmd.taskApprove}}`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
 
 {{#if lanesOn}}
-A lane card whose `{{cmd.taskVerify}}` fails stays in its lane: the builder fixes it and verifies again there, then commits the fix and the evidence on the card branch — and the friction file too, when friction was recorded with `--kind framework` — before `{{cmd.taskMerge}}`.
+A lane card whose spec review failed (`{{cmd.taskReview}}` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes `docs/plan/friction.md`: the main session commits that file alone in the main folder.
 {{/if}}
 
-Wait for the agent's report: the main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.
+The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.
 
 Independent cards may run in parallel{{#if lanesOn}} — `{{cmd.taskNext}}` lists the safe set{{/if}}.
 
