@@ -34,8 +34,9 @@ export const RELEASE = {
   shortHead: 7,
   checkTail: 20, // lines of a failed release check's output that are printed
   checkGraceMs: 10000, // the outer time limit of a check is its own limit plus this: the supervisor (checkrun.mjs) stops the tree first
-  checkTimeoutMarker: "saf-check-timeout", // the line checkrun.mjs prints on stderr when it stopped a check for time
-  timeoutExit: 124, // the exit code shown for a release check that ran out of time
+  checkTimeoutMarker: "saf-check-timeout", // the line checkrun.mjs prints on stderr when it stopped a check for time (for people: the supervisor's exit code is what this module reads)
+  timeoutExit: 124, // the exit code checkrun.mjs exits with, and the one shown, for a release check that ran out of time
+  interruptExits: { 130: "SIGINT", 143: "SIGTERM or SIGHUP" }, // the exit codes checkrun.mjs exits with after it was interrupted and stopped the check's group
   secretEnvName: /TOKEN|SECRET|PASSWORD|PASSWD|KEY|WEBHOOK|CREDENTIAL|^DATABASE_URL|_DSN$/i, // env vars whose values never reach the screen
   minSecret: 8,
   // shapes hidden in a check's output (same idea as run.mjs `redactSecrets`, kept here: this module may import only config.mjs and plan.mjs)
@@ -80,7 +81,7 @@ export function commandRunner(cwd, { timeoutMs, shell = false, env = process.env
       shell: shell || (process.platform === "win32" && cmd === "npm"), // a shell runs only for npm on Windows (a .cmd file; its only variable argument is a package name that passed RELEASE.packageName); a release check is a shell command line on purpose (it comes from the tracked saf.config.json at HEAD) but its shell is started by checkrun.mjs, not here
       env: { ...env, GIT_TERMINAL_PROMPT: "0", GH_PROMPT_DISABLED: "1" },
     });
-    return { code: r.error ? 127 : (r.status ?? 1), out: r.stdout ?? "", err: r.error ? r.error.message : (r.stderr ?? "") };
+    return { code: r.error ? 127 : (r.status ?? 1), out: r.stdout ?? "", err: r.error ? r.error.message : (r.stderr ?? ""), timedOut: r.error?.code === "ETIMEDOUT" }; // timedOut: this runner's own limit ended the process, not anything the process printed
   };
 }
 
@@ -565,7 +566,7 @@ function hideSecrets(text, env) {
   return t;
 }
 
-/** Rule 23: run each release check in order, printing `$ <command>`; returns `{ command, code }` of the first one that fails (a timeout or a command that did not start has a non-zero code), else `null`. */
+/** Rule 23: run each release check in order, printing `$ <command>`; returns `{ command, code, stopped }` of the first one that fails (a timeout or a command that did not start has a non-zero code; `stopped` = the supervisor was interrupted), else `null`. */
 function runChecks(ctx, out, checks) {
   for (const command of checks) {
     out(`$ ${oneLine(command)}`);
@@ -573,11 +574,16 @@ function runChecks(ctx, out, checks) {
     const supervisor = [join(SAF_DIR, "lib", "checkrun.mjs"), command, String(limit ?? 0)]; // the supervisor owns the shell and the time limit; this spawnSync limit is only a backstop
     const r = commandRunner(ctx.root, { timeoutMs: limit ? limit + RELEASE.checkGraceMs : undefined, env: ctx.env ?? process.env })(process.execPath, supervisor);
     if (r.code === 0) continue;
-    const timedOut = /ETIMEDOUT/.test(r.err) || r.err.split(/\r?\n/).includes(RELEASE.checkTimeoutMarker);
-    const lines = `${r.out}${r.err}`.split(/\r?\n/).filter((l) => l.trim() && l !== RELEASE.checkTimeoutMarker && !(timedOut && /ETIMEDOUT/.test(l)));
+    // The exit code is the channel: only the supervisor exits 124 / 130 / 143 (a check's own such code becomes 1), and `timedOut` is the backstop limit of this runner; nothing a check prints decides it.
+    const timedOut = r.code === RELEASE.timeoutExit || r.timedOut === true;
+    const signal = RELEASE.interruptExits[r.code];
+    const lines = `${r.out}${r.timedOut ? "" : r.err}`.split(/\r?\n/).filter((l) => l.trim());
+    const mark = lines.lastIndexOf(RELEASE.checkTimeoutMarker);
+    if (timedOut && r.code === RELEASE.timeoutExit && mark >= 0) lines.splice(mark, 1); // the supervisor's own last line; any line of the check stays
     if (timedOut) lines.push(`<stopped: exceeded ${(limit ?? 0) / 1000}s>`);
+    else if (signal) lines.push(`<stopped: interrupted by ${signal}>`);
     lines.slice(-RELEASE.checkTail).forEach((l) => out(hideSecrets(l, ctx.env ?? process.env)));
-    return { command, code: timedOut ? RELEASE.timeoutExit : r.code };
+    return { command, code: timedOut ? RELEASE.timeoutExit : r.code, stopped: Boolean(signal) && !timedOut };
   }
   return null;
 }
@@ -627,7 +633,7 @@ export function prepareRelease(ctx, mid, { out: write }) {
     return undo(oneLine(e?.message));
   }
   const failedCheck = runChecks(ctx, out, d.s.checks);
-  if (failedCheck) return undo(`release check failed: ${oneLine(failedCheck.command)} (exit ${failedCheck.code})`);
+  if (failedCheck) return undo(`release check ${failedCheck.stopped ? "stopped" : "failed"}: ${oneLine(failedCheck.command)} (exit ${failedCheck.code})`);
   const failed = (what, r) => {
     if (git(ctx, "rev-parse", "HEAD").out.trim() !== base) {
       // git made the commit although it reported a failure (a hook after the commit): never write over it, never say it was not made

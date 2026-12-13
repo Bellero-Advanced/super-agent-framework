@@ -1,7 +1,7 @@
 {
   "id": "T-M6-11",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-13T21:01:13.062Z",
     "base": "366e6bdf9a64c0d0b8a180fa4351ea142173b705",
@@ -13,8 +13,312 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 5,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M6-11",
-  "worktree": ".claude/worktrees/T-M6-11"
+  "worktree": ".claude/worktrees/T-M6-11",
+  "verified": {
+    "at": "2026-12-13T21:13:14.244Z",
+    "head": "c9ec616639b0dd7d0dc94da2b1e53c4ed5aaf252",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/release-wait.test.mjs",
+        "exit": 0,
+        "ms": 2656,
+        "tail": [
+          "ok 13 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+          "  ---",
+          "  duration_ms: 121.223626",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "ok 14 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "  ---",
+          "  duration_ms: 55.13692",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2622.394304"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/release-check.test.mjs test/unit/release-checks.test.mjs test/unit/release-check-tree.test.mjs",
+        "exit": 0,
+        "ms": 4529,
+        "tail": [
+          "ok 81 - REL-AC-13 a checks value that is not a list of non-empty strings fails the guards with the reason",
+          "  ---",
+          "  duration_ms: 90.187406",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-14 this repository lists every engine VERSION copy and runs the refresh check and npm test before a release",
+          "ok 82 - REL-AC-14 this repository lists every engine VERSION copy and runs the refresh check and npm test before a release",
+          "  ---",
+          "  duration_ms: 3.325254",
+          "  type: 'test'",
+          "  ...",
+          "1..82",
+          "# tests 82",
+          "# suites 0",
+          "# pass 82",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4489.264369"
+        ]
+      },
+      {
+        "cmd": "node scripts/release-check.mjs workflow",
+        "exit": 0,
+        "ms": 49,
+        "tail": [
+          "✓ runs only when a v* tag is pushed",
+          "✓ top-level permissions are contents: read only",
+          "✓ one job `publish` on a GitHub-hosted runner, in the environment `npm`",
+          "✓ no step or job has a condition (`if`): every step runs, none can be skipped",
+          "✓ the job has a time limit",
+          "✓ the registry waits of the publish steps fit the job's time limit",
+          "✓ the job asks for contents: write, id-token: <redacted> and actions: read, nothing more",
+          "✓ no npm token, secrets, force flags, unpublish, deprecate or pull_request_target",
+          "✓ event values reach scripts only through environment variables",
+          "✓ the GitHub token goes only to the steps that call gh",
+          "✓ the tag name is validated first",
+          "✓ actions are first-party and pinned (full commit id or major version tag)",
+          "✓ checkout has full history and keeps no git credentials",
+          "✓ Node >= 22.14.0 and npm >= 11.5.1, with a link to npm's trusted-publishing docs",
+          "✓ the guards step comes before every publish and release step, and no step is optional",
+          "✓ each package is published with provenance, in order, the kill switch checked right before",
+          "✓ the GitHub release comes after the last publish, then the npm and release checks"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 149,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 351,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 274 · gaps 29 · gaps of started cards 0 · started in another folder 7"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 192,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 338 markdown file(s) · 462 local link(s) · 144 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 237,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 810 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/release-check.test.mjs' 'test/unit/release-wait.test.mjs'",
+        "exit": 0,
+        "ms": 3020,
+        "tail": [
+          "ok 85 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+          "  ---",
+          "  duration_ms: 122.062952",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "ok 86 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "  ---",
+          "  duration_ms: 54.862041",
+          "  type: 'test'",
+          "  ...",
+          "1..86",
+          "# tests 86",
+          "# suites 0",
+          "# pass 86",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2988.850669"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/releasing.md",
+        "kit/tools-saf/lib/checkrun.mjs",
+        "kit/tools-saf/lib/release.mjs",
+        "scripts/release-check.mjs",
+        "test/unit/release-check.test.mjs",
+        "test/unit/release-wait.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "352a2afc89340559c2ab727cc5129685f675879e",
+        "docs/releasing.md": "53df977634ef1965888431d4b4c385834f621abb",
+        "kit/tools-saf/lib/checkrun.mjs": "5c0a7fbb4e881ce6387e07e15cdd09e45ed8c9bb",
+        "kit/tools-saf/lib/release.mjs": "8b84580eaf702e902f1918b6ba9bc7f1b1082eb5",
+        "scripts/release-check.mjs": "4a5a0fc0c0a452c38c3c8d3d08ebca47f48663c6",
+        "test/unit/release-check.test.mjs": "73df8790cef471d2ed1ce11a7d93ed66401a2e76",
+        "test/unit/release-wait.test.mjs": "79afb07daf6f0ab16cde475f0f83bf6738888587"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "REL-AC-15",
+        "REL-AC-16",
+        "REL-AC-17"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 147,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 269,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/release-check.test.mjs",
+        "test/unit/release-wait.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-13T21:10:36.427Z",
+      "head": "4edad34c295206cf7804d78b8cbae76d94bbb83d",
+      "attempts": 3,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/release-wait.test.mjs",
+          "exit": 1,
+          "ms": 33661,
+          "tail": [
+            "  ---",
+            "  duration_ms: 1.066485",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
+            "ok 11 - REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
+            "  ---",
+            "  duration_ms: 1.036459",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+            "not ok 12 - REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+            "  ---",
+            "  duration_ms: 30221.777587",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:217:3'",
+            "  failureType: 'testCodeFailure'",
+            "  error: |-",
+            "    task:release M1 --prepare — guards first, then the change",
+            "    ✓ G-switch — policies.release.auto is on at HEAD and on origin/main",
+            "    ✓ G-branch — on main, clean, no card in progress, HEAD is origin/main",
+            "    ✓ G-milestone — M1 is done, its cards are done, no gate failed, only release files changed since the gate",
+            "    ✓ G-version — v0.4.0 → v0.5.0 (minor: Added); the registry and the tags are free",
+            "    $ kill -INT $PPID; sleep 30",
+            "    ✗ release check failed: kill -INT $PPID; sleep 30 (exit 1) — every file is back as it was; nothing was committed or pushed",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:221:12)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)",
+            "    Test.postRun (node:internal/test_runner/test:1173:19)",
+            "    Test.run (node:internal/test_runner/test:1101:12)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "# Subtest: REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+            "ok 13 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+            "  ---",
+            "  duration_ms: 118.311708",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+            "ok 14 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+            "  ---",
+            "  duration_ms: 55.899575",
+            "  type: 'test'",
+            "  ...",
+            "1..14",
+            "# tests 14",
+            "# suites 0",
+            "# pass 13",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 33603.717245"
+          ]
+        }
+      ]
+    }
+  ]
 }

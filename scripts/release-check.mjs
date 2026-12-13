@@ -56,7 +56,8 @@ export const POLICY = {
   skipStep: /\|\| status=\$\?/,
   release: /gh release create "\$TAG" --verify-tag\b/,
   after: ["release-check.mjs npm", "release-check.mjs release"],
-  wait: { tries: 12, delayMs: 10000 }, // registry wait after a publish
+  wait: { firstDelayMs: 5000, factor: 2, maxDelayMs: 60000, totalMs: 600000 }, // registry wait after a publish: the delay grows from the first by the factor up to the largest; the waits of one package add up to at most totalMs (the registry took more than two minutes for 0.3.1, F-026)
+  otherStepsMs: 300000, // time the job's other steps may need: every `--wait` step plus this must fit the job's `timeout-minutes`
   maxTimeoutMinutes: 60, // the job's `timeout-minutes` must be a whole number from 1 to this
   commandTimeoutMs: 120000, // one git, gh or npm call started by a check
 };
@@ -119,6 +120,12 @@ export function checkWorkflow(src, { packages = ["."] } = {}) {
   rule("the job has a time limit", () => {
     const t = job?.["timeout-minutes"];
     return /^\d+$/.test(String(t)) && Number(t) >= 1 && Number(t) <= POLICY.maxTimeoutMinutes ? null : `timeout-minutes must be a whole number from 1 to ${POLICY.maxTimeoutMinutes}`;
+  });
+  rule("the registry waits of the publish steps fit the job's time limit", () => {
+    const minutes = Number(job?.["timeout-minutes"]);
+    const waits = runs.filter((r) => POLICY.waitStep.test(r)).length;
+    const need = waits * POLICY.wait.totalMs + POLICY.otherStepsMs;
+    return Number.isFinite(minutes) && need <= minutes * 60000 ? null : `${waits} wait(s) of up to ${POLICY.wait.totalMs / 1000} s plus ${POLICY.otherStepsMs / 1000} s for the other steps exceed the job's timeout-minutes (${oneLine(job?.["timeout-minutes"])})`;
   });
   rule("the job asks for contents: write, id-token: write and actions: read, nothing more", () => (sameMap(job?.permissions, POLICY.jobPermissions) ? null : "job permissions differ (id-token: write is how npm trusts the run)"));
   rule("no npm token, secrets, force flags, unpublish, deprecate or pull_request_target", () => {
@@ -358,14 +365,20 @@ export async function publishedCheck(ctx, dir, version, { wait = false, sleep = 
   if (!RELEASE.version.test(String(version))) return fail(`"${oneLine(version).slice(0, 40)}" is not an x.y.z version`);
   const label = `${pkg.name}@${version} on npm`;
   let last;
-  for (let i = 1; i <= (wait ? POLICY.wait.tries : 1); i++) {
+  let waited = 0;
+  let delay = POLICY.wait.firstDelayMs;
+  for (;;) {
     const r = ctx.run("npm", ["view", `${pkg.name}@${version}`, "version"]);
     if (r.code === 0 && r.out.trim() === version) return { code: 0, lines: [[true, label]] };
     last = r.code !== 0 && RELEASE.registryMissing.test(`${r.err}${r.out}`) ? null : `the registry did not answer for ${label} (${why(r)})`;
-    if (wait && i < POLICY.wait.tries) await sleep(POLICY.wait.delayMs);
+    if (!wait || waited >= POLICY.wait.totalMs) break;
+    const nap = Math.min(delay, POLICY.wait.totalMs - waited); // the last sleep ends exactly at totalMs
+    await sleep(nap);
+    waited += nap;
+    delay = Math.min(delay * POLICY.wait.factor, POLICY.wait.maxDelayMs);
   }
   if (last) return fail(last);
-  return wait ? fail(`${label}: not there after ${POLICY.wait.tries} tries`) : { code: POLICY.notPublishedCode, lines: [[false, label]] };
+  return wait ? fail(`${label}: not there after waiting ${waited / 1000} s`) : { code: POLICY.notPublishedCode, lines: [[false, label]] };
 }
 
 // ── the command line ─────────────────────────────────────────────────────────

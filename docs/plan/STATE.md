@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 8/13
+## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 9/13
 
-- In progress: **T-M6-08** task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses — started 2026-12-13 21:14 · not verified yet · lane 1 · .claude/worktrees/T-M6-08 · **T-M6-11** The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — started 2026-12-13 21:01 · not verified yet · lane 2 · .claude/worktrees/T-M6-11
+- In progress: **T-M6-08** task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses — started 2026-12-13 21:14 · not verified yet · lane 1 · .claude/worktrees/T-M6-08
 - Next: no card can start yet — T-M6-09 waits for T-M6-08 · T-M6-10 waits for T-M6-09 · T-M6-12 waits for T-M6-10 must pass first
 - budget 12 · planned 12 · added 1 (self-fix 1)
 
@@ -20,7 +20,7 @@
 | [T-M6-08](tasks/M6/T-M6-08.md) | task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses | ▶ in progress | [T-M6-08.json](evidence/T-M6-08.json) · started 2026-12-13 21:14 · not verified yet |
 | [T-M6-09](tasks/M6/T-M6-09.md) | task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway | · not started | – |
 | [T-M6-10](tasks/M6/T-M6-10.md) | task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle | · not started | – |
-| [T-M6-11](tasks/M6/T-M6-11.md) | The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake | ▶ in progress | [T-M6-11.json](evidence/T-M6-11.json) · started 2026-12-13 21:01 · not verified yet |
+| [T-M6-11](tasks/M6/T-M6-11.md) | The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake | ✓ passed | [T-M6-11.json](evidence/T-M6-11.json) · passed 2026-12-13 21:13 (8 commands) · full suite deferred to gate |
 | [T-M6-12](tasks/M6/T-M6-12.md) | The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does | · not started | – |
 | [T-M6-13](tasks/M6/T-M6-13.md) | check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key | ✓ passed | [T-M6-13.json](evidence/T-M6-13.json) · passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate |
 
@@ -40,8 +40,8 @@
 ## Latest evidence
 
 - T-M6-08 task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses — started 2026-12-13 21:14 · not verified yet
+- T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — passed 2026-12-13 21:13 (8 commands) · full suite deferred to gate
 - T-M6-07 A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger — passed 2026-12-13 21:09 (8 commands) · full suite deferred to gate
-- T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — started 2026-12-13 21:01 · not verified yet
 - T-M6-06 A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round — passed 2026-12-13 12:05 (7 commands) · full suite deferred to gate
 - T-M6-05 A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright — passed 2026-12-13 09:36 (7 commands) · full suite deferred to gate
 
