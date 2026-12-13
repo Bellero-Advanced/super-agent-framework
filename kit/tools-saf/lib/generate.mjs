@@ -474,8 +474,16 @@ const REASONS = {
   "keep-unplanned": "no longer shipped, but edited in this project — kept",
   adopt: "existing file SAF did not write — moved aside first",
 };
-/** Said once when adopt leaves docs/plan alone because it already holds a plan (spec rule 37). */
-const PLAN_KEPT = "docs/plan/ already holds a plan (milestones found) — adopt leaves it where it is; agent folders are still adopted";
+/** Said once when a first run leaves docs/plan alone because it already holds a plan (spec rule 37): with adopt on, and with adopt off. */
+const PLAN_KEPT = {
+  adopt: "docs/plan/ already holds a plan (milestones found) — adopt leaves it where it is; agent folders are still adopted",
+  plain: "docs/plan/ already holds a plan (milestones found) — setup leaves its milestone and card files where they are",
+};
+const PLAN_KEPT_TEXTS = Object.values(PLAN_KEPT);
+
+/** Why a `docs/plan` file cannot be read (spec rule 37): the words for the error codes a file read gives; any other code is named as it is. */
+const READ_FAILS = { EACCES: "permission denied", EPERM: "permission denied", EISDIR: "it is a folder", ENOENT: "it is gone", EMFILE: "too many files open" };
+const readFailure = (rel, e) => new ConfigError(`${rel} cannot be read (${READ_FAILS[e?.code] ?? e?.code ?? "unreadable"}) — nothing was changed; fix the file or its permissions, then run setup again`);
 
 /** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
 function archiveDest(root, rel, taken) {
@@ -739,7 +747,15 @@ function planStatus(root, config, writes, moved) {
   for (const [rel, content] of writes) if (rel.startsWith("docs/plan/")) files.set(rel, String(content));
   const io = {
     has: (rel) => files.has(rel),
-    read: (rel) => files.get(rel) ?? readFileSync(join(root, rel), "utf8"),
+    read: (rel) => {
+      const planned = files.get(rel);
+      if (planned !== null && planned !== undefined) return planned;
+      try {
+        return readFileSync(join(root, rel), "utf8");
+      } catch (e) {
+        throw readFailure(rel, e);
+      }
+    },
     list: (dir) => {
       const seen = new Map();
       for (const rel of files.keys()) {
@@ -807,10 +823,10 @@ export function planSetup(root, answers, opts = {}) {
 
   // 1. adopt: pre-existing agent docs and plan files that SAF did not write move into the archive
   const adoptMoves = [];
-  let planKept = false;
+  // rule 37: a first run (adopt on or off) leaves the milestone and card files of a plan that loadPlan reads where they are
+  const planKept = !rerun && planStatus(root, resolveConfig(answers), new Map(), new Set()).milestones.length > 0;
+  if (planKept) report.warnings.push(adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain);
   if (adopt) {
-    planKept = planStatus(root, resolveConfig(answers), new Map(), new Set()).milestones.length > 0;
-    if (planKept) report.warnings.push(PLAN_KEPT);
     for (const dir of [".claude/agents", ".claude/commands", ".claude/rules", ...(planKept ? [] : ["docs/plan"])]) {
       for (const abs of walk(join(root, dir))) {
         const rel = relative(root, abs).split("\\").join("/");
@@ -986,7 +1002,7 @@ export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
   for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
-  if (m.planKept) lines.push(`${"adopt-skip".padEnd(PAD)} docs/plan  ${PLAN_KEPT}`);
+  if (m.planKept) lines.push(`${"adopt-skip".padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
   const p = m.packageJson;
@@ -995,7 +1011,8 @@ export function planLines(plan) {
   lines.push(`  ${SETTINGS}: ${s.action}${s.archivedTo ? ` — ${s.archivedWhy}, archived to ${s.archivedTo}` : ""}${s.hooks.length ? ` — add hooks ${s.hooks.join(", ")}` : ""}${s.envMoved ? ` — env block moves to ${SETTINGS_LOCAL}` : ""}${s.localArchivedTo ? ` — ${SETTINGS_LOCAL} ${s.localArchivedWhy}, archived to ${s.localArchivedTo}` : ""}`);
   lines.push(`  ${CONFIG_FILE}: ${m.config.action}`);
   for (const f of [...m.status, { path: MANIFEST, action: m.manifest.action }]) lines.push(`  ${f.path}: ${f.action}`);
-  if (plan.report.warnings.length) lines.push("", "warnings:", ...plan.report.warnings.map((w) => `  ⚠ ${w}`));
+  const warnings = plan.report.warnings.filter((w) => !(m.planKept && PLAN_KEPT_TEXTS.includes(w))); // the adopt-skip line above already says it (B-137)
+  if (warnings.length) lines.push("", "warnings:", ...warnings.map((w) => `  ⚠ ${w}`));
   return lines;
 }
 
