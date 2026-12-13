@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M6-12",
   "worktree": ".claude/worktrees/T-M6-12",
   "verified": {
-    "at": "2026-12-13T22:27:03.227Z",
-    "head": "5f6abbedd1ed2bc1d12b080fbb7abe73bdd854fa",
+    "at": "2026-12-13T22:28:50.593Z",
+    "head": "6ba6f5ee6415b1726be7195a32954b8a2b2e18b5",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/evidence-readers.test.mjs",
         "exit": 0,
-        "ms": 466,
+        "ms": 541,
         "tail": [
-          "ok 7 - B-140 loadPlan keeps the evidence as the file holds it: the card reads as not verified but the original stays in evidenceRaw",
-          "  ---",
-          "  duration_ms: 15.997014",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: B-141 evidence that is not an object says so; text that is not JSON still says it is not readable",
           "ok 8 - B-141 evidence that is not an object says so; text that is not JSON still says it is not readable",
           "  ---",
-          "  duration_ms: 17.000772",
+          "  duration_ms: 17.752643",
           "  type: 'test'",
           "  ...",
-          "1..8",
-          "# tests 8",
+          "# Subtest: B-140 a write-back keeps a wrong-shaped verified or started as the file holds it: reopenCard changes only status and reviewFailed",
+          "ok 9 - B-140 a write-back keeps a wrong-shaped verified or started as the file holds it: reopenCard changes only status and reviewFailed",
+          "  ---",
+          "  duration_ms: 54.081718",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 8",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 430.067194"
+          "# duration_ms 504.879173"
         ]
       },
       {
         "cmd": "node --test test/unit/pack-install-safety.test.mjs",
         "exit": 0,
-        "ms": 267,
+        "ms": 287,
         "tail": [
           "ok 12 - B-124 readChecked compares the length after the read: a file whose size lies is too big",
           "  ---",
-          "  duration_ms: 0.371774",
+          "  duration_ms: 0.260122",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-124 readChecked reads a regular file within the limit and flags one over it by its size",
           "ok 13 - B-124 readChecked reads a regular file within the limit and flags one over it by its size",
           "  ---",
-          "  duration_ms: 0.299006",
+          "  duration_ms: 0.248871",
           "  type: 'test'",
           "  ...",
           "1..13",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 237.581869"
+          "# duration_ms 256.323138"
         ]
       },
       {
         "cmd": "node --test test/unit/reinstall-plan.test.mjs",
         "exit": 0,
-        "ms": 380,
+        "ms": 391,
         "tail": [
           "ok 2 - RERUN-AC-23 with adopt on the dry run says the reason once too (B-137): the adopt-skip line, not the warning list",
           "  ---",
-          "  duration_ms: 46.755062",
+          "  duration_ms: 49.946807",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-24 a plan file that cannot be read stops setup with one line naming it by its project path and the reason; nothing is written",
           "ok 3 - RERUN-AC-24 a plan file that cannot be read stops setup with one line naming it by its project path and the reason; nothing is written",
           "  ---",
-          "  duration_ms: 109.174637",
+          "  duration_ms: 113.333819",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -100,23 +100,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 347.862589"
+          "# duration_ms 360.430142"
         ]
       },
       {
         "cmd": "node --test test/unit/skill-packs-setup.test.mjs test/unit/plan-evidence-shape.test.mjs",
         "exit": 0,
-        "ms": 215,
+        "ms": 218,
         "tail": [
           "ok 13 - B-123 docs/skills.md points to the name pattern and does not copy its length",
           "  ---",
-          "  duration_ms: 0.327509",
+          "  duration_ms: 0.283996",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
           "ok 14 - B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
           "  ---",
-          "  duration_ms: 0.414515",
+          "  duration_ms: 0.472454",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -127,23 +127,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 182.921452"
+          "# duration_ms 185.224096"
         ]
       },
       {
         "cmd": "node --test test/unit/skill-packs-install.test.mjs test/unit/setup-reinstall.test.mjs test/unit/setup-rerun.test.mjs",
         "exit": 0,
-        "ms": 647,
+        "ms": 667,
         "tail": [
           "ok 21 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
           "  ---",
-          "  duration_ms: 6.124016",
+          "  duration_ms: 5.625952",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "ok 22 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "  ---",
-          "  duration_ms: 1.196444",
+          "  duration_ms: 1.114248",
           "  type: 'test'",
           "  ...",
           "1..22",
@@ -154,13 +154,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 614.01047"
+          "# duration_ms 634.50943"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 155,
+        "ms": 169,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -170,7 +170,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 372,
+        "ms": 385,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -197,7 +197,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 199,
+        "ms": 204,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -207,7 +207,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 252,
+        "ms": 253,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -217,28 +217,28 @@
       {
         "cmd": "node --test 'test/unit/evidence-readers.test.mjs' 'test/unit/pack-install-safety.test.mjs' 'test/unit/plan-evidence-shape.test.mjs' 'test/unit/reinstall-plan.test.mjs' 'test/unit/skill-packs-setup.test.mjs'",
         "exit": 0,
-        "ms": 488,
+        "ms": 541,
         "tail": [
-          "ok 37 - B-123 docs/skills.md points to the name pattern and does not copy its length",
+          "ok 38 - B-123 docs/skills.md points to the name pattern and does not copy its length",
           "  ---",
-          "  duration_ms: 0.305707",
+          "  duration_ms: 0.288877",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
-          "ok 38 - B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
+          "ok 39 - B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
           "  ---",
-          "  duration_ms: 0.436106",
+          "  duration_ms: 0.438881",
           "  type: 'test'",
           "  ...",
-          "1..38",
-          "# tests 38",
+          "1..39",
+          "# tests 39",
           "# suites 0",
-          "# pass 38",
+          "# pass 39",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 452.019163"
+          "# duration_ms 507.915987"
         ]
       }
     ],
@@ -257,6 +257,7 @@
         "kit/tools-saf/lib/generate.mjs",
         "kit/tools-saf/lib/packs.mjs",
         "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
         "test/unit/evidence-readers.test.mjs",
         "test/unit/pack-install-safety.test.mjs",
         "test/unit/plan-evidence-shape.test.mjs",
@@ -279,7 +280,8 @@
         "kit/tools-saf/lib/generate.mjs": "fda736d3f9531f957e737e23838841da07e2b6de",
         "kit/tools-saf/lib/packs.mjs": "a667f6e56d166d29c719abde14536bde10549d03",
         "kit/tools-saf/lib/plan.mjs": "1bef567cbfb027a48d0cdbb3953335e29c11076f",
-        "test/unit/evidence-readers.test.mjs": "e8449e26362fcb37ec3dfe1aa1d732d467b64fe5",
+        "kit/tools-saf/lib/task.mjs": "9b7ed9c4c0ef75f00835dc83752056eb74c66592",
+        "test/unit/evidence-readers.test.mjs": "7eeec096d901f31db3db24a3cece7b736a63c978",
         "test/unit/pack-install-safety.test.mjs": "6593058a1461eb7b782ac14152d216dde8fd4c5c",
         "test/unit/plan-evidence-shape.test.mjs": "7d782072a560bb48f3769cf8640662d2b59c47e6",
         "test/unit/reinstall-plan.test.mjs": "0404cb436ab31735be3e87c81843fb52373431d5",
@@ -298,12 +300,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 262,
+        "lines": 286,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 499,
+        "lines": 515,
         "cap": 1200,
         "stop": 2400
       },
