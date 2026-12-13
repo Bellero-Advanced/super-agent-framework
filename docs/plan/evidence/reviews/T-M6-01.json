@@ -24,6 +24,18 @@
       "head": "96967b412297dd9eac18e0708749ce73edf9275d",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-12T04:27:45.709Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-13T08:47:08.708Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "union temp-folder test sets only TMPDIR; Windows os.tmpdir reads TEMP/TMP, so the test fails on windows CI",
+      "head": "65b47a2b2835336dfdcc14c80d061838aee32ced",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-13T08:44:23.430Z"
     }
   ]
 }
