@@ -24,4 +24,13 @@ Deploy policy: only on an explicit owner order · target: npm publish (super-age
 - Touch only the services the owner allowed
 - Never print tokens or connection strings
 
+## Shells
+
+- Stop every background shell or watcher you started before you report
+- Wait on the command's own completion (the tool's completion notice, or its exit) — never poll the process list for a command line (`pgrep -f`, `ps … | grep`): it matches the waiting command itself and the loop never ends
+
+## Completion contract
+
+The report comes only after the step you ran has finished: quote its final result line. A report that says a command is still running is not a report.
+
 Report in English: what changed live · smoke result · how to roll back.
