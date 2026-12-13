@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 2,
   "branch": "card/T-M6-04",
   "worktree": ".claude/worktrees/T-M6-04",
   "verified": {
-    "at": "2026-12-13T09:16:28.088Z",
-    "head": "ec5f46c80eb34a2fae62ae8e8a7da5ada4d6a1ec",
+    "at": "2026-12-13T09:16:56.238Z",
+    "head": "306e8de6da45fbe45e7d8d8d5b180f7ca409df06",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/review-page.test.mjs",
         "exit": 0,
-        "ms": 1088,
+        "ms": 1108,
         "tail": [
           "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
           "  ---",
-          "  duration_ms: 834.376874",
+          "  duration_ms: 864.164098",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 1.141809",
+          "  duration_ms: 0.659467",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1053.715636"
+          "# duration_ms 1074.873414"
         ]
       },
       {
         "cmd": "node --test test/unit/evidence-viewer.test.mjs",
         "exit": 0,
-        "ms": 478,
+        "ms": 492,
         "tail": [
           "ok 5 - VIEW-AC-01 a milestone without any evidence lists every card as not started and every gate as not checked",
           "  ---",
-          "  duration_ms: 0.916102",
+          "  duration_ms: 0.894521",
           "  type: 'test'",
           "  ...",
           "# Subtest: VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "ok 6 - VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "  ---",
-          "  duration_ms: 2.493063",
+          "  duration_ms: 2.910423",
           "  type: 'test'",
           "  ...",
           "1..6",
@@ -73,7 +73,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 448.234479"
+          "# duration_ms 461.806778"
         ]
       },
       {
@@ -89,13 +89,13 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 338,
+        "ms": 427,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
-          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (failed) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
           "| UXL-AC-10 | ux-loop:142 | T-M6-06 (not started) | — | ✗ gap |",
           "| UXL-AC-11 | ux-loop:143 | T-M6-06 (not started) | — | ✗ gap |",
           "| UXL-AC-12 | ux-loop:144 | T-M6-06 (not started) | — | ✗ gap |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 203,
+        "ms": 193,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 252,
+        "ms": 246,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/review-page.test.mjs'",
         "exit": 0,
-        "ms": 1104,
+        "ms": 1082,
         "tail": [
           "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
           "  ---",
-          "  duration_ms: 841.613665",
+          "  duration_ms: 829.118031",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 1.022143",
+          "  duration_ms: 0.579455",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1070.34523"
+          "# duration_ms 1052.963355"
         ]
       }
     ],
@@ -188,8 +188,8 @@
         "CHANGELOG.md": "2047d3c246351c357139d41258fc44dcd904f1a7",
         "CLAUDE.md": "7f82bec73cbb7ad8d26bdb0b1f78e757d09f3350",
         "docs/card-lifecycle.md": "af3d5289cdaa7712bdb5614f1ae5c89a474c0d79",
-        "docs/plan/README.md": "8d32abe501d88ce64367929e633edb2e284241a7",
-        "examples/todo-api/docs/plan/README.md": "35688d5a2881a1f8dff882ff375c17af1fb2d92c",
+        "docs/plan/README.md": "203ffc3ff4787dc343daf8e94eb2371e44e7af79",
+        "examples/todo-api/docs/plan/README.md": "935584475b64425ecd1c6160106ebf38cfebcd3e",
         "examples/todo-api/package.json": "6011c7219d1cda1f34082e1c2658c13cc916a967",
         "kit/tools-saf/bin/saf.mjs": "80f848683c28dbb949ec372044c3c00228518413",
         "kit/tools-saf/lib/config.mjs": "a821ad983c223800d05c55271b77f28ec97ec7ba",
