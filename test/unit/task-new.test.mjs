@@ -85,6 +85,8 @@ test("PAR-AC-05 two task:new processes started together get two ids and no state
   assert.deepEqual(files.map((f) => /^title: "(.*)"$/m.exec(readFileSync(join(root, "docs/plan/tasks/M1", f), "utf8"))[1]).sort(), ["one", "two"]);
   assert.deepEqual(names(root).filter((f) => f.startsWith(".")), [], "no temporary file is left");
   assert.deepEqual([...new Set(seen)], [], "every task:state --check run passed");
+  const last = await saf(root, "task", "state", "--check"); // one run for certain after both cards exist
+  assert.equal(last.code, 0, last.stderr);
 });
 
 test("PAR-AC-06 every refusal says why and writes nothing", async () => {
