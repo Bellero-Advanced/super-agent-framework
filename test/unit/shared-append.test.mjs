@@ -155,13 +155,16 @@ test("PAR-AC-03 the union temp folder cannot be created: exit 4, merge aborted, 
   await readyLane(root, config, B, { "src/beta.js": "b\n", "CHANGELOG.md": withLine("beta line") });
   await task.mergeCard(fakeCtx(root, config), A, { checks: [] });
   const before = git(root, "rev-parse", "HEAD");
-  const old = process.env.TMPDIR;
-  process.env.TMPDIR = join(root, "no-such-tmp-folder");
+  const keys = ["TMPDIR", "TEMP", "TMP"];
+  const old = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const k of keys) process.env[k] = join(root, "no-such-tmp-folder");
   try {
     await assert.rejects(task.mergeCard(fakeCtx(root, config), B, { checks: [] }), (e) => e.exitCode === 4);
   } finally {
-    if (old === undefined) delete process.env.TMPDIR;
-    else process.env.TMPDIR = old;
+    for (const k of keys) {
+      if (old[k] === undefined) delete process.env[k];
+      else process.env[k] = old[k];
+    }
   }
   assert.equal(git(root, "rev-parse", "HEAD"), before);
   assert.throws(() => git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD"));
