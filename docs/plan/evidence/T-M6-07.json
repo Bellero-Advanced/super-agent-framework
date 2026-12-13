@@ -1,7 +1,7 @@
 {
   "id": "T-M6-07",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "failed",
   "started": {
     "at": "2026-12-13T21:01:12.587Z",
     "base": "fba08ed5564d9ee969e1f4d52ca2b20aa45e8570",
@@ -13,8 +13,112 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M6-07",
-  "worktree": ".claude/worktrees/T-M6-07"
+  "worktree": ".claude/worktrees/T-M6-07",
+  "verified": {
+    "at": "2026-12-13T21:08:43.065Z",
+    "head": "8b937c7b43f257cdc7e97302c84b21d4594b19d0",
+    "pass": false,
+    "commands": [],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/plan/briefs/M6.md",
+        "docs/plan/briefs/_template.md",
+        "docs/plan/milestones/M6.md",
+        "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/briefs/_template.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/en/docs/plan/briefs/_template.md",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M0.md",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M1.md",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md",
+        "kit/tools-saf/templates/th/docs/plan/briefs/_template.md",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M0.md",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M1.md",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md",
+        "test/helpers.mjs",
+        "test/unit/doc-languages.test.mjs",
+        "test/unit/sdlc-brief.test.mjs"
+      ],
+      "outside": [
+        "test/helpers.mjs",
+        "test/unit/doc-languages.test.mjs"
+      ],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "85e8d7cab2d7d9a9a4980cae88614c706afb947c",
+        ".claude/agents/designer.md": "c644ef96d179cac08720014d5bc1d0c30ddfd5e4",
+        "CHANGELOG.md": "b1f0bce7c967e6f75a8b22efbe62644e3e1b4089",
+        "docs/card-lifecycle.md": "78459f0c81d1d2d49ff488dc38ece306d507a39e",
+        "docs/plan/briefs/M6.md": "79857979f49f4ee8d18d0ef0551c713d8e78b9c2",
+        "docs/plan/briefs/_template.md": "5083bc838e8643be820324fd6e2e3a9f6f6cf9a4",
+        "docs/plan/milestones/M6.md": "e0b05fd5f615aa693ecc977d6b1ae553596ef93b",
+        "docs/plan/tasks/_template.md": "bb5502ae03f853cc9973b2ecb71dff4c36084ef4",
+        "examples/todo-api/docs/plan/briefs/_template.md": "5083bc838e8643be820324fd6e2e3a9f6f6cf9a4",
+        "examples/todo-api/docs/plan/tasks/_template.md": "bb5502ae03f853cc9973b2ecb71dff4c36084ef4",
+        "kit/tools-saf/lib/generate.mjs": "5f23dd41dd83f4a28d18791cb11fdfc70a267e01",
+        "kit/tools-saf/lib/lint.mjs": "a051014581b78ebfc136a4bfa8005dab40ab3355",
+        "kit/tools-saf/lib/plan.mjs": "cdd15907defa8d6bb360dd3e2b0ef15e811367da",
+        "kit/tools-saf/lib/report.mjs": "f90933d5e5b61610a0a14e3cec505bec419173e6",
+        "kit/tools-saf/lib/task.mjs": "6fec2e87f919f1aaf86e0625ee365a6b6417f2f9",
+        "kit/tools-saf/lib/text.mjs": "8d88ec8b21ef2239707fbb7d8d6f7c2f47cfcf21",
+        "kit/tools-saf/templates/agents/designer.md": "ff4d8d44f73c7490137fdd9a010e9cb1e4e527ca",
+        "kit/tools-saf/templates/en/docs/plan/briefs/_template.md": "9b06bb6b14e9265416ba51f5bf5085197e30037f",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M0.md": "c6b9de7b2e462a998b33a40b7b759ef2c82b0efb",
+        "kit/tools-saf/templates/en/docs/plan/milestones/M1.md": "03c6aae5c7bf9ca8c7946136576ac6344cd7aaaa",
+        "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "58cc2fabc73b6865063b459f79dbde533b143b2f",
+        "kit/tools-saf/templates/th/docs/plan/briefs/_template.md": "c29919ed3d269d511e657a931cf6607d3a60c549",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M0.md": "5f4ea065ded4539aeb4e2a6f1ae29f24f8b86941",
+        "kit/tools-saf/templates/th/docs/plan/milestones/M1.md": "e1b9b2d3d66a56d569b63c883a9d393b8a2bfc8f",
+        "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "ee0b57fa2a77283656ea5b884fcd3aa4cb2eae77",
+        "test/helpers.mjs": "32463cebbf77ef2396a44820845ad7ea347a7ae3",
+        "test/unit/doc-languages.test.mjs": "6d92afbc88650e6b3c6e82ba05ce18fed7633b80",
+        "test/unit/sdlc-brief.test.mjs": "69412ac0d049901e172941bbef9e435a4e5efaf9"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "SDLC-AC-01",
+        "SDLC-AC-02",
+        "SDLC-AC-03",
+        "SDLC-AC-04",
+        "SDLC-AC-13",
+        "SDLC-AC-14",
+        "SDLC-AC-15"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 417,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 200,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    }
+  }
 }
