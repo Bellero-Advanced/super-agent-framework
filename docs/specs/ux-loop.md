@@ -39,8 +39,8 @@ picks an option, and the pick is pinned by hash. Everything works without an API
 3. The `ux-reviewer` template says: it never edits product code or mocks; it writes only its review file under
    `DESIGN_DIRS.reviews`; it scores every axis of `REVIEW_PAGES.ux` with the pass rule of §3; it uses
    `@axe-core/playwright` only when the project has it installed, otherwise it walks the manual accessibility items and
-   says so; it runs `task:page` on its file and records the round with `task:review <id> pass|fail --axis ux --page
-   <file>`; non-blocking findings go to the review backlog; it works in a context separate from the producer and the
+   says so; it runs `task:page` on its file and reports the verdict, and the main session records the round with
+   `task:review <id> pass|fail --axis ux --page <file>` (as it does for a spec review); non-blocking findings go to the review backlog; it works in a context separate from the producer and the
    builder of the card.
 4. The implementer template and the `ui-frontend` skill say: when the owner picked a mock for the screen, the picked
    option outranks the prose of the spec on look; a difference the builder could not avoid is named in the report.
