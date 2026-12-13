@@ -1,11 +1,12 @@
 import { currentFileApprovals } from "./approvals.mjs";
+import { UI_PATHS, hasUiRule } from "./config.mjs";
 import { rowsForCard } from "./backlog.mjs";
 import { diskIo } from "./plan.mjs";
 import { listRepoFiles } from "./git.mjs";
-import { expandBraces, globToRegExp, matchesAny, toGlob } from "./glob.mjs";
+import { expandBraces, globToRegExp, matchesAny, toGlob, touchOverlaps } from "./glob.mjs";
 import { codeSpans, findSection, sections } from "./markdown.mjs";
 import { parseSpecScenarios } from "./matrix.mjs";
-import { BRIEF_DIR, CRITERIA_HEADINGS, RISK_TRIGGER, criteriaCommands, hasRiskTrigger, riskItems } from "./plan.mjs";
+import { BRIEF_DIR, CRITERIA_HEADINGS, OWNER_QUESTION_HEADINGS, OWNER_WAIT_RULES, RISK_TRIGGER, criteriaCommands, hasRiskTrigger, riskItems, tastePicked } from "./plan.mjs";
 import { isTestFile } from "./scenarios.mjs";
 
 /**
@@ -31,17 +32,29 @@ export const LINT_RULES = {
   "live-order": { level: "warn", message: () => "role release-operator without live: true — a card that acts on a live system sets live: true and names the active allow orders in orders: (docs/plan/orders.md)" },
   "brief-missing": { level: "warn", message: (mid) => `milestone ${mid} has no brief: — write ${BRIEF_DIR}/${mid}.md from ${BRIEF_DIR}/_template.md (who it is for, the job, one outcome signal) and set brief: in the milestone file` },
   "risk-trigger": { level: "warn", message: (mid, item) => `a risk of ${mid} names no "${RISK_TRIGGER.en}:" — add what fires it and what we do: "${item.length > 60 ? `${item.slice(0, 60)}…` : item}"` },
+  "ready-pick": { level: "error", message: (taste) => `depends on taste card ${taste}, which has no recorded owner pick — the owner picks an option first, then task:approve ${taste} --files <mock files> --pick <option> --said "<words>"` },
+  "ready-question": { level: "error", message: (n) => `the card has ${n} unanswered item(s) under "## ${OWNER_QUESTION_HEADINGS[0]}" — the owner answers, then tick each item ([x])` },
+  "ready-scenarios": { level: "warn", message: (spec, n) => `spec ${spec} lists ${n} acceptance scenario(s) but the card has no scenarios: — name the ones it builds so each gets a test` },
+  "dev-server": { level: "warn", message: (why) => `${why} — add dev_server: required (the agent starts the dev server on the lane's port), allowed or none to the card's frontmatter` },
+  "path-requires": { level: "warn", message: (why, need) => `${why} — ${need}` }, // the level is the entry's own (workflow.lintRequires, rule 14)
+  "package-unreadable": { level: "warn", message: () => "package.json cannot be read as JSON — the script checks of \"Done when\" are skipped" },
   "lint-mark": { level: "error", message: (text) => text },
 };
 
 /** `listed`: how many test names `touch-tests` prints before "and <n> more". */
 export const LINT_LIMITS = { listed: 8 };
 
+/** Rule 15 of docs/specs/sdlc-artifacts.md: the rules about the card as a whole that a "Done when" line can silence with `— lint ok: <rule>: <reason>` (`ready-pick` and `ready-question` cannot — only the owner's answer clears them, and a mark naming one is a `lint-mark` error). */
+export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios", "package-unreadable"];
+
+/** Rule 9: file names so common that a test mentioning one says nothing about the card (`touch-tests` leaves them out). */
+export const LINT_COMMON_NAMES = ["package.json", "package-lock.json", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", ".gitignore", "index.js", "index.mjs", "index.ts"];
+
 /** Rule 9: where a project's test files are when `stack.commands.testFiles` holds no glob. */
 export const LINT_TEST_GLOBS = ["test/**", "**/*.test.*"];
 
 /** Rule 4: words of a package manager's own commands that are not a script name (`pnpm install` is not a script). */
-const PM_COMMANDS = ["install", "i", "add", "remove", "rm", "update", "up", "exec", "dlx", "init", "publish", "pack", "link", "unlink", "audit", "outdated", "list", "ls", "why", "cache", "config", "create", "dev", "start", "build", "workspace", "workspaces", "global", "info", "login", "logout", "version"];
+const PM_COMMANDS = ["install", "i", "add", "remove", "rm", "update", "up", "exec", "dlx", "init", "publish", "pack", "link", "unlink", "audit", "outdated", "list", "ls", "why", "cache", "config", "create", "workspace", "workspaces", "global", "info", "login", "logout", "version"];
 
 /** Rule 5: `node` options that take the next word as their value (`--flag=value` is one word and needs no entry). */
 const NODE_VALUE_FLAGS = ["-r", "--require", "--import", "--loader", "--experimental-loader", "--conditions", "-C", "--env-file", "--test-name-pattern", "--test-reporter", "--test-reporter-destination", "--test-concurrency", "--test-timeout", "--test-skip-pattern"];
@@ -243,18 +256,23 @@ export function lintCard(plan, card, io) {
     if (d) add("dont-touch-shadow", t, d);
   }
 
+  const src = read(card.file) ?? "";
+  const items = doneItems(src);
+  const silenced = new Set(items.filter((i) => i.mark?.reason && Object.hasOwn(LINT_RULES, i.mark.rule)).map((i) => i.mark.rule));
+  const addCard = (rule, ...args) => {
+    if (!(LINT_SILENCEABLE.includes(rule) && silenced.has(rule))) add(rule, ...args);
+  };
   const pm = plan.config?.stack?.packageManager ?? "npm";
   let scripts = null;
   if (io.has("package.json")) {
     try {
       scripts = JSON.parse(read("package.json") ?? "{}").scripts ?? {};
     } catch {
-      scripts = null;
+      if (pm !== "none") addCard("package-unreadable");
     }
   }
   const covered = (file) => matchesAny(file, card.touch);
-  const src = read(card.file) ?? "";
-  for (const item of doneItems(src)) {
+  for (const item of items) {
     const found = [];
     const note = (rule, ...args) => found.push([rule, args]);
     const { tokens, unreadable } = shellTokens(item.cmd);
@@ -263,7 +281,7 @@ export function lintCard(plan, card, io) {
     for (const raw of segments(tokens)) {
       const words = strip(raw);
       if (words[0] === "cd") moved = true;
-      const script = scripts && pm !== "none" ? scriptOf(words, pm) : null;
+      const script = scripts && pm !== "none" && !moved ? scriptOf(words, pm) : null; // after `cd` the package.json is not the project's
       if (script && !Object.hasOwn(scripts, script)) note(covered("package.json") ? "script-new" : "script-missing", item.cmd, script);
       const node = nodeFiles(words);
       if (!node || moved) continue;
@@ -272,7 +290,7 @@ export function lintCard(plan, card, io) {
       for (const f of missing) if (!covered(f)) note("file-missing", item.cmd, f);
       if (node.test && files.length >= 2 && missing.length) note("test-alone", item.cmd, missing);
     }
-    const bad = item.mark && !Object.hasOwn(LINT_RULES, item.mark.rule) ? "names no lint rule" : item.mark && !item.mark.reason ? "needs a reason" : item.mark?.rule === "lint-mark" ? "cannot silence lint-mark" : null;
+    const bad = item.mark && !Object.hasOwn(LINT_RULES, item.mark.rule) ? "names no lint rule" : item.mark && !item.mark.reason ? "needs a reason" : item.mark?.rule === "lint-mark" ? "cannot silence lint-mark" : OWNER_WAIT_RULES.includes(item.mark?.rule) ? `cannot silence ${item.mark.rule} — only the owner's answer clears it` : null;
     if (bad) {
       add("lint-mark", `"— lint ok: ${item.mark.raw}" ${bad} — write \`— lint ok: <rule>: <reason>\` with a rule of: ${Object.keys(LINT_RULES).filter((r) => r !== "lint-mark").join(", ")}`);
     }
@@ -288,11 +306,39 @@ export function lintCard(plan, card, io) {
     for (const id of card.scenarios) if (!known.has(id)) add("scenario-unknown", id);
   }
 
+  // rules 9-11: ready — a card waits for the owner's pick, the owner's answers, and names the scenarios its spec lists
+  for (const d of card.depends) if (plan.cards.get(d)?.taste && !tastePicked(plan, d)) add("ready-pick", d);
+  if (card.openQuestions) add("ready-question", card.openQuestions);
+  if (!card.scenarios.length) {
+    for (const s of present) {
+      const n = parseSpecScenarios(read(s) ?? "", s).scenarios.length;
+      if (n) {
+        addCard("ready-scenarios", s, n);
+        break;
+      }
+    }
+  }
+
+  // rule 12: a UI card (its touch overlaps the UI rule's paths) or a taste card says whether the agent starts the dev server
+  if (!card.devServer) {
+    if (card.taste) addCard("dev-server", "a taste card is judged by sight");
+    else if (plan.config && hasUiRule(plan.config) && touchOverlaps(card.touch, UI_PATHS).length) addCard("dev-server", "the card touches UI files");
+  }
+
+  // rule 14: the project's own demands (workflow.lintRequires) on a card whose touch overlaps an entry's glob
+  for (const e of plan.config?.workflow?.lintRequires ?? []) {
+    if (silenced.has("path-requires") || !touchOverlaps(card.touch, [e.touch]).length) continue;
+    const needs = [];
+    if (e.command && !items.some((i) => i.cmd.includes(e.command))) needs.push(`a "Done when" command with \`${e.command}\``);
+    if (e.file && !covered(e.file)) needs.push(`${e.file} in touch`);
+    if (needs.length) out.push({ id: card.id, level: e.level, rule: "path-requires", message: LINT_RULES["path-requires"].message(e.why, `the card touches ${e.touch} and needs ${needs.join(" and ")}`) });
+  }
+
   const changed = card.touch.filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)));
   if (changed.length && io.files) {
-    const globs = testGlobs(plan.config);
-    const tests = io.files().filter((f) => (isTestFile(f) || matchesAny(f, globs)) && !covered(f) && !matchesAny(f, card.dontTouch));
-    const names = changed.map((t) => t.split("/").pop());
+    const own = String(plan.config?.stack?.commands?.testFiles ?? "").split(/\s+/).filter((w) => /[*?]/.test(w));
+    const tests = io.files().filter((f) => (isTestFile(f) || matchesAny(f, own)) && !covered(f) && !matchesAny(f, card.dontTouch));
+    const names = changed.map((t) => t.split("/").pop()).filter((n) => !LINT_COMMON_NAMES.includes(n));
     const hits = tests.filter((f) => {
       const text = read(f);
       return text !== null && names.some((n) => mentions(text, n));
@@ -303,7 +349,7 @@ export function lintCard(plan, card, io) {
     }
   }
 
-  for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!src.includes(row.id)) add("backlog-open", row);
+  for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!new RegExp(`(?<![\\w-])${row.id}(?!\\d)`).test(src)) add("backlog-open", row);
 
   if (card.role === "release-operator" && !card.live) add("live-order");
 

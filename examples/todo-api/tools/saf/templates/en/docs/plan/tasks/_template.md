@@ -16,6 +16,7 @@ dont_touch: {{dontTouchYaml}}
 # kind: discovery  # a card that finds out whether to build at all: it touches only docs/** and may end in "do not build" (default: build)
 # output:  # a discovery card names the files it must write — verify fails while one is missing or empty
 #   - docs/discovery/<topic>.md
+# dev_server: required  # a card that changes UI files or is judged by sight: required = the agent starts the project's dev server{{#if lanesOn}} on the lane's own port ({{cmd.taskEnv}}){{/if}} before the screenshot evidence, allowed = it may, none = no server is needed (task:lint warns when a UI card says nothing)
 keep: []  # output lines of a "Done when" command to keep in the evidence, as regular expressions (the limits: `KEEP_LIMITS` in `tools/saf/lib/run.mjs`) — e.g. ["p95=\\d+"]
 scenarios:
   - FEAT-AC-01
@@ -45,6 +46,12 @@ Only for work judged by taste (art, scenes, game feel, UI look): add `taste: tru
 
 - Option A — what the owner would see
 - Option B — what the owner would see
+
+## Owner questions
+
+Only when the owner must answer before the card starts: one unchecked item (`- [ ] question`) per question; the owner answers in chat, then tick each item (`- [x]`). While one is unchecked, `task:lint` reports `ready-question` as an error, `task:start` refuses the card and `task:next` leaves it out. Delete this section on any other card.
+
+- [ ] A question only the owner can answer
 
 ## Steps
 

@@ -16,7 +16,7 @@ import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
-import { LANE_NAME, laneOf, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
+import { LANE_NAME, laneOf, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
 import { CARD_ID, MILESTONE_ID, activeCards, activeMilestone, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
@@ -252,10 +252,12 @@ async function task(sub, rest) {
       if (!flag("--parallel")) {
         const startable = startableCards(plan, m);
         const active = activeCards(plan).map((x) => x.id);
-        if (flag("--json")) out(JSON.stringify({ milestone: m.id, startable, active, side: sideIds(plan, [...startable, ...active]) }, null, 2));
+        const waiting = ownerWaiting(plan, m);
+        if (flag("--json")) out(JSON.stringify({ milestone: m.id, startable, active, ...(waiting.length ? { waiting } : {}), side: sideIds(plan, [...startable, ...active]) }, null, 2));
         else {
           out(`${m.id} — ${startable.length} card(s) can start:`);
           for (const id of startable) out(`  ${label(id)}`);
+          for (const w of waiting) out(`  · ${w.id} — ${w.reason}`);
           out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
         }
         return 0;

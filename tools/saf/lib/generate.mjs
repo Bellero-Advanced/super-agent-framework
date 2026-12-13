@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -88,8 +88,7 @@ function ruleSet(config, detected) {
     { name: "plan-files", paths: ["docs/plan/**", "docs/specs/**"] },
     { name: "secrets-config", paths: [".claude/settings*.json", "**/*.env*", "**/config/**", ".github/workflows/**", "**/wrangler.*", "**/docker-compose*.yml"] },
   ];
-  const ui = ["web-app", "mobile", "game", "erp"].includes(t) || config.people.i18nRequired;
-  if (ui) rules.push({ name: "ui", paths: ["src/**/*.{tsx,jsx,vue,svelte,astro,html,css,scss}", "app/**/*.{tsx,jsx,vue,svelte}", "client/**", "web/**", "components/**", "pages/**"] });
+  if (hasUiRule(config)) rules.push({ name: "ui", paths: [...UI_PATHS] });
   if (["web-app", "api", "game", "erp", "mobile"].includes(t)) rules.push({ name: "server-authority", paths: ["server/**", "api/**", "src/server/**", "src/api/**", "src/routes/**", "functions/**", "workers/**", "backend/**"] });
   if (config.stack.database && config.stack.database !== "none") rules.push({ name: "database", paths: ["**/migrations/**", "supabase/**", "prisma/**", "drizzle/**", "db/**", "src/db/**", "server/db/**"] });
   if (lang.includes("Python") && !rules.some((r) => r.name === "tests")) rules.push({ name: "tests", paths: testGlobs });
