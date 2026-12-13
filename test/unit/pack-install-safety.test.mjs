@@ -130,7 +130,7 @@ test("B-115 an entry refused as a twin of an installed one carries nothing: no f
   write(src, "saf-pack.json", { name: "team-pack-2", version: "2.0.0", description: "Renamed", skills: ["alpha", "beta"] });
   rmSync(at(src, "skills/alpha/notes/more.md"));
   const e = entry(src);
-  const respelled = join(src, "..", basename(src));
+  const respelled = `${src}/../${basename(src)}`; // a different text for the same folder
   const report = generate(root, answers(e, { path: respelled, sha256: e.sha256 }));
   assert.ok(warned(report, /already used by another pack/).length, report.warnings.join("\n"));
   assert.deepEqual(Object.keys(manifestOf(root).packs), ["team-pack-2"]);
@@ -145,7 +145,7 @@ test("B-116 a respelled path in the entry still finds the pack's record: a misma
   const installed = skillsTree(root);
   const stale = entry(src).sha256;
   writeFileSync(at(src, "skills/alpha/SKILL.md"), skillText("alpha", "Changed body."));
-  const report = generate(root, answers({ path: join(src, "..", basename(src)), sha256: stale }));
+  const report = generate(root, answers({ path: `${src}/../${basename(src)}`, sha256: stale }));
   assert.ok(warned(report, /content hash is now/).length, report.warnings.join("\n"));
   assert.deepEqual(skillsTree(root), installed);
   assert.deepEqual(report.removed, []);
