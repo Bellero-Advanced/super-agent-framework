@@ -7,7 +7,7 @@ import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./ba
 import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./orders.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
-import { globToRegExp } from "./glob.mjs";
+import { globToRegExp, matchesAny } from "./glob.mjs";
 import { KEEP_LIMITS } from "./run.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
 import { TASTE_LIMITS, cardHeld, parseReviews } from "./reviews.mjs";
@@ -52,6 +52,21 @@ export const L_MIN_STEPS = 2;
 /** Rules 6-7 of docs/specs/review-stop.md: the options section of a taste card. */
 export const OPTIONS_HEADINGS = ["Options", "ตัวเลือก"];
 export const MILESTONE_HEADINGS = { goal: ["Goal", "เป้าหมาย"], scope: ["Scope", "ขอบเขต"], risks: ["Risks", "ความเสี่ยง"] };
+/** Rules 1-2 of docs/specs/sdlc-artifacts.md: the brief of a milestone lives in this folder; its headings, written in each document language (data, not logic). */
+export const BRIEF_DIR = `${PLAN_DIR}/briefs`;
+export const BRIEF_HEADINGS = {
+  who: { en: "Who it is for", th: "ใครคือผู้ใช้" },
+  job: { en: "Job story", th: "งานของผู้ใช้" },
+  outcome: { en: "Outcome signal", th: "สัญญาณผลลัพธ์" },
+  risks: { en: "The four risks", th: "ความเสี่ยงสี่ด้าน" },
+  out: { en: "Out of scope", th: "นอกขอบเขต" },
+};
+/** Rules 5-7: the card kinds (the first is the default), the only paths a discovery card may touch, and the section whose first line the report keeps. */
+export const CARD_KINDS = ["build", "discovery"];
+export const DISCOVERY_PATHS = ["docs/**"];
+export const OUTCOME_HEADINGS = ["Outcome", "ผลลัพธ์"];
+/** Rule 8: the word that opens the trigger of a risk, in each document language. */
+export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
 export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
@@ -170,9 +185,19 @@ export function parseCard(src, file, roles) {
       }
     }
   }
+  // spec sdlc-artifacts rules 5-6: `kind` is one of CARD_KINDS; a discovery card touches only DISCOVERY_PATHS and names its `output` files
+  const kind = data.kind === undefined ? "build" : str(data.kind);
+  const output = strList(data.output);
+  if (!CARD_KINDS.includes(kind)) stepIssues.push(`${file}: kind must be one of ${CARD_KINDS.join(", ")}`);
+  else if (kind === "discovery") {
+    for (const t of touch.filter((x) => !matchesAny(x, DISCOVERY_PATHS))) stepIssues.push(`${file}: a discovery card touches only ${DISCOVERY_PATHS.join(", ")} — ${t} is outside`);
+    if (!output.length) stepIssues.push(`${file}: a discovery card needs output: — the files it writes`);
+  }
   return {
     card: {
       id,
+      kind: CARD_KINDS.includes(kind) ? kind : "build",
+      output,
       keep,
       taste: taste === "true",
       live: live === "true",
@@ -242,7 +267,8 @@ export function parseMilestone(src, file) {
   const rawBudget = data.budget === undefined ? "" : str(data.budget);
   const budget = /^[1-9]\d*$/.test(rawBudget) ? Number(rawBudget) : undefined;
   if (data.budget !== undefined && budget === undefined) issues.push(`${file}: budget must be a positive whole number`);
-  return { milestone: { id, title: str(data.title), status, file, cards: strList(data.cards), sideCards: strList(data.side_cards), legacy, gates, sections: body, ...(budget === undefined ? {} : { budget }) }, issues };
+  const brief = str(data.brief);
+  return { milestone: { id, title: str(data.title), status, file, cards: strList(data.cards), sideCards: strList(data.side_cards), legacy, gates, sections: body, ...(brief ? { brief } : {}), ...(budget === undefined ? {} : { budget }) }, issues };
 }
 
 /** The plan as files on disk: `has(rel)` → does the path exist (links followed), `list(rel)` → [{ name, isDirectory }] (empty when the folder is missing; links are left out), `read(rel)` → text. */
@@ -323,9 +349,61 @@ export function loadPlan(root, config, io = diskIo(root)) {
   const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
   const orders = io.has(ORDERS_FILE) ? parseOrders(read(ORDERS_FILE)) : { orders: [], issues: [], hasMarker: false };
   const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
-  issues.push(...validatePlan(plan), ...friction.issues, ...backlog.issues, ...orders.issues);
+  issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues);
   return plan;
 }
+
+const headingNames = (key) => Object.values(BRIEF_HEADINGS[key]);
+
+/** The first non-empty line of a section of `src` (a list mark is dropped), or null: the brief's outcome signal, a discovery card's outcome. */
+function firstLineOf(src, names) {
+  const body = findSection(sections(src), names) ?? [];
+  const line = body.filter((l) => !l.inFence).map((l) => l.text.trim()).find(Boolean);
+  return line ? line.replace(/^(?:[-*]|\d+[.)])\s+/, "") : null;
+}
+
+/** Rule 4: the outcome-signal line of a brief text, or null. */
+export const briefOutcome = (src) => firstLineOf(src, headingNames("outcome"));
+
+/** Rule 7: the first line of the `## Outcome` section of a discovery card text, or null. */
+export const cardOutcome = (src) => firstLineOf(src, OUTCOME_HEADINGS);
+
+/** Rule 2: one issue per milestone whose `brief:` is outside the brief folder, missing, or lacks a heading of BRIEF_HEADINGS. */
+function briefIssues(plan, io) {
+  const issues = [];
+  for (const m of plan.milestones.filter((x) => x.brief)) {
+    const where = `${m.file}: brief ${m.brief}`;
+    if (!m.brief.startsWith(`${BRIEF_DIR}/`) || m.brief.split("/").includes("..")) issues.push(`${where} is not under ${BRIEF_DIR}/`);
+    else if (!io.has(m.brief)) issues.push(`${where} does not exist`);
+    else {
+      let parts;
+      try {
+        parts = sections(io.read(m.brief));
+      } catch {
+        issues.push(`${where} cannot be read`);
+        continue;
+      }
+      for (const [key, names] of Object.keys(BRIEF_HEADINGS).map((k) => [k, headingNames(k)])) {
+        if (!findSection(parts, names)) issues.push(`${where} has no "## ${BRIEF_HEADINGS[key].en}" section`);
+      }
+    }
+  }
+  return issues;
+}
+
+/** Rule 8: the top-level items of a milestone's `## Risks` section, each as one line of text (continuation lines joined). */
+export function riskItems(m) {
+  const key = [...m.sections.keys()].find((k) => MILESTONE_HEADINGS.risks.some((p) => k.replace(/^\d+[.)]\s*/, "").toLowerCase().startsWith(p.toLowerCase())));
+  const items = [];
+  for (const line of (key === undefined ? "" : m.sections.get(key)).split("\n")) {
+    if (/^ {0,3}(?:[-*]|\d+[.)])\s+\S/.test(line)) items.push(line.replace(/^\s*(?:[-*]|\d+[.)])\s+/, ""));
+    else if (items.length && line.trim()) items[items.length - 1] += ` ${line.trim()}`;
+  }
+  return items;
+}
+
+/** Rule 8: does a risk item name a trigger (`Trigger:` in any document language, bold marks allowed)? */
+export const hasRiskTrigger = (item) => new RegExp(`(?:${Object.values(RISK_TRIGGER).join("|")})\\**\\s*[:：]`, "i").test(item);
 
 const inside = (pattern, dir) => pattern === dir || pattern.startsWith(`${dir}/`);
 

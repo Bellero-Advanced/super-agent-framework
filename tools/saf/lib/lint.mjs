@@ -5,7 +5,7 @@ import { listRepoFiles } from "./git.mjs";
 import { expandBraces, globToRegExp, matchesAny, toGlob } from "./glob.mjs";
 import { codeSpans, findSection, sections } from "./markdown.mjs";
 import { parseSpecScenarios } from "./matrix.mjs";
-import { CRITERIA_HEADINGS, criteriaCommands } from "./plan.mjs";
+import { BRIEF_DIR, CRITERIA_HEADINGS, RISK_TRIGGER, criteriaCommands, hasRiskTrigger, riskItems } from "./plan.mjs";
 import { isTestFile } from "./scenarios.mjs";
 
 /**
@@ -29,6 +29,8 @@ export const LINT_RULES = {
   "backlog-open": { level: "warn", message: (row) => `open review-backlog row ${row.id} on ${row.file} (${row.note}) — fold it in and name ${row.id} in the card, or leave it open` },
   "approved-file": { level: "warn", message: (path, a) => `${path} has a current owner approval (${a.target} #${a.n}) — changing it needs a new owner approval` },
   "live-order": { level: "warn", message: () => "role release-operator without live: true — a card that acts on a live system sets live: true and names the active allow orders in orders: (docs/plan/orders.md)" },
+  "brief-missing": { level: "warn", message: (mid) => `milestone ${mid} has no brief: — write ${BRIEF_DIR}/${mid}.md from ${BRIEF_DIR}/_template.md (who it is for, the job, one outcome signal) and set brief: in the milestone file` },
+  "risk-trigger": { level: "warn", message: (mid, item) => `a risk of ${mid} names no "${RISK_TRIGGER.en}:" — add what fires it and what we do: "${item.length > 60 ? `${item.slice(0, 60)}…` : item}"` },
   "lint-mark": { level: "error", message: (text) => text },
 };
 
@@ -304,6 +306,12 @@ export function lintCard(plan, card, io) {
   for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!src.includes(row.id)) add("backlog-open", row);
 
   if (card.role === "release-operator" && !card.live) add("live-order");
+
+  const m = plan.milestones.find((x) => x.id === card.milestone);
+  if (m && (m.status === "planned" || m.status === "active")) {
+    if (!m.brief) add("brief-missing", m.id);
+    for (const item of riskItems(m)) if (!hasRiskTrigger(item)) add("risk-trigger", m.id, item);
+  }
 
   if (plan.approvals) {
     for (const [path, a] of [...currentFileApprovals(plan.approvals)].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {

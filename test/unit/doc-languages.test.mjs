@@ -80,7 +80,7 @@ test("LANG-AC-02 a language with one template reads it for that file, falls back
   const plan = gen.planSetup(root, ANSWERS("xx"));
   const warned = plan.report.warnings.filter((w) => w.includes("is missing"));
   // every document except CLAUDE.md (the xx template); the goal in ANSWERS gives the M1 draft too
-  const fallen = ["docs/INDEX.md", "docs/DECISIONS.md", "docs/plan/README.md", "docs/plan/milestones/M0.md", "docs/plan/milestones/M1.md", "docs/plan/tasks/T-M0-01.md", "docs/plan/tasks/_template.md", "docs/specs/_template.md", "commands/saf.md", "commands/saf-plan.md"];
+  const fallen = ["docs/INDEX.md", "docs/DECISIONS.md", "docs/plan/README.md", "docs/plan/milestones/M0.md", "docs/plan/milestones/M1.md", "docs/plan/tasks/T-M0-01.md", "docs/plan/tasks/_template.md", "docs/plan/briefs/_template.md", "docs/specs/_template.md", "commands/saf.md", "commands/saf-plan.md"];
   assert.equal(warned.length, fallen.length, `one warning per fallen-back document, got ${warned.length}`);
   assert.ok(warned.every((w) => w.includes("templates/xx/") && w.includes('"xx"')), "each warning names the path and the language");
   assert.ok(!warned.some((w) => w.includes("CLAUDE.template.md")), "the file xx has is not reported");
