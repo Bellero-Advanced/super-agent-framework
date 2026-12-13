@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 2,
   "branch": "card/T-M6-04",
   "worktree": ".claude/worktrees/T-M6-04",
   "verified": {
-    "at": "2026-12-13T09:16:56.238Z",
-    "head": "306e8de6da45fbe45e7d8d8d5b180f7ca409df06",
+    "at": "2026-12-13T09:20:29.026Z",
+    "head": "8c94c54818b573abdf53195937a6405dc6e530ff",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/review-page.test.mjs",
         "exit": 0,
-        "ms": 1108,
+        "ms": 1174,
         "tail": [
-          "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
-          "  ---",
-          "  duration_ms: 864.164098",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.659467",
+          "  duration_ms: 0.603331",
           "  type: 'test'",
           "  ...",
-          "1..3",
-          "# tests 3",
+          "# Subtest: UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
+          "ok 4 - UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
+          "  ---",
+          "  duration_ms: 73.422245",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
           "# suites 0",
-          "# pass 3",
+          "# pass 4",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1074.873414"
+          "# duration_ms 1139.751318"
         ]
       },
       {
         "cmd": "node --test test/unit/evidence-viewer.test.mjs",
         "exit": 0,
-        "ms": 492,
+        "ms": 452,
         "tail": [
           "ok 5 - VIEW-AC-01 a milestone without any evidence lists every card as not started and every gate as not checked",
           "  ---",
-          "  duration_ms: 0.894521",
+          "  duration_ms: 0.735952",
           "  type: 'test'",
           "  ...",
           "# Subtest: VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "ok 6 - VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "  ---",
-          "  duration_ms: 2.910423",
+          "  duration_ms: 2.364852",
           "  type: 'test'",
           "  ...",
           "1..6",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 461.806778"
+          "# duration_ms 421.616674"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 157,
+        "ms": 142,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,12 +89,12 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 427,
+        "ms": 333,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
-          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
           "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
           "| UXL-AC-10 | ux-loop:142 | T-M6-06 (not started) | — | ✗ gap |",
           "| UXL-AC-11 | ux-loop:143 | T-M6-06 (not started) | — | ✗ gap |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 193,
+        "ms": 188,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 246,
+        "ms": 240,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/review-page.test.mjs'",
         "exit": 0,
-        "ms": 1082,
+        "ms": 1151,
         "tail": [
-          "ok 2 - UXL-AC-08 each bad review file is refused with its own line and writes no page",
-          "  ---",
-          "  duration_ms: 829.118031",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.579455",
+          "  duration_ms: 0.61339",
           "  type: 'test'",
           "  ...",
-          "1..3",
-          "# tests 3",
+          "# Subtest: UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
+          "ok 4 - UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
+          "  ---",
+          "  duration_ms: 74.329831",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
           "# suites 0",
-          "# pass 3",
+          "# pass 4",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1052.963355"
+          "# duration_ms 1121.980046"
         ]
       }
     ],
@@ -187,13 +187,13 @@
       "hashes": {
         "CHANGELOG.md": "2047d3c246351c357139d41258fc44dcd904f1a7",
         "CLAUDE.md": "7f82bec73cbb7ad8d26bdb0b1f78e757d09f3350",
-        "docs/card-lifecycle.md": "af3d5289cdaa7712bdb5614f1ae5c89a474c0d79",
+        "docs/card-lifecycle.md": "760f5cc50bcac9603761717c320f19b719a55ec0",
         "docs/plan/README.md": "203ffc3ff4787dc343daf8e94eb2371e44e7af79",
         "examples/todo-api/docs/plan/README.md": "935584475b64425ecd1c6160106ebf38cfebcd3e",
         "examples/todo-api/package.json": "6011c7219d1cda1f34082e1c2658c13cc916a967",
-        "kit/tools-saf/bin/saf.mjs": "80f848683c28dbb949ec372044c3c00228518413",
+        "kit/tools-saf/bin/saf.mjs": "bab24e1c2fb0fea3165f8e8b3f19716a53ee634a",
         "kit/tools-saf/lib/config.mjs": "a821ad983c223800d05c55271b77f28ec97ec7ba",
-        "kit/tools-saf/lib/design.mjs": "29967092013e53186b31a41a646a17e7ef77763b",
+        "kit/tools-saf/lib/design.mjs": "1105f75f110c23812b1e8ce7617b3342df3a6311",
         "kit/tools-saf/lib/generate.mjs": "7fc61cfa3bba1e6bb01024168f094f613a07da77",
         "kit/tools-saf/lib/text.mjs": "4874b27bb02109a606a9934636853b27407b469b",
         "kit/tools-saf/lib/viewer.mjs": "db06194593f0ee0440f4c988a6492ff8ca343fcf",
@@ -202,7 +202,7 @@
         "kit/tools-saf/templates/th/CLAUDE.template.md": "0417f0e672baf40e88aa8a4ac479c5e9d5a98ed0",
         "kit/tools-saf/templates/th/docs/plan/README.md": "a6bbda1a32d3f4bb58199f16060d9acb910ea582",
         "package.json": "46c02d365e786eabfb6b6e94fe3c3170a40ff61f",
-        "test/unit/review-page.test.mjs": "67d42e9312924866d7a02ceec64cdbb8b828d022"
+        "test/unit/review-page.test.mjs": "236f99cc32667adbbedecffac842c4f54467e320"
       }
     },
     "scenarios": {
@@ -216,12 +216,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 317,
+        "lines": 333,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 92,
+        "lines": 125,
         "cap": 600,
         "stop": 1200
       },
