@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
@@ -150,6 +151,43 @@ export function mergeInProgress(cwd) {
 
 export function conflictedFiles(cwd) {
   return splitZ(tryGit(cwd, ["diff", "--name-only", "--diff-filter=U", "-z"]));
+}
+
+/** One side of a conflicted file during a merge: stage 1 = base, 2 = ours, 3 = theirs · null when that side has no such file. */
+export function stageFile(cwd, n, rel) {
+  try {
+    return git(cwd, ["show", `:${n}:${rel}`], { encoding: "buffer" });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The lines of both sides of a conflicted file kept (`git merge-file --union` of ours, base, theirs) — the result as bytes (never decoded), or null
+ * when a side is missing (deleted on one side) so there is nothing to union. A file added on both sides has an empty base.
+ */
+export function unionOfStages(cwd, rel) {
+  const ours = stageFile(cwd, 2, rel);
+  const theirs = stageFile(cwd, 3, rel);
+  if (ours === null || theirs === null) return null;
+  let dir;
+  try {
+    dir = mkdtempSync(join(tmpdir(), "saf-union-"));
+    const paths = [["ours", ours], ["base", stageFile(cwd, 1, rel) ?? Buffer.alloc(0)], ["theirs", theirs]].map(([name, text]) => {
+      const p = join(dir, name);
+      writeFileSync(p, text);
+      return p;
+    });
+    return git(cwd, ["merge-file", "--union", "-p", ...paths], { encoding: "buffer" });
+  } catch {
+    return null;
+  } finally {
+    try {
+      if (dir) rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // a leftover temp folder must not break the merge
+    }
+  }
 }
 
 export function lastCommitOf(cwd, rel) {
