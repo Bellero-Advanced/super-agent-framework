@@ -1,0 +1,19 @@
+{
+  "id": "T-M6-08",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T21:27:56.729Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "dev-server uses covers not overlaps; plain task:next gives no owner-wait reason; lint-ok exception unspecified; card-lifecycle one-finding sentence",
+      "axis": "spec",
+      "head": "fad0ae88132e0b982e5af3f2f897d9e70f0eb990",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-13T21:22:13.424Z"
+    }
+  ]
+}
