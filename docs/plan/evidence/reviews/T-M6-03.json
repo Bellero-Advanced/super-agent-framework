@@ -1,0 +1,18 @@
+{
+  "id": "T-M6-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T09:17:22.849Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "duplicated flaky-test line; hardStop factor hard-coded; B-013 lane paragraph wrong trigger and friction commit place; CHANGELOG assigns rules to wrong roles",
+      "head": "9f76e8cca92ce83edb1d95d2443db8fd9a162852",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-13T09:14:40.158Z"
+    }
+  ]
+}
