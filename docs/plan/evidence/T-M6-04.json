@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 4,
+  "attempts": 5,
   "lane": 2,
   "branch": "card/T-M6-04",
   "worktree": ".claude/worktrees/T-M6-04",
   "verified": {
-    "at": "2026-12-13T09:20:29.026Z",
-    "head": "8c94c54818b573abdf53195937a6405dc6e530ff",
+    "at": "2026-12-13T09:21:16.360Z",
+    "head": "ce2dd6711355d7a3a70e78808b089b2d7753f13c",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/review-page.test.mjs",
         "exit": 0,
-        "ms": 1174,
+        "ms": 1143,
         "tail": [
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.603331",
+          "  duration_ms: 1.033383",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
           "ok 4 - UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
           "  ---",
-          "  duration_ms: 73.422245",
+          "  duration_ms: 70.895357",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1139.751318"
+          "# duration_ms 1109.937537"
         ]
       },
       {
         "cmd": "node --test test/unit/evidence-viewer.test.mjs",
         "exit": 0,
-        "ms": 452,
+        "ms": 444,
         "tail": [
           "ok 5 - VIEW-AC-01 a milestone without any evidence lists every card as not started and every gate as not checked",
           "  ---",
-          "  duration_ms: 0.735952",
+          "  duration_ms: 0.670637",
           "  type: 'test'",
           "  ...",
           "# Subtest: VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "ok 6 - VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
           "  ---",
-          "  duration_ms: 2.364852",
+          "  duration_ms: 2.47554",
           "  type: 'test'",
           "  ...",
           "1..6",
@@ -73,23 +73,21 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 421.616674"
+          "# duration_ms 416.422309"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 142,
+        "ms": 141,
         "tail": [
-          "> super-agent-framework@0.4.0 saf:refresh",
-          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 333,
+        "ms": 326,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (not started) | — | ✗ gap |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (not started) | — | ✗ gap |",
@@ -118,35 +116,31 @@
         "exit": 0,
         "ms": 188,
         "tail": [
-          "> super-agent-framework@0.4.0 docs:check",
-          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 334 markdown file(s) · 451 local link(s) · 133 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 240,
+        "ms": 228,
         "tail": [
-          "> super-agent-framework@0.4.0 check-secrets",
-          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 791 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/review-page.test.mjs'",
         "exit": 0,
-        "ms": 1151,
+        "ms": 1124,
         "tail": [
           "ok 3 - UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes",
           "  ---",
-          "  duration_ms: 0.61339",
+          "  duration_ms: 1.047922",
           "  type: 'test'",
           "  ...",
           "# Subtest: UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
           "ok 4 - UXL-AC-08 a symlink image outside the project, a symlinked target page and an unreadable .md are refused in one line",
           "  ---",
-          "  duration_ms: 74.329831",
+          "  duration_ms: 69.506562",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -157,7 +151,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1121.980046"
+          "# duration_ms 1093.446636"
         ]
       }
     ],
