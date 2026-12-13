@@ -63,7 +63,6 @@ import {
  *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
  *     (task next lists the active milestone's cards first, then side cards of planned milestones — --json has a `side` list)
-
  *   task backlog [add --card <id> --file <path> [--lintable] <note…> | close <B-id> folded <card id> | dropped <reason…>]
  *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
  *   task order [add --allow|--forbid --action <text> --except <text|none> --said <words> | revoke <O-id> --said <words>]
