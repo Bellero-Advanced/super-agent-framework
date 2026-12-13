@@ -1,0 +1,17 @@
+{
+  "id": "T-M6-05",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T09:32:41.987Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "network not fully blocked (websocket, popups; route per page only); screenshot follows a symlink out of the project; printed pick command built from unquoted names",
+      "head": "cc383b6fed76cda6081dd29fc1671aeb89b0f659",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-13T09:27:52.225Z"
+    }
+  ]
+}
