@@ -59,6 +59,7 @@
     "task:probe": "node tools/saf/bin/saf.mjs task probe",
     "task:env": "node tools/saf/bin/saf.mjs task env",
     "task:report": "node tools/saf/bin/saf.mjs task report",
+    "task:retro": "node tools/saf/bin/saf.mjs task retro",
     "task:culprit": "node tools/saf/bin/saf.mjs task culprit",
     "task:friction": "node tools/saf/bin/saf.mjs task friction",
     "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
