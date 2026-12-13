@@ -48,6 +48,7 @@ export function renderReport(input, mid) {
     const passed = st === "done" && ev?.verified ? formatTime(ev.verified.at, tz) : st === "legacy" ? (m.legacy[id]?.commits.join(" · ") ?? t.nothingYet) : "—";
     out.push(`| ${id} | ${cell(titleOf(plan, id))} | ${t.status[st]} | ${cell(passed)} | ${ev ? ev.attempts : "—"} | ${reviewCell(id)} |`);
   }
+  out.push(...ignoredRows(plan, m, r));
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
   out.push("", ...budgetRows(plan, m, r, tz));
   out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r));
@@ -74,6 +75,17 @@ export function renderReport(input, mid) {
   }
   out.push("", `${r.raw} \`${EVIDENCE_DIR}/\``, "");
   return out.join("\n");
+}
+
+/** The files that were not counted against a card, per card with the reason (spec verify-evidence rule 6) — nothing when there are none. */
+function ignoredRows(plan, m, r) {
+  const rows = m.cards.flatMap((id) => (Array.isArray(plan.evidence.get(id)?.verified?.ignored) ? plan.evidence.get(id).verified.ignored : []).filter((x) => x && typeof x.file === "string").map((x) => ({ id, x })));
+  if (!rows.length) return [];
+  const why = (x) => {
+    const w = r.ignoredReason[x.reason];
+    return typeof w === "function" ? w(x.reason === "plan-only" ? (Array.isArray(x.commits) ? x.commits : []).map((c) => String(c).slice(0, 7)) : x.card) : (w ?? String(x.reason));
+  };
+  return ["", r.ignoredTitle, "", r.ignoredTable, "|---|---|---|", ...rows.map(({ id, x }) => `| ${id} | ${cell(x.file)} | ${cell(why(x))} |`)];
 }
 
 /** The "Effort and review rounds" table (spec effort-by-size rule 12): one row per (size, effort) pair; cards without started.effort in the `—` row. */

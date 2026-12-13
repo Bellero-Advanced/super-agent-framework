@@ -7,6 +7,9 @@ import { spawn, spawnSync } from "node:child_process";
 
 export const RUN_LIMITS = { tailPass: 20, tailFail: 60, failuresKept: 3, culpritTail: 20, killGraceMs: 5000, keepBytes: 64 * 1024 };
 
+/** Spec verify-evidence rules 7-8: a card's `keep:` patterns — how many, how long, how many lines are kept, how long a kept line, how much of a line is matched. */
+export const KEEP_LIMITS = { patterns: 8, patternChars: 200, lines: 40, lineChars: 300, matchChars: 4000 };
+
 const SECRET_ENV_NAME = /TOKEN|SECRET|PASSWORD|PASSWD|KEY|WEBHOOK|CREDENTIAL|^DATABASE_URL|_DSN$/i;
 const MIN_SECRET = 8;
 
@@ -79,10 +82,46 @@ export function killTree(child, signal) {
 /** Quote one argument for cmd.exe (used when a .cmd shim such as npm or claude must run through the shell on Windows). */
 export const quoteWindowsArg = (a) => (/^[\w@%+=:,./\\-]+$/.test(a) ? a : `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`);
 
+/** Reads output as it arrives, line by line; keeps the redacted lines that match a pattern (the whole output, not only the tail). */
+function lineKeeper(patterns, env) {
+  const res = patterns.flatMap((p) => {
+    try {
+      return [new RegExp(p)];
+    } catch {
+      return []; // the plan already reports a pattern that does not compile
+    }
+  });
+  const kept = [];
+  let dropped = 0;
+  let rest = "";
+  const line = (raw) => {
+    const text = tailOf(raw, 1)[0];
+    if (text === undefined) return;
+    const clean = redactSecrets(text, env);
+    if (!res.some((re) => re.test(clean.slice(0, KEEP_LIMITS.matchChars)))) return;
+    if (kept.length < KEEP_LIMITS.lines) kept.push(clean.slice(0, KEEP_LIMITS.lineChars));
+    else dropped += 1;
+  };
+  return {
+    add(chunk) {
+      const parts = (rest + chunk).replace(/\r(?!\n)/g, "\n").split("\n");
+      rest = parts.pop().slice(-RUN_LIMITS.keepBytes);
+      for (const p of parts) line(p);
+    },
+    result() {
+      line(rest);
+      rest = "";
+      return { kept, ...(dropped ? { keptDropped: dropped } : {}) };
+    },
+  };
+}
+
 /**
  * @param {string} root working directory
  * @param {{onOutput?:(s:string)=>void, timeoutMs?:number, env?:object}} opts
- * @returns {(cmd:string, o?:{signal?:AbortSignal})=>Promise<{cmd:string,exit:number,ms:number,tail:string[]}>}
+ * `o.keep` (a card's `keep:` patterns) also keeps every output line that matches one, read from the whole output:
+ * the result then has `kept` (at most `KEEP_LIMITS.lines`, redacted, cut) and, over the limit, `keptDropped`.
+ * @returns {(cmd:string, o?:{signal?:AbortSignal, keep?:string[]})=>Promise<{cmd:string,exit:number,ms:number,tail:string[],kept?:string[],keptDropped?:number}>}
  */
 export function taskRunner(root, opts = {}) {
   return (cmd, o = {}) =>
@@ -94,9 +133,11 @@ export function taskRunner(root, opts = {}) {
         ? spawn(sh, ["-c", cmd], { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] })
         : spawn(cmd, { cwd: root, env, shell: true, detached: !IS_WINDOWS, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
       let buf = "";
+      const keeper = o.keep?.length ? lineKeeper(o.keep, env) : null;
       const onData = (d) => {
         const s = d.toString();
         opts.onOutput?.(redactSecrets(s, env));
+        keeper?.add(s);
         buf += s;
         if (buf.length > RUN_LIMITS.keepBytes * 2) buf = buf.slice(-RUN_LIMITS.keepBytes);
       };
@@ -117,7 +158,7 @@ export function taskRunner(root, opts = {}) {
         const exit = killedFor === "timeout" ? 124 : killedFor === "aborted" ? 130 : code ?? 1;
         const tail = tailOf(redactSecrets(buf.slice(-RUN_LIMITS.keepBytes), env), exit === 0 ? RUN_LIMITS.tailPass : RUN_LIMITS.tailFail);
         if (killedFor === "timeout") tail.push(`<stopped: exceeded ${(opts.timeoutMs ?? 0) / 1000}s>`);
-        resolve({ cmd, exit, ms: Date.now() - started, tail });
+        resolve({ cmd, exit, ms: Date.now() - started, tail, ...(keeper ? keeper.result() : {}) });
       };
       child.on("error", (e) => {
         buf += `\n${e.message}`;

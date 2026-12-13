@@ -32,6 +32,14 @@ Status is never typed by hand — it is computed from three kinds of files:
    evidence (`verified.size`): the reviewer decides, or the designer splits the card. Above twice the cap (`HARD_STOP_FACTOR`)
    the card fails and `task:verify` exits 1; when the count is already above it before the commands run, no command runs; the
    designer splits the card. A legacy `S` card counts as M.
+   Not every changed file is the card's: a plan file (`PLAN_PATHS` in `lib/plan.mjs`: milestones, cards, `docs/specs/`,
+   `docs/DECISIONS.md`, `docs/INDEX.md`, notes, feedback) outside `touch` is not counted when it changed only during the
+   run, or only in commits that change no file of the card's `touch` (a designer's amendment); and a file outside `touch` that
+   another card in progress in the same folder lists in its `touch` goes to that card. A file in the `touch` of both cards fails
+   as a real overlap, unless it is a `workflow.sharedAppend` file. `task:verify` prints each file left out as
+   `not counted: <file> — <why>` and keeps it in `verified.ignored`; a file outside `touch` that already counts before the
+   commands run fails the card before any command runs. A command that rewrites an approved file also fails the card: the
+   approvals are checked again after the commands.
 5. `spec-reviewer` (read only) compares the code with the card and the spec — every card at standard/strict rigor; at light rigor every new M and L card too, and legacy S cards are reviewed together at the milestone gate — the convention the generated CLAUDE.md asks for; the engine does not enforce it. With `tokenSaving.reviewerDiff` on, the main session first runs `task:diff <id>`, which writes
    `.saf/memory/review/<id>.diff` (a git-ignored local file) holding exactly the files `task:verify` counts as the card's
    — a lane card is read and written in its worktree — and prints its path; the reviewer gets the card id, the review
@@ -80,6 +88,11 @@ scenarios: [AUTH-AC-04]
 
 Headings accepted for the criteria section: "Done when", "Pass criteria", "Criteria", "เกณฑ์ผ่าน".
 Each list item is one command — a leading backticked command or the whole line.
+
+A card may add `keep:` to its frontmatter — a list of regular expressions (limits: `KEEP_LIMITS` in `lib/run.mjs`). Beside the
+last lines of each "Done when" command, the evidence then keeps every output line that matches one (`commands[i].kept`, read from
+the whole output, secrets redacted, `keptDropped` counts the lines over the limit), so a measured number is not lost. Gate commands
+and merge checks keep no lines; a card without `keep:` has evidence as before.
 
 ### L cards in steps
 
