@@ -65,6 +65,11 @@ export const BRIEF_HEADINGS = {
 export const CARD_KINDS = ["build", "discovery"];
 export const DISCOVERY_PATHS = ["docs/**"];
 export const OUTCOME_HEADINGS = ["Outcome", "ผลลัพธ์"];
+/** Rules 9-10: the section of questions the owner must answer before the card starts (each document language), and the rules that keep a card waiting for the owner. */
+export const OWNER_QUESTION_HEADINGS = ["Owner questions", "คำถามถึงเจ้าของงาน"];
+export const OWNER_WAIT_RULES = ["ready-pick", "ready-question"];
+/** Rule 12: the values of `dev_server:` — whether the card's agent starts the project's dev server. */
+export const DEV_SERVER = ["required", "allowed", "none"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
@@ -100,6 +105,11 @@ export function cardOptions(sectionLines) {
     if (m[1].length === indent) n++;
   }
   return n;
+}
+
+/** Open owner questions: the unchecked items (`- [ ] text`) of the section, outside code fences. */
+export function openQuestions(sectionLines) {
+  return (sectionLines ?? []).filter((l) => !l.inFence && /^\s*[-*]\s+\[ \](?:\s|$)/.test(l.text)).length;
 }
 
 /** Steps: the numbered items (`1. text`) of the steps section, outside code fences, in order · no section → []. */
@@ -193,9 +203,14 @@ export function parseCard(src, file, roles) {
     for (const t of touch.filter((x) => !matchesAny(x, DISCOVERY_PATHS))) stepIssues.push(`${file}: a discovery card touches only ${DISCOVERY_PATHS.join(", ")} — ${t} is outside`);
     if (!output.length) stepIssues.push(`${file}: a discovery card needs output: — the files it writes`);
   }
+  // spec sdlc-artifacts rule 12: `dev_server` is one of DEV_SERVER
+  const devServer = data.dev_server === undefined ? undefined : str(data.dev_server);
+  if (devServer !== undefined && !DEV_SERVER.includes(devServer)) stepIssues.push(`${file}: dev_server must be one of ${DEV_SERVER.join(", ")}, not "${devServer}"`);
   return {
     card: {
       id,
+      devServer: DEV_SERVER.includes(devServer) ? devServer : undefined,
+      openQuestions: openQuestions(findSection(parts, OWNER_QUESTION_HEADINGS)),
       kind: CARD_KINDS.includes(kind) ? kind : "build",
       output,
       keep,
@@ -574,8 +589,19 @@ export function activeCards(plan) {
 
 export const unmetDepends = (plan, id) => (plan.cards.get(id)?.depends ?? []).filter((d) => !isDone(cardStatus(plan, d)));
 
+/** Does the owner's pick exist for a taste card? An approval of the card that carries a pick (`task:approve <card> --files … --pick …`). */
+export const tastePicked = (plan, id) => (plan.approvals?.targets?.get(id) ?? []).some((r) => (r.kind === "files" || r.kind === "slice") && r.pick);
+
+/** Rules 9-10: the ready rule that keeps a card waiting for the owner (`ready-pick` first), or null. */
+export function ownerWait(plan, card) {
+  if (card.depends.some((d) => plan.cards.get(d)?.taste && !tastePicked(plan, d))) return OWNER_WAIT_RULES[0];
+  return card.openQuestions ? OWNER_WAIT_RULES[1] : null;
+}
+
+const waitsForOwner = (plan, id) => (plan.cards.has(id) ? ownerWait(plan, plan.cards.get(id)) : null);
+
 export function nextCards(plan, m, limit = 3) {
-  return m.cards.filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length).slice(0, limit);
+  return m.cards.filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length && !waitsForOwner(plan, id)).slice(0, limit);
 }
 
 export const doneCount = (plan, m) => m.cards.filter((id) => isDone(cardStatus(plan, id))).length;
@@ -587,8 +613,10 @@ export function nextLine(plan, m, side = false) {
   const t = T(plan);
   const next = nextCards(plan, m);
   if (next.length) return next.map((id) => `${id} ${titleOf(plan, id)}`).join(" · ");
-  const waiting = m.cards.filter((id) => cardStatus(plan, id) === "todo").map((id) => t.nextWait(id, unmetDepends(plan, id).join(", ")));
-  if (waiting.length) return t.nextWaiting(waiting.join(" · "));
+  const todo = m.cards.filter((id) => cardStatus(plan, id) === "todo");
+  const owner = todo.filter((id) => !unmetDepends(plan, id).length && waitsForOwner(plan, id)).map((id) => t.nextOwnerWait(id, waitsForOwner(plan, id)));
+  const waiting = todo.filter((id) => unmetDepends(plan, id).length).map((id) => t.nextWait(id, unmetDepends(plan, id).join(", ")));
+  if (waiting.length || owner.length) return [...(waiting.length ? [t.nextWaiting(waiting.join(" · "))] : []), ...owner].join(" · ");
   if (doneCount(plan, m) < m.cards.length) return t.nextOnlyActive;
   return side ? t.sideAllDone : t.nextGate(cmdOf(plan)("task:verify", m.id));
 }
