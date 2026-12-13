@@ -212,3 +212,9 @@ Small review findings that do not justify another review round: a stale comment,
 - B-149 · 2026-12-12 · T-M6-01 · kit/tools-saf/lib/git.mjs · - · unionOfStages writes raw blob bytes to the working copy, skipping smudge, eol=crlf and merge drivers; git add cleans it, but say so in the doc comment
 - B-150 · 2026-12-13 · T-M6-01 · kit/tools-saf/lib/git.mjs · lintable · unionOfStages treats an unreadable base stage as empty; use git ls-files -u to tell 'added on both sides' from a read error (exit 4)
 - B-151 · 2026-12-13 · T-M6-01 · kit/tools-saf/bin/saf.mjs · - · task:next --parallel in-progress list labels cards by role lane while pickParallel counts by evidence lane (B-020); align the label
+- B-152 · 2026-12-13 · T-M6-02 · kit/tools-saf/lib/task.mjs · lintable · filesStop counts outside+forbidden+overlap, so a file both outside touch and in dont_touch is counted twice; count distinct files
+- B-153 · 2026-12-13 · T-M6-02 · kit/tools-saf/lib/text.mjs · - · en evidence-page plan-only text reads 'commit abc1234 not this card's' (missing is/are)
+- B-154 · 2026-12-13 · T-M6-02 · docs/card-lifecycle.md · - · B-075 line sits in the verify paragraph but Owner approvals section (:327) still says only 'before any command runs'; line 26 omits the fail-fast file check
+- B-155 · 2026-12-13 · T-M6-02 · docs/specs/owner-approvals.md · - · approval checks run only on counted files: a plan-only commit changing an owner-approved spec is checked by neither verify nor merge (task:approve --check still catches it); add a spec line
+- B-156 · 2026-12-13 · T-M6-02 · CHANGELOG.md · - · Unreleased: Added and Fixed come before Changed; Keep a Changelog order is Added, Changed, ..., Fixed
+- B-157 · 2026-12-13 · T-M6-02 · kit/tools-saf/lib/report.mjs · lintable · short commit id length 7 written in report.mjs, viewer.mjs and task.mjs logFileNotes; use one shared constant
