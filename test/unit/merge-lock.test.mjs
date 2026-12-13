@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { after, test } from "node:test";
-import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
+import { REPO, cleanup, commitAll, fakeCtx, git, gitRepo, lib, planRepo, tmp as tmpDir, write } from "../helpers.mjs";
 
 /** The merge lock (docs/specs/parallel-sessions.md rules 8-9): task:merge holds MERGE_LOCK; SAF's commands that move the main folder wait. */
 const task = await lib("task.mjs");
@@ -122,4 +122,104 @@ test("PAR-AC-10 a merge refused after the lock was taken, and one that throws, l
   const boom = fakeCtx(root, config, { log: () => { throw new Error("log broke"); } });
   await assert.rejects(task.mergeCard(boom, A, { checks: [] }), /log broke/);
   assert.ok(!existsSync(lock.lockPath(root)), "lock removed after an error");
+});
+
+// ── the hook (rules 10-11) ──────────────────────────────────────────────────
+
+/** Data, not logic: how much slower than `node -e 0` one `hook pre-bash` call without a lock may be (the module load of the engine, not a git call). */
+const HOOK_MARGIN_MS = 150;
+
+const hook = (cwd, command, extra = {}) =>
+  spawnSync(process.execPath, [SAF, "hook", "pre-bash"], { cwd, encoding: "utf8", input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd, ...extra }) });
+
+test("PAR-AC-08 with the lock held, a git write in the main folder exits 2 with one line; a lane, another command and a stale lock exit 0", async () => {
+  const { root, config } = await twoCards();
+  const ev = task.startCard(fakeCtx(root, config), A, { worktree: true });
+  const lane = join(root, ev.worktree);
+  holdLock(root, { card: "T-M9-09" });
+  const cases = [
+    [root, "git commit -m x", 2],
+    [root, "git -C . stash", 2],
+    [root, "npm test && git commit -m x", 2],
+    [root, "cd src 2>/dev/null; git -c user.name=x reset --hard", 2],
+    [root, `git -C ${JSON.stringify(root)} checkout main`, 2],
+    [lane, "git commit -m x", 0],
+    [lane, `git -C ${JSON.stringify(root)} merge x`, 2],
+    [root, `cd ${JSON.stringify(lane)} && git commit -m x`, 0],
+    [root, "npm test", 0],
+    [root, "git status && git log --oneline && git diff", 0],
+    [root, 'echo "git commit"', 0],
+  ];
+  for (const [cwd, command, code] of cases) {
+    const r = hook(cwd, command);
+    assert.equal(r.status, code, `${command} (in ${cwd === root ? "main" : "lane"}): ${r.stderr}`);
+    if (code === 2) {
+      assert.equal(r.stderr.trim().split("\n").length, 1, "one line");
+      assert.match(r.stderr, /merge of T-M9-09 is running .* wait for the merge to finish/);
+    } else assert.equal(r.stderr, "", "allowed without a word");
+  }
+  for (const sub of lock.MERGE_LOCK_GIT) assert.equal(hook(root, `git ${sub}`).status, 2, sub);
+  assert.deepEqual(lock.MERGE_LOCK_GIT, ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am"]);
+  const broken = spawnSync(process.execPath, [SAF, "hook", "pre-bash"], { cwd: root, encoding: "utf8", input: "{not json" });
+  assert.equal(broken.status, 0, "a parse problem never blocks");
+  assert.equal(broken.stderr.trim().split("\n").length, 1, "one line on stderr");
+  holdLock(root, { pid: deadPid() });
+  assert.equal(hook(root, "git commit -m x").status, 0, "a stale lock blocks nothing");
+});
+
+test("PAR-AC-08 without a lock file every input exits 0, and the input is not read", async () => {
+  const { root } = await twoCards();
+  for (const command of ["git commit -m x", "git -C . stash", "npm test"]) assert.equal(hook(root, command).status, 0, command);
+  let read = 0;
+  assert.deepEqual(lock.preBash(root, () => (read++, "{}")), { code: 0 });
+  assert.equal(read, 0, "readInput was never called");
+  holdLock(root);
+  assert.deepEqual(lock.preBash(root, () => (read++, JSON.stringify({ tool_input: { command: "npm test" } }))), { code: 0 });
+  assert.equal(read, 1, "with a lock the input is read");
+  const none = spawnSync(process.execPath, [SAF, "hook", "pre-bash"], { cwd: tmpDir(), encoding: "utf8", input: "{}" });
+  assert.equal(none.status, 0, "outside a git folder there is no lock");
+});
+
+test("PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin", async () => {
+  const { root } = await twoCards();
+  const best = (args, n = 7) => Math.min(...Array.from({ length: n }, () => {
+    const t = process.hrtime.bigint();
+    spawnSync(process.execPath, args, { cwd: root, input: "{}", stdio: ["pipe", "ignore", "ignore"] });
+    return Number(process.hrtime.bigint() - t) / 1e6;
+  }));
+  const base = best(["-e", "0"]);
+  const hooked = best([SAF, "hook", "pre-bash"]);
+  assert.ok(hooked <= base + HOOK_MARGIN_MS, `pre-bash ${hooked.toFixed(0)} ms · node -e 0 ${base.toFixed(0)} ms · margin ${HOOK_MARGIN_MS} ms`);
+});
+
+test("PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay", async () => {
+  const ANSWERS = { stack: { packageManager: "npm" }, workflow: { measure: { enabled: false } }, firstMilestone: { goal: "Ship the first screen. More later." } };
+  const { generate, refreshKitFiles, HOOKS } = await lib("generate.mjs");
+  const root = gitRepo();
+  generate(root, ANSWERS, { now: new Date("2026-01-02T03:04:05Z") });
+  const file = join(root, ".claude/settings.json");
+  const settings = () => JSON.parse(readFileSync(file, "utf8"));
+  const pre = (s) => (s.hooks.PreToolUse ?? []).filter((g) => g.hooks.some((h) => h.command === HOOKS.PreToolUse.command));
+  assert.equal(pre(settings()).length, 1);
+  assert.equal(pre(settings())[0].matcher, "Bash");
+  assert.match(pre(settings())[0].hooks[0].command, /^cd "\$CLAUDE_PROJECT_DIR" && node tools\/saf\/bin\/saf\.mjs hook pre-bash$/);
+  const first = settings();
+  generate(root, ANSWERS, { now: new Date("2026-01-02T03:04:06Z") });
+  assert.deepEqual(settings(), first, "setup run again changes nothing");
+  // an install from before this card: no PreToolUse, a hook of the project's own on the same event
+  const old = settings();
+  const own = { matcher: "Edit", hooks: [{ type: "command", command: "echo mine" }] };
+  old.hooks.PreToolUse = [own];
+  writeFileSync(file, `${JSON.stringify(old, null, 2)}\n`);
+  const report = refreshKitFiles(root);
+  assert.ok(report.written.some((w) => /settings\.json \(hook PreToolUse added\)/.test(w)), report.written.join(" · "));
+  const now = settings();
+  assert.deepEqual(now.hooks.PreToolUse[0], own, "the project's own hook is untouched");
+  assert.equal(pre(now).length, 1);
+  assert.deepEqual([now.hooks.SessionStart, now.hooks.Stop], [first.hooks.SessionStart, first.hooks.Stop], "SessionStart and Stop are unchanged");
+  refreshKitFiles(root);
+  assert.deepEqual(settings(), now, "upgrade twice adds it once");
+  writeFileSync(file, "{not json");
+  assert.ok(refreshKitFiles(root).warnings.some((w) => /settings\.json could not be read/.test(w)));
+  assert.equal(readFileSync(file, "utf8"), "{not json", "an unreadable file is left as it is");
 });

@@ -54,6 +54,8 @@ commit ไฟล์รอบรีวิว `docs/plan/evidence/reviews/<id>.jso
 
 {{#if lanesOn}}
 การ์ดสายที่การเทียบสเปกไม่ผ่าน (`{{cmd.taskReview}}` แบบ `fail`) ยังคงอยู่ในสายของมัน: ผู้ลงมือทำการแก้ไขในโฟลเดอร์ worktree รัน `{{cmd.taskVerify}}` ที่นั่น แล้ว commit การแก้ไขและ evidence บน branch ของการ์ดก่อน `{{cmd.taskMerge}}` ถ้าใช้ `--kind framework` คำสั่งจะเขียนไฟล์ friction ด้วย: session หลัก commit ไฟล์นั้น (`friction.md` ในโฟลเดอร์แผน) ลำพังในโฟลเดอร์หลัก
+
+ระหว่างที่ `{{cmd.taskMerge}}` ทำงาน ห้ามใครสั่ง commit · stash · สลับ branch ในโฟลเดอร์หลัก — commit ตรงนั้นจะกลืน merge ที่ทำไปครึ่งทาง `{{cmd.taskMerge}}` ถือ `MERGE_LOCK` ในโฟลเดอร์ git ไว้ `{{cmd.taskStart}}` · `{{cmd.taskAbandon}}` และ `{{cmd.taskRelease}}` แบบ `--prepare` หรือ `--tag` ปฏิเสธขณะที่ล็อกยังอยู่ และ hook (`PreToolUse` บน Bash) บล็อก `git commit` · `merge` · `rebase` · `stash` · `reset` · `checkout` · `switch` · `cherry-pick` · `revert` · `pull` · `am` ในโฟลเดอร์หลัก รอให้ merge จบก่อนแล้วจึงทำต่อ
 {{/if}}
 
 session หลักรอรายงานของ agent และห้ามบอกว่าผ่านก่อนอ่านบรรทัดผลในรายงานนั้น รายงานที่บอกว่าคำสั่ง "ยังรันอยู่" ไม่ใช่รายงาน — ให้ agent รันให้จบแล้วรายงานใหม่

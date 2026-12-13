@@ -14,7 +14,7 @@ import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countB
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
-import { lockedWhy } from "../lib/mergelock.mjs";
+import { lockedWhy, preBash } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
@@ -88,7 +88,7 @@ import {
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
- *   hook session-start · hook check-stop    (Claude Code hooks)
+ *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
  *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · companions [--json] · config --check · version
@@ -834,6 +834,12 @@ async function main() {
     case "task":
       return task(sub, more);
     case "hook": {
+      if (sub === "pre-bash") {
+        // rule 10: no lock file → exit 0 before the input is read and before the config is loaded (this hook runs on every Bash call)
+        const decision = preBash(process.cwd(), readStdin);
+        if (decision.line) err(decision.line);
+        return decision.code;
+      }
       const root = findRoot();
       const config = loadConfig(root);
       const ctx = ctxFor(root, config);
@@ -852,7 +858,7 @@ async function main() {
         if (guidance) out(JSON.stringify({ hookSpecificOutput: { hookEventName: "Stop", additionalContext: guidance } }));
         return 0;
       }
-      err("usage: hook session-start|check-stop");
+      err("usage: hook session-start|check-stop|pre-bash");
       return 2;
     }
     case "docs-check": {

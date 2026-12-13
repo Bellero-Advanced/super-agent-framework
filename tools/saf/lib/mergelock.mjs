@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { commonGitDir } from "./git.mjs";
 
 /**
@@ -214,7 +214,7 @@ function gitCall(words, cwd) {
   let at = cwd;
   for (i++; i < words.length; i++) {
     const w = words[i];
-    if (w === "-C" && words[i + 1] !== undefined) at = isAbsolute(words[i + 1]) ? words[i + 1] : resolve(at, words[++i]);
+    if (w === "-C" && words[i + 1] !== undefined) at = resolve(at, words[++i]);
     else if (GIT_VALUE_OPTIONS.includes(w)) i++;
     else if (w.startsWith("-")) continue;
     else return { sub: w, cwd: at };
@@ -230,13 +230,20 @@ export function mainFolderGit(command, cwd) {
   let at = cwd;
   for (const words of simpleCommands(command)) {
     if (words[0] === "cd" && words[1] !== undefined) {
-      at = isAbsolute(words[1]) ? words[1] : resolve(at, words[1]);
+      at = resolve(at, words[1]);
       continue;
     }
     const call = gitCall(words, at);
     if (call && MERGE_LOCK_GIT.includes(call.sub) && worktreeOf(call.cwd)?.main) return `git ${call.sub}`;
   }
   return null;
+}
+
+/** `saf hook pre-bash` (rule 10): with no lock file the answer is `{ code: 0 }` before `readInput` is called; otherwise `preBashDecision` of what it returns. */
+export function preBash(root, readInput, opts) {
+  const common = commonDirOf(root);
+  if (!common || !existsSync(join(common, MERGE_LOCK))) return { code: 0 };
+  return preBashDecision(root, readInput(), opts);
 }
 
 /** The hook's answer for `input` (the JSON Claude Code sends) while a lock exists: `{ code: 2, line }` to block, `{ code: 0 }` to allow, `{ code: 0, line }` to allow with one line on stderr. */

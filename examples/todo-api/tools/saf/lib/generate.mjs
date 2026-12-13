@@ -479,9 +479,11 @@ function applyRetire(root, entries, files, report) {
 /** The one warning a kept no-longer-shipped file gets (`report.kept` holds the plain path). */
 const keptWarning = (e) => `${e.path}: ${REASONS["keep-unplanned"]}`;
 
-const SETTINGS_HOOKS = {
-  SessionStart: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook session-start',
-  Stop: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook check-stop',
+/** The hooks setup and upgrade add to `.claude/settings.json`: event → command, with the tool `matcher` of a tool hook (spec parallel-sessions rule 10) and its time limit in seconds. */
+export const HOOKS = {
+  SessionStart: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook session-start', timeout: 30 },
+  Stop: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook check-stop', timeout: 30 },
+  PreToolUse: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook pre-bash', matcher: "Bash", timeout: 10 },
 };
 const SETTINGS = ".claude/settings.json";
 const SETTINGS_LOCAL = ".claude/settings.local.json";
@@ -548,10 +550,10 @@ function planSettings(root, taken, report) {
   }
   s.hooks ??= {};
   const hooks = [];
-  for (const [event, command] of Object.entries(SETTINGS_HOOKS)) {
+  for (const [event, { command, matcher, timeout }] of Object.entries(HOOKS)) {
     const groups = (s.hooks[event] ??= []);
     if (groups.some((g) => (g.hooks ?? []).some((h) => h.command === command))) continue;
-    groups.push({ hooks: [{ type: "command", command, timeout: 30 }] });
+    groups.push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] });
     hooks.push(event);
   }
   const text = `${JSON.stringify(s, null, 2)}\n`;
@@ -947,6 +949,36 @@ export function planDiffs(plan) {
  * Commands and skills an older SAF shipped that are no longer planned are removed when unedited (never files SAF did not write).
  * Project docs (CLAUDE.md, docs/, plan) are not touched — re-run setup for those.
  */
+/** The hooks `upgrade` adds to a `.claude/settings.json` that lacks them (data: the other hooks are the project's to keep or remove). */
+export const UPGRADE_HOOKS = ["PreToolUse"];
+
+/** Spec parallel-sessions rule 10: add the hooks of UPGRADE_HOOKS once, leave everything else in the file as it is. A missing or unreadable file is left alone. */
+function addUpgradeHooks(root, report) {
+  const file = join(root, SETTINGS);
+  if (!existsSync(file)) return;
+  const s = readJson(file, NOT_READ);
+  if (s === NOT_READ || unreadable(s) || (s.hooks !== undefined && (s.hooks === null || typeof s.hooks !== "object" || Array.isArray(s.hooks)))) {
+    report.warnings.push(`${SETTINGS} could not be read as settings — hooks ${UPGRADE_HOOKS.join(", ")} were not added`);
+    return;
+  }
+  s.hooks ??= {};
+  const added = [];
+  for (const event of UPGRADE_HOOKS) {
+    const { command, matcher, timeout } = HOOKS[event];
+    const groups = s.hooks[event] ?? [];
+    if (!Array.isArray(groups)) {
+      report.warnings.push(`${SETTINGS} hooks.${event} is not a list — the hook was not added`);
+      continue;
+    }
+    if (groups.some((g) => (g?.hooks ?? []).some((h) => h?.command === command))) continue;
+    s.hooks[event] = [...groups, { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] }];
+    added.push(event);
+  }
+  if (!added.length) return;
+  writeFileSync(file, `${JSON.stringify(s, null, 2)}\n`);
+  report.written.push(`${SETTINGS} (hook ${added.join(", ")} added)`);
+}
+
 export function refreshKitFiles(root) {
   const report = { written: [], archived: [], kept: [], removed: [], warnings: [] };
   const manifest = readManifest(root);
@@ -1000,6 +1032,7 @@ export function refreshKitFiles(root) {
   manifest.version = SAF_VERSION();
   if (Object.keys(packs.record).length) manifest.packs = packs.record;
   else delete manifest.packs;
+  addUpgradeHooks(root, report);
   mkdirSync(join(root, ".saf"), { recursive: true });
   writeFileSync(join(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   return report;
