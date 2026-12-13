@@ -21,7 +21,7 @@ const REAL = { spawn, killTree, exit: (c) => process.exit(c), err: (t) => proces
 /** Run `command` under supervision. Ends by calling `io.exit(code)` once. */
 export function supervise(command, timeoutMs, io = {}) {
   const x = { ...REAL, ...io };
-  const child = x.spawn(command, { shell: true, detached: !x.windows, windowsHide: true, stdio: ["ignore", "inherit", "inherit"] });
+  let child = null; // set right after the handlers below: a handler only ever runs after spawn has returned
   let timedOut = false;
   let stopCode = 0; // 130 / 143 once a stop signal arrived
   let timer = null;
@@ -32,6 +32,18 @@ export function supervise(command, timeoutMs, io = {}) {
     x.clearTimeout(timer);
     x.exit(code);
   };
+  if (!x.windows) {
+    // installed before the check starts: a signal sent by the check itself, or just after it started, must never meet the default action
+    for (const sig of SIGNALS) {
+      x.on(sig, () => {
+        if (stopCode || ended) return;
+        stopCode = CHECK_EXIT[sig];
+        x.killTree(child, "SIGTERM");
+        x.setTimeout(finishStopped, x.graceMs)?.unref?.(); // the group is killed for good after the grace time
+      });
+    }
+  }
+  child = x.spawn(command, { shell: true, detached: !x.windows, windowsHide: true, stdio: ["ignore", "inherit", "inherit"] });
   const exited = () => (child.exitCode ?? null) !== null || (child.signalCode ?? null) !== null; // the child is already gone: its own exit code stands
   const finishTimedOut = () => {
     if (!x.windows) x.killTree(child, "SIGKILL"); // anything in the group that ignored SIGTERM
@@ -51,16 +63,6 @@ export function supervise(command, timeoutMs, io = {}) {
       if (x.windows) finishTimedOut();
       else x.setTimeout(finishTimedOut, x.graceMs)?.unref?.(); // a shell that outlives SIGTERM is not waited for longer
     }, timeoutMs);
-  }
-  if (!x.windows) {
-    for (const sig of SIGNALS) {
-      x.on(sig, () => {
-        if (stopCode || ended) return;
-        stopCode = CHECK_EXIT[sig];
-        x.killTree(child, "SIGTERM");
-        x.setTimeout(finishStopped, x.graceMs)?.unref?.(); // the group is killed for good after the grace time
-      });
-    }
   }
   child.on("error", (e) => {
     x.clearTimeout(timer);
