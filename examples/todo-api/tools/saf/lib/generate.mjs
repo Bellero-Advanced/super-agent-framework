@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
@@ -354,7 +354,7 @@ function packDests(root, pack) {
 /** The skills of a manifest pack record — `[]` for a record whose `skills` is not a list of text (a hand-edited manifest, B-136). */
 const skillsOf = (record) => (isObject(record) && Array.isArray(record.skills) ? record.skills.filter((x) => typeof x === "string") : []);
 
-/** Rule 14: the names in `.claude/skills/` that SAF did not write — no manifest entry under that folder. A link is left out: rule 17 refuses it with its own reason. */
+/** Rule 14: the names in `.claude/skills/` that SAF did not write — no manifest entry under that folder. A link that leads somewhere is left out (rule 17 refuses it with its own reason); a dangling link counts, so the dry run and the apply agree. */
 function handWrittenSkills(root, files) {
   let names;
   try {
@@ -362,7 +362,7 @@ function handWrittenSkills(root, files) {
   } catch {
     return [];
   }
-  return names.filter((n) => !Object.keys(files ?? {}).some((rel) => rel.startsWith(`.claude/skills/${n}/`)) && !isLink(join(root, ".claude", "skills", n)));
+  return names.filter((n) => !Object.keys(files ?? {}).some((rel) => rel.startsWith(`.claude/skills/${n}/`)) && !isLiveLink(join(root, ".claude", "skills", n)));
 }
 
 /** The record of a pack that was installed before: the manifest entry whose path resolves to `abs` or whose key is the pack's name (B-116). */
@@ -372,6 +372,16 @@ const priorRecord = (root, before, abs, name) =>
 const isLink = (abs) => {
   try {
     return lstatSync(abs).isSymbolicLink();
+  } catch {
+    return false;
+  }
+};
+/** A symbolic link whose target exists (`realpath` works). */
+const isLiveLink = (abs) => {
+  if (!isLink(abs)) return false;
+  try {
+    realpathSync(abs);
+    return true;
   } catch {
     return false;
   }
@@ -404,7 +414,17 @@ function packFiles(root, config, data, packs) {
       } else if (prior || packs.unknownRecord) {
         // the manifest's record of the pack is not readable: which files the pack installed is unknown, so every skill file SAF does not ship stays (rule 10)
         const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
-        for (const rel of Object.keys(packs.files)) if (rel.startsWith(".claude/skills/") && !shipped.has(rel.split("/")[2]) && !taken.has(rel.split("/")[2])) keep(rel);
+        const kept = new Set();
+        for (const rel of Object.keys(packs.files)) {
+          const skill = rel.split("/")[2];
+          if (rel.startsWith(".claude/skills/") && !shipped.has(skill) && !taken.has(skill) && keep(rel) !== false) kept.add(skill);
+        }
+        // write a record for what stays, so the next run knows these files belong to a pack and does not retire them (rule 10): rebuilt from the folders kept
+        const key = prior?.[0] ?? pack.name ?? (basename(entry.path.replace(/[\\/]+$/, "")) || "pack");
+        if (kept.size && !packs.record[key]) {
+          const old = isObject(prior?.[1]) ? prior[1] : {};
+          packs.record[key] = { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}), skills: [...kept].sort() };
+        }
       }
     };
     const skip = (who, why) => {
@@ -451,7 +471,7 @@ function packFiles(root, config, data, packs) {
     const linked = files.filter((f) => isLink(join(root, ...f.dest.split("/"))));
     for (const f of linked) {
       packs.carried.add(f.dest);
-      packs.warnings.push(PACK_TEXT.linked(who, f.dest));
+      packs.warnings.push(PACK_TEXT.linked(who, safe(f.dest, 200)));
     }
     packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
     out.push(...files.filter((f) => !linked.includes(f)));
@@ -1002,7 +1022,7 @@ export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
   for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
-  if (m.planKept) lines.push(`${"adopt-skip".padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
+  if (m.planKept) lines.push(`${(plan.adopt ? "adopt-skip" : "plan-kept").padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
   const p = m.packageJson;
@@ -1011,7 +1031,7 @@ export function planLines(plan) {
   lines.push(`  ${SETTINGS}: ${s.action}${s.archivedTo ? ` — ${s.archivedWhy}, archived to ${s.archivedTo}` : ""}${s.hooks.length ? ` — add hooks ${s.hooks.join(", ")}` : ""}${s.envMoved ? ` — env block moves to ${SETTINGS_LOCAL}` : ""}${s.localArchivedTo ? ` — ${SETTINGS_LOCAL} ${s.localArchivedWhy}, archived to ${s.localArchivedTo}` : ""}`);
   lines.push(`  ${CONFIG_FILE}: ${m.config.action}`);
   for (const f of [...m.status, { path: MANIFEST, action: m.manifest.action }]) lines.push(`  ${f.path}: ${f.action}`);
-  const warnings = plan.report.warnings.filter((w) => !(m.planKept && PLAN_KEPT_TEXTS.includes(w))); // the adopt-skip line above already says it (B-137)
+  const warnings = plan.report.warnings.filter((w) => !(m.planKept && PLAN_KEPT_TEXTS.includes(w))); // the adopt-skip or plan-kept line above already says it (B-137)
   if (warnings.length) lines.push("", "warnings:", ...warnings.map((w) => `  ⚠ ${w}`));
   return lines;
 }

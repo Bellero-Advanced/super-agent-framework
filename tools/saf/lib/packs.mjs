@@ -67,7 +67,7 @@ const M = {
   clash: (name, with_) => `skill "${name}" clashes with ${with_}`,
   packTaken: (n) => `pack name "${n}" is already used by another pack`,
   packNameIsSkill: (n) => `pack name "${n}" is already used by a skill of an earlier pack`,
-  insideClaude: (p) => `${p} is inside ${PACK.ownSkillsFolder[0]}/ — the folder SAF installs skills into; keep a pack outside it`,
+  insideClaude: (p) => `${p} is inside ${PACK.ownSkillsFolder[0]}/ (or is that folder) — SAF writes its skills, agents, commands and rules there; keep a pack outside it`,
   caseClash: (p) => `${p} differs from another file only by upper and lower case`,
   changedWhileRead: (p) => `${p} changed while it was being read`,
   insideSkills: (p) => `${p} is inside ${PACK.ownSkillsFolder.join("/")}/ — installing it would copy it over itself`,
@@ -255,7 +255,7 @@ function readManifest(root, problems) {
     problems.push(M.badManifest(why));
     ok = false;
   };
-  if (typeof raw.name !== "string" || !PACK.namePattern.test(raw.name)) bad(`"name" must be lower-case letters, digits and "-" (at most 64)`);
+  if (typeof raw.name !== "string" || !PACK.namePattern.test(raw.name)) bad(`"name" must match the name pattern (lower-case letters, digits and "-")`);
   if (typeof raw.version !== "string" || !raw.version.trim()) bad(`"version" must be non-empty text`);
   if (typeof raw.description !== "string" || !raw.description.trim()) bad(`"description" must be non-empty text`);
   const list = raw.skills;

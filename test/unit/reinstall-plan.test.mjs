@@ -55,6 +55,8 @@ test("RERUN-AC-23 a first run with a plan and adopt off archives and replaces no
   assert.equal(plan.actions.find((a) => a.path === "docs/plan/milestones/M1.md").action, "keep-edited");
   const shown = planLines(plan);
   assert.equal(count(shown.join("\n"), /already holds a plan/), 1, shown.join("\n"));
+  assert.equal(shown.filter((l) => l.startsWith("plan-kept")).length, 1, "with adopt off the line is not labelled adopt-skip");
+  assert.ok(!shown.some((l) => l.startsWith("adopt-skip")));
   const { report } = generate(root, ANSWERS, { now: NOW, adopt: false });
   assert.equal(report.warnings.filter((w) => /already holds a plan/.test(w)).length, 1, report.warnings.join("\n"));
   assert.match(read(root, "docs/plan/milestones/M1.md"), /Our own line\./);

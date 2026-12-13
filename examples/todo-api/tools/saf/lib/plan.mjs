@@ -350,7 +350,7 @@ export function loadPlan(root, config, io = diskIo(root)) {
     }
     const s = data.started;
     if ("started" in data && (s === null || typeof s !== "object" || Array.isArray(s) || (s.at !== undefined && typeof s.at !== "string"))) {
-      issues.push(`${f}: started has no time — read as not started`);
+      issues.push(`${f}: started has no time — its time is shown as -`);
       delete copy.started;
     }
     evidence.set(data.id, copy);
