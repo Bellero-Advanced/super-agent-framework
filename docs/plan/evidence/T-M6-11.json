@@ -1,7 +1,7 @@
 {
   "id": "T-M6-11",
   "milestone": "M6",
-  "status": "done",
+  "status": "failed",
   "started": {
     "at": "2026-12-13T21:01:13.062Z",
     "base": "366e6bdf9a64c0d0b8a180fa4351ea142173b705",
@@ -13,56 +13,96 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 2,
   "branch": "card/T-M6-11",
   "worktree": ".claude/worktrees/T-M6-11",
   "verified": {
-    "at": "2026-12-13T21:05:50.038Z",
-    "head": "6fcef9957b1f3519d4ec6ea2eda71d575b11237c",
-    "pass": true,
+    "at": "2026-12-13T21:10:36.427Z",
+    "head": "4edad34c295206cf7804d78b8cbae76d94bbb83d",
+    "pass": false,
     "commands": [
       {
         "cmd": "node --test test/unit/release-wait.test.mjs",
-        "exit": 0,
-        "ms": 2451,
+        "exit": 1,
+        "ms": 33661,
         "tail": [
+          "  ---",
+          "  duration_ms: 1.066485",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
           "ok 11 - REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
           "  ---",
-          "  duration_ms: 0.403202",
+          "  duration_ms: 1.036459",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+          "not ok 12 - REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+          "  ---",
+          "  duration_ms: 30221.777587",
+          "  type: 'test'",
+          "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:217:3'",
+          "  failureType: 'testCodeFailure'",
+          "  error: |-",
+          "    task:release M1 --prepare — guards first, then the change",
+          "    ✓ G-switch — policies.release.auto is on at HEAD and on origin/main",
+          "    ✓ G-branch — on main, clean, no card in progress, HEAD is origin/main",
+          "    ✓ G-milestone — M1 is done, its cards are done, no gate failed, only release files changed since the gate",
+          "    ✓ G-version — v0.4.0 → v0.5.0 (minor: Added); the registry and the tags are free",
+          "    $ kill -INT $PPID; sleep 30",
+          "    ✗ release check failed: kill -INT $PPID; sleep 30 (exit 1) — every file is back as it was; nothing was committed or pushed",
+          "  code: 'ERR_ASSERTION'",
+          "  name: 'AssertionError'",
+          "  expected: true",
+          "  actual: false",
+          "  operator: '=='",
+          "  stack: |-",
+          "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:221:12)",
+          "    Test.runInAsyncScope (node:async_hooks:214:14)",
+          "    Test.run (node:internal/test_runner/test:1047:25)",
+          "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)",
+          "    Test.postRun (node:internal/test_runner/test:1173:19)",
+          "    Test.run (node:internal/test_runner/test:1101:12)",
+          "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+          "  ...",
+          "# Subtest: REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+          "ok 13 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+          "  ---",
+          "  duration_ms: 118.311708",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
-          "ok 12 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "ok 14 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
           "  ---",
-          "  duration_ms: 55.062566",
+          "  duration_ms: 55.899575",
           "  type: 'test'",
           "  ...",
-          "1..12",
-          "# tests 12",
+          "1..14",
+          "# tests 14",
           "# suites 0",
-          "# pass 12",
-          "# fail 0",
+          "# pass 13",
+          "# fail 1",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2416.533196"
+          "# duration_ms 33603.717245"
         ]
       },
       {
         "cmd": "node --test test/unit/release-check.test.mjs test/unit/release-checks.test.mjs test/unit/release-check-tree.test.mjs",
         "exit": 0,
-        "ms": 4555,
+        "ms": 4638,
         "tail": [
           "ok 81 - REL-AC-13 a checks value that is not a list of non-empty strings fails the guards with the reason",
           "  ---",
-          "  duration_ms: 92.864887",
+          "  duration_ms: 89.724792",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-14 this repository lists every engine VERSION copy and runs the refresh check and npm test before a release",
           "ok 82 - REL-AC-14 this repository lists every engine VERSION copy and runs the refresh check and npm test before a release",
           "  ---",
-          "  duration_ms: 3.330523",
+          "  duration_ms: 3.286092",
           "  type: 'test'",
           "  ...",
           "1..82",
@@ -73,13 +113,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4515.152513"
+          "# duration_ms 4586.702348"
         ]
       },
       {
         "cmd": "node scripts/release-check.mjs workflow",
         "exit": 0,
-        "ms": 53,
+        "ms": 74,
         "tail": [
           "✓ runs only when a v* tag is pushed",
           "✓ top-level permissions are contents: read only",
@@ -103,7 +143,7 @@
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 151,
+        "ms": 144,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -113,7 +153,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 344,
+        "ms": 332,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -140,7 +180,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 198,
+        "ms": 189,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -150,7 +190,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 247,
+        "ms": 241,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -160,28 +200,28 @@
       {
         "cmd": "node --test 'test/unit/release-check.test.mjs' 'test/unit/release-wait.test.mjs'",
         "exit": 0,
-        "ms": 3158,
+        "ms": 3143,
         "tail": [
-          "ok 83 - REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
+          "ok 85 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
           "  ---",
-          "  duration_ms: 0.366944",
+          "  duration_ms: 130.784753",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
-          "ok 84 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+          "ok 86 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
           "  ---",
-          "  duration_ms: 55.656771",
+          "  duration_ms: 55.171891",
           "  type: 'test'",
           "  ...",
-          "1..84",
-          "# tests 84",
+          "1..86",
+          "# tests 86",
           "# suites 0",
-          "# pass 84",
+          "# pass 86",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3126.440785"
+          "# duration_ms 3113.033871"
         ]
       }
     ],
@@ -198,13 +238,13 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "9e4196cb31eaf4df12d44fcd2ccc121aed1b9b25",
-        "docs/releasing.md": "ddf59cd2f1caa54871a9b261fa1ed93d861d4642",
+        "CHANGELOG.md": "352a2afc89340559c2ab727cc5129685f675879e",
+        "docs/releasing.md": "53df977634ef1965888431d4b4c385834f621abb",
         "kit/tools-saf/lib/checkrun.mjs": "95e41ceb082bf857095abeb5bec014d5d525b45b",
         "kit/tools-saf/lib/release.mjs": "8b84580eaf702e902f1918b6ba9bc7f1b1082eb5",
-        "scripts/release-check.mjs": "f6c169e07816c919a5aef019436ed01255b83d4b",
+        "scripts/release-check.mjs": "4a5a0fc0c0a452c38c3c8d3d08ebca47f48663c6",
         "test/unit/release-check.test.mjs": "73df8790cef471d2ed1ce11a7d93ed66401a2e76",
-        "test/unit/release-wait.test.mjs": "16fd7f2d4e9a51d1ae6c9d59e380c6238d7cea96"
+        "test/unit/release-wait.test.mjs": "79afb07daf6f0ab16cde475f0f83bf6738888587"
       }
     },
     "scenarios": {
@@ -223,7 +263,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 257,
+        "lines": 269,
         "cap": 600,
         "stop": 1200
       },
@@ -243,5 +283,81 @@
         "test/unit/release-wait.test.mjs"
       ]
     }
-  }
+  },
+  "failures": [
+    {
+      "at": "2026-12-13T21:10:36.427Z",
+      "head": "4edad34c295206cf7804d78b8cbae76d94bbb83d",
+      "attempts": 3,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/release-wait.test.mjs",
+          "exit": 1,
+          "ms": 33661,
+          "tail": [
+            "  ---",
+            "  duration_ms: 1.066485",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
+            "ok 11 - REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 143 and the whole group (fake processes)",
+            "  ---",
+            "  duration_ms: 1.036459",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+            "not ok 12 - REL-AC-17 a stop signal (SIGINT) sent to the check supervisor is reported by task:release --prepare as stopped, exit 130, and undoes the release files",
+            "  ---",
+            "  duration_ms: 30221.777587",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:217:3'",
+            "  failureType: 'testCodeFailure'",
+            "  error: |-",
+            "    task:release M1 --prepare — guards first, then the change",
+            "    ✓ G-switch — policies.release.auto is on at HEAD and on origin/main",
+            "    ✓ G-branch — on main, clean, no card in progress, HEAD is origin/main",
+            "    ✓ G-milestone — M1 is done, its cards are done, no gate failed, only release files changed since the gate",
+            "    ✓ G-version — v0.4.0 → v0.5.0 (minor: Added); the registry and the tags are free",
+            "    $ kill -INT $PPID; sleep 30",
+            "    ✗ release check failed: kill -INT $PPID; sleep 30 (exit 1) — every file is back as it was; nothing was committed or pushed",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: true",
+            "  actual: false",
+            "  operator: '=='",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M6-11/test/unit/release-wait.test.mjs:221:12)",
+            "    Test.runInAsyncScope (node:async_hooks:214:14)",
+            "    Test.run (node:internal/test_runner/test:1047:25)",
+            "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)",
+            "    Test.postRun (node:internal/test_runner/test:1173:19)",
+            "    Test.run (node:internal/test_runner/test:1101:12)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "# Subtest: REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+            "ok 13 - REL-AC-17 a stop signal (SIGTERM) sent to the check supervisor is reported by task:release --prepare as stopped, exit 143, and undoes the release files",
+            "  ---",
+            "  duration_ms: 118.311708",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+            "ok 14 - REL-AC-17 SIGINT to the supervisor ends the check's process group and the supervisor exits 130",
+            "  ---",
+            "  duration_ms: 55.899575",
+            "  type: 'test'",
+            "  ...",
+            "1..14",
+            "# tests 14",
+            "# suites 0",
+            "# pass 13",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 33603.717245"
+          ]
+        }
+      ]
+    }
+  ]
 }

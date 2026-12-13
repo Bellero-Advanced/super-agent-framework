@@ -69,13 +69,13 @@ test("REL-AC-15 the command line stops with exit 1 and says how long it waited",
   assert.match(lines.join(""), /waiting 600 s/);
 });
 
-test("REL-AC-15 the workflow check fails for a total wait whose two waits pass the job's timeout-minutes, and passes for the real file", () => {
+test("REL-AC-15 the workflow check fails for a total wait whose two waits exceed the job's timeout-minutes, and passes for the real file", () => {
   const failed = () => checkWorkflow(WORKFLOW, { packages: [".", "packages/create-saf"] }).filter(([ok]) => !ok).map(([, l]) => l);
   assert.deepEqual(failed(), []);
   const keep = POLICY.wait.totalMs;
   try {
     POLICY.wait.totalMs = 15 * 60000; // 2 x 15 min + the other steps > 30 min
-    assert.match(failed().join("\n"), /registry waits .* time limit|pass the job's timeout-minutes/);
+    assert.match(failed().join("\n"), /exceed the job's timeout-minutes/);
     POLICY.wait.totalMs = 60000;
     assert.deepEqual(failed(), []);
   } finally {
@@ -211,6 +211,18 @@ test("REL-AC-17 the supervisor stops on SIGINT, SIGTERM and SIGHUP with 130 / 14
   supervise("whatever", 0, win.io);
   assert.deepEqual(win.io.handlers, {}, "no signal handlers on Windows");
 });
+
+const POSIX_ONLY = process.platform === "win32" ? "POSIX only: a signal sent to the supervisor from inside the check has no Windows equivalent" : false;
+for (const [sig, code] of [["INT", 130], ["TERM", 143]]) {
+  test(`REL-AC-17 a stop signal (SIG${sig}) sent to the check supervisor is reported by task:release --prepare as stopped, exit ${code}, and undoes the release files`, { skip: POSIX_ONLY }, () => {
+    const f = project([`kill -${sig} $PPID; sleep 30`]); // $PPID of the shell is the supervisor
+    const r = prepare(f);
+    assert.equal(r.code, 1, r.text);
+    assert.ok(r.lines.some((l) => l === `<stopped: interrupted by ${code === 130 ? "SIGINT" : "SIGTERM or SIGHUP"}>`), r.text);
+    assert.ok(r.lines.at(-1).includes(`release check stopped:`) && r.lines.at(-1).includes(`(exit ${code})`), r.text);
+    assert.equal(readFileSync(join(f.root, "VERSION"), "utf8"), "0.4.0\n", "the release files are back as they were");
+  });
+}
 
 const waitUntil = async (fn, ms = 10000) => {
   for (let t = 0; t < ms; t += 50) {

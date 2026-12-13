@@ -125,7 +125,7 @@ export function checkWorkflow(src, { packages = ["."] } = {}) {
     const minutes = Number(job?.["timeout-minutes"]);
     const waits = runs.filter((r) => POLICY.waitStep.test(r)).length;
     const need = waits * POLICY.wait.totalMs + POLICY.otherStepsMs;
-    return Number.isFinite(minutes) && need <= minutes * 60000 ? null : `${waits} wait(s) of up to ${POLICY.wait.totalMs / 1000} s plus ${POLICY.otherStepsMs / 1000} s for the other steps pass the job's timeout-minutes (${oneLine(job?.["timeout-minutes"])})`;
+    return Number.isFinite(minutes) && need <= minutes * 60000 ? null : `${waits} wait(s) of up to ${POLICY.wait.totalMs / 1000} s plus ${POLICY.otherStepsMs / 1000} s for the other steps exceed the job's timeout-minutes (${oneLine(job?.["timeout-minutes"])})`;
   });
   rule("the job asks for contents: write, id-token: write and actions: read, nothing more", () => (sameMap(job?.permissions, POLICY.jobPermissions) ? null : "job permissions differ (id-token: write is how npm trusts the run)"));
   rule("no npm token, secrets, force flags, unpublish, deprecate or pull_request_target", () => {
