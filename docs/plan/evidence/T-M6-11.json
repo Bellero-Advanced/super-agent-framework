@@ -1,7 +1,7 @@
 {
   "id": "T-M6-11",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "failed",
   "started": {
     "at": "2026-12-13T21:01:13.062Z",
     "base": "366e6bdf9a64c0d0b8a180fa4351ea142173b705",
@@ -13,8 +13,65 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M6-11",
-  "worktree": ".claude/worktrees/T-M6-11"
+  "worktree": ".claude/worktrees/T-M6-11",
+  "verified": {
+    "at": "2026-12-13T21:04:26.996Z",
+    "head": "c6660c05158745494dafdd7a39fe41d85f7ce0d2",
+    "pass": false,
+    "commands": [],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/releasing.md",
+        "kit/tools-saf/lib/checkrun.mjs",
+        "kit/tools-saf/lib/release.mjs",
+        "scripts/release-check.mjs",
+        "test/unit/release-check.test.mjs",
+        "test/unit/release-wait.test.mjs"
+      ],
+      "outside": [
+        "test/unit/release-check.test.mjs"
+      ],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "9e4196cb31eaf4df12d44fcd2ccc121aed1b9b25",
+        "docs/releasing.md": "ddf59cd2f1caa54871a9b261fa1ed93d861d4642",
+        "kit/tools-saf/lib/checkrun.mjs": "95e41ceb082bf857095abeb5bec014d5d525b45b",
+        "kit/tools-saf/lib/release.mjs": "8b84580eaf702e902f1918b6ba9bc7f1b1082eb5",
+        "scripts/release-check.mjs": "f6c169e07816c919a5aef019436ed01255b83d4b",
+        "test/unit/release-check.test.mjs": "73df8790cef471d2ed1ce11a7d93ed66401a2e76",
+        "test/unit/release-wait.test.mjs": "16fd7f2d4e9a51d1ae6c9d59e380c6238d7cea96"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "REL-AC-15",
+        "REL-AC-16",
+        "REL-AC-17"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 145,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 257,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    }
+  }
 }

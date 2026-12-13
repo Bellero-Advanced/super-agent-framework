@@ -313,13 +313,13 @@ test("REL-AC-11 published --wait retries a bounded number of times, then fails w
   const waits = [];
   const late = () => ({ code: 0, out: ++tries === 4 ? "0.5.0" : "", err: "" });
   assert.equal((await publishedWith(root, late, ".", "0.5.0", { wait: true, sleep: async (ms) => waits.push(ms) })).code, 0);
-  assert.deepEqual(waits, [POLICY.wait.delayMs, POLICY.wait.delayMs, POLICY.wait.delayMs]);
+  assert.deepEqual(waits, [POLICY.wait.firstDelayMs, POLICY.wait.firstDelayMs * POLICY.wait.factor, POLICY.wait.firstDelayMs * POLICY.wait.factor ** 2]);
   let never = 0;
   const slept = [];
   const r = await publishedWith(root, () => ({ ...E404, err: `E404 ${++never}` }), ".", "0.5.0", { wait: true, sleep: async (ms) => slept.push(ms) });
   assert.equal(r.code, 1);
-  assert.equal(never, POLICY.wait.tries);
-  assert.equal(slept.length, POLICY.wait.tries - 1);
+  assert.equal(slept.reduce((a, b) => a + b, 0), POLICY.wait.totalMs, "bounded: the sleeps stop at the total wait");
+  assert.equal(never, slept.length + 1);
 });
 
 /** `main` with its output captured; a runner that throws stands for a crash. */
