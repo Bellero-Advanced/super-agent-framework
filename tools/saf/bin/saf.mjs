@@ -14,6 +14,7 @@ import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countB
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
+import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
 import { LANE_NAME, laneOf, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
@@ -58,6 +59,7 @@ import {
  *   task start <id> [--base <commit>] [--restart] [--worktree [--resume]]
  *   task verify <id|M>  [--verbose]        card: the only way to "done" · milestone: exit gates
  *   task abandon <id> · task merge <id>    (merge exit 3 refused · 4 conflict · 5 merge checks failed)
+ *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
  *     (task next lists the active milestone's cards first, then side cards of planned milestones — --json has a `side` list)
 
@@ -217,6 +219,35 @@ async function task(sub, rest) {
       out(`  merge checks passed: ${r.checks.join(" · ") || "(none configured)"} · STATE.md + .saf/plan.md rebuilt in the same commit`);
       for (const w of r.warnings) err(`  ⚠ ${w}`);
       if (r.next) out(`  can start next (task:next --parallel): code lane ${r.next.parallel.code.join(", ") || "none"} · main-folder lane ${r.next.parallel.main.join(", ") || "none"}`);
+      return 0;
+    }
+    case "new": {
+      const usage = `usage: ${c("task:new", `<M> --title "<text>" [--size ${NEW_CARD_LIMITS.sizes.join("|")}] [--role <role>] [--added <reason>]`)}`;
+      const fields = {};
+      const words = [];
+      for (let i = 0; i < rest.length; i++) {
+        const a = rest[i];
+        const key = { "--title": "title", "--size": "size", "--role": "role", "--added": "added" }[a];
+        if (key && fields[key] === undefined && rest[i + 1] !== undefined && !rest[i + 1].startsWith("--")) fields[key] = rest[++i];
+        else if (a.startsWith("--")) {
+          err(`✗ ${key ? (fields[key] === undefined ? `${a} needs a value` : `${a} is given twice`) : `unknown option ${a} (write --option value, not --option=value)`} — ${usage}`);
+          return 2;
+        } else words.push(a);
+      }
+      if (words.length !== 1 || !MILESTONE_ID.test(words[0])) {
+        err(`✗ ${words.length ? `"${words[0]}" is not a milestone id` : "give a milestone id"} — ${usage}`);
+        return 2;
+      }
+      refuseInLane(ctx, "task:new");
+      let made;
+      try {
+        made = newCard(root, config, words[0], fields);
+      } catch (e) {
+        if (e instanceof NewCardError) throw new TaskError(`${e.message} — nothing written · ${usage}`);
+        throw e;
+      }
+      out(`✓ wrote ${made.file}`);
+      out(`  add this line under cards: in ${made.milestoneFile}: ${made.line}   (task:new never edits the milestone file — until then ${c("task:state", "--check")} says the card is not listed)`);
       return 0;
     }
     case "state": {
