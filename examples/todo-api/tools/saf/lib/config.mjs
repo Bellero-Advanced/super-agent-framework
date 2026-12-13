@@ -88,6 +88,7 @@ export const ROLE_LIBRARY = {
   "release-operator": { core: false, tier: "builder", lane: "main", laneLocked: true, effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "The only role that touches live systems — only on an explicit owner order, dry run first, logged." },
   "security-auditor": { core: false, tier: "planner", lane: "main", effort: "high", tools: "Read, Grep, Glob, Bash", summary: "Audits code and config for security issues and reports by severity. Never fixes outside a card." },
   "data-engineer": { core: false, tier: "builder", lane: "code", effort: "high", tools: "", summary: "Builds data pipelines, evaluations and model integrations with measured results." },
+  "uxui-producer": { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "Makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright. Never edits product code." },
   "content-writer": { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit", summary: "Writes user-facing copy and translations through the project's i18n system." },
 };
 export const CORE_ROLES = Object.keys(ROLE_LIBRARY).filter((r) => ROLE_LIBRARY[r].core);
@@ -219,6 +220,7 @@ export const ENGINE_SCRIPTS = {
   "task:lint": "task lint",
   "task:prerun": "task prerun",
   "task:page": "task page",
+  "task:mocks": "task mocks",
   "task:diff": "task diff",
   "task:release": "task release",
   "docs:check": "docs-check",
