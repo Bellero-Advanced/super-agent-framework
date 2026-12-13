@@ -29,6 +29,7 @@
     "task:lint": "node tools/saf/bin/saf.mjs task lint",
     "task:prerun": "node tools/saf/bin/saf.mjs task prerun",
     "task:page": "node tools/saf/bin/saf.mjs task page",
+    "task:mocks": "node tools/saf/bin/saf.mjs task mocks",
     "task:diff": "node tools/saf/bin/saf.mjs task diff",
     "task:release": "node tools/saf/bin/saf.mjs task release"
   },

@@ -15,6 +15,7 @@ tool list; with `models.effort: by-size` some roles also get a second file, see 
 | `release-operator` | builder | main | medium | Read · Grep · Glob · Write · Edit · Bash | the only role that touches live systems, on explicit owner order |
 | `security-auditor` | planner | main | high | Read · Grep · Glob · Bash | audits by severity; fixes go through cards |
 | `data-engineer` | builder | code | high | all | pipelines, evaluations, model integrations with measured results |
+| `uxui-producer` | builder | main | medium | Read · Grep · Glob · Write · Edit · Bash | 2–3 HTML mock options of a screen in the card's mock folder, with screenshots when the project has Playwright; `task:mocks` checks the set; never product code |
 | `content-writer` | builder | main | medium | Read · Grep · Glob · Write · Edit | user-facing copy and translations through i18n |
 
 **Tier** picks the model from the preset ([model-presets.md](model-presets.md)). **Lane** is the default lane: it decides

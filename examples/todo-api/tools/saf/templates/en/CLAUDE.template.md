@@ -67,6 +67,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskLint}}           # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
 {{cmd.taskPrerun}}         # before a card starts: which of its "Done when" commands already pass (a proving command must fail first) — read only
 {{cmd.taskPage}}           # write a review file as one page next to it: verdict · axes · images side by side · findings (no script, no network)
+{{cmd.taskMocks}}           # check the 2–3 mock options of a card (docs/design/mocks/<card>/) and print the {{owner}}'s pick command; --shots adds full-page PNGs with the project's own Playwright, without it "HTML only"
 {{cmd.docsCheck}}            # links · commands · paths in agent docs · agents · settings
 {{cmd.specMatrix}}           # acceptance scenarios ↔ tests (--check = started cards must have tests)
 {{cmd.checkSecrets}}         # no secret values in tracked files
