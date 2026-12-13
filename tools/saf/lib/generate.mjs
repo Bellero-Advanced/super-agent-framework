@@ -219,6 +219,7 @@ export function templateData(config, detected, opts = {}) {
       taskOrder: c("task:order"),
       taskLint: c("task:lint", "<id>"),
       taskPrerun: c("task:prerun", "<id>"),
+      taskPage: c("task:page", "<file>"),
       taskDiff: c("task:diff", "<id>"),
       taskFriction: c("task:friction"),
       taskFrictionAdd: c("task:friction", "add --kind <kind> --area <area> --evidence <text> <summary>"),

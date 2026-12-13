@@ -218,6 +218,7 @@ export const ENGINE_SCRIPTS = {
   "task:order": "task order",
   "task:lint": "task lint",
   "task:prerun": "task prerun",
+  "task:page": "task page",
   "task:diff": "task diff",
   "task:release": "task release",
   "docs:check": "docs-check",
