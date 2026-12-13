@@ -70,7 +70,7 @@ card can name the output lines its evidence must keep.
 - `PLAN_PATHS`: `kit/tools-saf/lib/plan.mjs` · the counting: `cardFiles` and `verifyCard` in `kit/tools-saf/lib/task.mjs`
   (other cards in progress: `activeCards` in `plan.mjs`)
 - `KEEP_LIMITS`: `kit/tools-saf/lib/run.mjs` (beside `RUN_LIMITS`) · card field `keep`: `parseCard` in `plan.mjs`
-- Evidence fields: `verified.ignored` (`{ file, reason, commits?, card? }`, reason `during-run` · `plan-only` · `other-card`), `commands[i].kept`, `commands[i].keptDropped`
+- Evidence fields: `verified.ignored` (`{ file, reason, hash, commits?, card? }`, reason `during-run` · `plan-only` · `other-card`; `hash` is the file's content at verify, and `task:merge` treats the file as unchanged only while it still matches), `verified.files.overlap` (written only when rule 4 finds a real overlap), `commands[i].kept`, `commands[i].keptDropped`
 
 ## 4. Edge cases and errors
 
@@ -97,7 +97,7 @@ card can name the output lines its evidence must keep.
 | VEV-AC-01 | a started main-folder card with `touch: [src/a.js]`; its one "Done when" command edits `src/a.js` and then writes `docs/DECISIONS.md` (standing in for another session) | `task:verify` | passes; prints `not counted: docs/DECISIONS.md — changed during verify, not by this card`; `verified.ignored` has it with reason `during-run`; `verified.files.changed` is `[src/a.js]` | integration |
 | VEV-AC-02 | the same card, but the command writes `src/other.js` (not a plan path) | `task:verify` | fails with `src/other.js` outside touch, as today | integration |
 | VEV-AC-03 | a started card; then a commit changing only `docs/specs/x.md` and the card file; the card's own change in `src/a.js` | `task:verify` | passes; `docs/specs/x.md` recorded as `plan-only` with the commit id | integration |
-| VEV-AC-04 | the same, but the commit also changes `src/a.js` (in `touch`); then a variant where `docs/specs/x.md` has an uncommitted change; then a variant where the commit changes `docs/specs/x.md` and a submodule pointer outside `touch` | `task:verify` | fails naming `docs/specs/x.md` in the first and the second; in the third `docs/specs/x.md` is recorded as `plan-only` and only the pointer is named as outside `touch` | integration |
+| VEV-AC-04 | the same, but the commit also changes `src/a.js` (in `touch`); then a variant where `docs/specs/x.md` has an uncommitted change; then a variant where the commit changes `docs/specs/x.md` and a code file outside `touch` (`src/other.js`; a submodule pointer is never listed for a root card, as `changedSince` ignores submodules) | `task:verify` | fails naming `docs/specs/x.md` in the first and the second; in the third `docs/specs/x.md` is recorded as `plan-only` and only `src/other.js` is named as outside `touch` | integration |
 | VEV-AC-05 | a card with `keep: ["p95=\\d+"]` whose command prints 500 lines with `p95=41` on line 3 | `task:verify` | `commands[0].kept` is `["p95=41"]` although line 3 is not in the tail | integration |
 | VEV-AC-06 | `keep: ["("]`; then more patterns than `KEEP_LIMITS.patterns` | `task:state --check` | an issue naming the card for each | unit |
 | VEV-AC-07 | a card without `keep:` | `task:verify` | no `kept` or `keptDropped` field in any command record | integration |
