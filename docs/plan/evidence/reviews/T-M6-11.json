@@ -1,0 +1,18 @@
+{
+  "id": "T-M6-11",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T21:09:25.936Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "CHANGELOG overstates Ctrl-C handling; releasing.md copies POLICY.wait numbers",
+      "axis": "spec",
+      "head": "132402442f5dd2ddf091341326ca32958739135c",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-13T21:05:50.038Z"
+    }
+  ]
+}
