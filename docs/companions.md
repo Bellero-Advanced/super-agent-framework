@@ -45,6 +45,29 @@ The command only reads files (and runs `git log` to date the graphify report). I
   `graphify-out/` holds summaries of your code and documents: add it to `.gitignore` unless your team chooses to share it
   (then `npm run check-secrets` scans it like any tracked file).
 
+## Image models (optional)
+
+- **For:** the `uxui-producer` can use an image model to make a picture that a mock shows. A mock
+  never depends on one: the HTML page is the mock, and it works without any key.
+- **Your key:** you keep it in an env file that git does not track (for example `.env.local`). SAF never asks for,
+  reads, stores or prints it, and no SAF command calls a model; you or the tool you choose make the call.
+- **Not a companion tool:** SAF does not detect it, and `saf companions` does not list it.
+
+## Playwright (the project's own)
+
+- **For:** screenshots of mock options. `task:mocks <card> --shots` writes one full-page PNG per option and width when the
+  project itself has `playwright` or `@playwright/test` installed; the module is looked up from the project's own
+  `package.json` and must sit inside the project folder. Without it the command prints "HTML only" and exits 0.
+- **Install (you run it):** add it as a dependency of your project and install a browser with its own command, for example
+  `npx playwright install chromium`. SAF never installs, fetches or pins it, and exits 1 with that hint when the browser does not start.
+- **Network:** the shots run in an offline browser context with service workers blocked; every request that is not a
+  `file:` URL of a visible file of the project (no path part starting with `.`, so not `.env` or `.git/…`) is aborted,
+  every WebSocket is closed, and the run fails when a mock asks for any other `file:` URL. A mock that loads a font or
+  image from the internet renders without it (`task:mocks` warns about each such file).
+- **Files:** each shot is written to a hidden temporary name and moved to `<option>/<width>.png` only when all shots
+  succeeded, so a failed run never replaces or deletes an earlier PNG; a target that is a link or a folder is refused.
+- **Not a companion tool:** it is your project's dependency, so `saf companions` does not detect it.
+
 ## Conflicts with SAF
 
 - graphify can offer to write a section into `CLAUDE.md` and a `PreToolUse` hook into `.claude/settings.json`.

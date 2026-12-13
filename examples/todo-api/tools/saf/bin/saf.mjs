@@ -6,7 +6,7 @@ import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choi
 import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
 import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
-import { parseReviewFile, renderReviewPage } from "../lib/design.mjs";
+import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shellQuote, shootMocks, shotTargetProblems, visible } from "../lib/design.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
 import { ORDERS_FILE, ORDERS_MARKER, OrderError, activeOrders, appendOrder, orderLine, revokeOrder } from "../lib/orders.mjs";
@@ -79,6 +79,8 @@ import {
  *     (runs those commands like task:verify does — same runner, folder and time limit, guards are not run — and writes no evidence, STATE.md or mirror (the commands themselves may write, as at task:verify) · main folder or lane)
  *   task page <file>   write a review file (docs/design/reviews/<card>.md) as one page <name>.html next to the .md: verdict · axes · images · findings (exit 0 written · 1 refused · 2 usage)
  *     (a refused file prints one line per problem and writes nothing · no script, no network · same file = same bytes)
+ *   task mocks <card> [--shots]   check the mock options of a card (docs/design/mocks/<card>/): 2–3 option folders with an index.html, one brief.md; prints the owner's pick command (exit 0 valid · 1 a problem or the browser failed · 2 usage)
+ *     (--shots: with the project's own Playwright, one full-page PNG per option and width, every request that is not a file of the project aborted; without it "HTML only" · reads, and writes only those PNG files)
  *   task diff <id>   write the reviewer's diff of a started card to .saf/memory/review/<id>.diff (exit 0 written · 1 git failed · 2 usage or refused)
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
@@ -393,6 +395,48 @@ async function task(sub, rest) {
       out(`wrote ${rel.replace(/\.md$/i, ".html")}`);
       return 0;
     }
+    case "mocks": {
+      const bad = rest.filter((a) => a.startsWith("-") && a !== "--shots");
+      const words = rest.filter((a) => !a.startsWith("-"));
+      const usage = `usage: ${c("task:mocks", "<card> [--shots]")}`;
+      if (bad.length || words.length !== 1 || !CARD_ID.test(words[0])) {
+        err(`✗ ${bad.length ? `unknown option ${bad[0]}` : words.length > 1 ? `unexpected argument "${words[1]}"` : words.length ? `"${words[0]}" is not a card id` : "give a card id"} — ${usage}`);
+        return 2;
+      }
+      const card = words[0];
+      const t = textFor(config.people.docLanguage).mocks;
+      const r = checkMocks(root, card, config.people.docLanguage);
+      for (const w of r.warnings) out(visible(w));
+      if (r.problems.length) {
+        for (const p of r.problems) err(`✗ ${visible(p)}`);
+        return 1;
+      }
+      out(visible(t.summary(card, r.options.length)));
+      for (const o of r.options) out(visible(t.option(o.name, o.index, o.files.length)));
+      out(t.pickLead);
+      for (const o of r.options) out(visible(`  ${c("task:approve", `${card} --pick ${shellQuote(o.name)} --files ${shellQuote(o.files.join(","))} --said ${shellQuote(t.said)}`)}`));
+      if (!flag("--shots")) return 0;
+      const playwright = findPlaywright(root);
+      if (!playwright) {
+        out(t.htmlOnly);
+        return 0;
+      }
+      const blocked = shotTargetProblems(root, card, r.options, config.people.docLanguage);
+      if (blocked.length) {
+        for (const p of blocked) err(`✗ ${visible(p)}`);
+        return 1;
+      }
+      try {
+        const done = await shootMocks(root, card, r.options, playwright);
+        for (const f of done.written) out(visible(t.wrote(f)));
+        out(t.shotsDone(done.written.length));
+        return 0;
+      } catch (e) {
+        err(`✗ ${visible(t.failed(e instanceof Error ? e.message.split("\n")[0] : String(e)))}`);
+        err(`  ${e instanceof MockRequestError ? t.noneKept : t.installHint}`);
+        return 1;
+      }
+    }
     case "diff": {
       const bad = rest.filter((a) => a.startsWith("-"));
       const words = rest.filter((a) => !a.startsWith("-"));
@@ -436,7 +480,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|page|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
