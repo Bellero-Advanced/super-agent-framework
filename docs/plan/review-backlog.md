@@ -233,3 +233,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-170 · 2026-12-13 · T-M6-06 · kit/tools-saf/lib/choices.mjs · - · ux-reviewer Thai explanation part 1 adds 'ในหน้ารีวิวสั้นหน้าเดียว' which the English part does not say
 - B-171 · 2026-12-13 · T-M6-06 · kit/tools-saf/lib/reviews.mjs · - · with --axis ux --kind framework the friction summary still says 'the spec review of X bounced'
 - B-172 · 2026-12-13 · T-M6-06 · test/unit/ux-review.test.mjs · lintable · UXL-AC-01 checks only the role name in en saf choices output, and only two rules of the rendered producer file
+- B-173 · 2026-12-13 · T-M6-04 · kit/tools-saf/lib/design.mjs · - · review page has no place for the reviewer's recommendation: the demo ux-reviewer wrote it as a severity-0 finding and a ## Note section the page ignores; add an optional ## Recommendation/Note section to the review format (spec ux-loop rule 9) and show it under the verdict
