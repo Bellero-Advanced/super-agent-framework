@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M6-10",
   "worktree": ".claude/worktrees/T-M6-10",
   "verified": {
-    "at": "2026-12-13T22:07:04.671Z",
-    "head": "e36dc9831b192f39d6ac6cc820989634ce1dbe37",
+    "at": "2026-12-13T22:07:44.862Z",
+    "head": "ad5f470711c682bbf9360f5829b76d6659eb1d2d",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/flow-metrics.test.mjs",
         "exit": 0,
-        "ms": 382,
+        "ms": 301,
         "tail": [
           "ok 6 - SDLC-AC-10 formatSpan writes minutes, hours and days; a span under a minute reads <1m",
           "  ---",
-          "  duration_ms: 0.197865",
+          "  duration_ms: 0.148251",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-050 the effort table ranks L cards after M cards, and a card whose review file cannot be read shows a question mark",
           "ok 7 - B-050 the effort table ranks L cards after M cards, and a card whose review file cannot be read shows a question mark",
           "  ---",
-          "  duration_ms: 30.512953",
+          "  duration_ms: 25.35982",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 339.510279"
+          "# duration_ms 265.209989"
         ]
       },
       {
         "cmd": "node --test test/unit/retro.test.mjs",
         "exit": 0,
-        "ms": 2895,
+        "ms": 2782,
         "tail": [
           "ok 8 - SDLC-AC-12 an unknown milestone is refused with the reason and nothing is written",
           "  ---",
-          "  duration_ms: 290.183049",
+          "  duration_ms: 263.66131",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
           "ok 9 - SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
           "  ---",
-          "  duration_ms: 311.201567",
+          "  duration_ms: 290.250098",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2857.699534"
+          "# duration_ms 2750.711334"
         ]
       },
       {
         "cmd": "node --test test/unit/ai-sdlc-docs.test.mjs",
         "exit": 0,
-        "ms": 87,
+        "ms": 84,
         "tail": [
           "ok 4 - SDLC-AC-17 the page explains each flow metric by the name the report uses, and the report links to the page",
           "  ---",
-          "  duration_ms: 0.238162",
+          "  duration_ms: 0.215318",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-17 the index has a row each for the AI-SDLC map and the retro notes, and the lifecycle page has the close section",
           "ok 5 - SDLC-AC-17 the index has a row each for the AI-SDLC map and the retro notes, and the lifecycle page has the close section",
           "  ---",
-          "  duration_ms: 0.513734",
+          "  duration_ms: 0.51223",
           "  type: 'test'",
           "  ...",
           "1..5",
@@ -100,23 +100,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 57.081848"
+          "# duration_ms 54.04549"
         ]
       },
       {
         "cmd": "node --test test/unit/effort-view.test.mjs test/unit/slice-gate.test.mjs",
         "exit": 0,
-        "ms": 871,
+        "ms": 876,
         "tail": [
           "ok 6 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
           "  ---",
-          "  duration_ms: 266.713091",
+          "  duration_ms: 276.345282",
           "  type: 'test'",
           "  ...",
           "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
           "ok 7 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
           "  ---",
-          "  duration_ms: 37.669993",
+          "  duration_ms: 36.667304",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -127,13 +127,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 840.182634"
+          "# duration_ms 846.410434"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 157,
+        "ms": 158,
         "tail": [
           "> super-agent-framework@0.4.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 377,
+        "ms": 375,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -170,7 +170,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 213,
+        "ms": 207,
         "tail": [
           "> super-agent-framework@0.4.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -180,7 +180,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 256,
+        "ms": 253,
         "tail": [
           "> super-agent-framework@0.4.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -190,17 +190,17 @@
       {
         "cmd": "node --test 'test/unit/ai-sdlc-docs.test.mjs' 'test/unit/flow-metrics.test.mjs' 'test/unit/retro.test.mjs'",
         "exit": 0,
-        "ms": 2694,
+        "ms": 2718,
         "tail": [
           "ok 20 - SDLC-AC-12 an unknown milestone is refused with the reason and nothing is written",
           "  ---",
-          "  duration_ms: 256.850876",
+          "  duration_ms: 262.945347",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
           "ok 21 - SDLC-AC-11 text with a pipe or a comment opener cannot break the table or pass for a marker",
           "  ---",
-          "  duration_ms: 290.85347",
+          "  duration_ms: 290.504371",
           "  type: 'test'",
           "  ...",
           "1..21",
@@ -211,7 +211,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2665.005386"
+          "# duration_ms 2682.862712"
         ]
       }
     ],
