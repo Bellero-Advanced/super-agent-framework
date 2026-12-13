@@ -35,6 +35,8 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | Card template | [plan/tasks/_template.md](plan/tasks/_template.md) |
 | Card sizes (M · L), caps, the hard stop, L cards in steps | rules [specs/card-sizes.md](specs/card-sizes.md) · table `SIZE_CAPS` in `kit/tools-saf/lib/config.mjs` · [D-021](DECISIONS.md) |
 | Workflow friction (append-only) | [plan/friction.md](plan/friction.md) · commands `npm run task:friction` · rules [specs/friction-log.md](specs/friction-log.md) |
+| Review rounds (spec and UX results of a card, the review stop) | [card-lifecycle.md](card-lifecycle.md#when-reviews-stop) · commands `npm run task:review` · rules [specs/review-rounds.md](specs/review-rounds.md) · [specs/review-stop.md](specs/review-stop.md) |
+| UX/UI loop (mock options → UX review → owner pick → build) | [card-lifecycle.md](card-lifecycle.md#uxui-loop) · rules [specs/ux-loop.md](specs/ux-loop.md) · commands `npm run task:mocks` · `npm run task:page` |
 | Non-blocking review findings (review backlog, append-only) | docs/plan/review-backlog.md (created by the first row) · commands `npm run task:backlog` · rules [specs/review-backlog.md](specs/review-backlog.md) · older per-milestone files stay as history in `docs/plan/notes/` |
 | Standing orders (the owner's allow and forbid orders, append-only) | docs/plan/orders.md (created by the first order) · commands `npm run task:order` · rules [specs/standing-orders.md](specs/standing-orders.md) · [card-lifecycle.md](card-lifecycle.md) section "Standing orders" |
 
