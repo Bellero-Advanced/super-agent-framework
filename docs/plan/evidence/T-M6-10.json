@@ -1,0 +1,20 @@
+{
+  "id": "T-M6-10",
+  "milestone": "M6",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-13T21:58:07.469Z",
+    "base": "2615868f1aed2a1679a691218769e1cc44c6f3d8",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer",
+      "effort": "high",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 1,
+  "branch": "card/T-M6-10",
+  "worktree": ".claude/worktrees/T-M6-10"
+}
