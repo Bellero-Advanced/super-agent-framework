@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { dirname, join, sep } from "node:path";
 import { latestPick } from "./approvals.mjs";
 import { scriptCommand } from "./config.mjs";
 import { FRICTION_MARKER, FrictionError, appendEntry } from "./friction.mjs";
@@ -13,13 +13,21 @@ import { textFor } from "./text.mjs";
  * result here (`task:review`). Rounds are only appended to docs/plan/evidence/reviews/<id>.json. Nothing here commits.
  */
 
-/** Kinds of a failed review: id → what it means (data, shown in usage and errors). */
+/** Axes of a review round: id → what is reviewed (docs/specs/ux-loop.md rule 14). A round written before the axis existed reads as `spec`. */
+export const REVIEW_AXES = {
+  spec: "the work against the card and its spec",
+  ux: "the screen against heuristics, accessibility, tokens, states and the picked mock",
+};
+export const DEFAULT_AXIS = "spec";
+
+/** Kinds of a failed review: id → what it means (data, printed with the keys in the usage line and in the refusal of an unknown kind). */
 export const REVIEW_KINDS = {
   "spec-mismatch": "the work differs from the spec or card",
   "missing-test": "a scenario or rule has no real test",
   "out-of-scope": "changes outside the card's outcome",
   docs: "user docs or comments wrong or missing",
   framework: "the bounce comes from a gap in SAF itself",
+  ux: "the UX review found a problem: heuristics, accessibility, tokens, states or the picked mock",
 };
 export const REVIEW_LIMITS = { note: 200 };
 /** Review stop rule (docs/specs/review-stop.md, D-025): failed rounds that hold a card, and how many options a taste card lists. */
@@ -67,12 +75,14 @@ export function readReviews(root, id) {
   return existsSync(abs) ? parseReviews(readFileSync(abs, "utf8"), id) : { ok: true, file: reviewsPath(id), rounds: [] };
 }
 
-const kindList = Object.keys(REVIEW_KINDS).join(", ");
+/** `key (meaning), …` — the kinds as the usage line and the refusals print them. */
+export const kindList = Object.entries(REVIEW_KINDS).map(([k, d]) => `${k} (${d})`).join(", ");
+const axisList = Object.keys(REVIEW_AXES).join(", ");
 const FRICTION_ADD = "add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…>";
 
 /** One line per round (task review <id> with no result). */
 export function roundLines(rounds) {
-  return rounds.map((r) => `round ${r.round} · ${r.result}${r.kinds.length ? ` (${r.kinds.join(", ")})` : ""} · ${r.at} · commit ${String(r.head).slice(0, 7)}${r.note ? ` · ${r.note}` : ""}`);
+  return rounds.map((r) => `round ${r.round} · ${r.result}${r.kinds.length ? ` (${r.kinds.join(", ")})` : ""} · ${r.axis ?? DEFAULT_AXIS} · ${r.at} · commit ${String(r.head).slice(0, 7)}${r.page ? ` · page ${r.page}` : ""}${r.note ? ` · ${r.note}` : ""}`);
 }
 
 /** A card is held while it is not done and `isHeld` (a merged card keeps its old rounds but is never held). */
@@ -118,7 +128,34 @@ export function listRounds(ctx, id) {
 }
 
 /**
- * Record one round. `opts`: { kinds: string[], note?: string, area?: string }. Refuses with a TaskError (nothing written)
+ * The review page a round names (rules 14-15): `rel` is a project-relative path of an existing review file whose card is `id` and whose
+ * computed verdict equals `result` (parseReviewFile refuses a verdict that differs from the computed one). → the path, or a TaskError.
+ */
+function checkPage(ctx, plan, id, result, rel) {
+  const { root } = ctx;
+  const norm = String(rel).split("\\").join("/").replace(/^\.\//, "");
+  const abs = join(root, norm);
+  if (!/\.md$/i.test(norm) || norm.startsWith("../") || !existsSync(abs)) throw new TaskError(`--page ${rel} is not an existing review file (.md) inside this project — nothing written`);
+  const real = realpathSync(abs);
+  if (!real.startsWith(realpathSync(root) + sep) || !statSync(real).isFile()) throw new TaskError(`--page ${rel} is not an existing review file (.md) inside this project — nothing written`);
+  const isFile = (p) => {
+    try {
+      return statSync(join(root, p)).isFile();
+    } catch {
+      return false;
+    }
+  };
+  // the parser comes with the context: design.mjs imports the viewer, which imports plan.mjs, which imports this file — a static import would be a cycle
+  if (typeof ctx.parseReviewFile !== "function") throw new TaskError("this caller gave no review file parser (ctx.parseReviewFile) — nothing written");
+  const got = ctx.parseReviewFile(readFileSync(abs, "utf8"), norm, { cards: new Set(plan.cards.keys()), isFile, dir: dirname(norm) });
+  if (got.problems) throw new TaskError(`${got.problems.join(" · ")} — nothing written`);
+  if (got.review.card !== id) throw new TaskError(`--page ${norm} is the review of ${got.review.card}, not ${id} — nothing written`);
+  if (got.review.verdict !== result) throw new TaskError(`--page ${norm} has the verdict ${got.review.verdict}, the result is ${result} — a ${result} needs a page that computes ${result}; nothing written`);
+  return norm;
+}
+
+/**
+ * Record one round. `opts`: { kinds: string[], note?: string, area?: string, axis?: string, page?: string }. Refuses with a TaskError (nothing written)
  * per rules 1-3 and 7 of the spec. Returns { round, friction, worktree } — `friction` is the new friction id or null, `worktree` the lane worktree of an unmerged lane card or null.
  */
 export function recordReview(ctx, id, result, opts = {}) {
@@ -129,6 +166,8 @@ export function recordReview(ctx, id, result, opts = {}) {
   const kinds = [...new Set(opts.kinds ?? [])];
   const note = (opts.note ?? "").trim();
   const area = (opts.area ?? "").trim();
+  const axis = opts.axis ?? DEFAULT_AXIS;
+  if (!Object.hasOwn(REVIEW_AXES, axis)) throw new TaskError(`unknown axis "${axis}" — one of ${axisList}`);
   for (const k of kinds) if (!(k in REVIEW_KINDS)) throw new TaskError(`unknown kind "${k}" — one of ${kindList}`);
   if (result === "pass" && kinds.length) throw new TaskError("a pass takes no --kind");
   if (result === "fail" && !kinds.length) throw new TaskError(`a fail needs at least one --kind (${kindList})`);
@@ -147,6 +186,7 @@ export function recordReview(ctx, id, result, opts = {}) {
   const branch = ev.lane && !merged ? (ev.branch ?? `${config.workflow.branchPrefix}${id}`) : null;
   const seen = branch ? branchEvidence(root, branch, id) : ev;
   const verifyCmd = c("task:verify", id);
+  if (branch && seen?.lane !== ev.lane) throw new TaskError(`the evidence on branch ${branch} is of lane ${seen?.lane ?? "-"}, the main evidence says lane ${ev.lane} — nothing written`);
   if (!(seen?.status === "done" && seen.verified?.pass)) {
     throw new TaskError(branch ? `the evidence on branch ${branch} has not "passed" — run ${verifyCmd} in ${ev.worktree ?? "its worktree"} and commit the evidence on the card branch first` : `${id} has not passed task:verify (status ${ev.status}) — run ${verifyCmd} first`);
   }
@@ -156,8 +196,9 @@ export function recordReview(ctx, id, result, opts = {}) {
   const old = readReviews(root, id);
   if (!old.ok) throw new TaskError(`${old.file}: ${old.why} — fix or remove the file by hand, nothing written`);
 
+  const page = opts.page === undefined ? null : checkPage(ctx, plan, id, result, opts.page);
   const now = (ctx.now?.() ?? new Date()).toISOString();
-  const row = { round: old.rounds.length + 1, at: now, result, kinds, note, head, verifyAttempts: seen.attempts, verifyAt: seen.verified.at };
+  const row = { round: old.rounds.length + 1, at: now, result, kinds, note, axis, ...(page ? { page } : {}), head, verifyAttempts: seen.attempts, verifyAt: seen.verified.at };
   let friction = null;
   if (framework) {
     // first: it is the only step that can refuse on the text of the fields

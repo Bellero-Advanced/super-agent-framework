@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `ux-reviewer`, an optional role that scores mocks and built screens on usability heuristics, WCAG 2.2 AA, design tokens, the five states and the option the owner picked, and `task:review <id> pass|fail --axis ux --page <file>`: a review round now has an axis (`spec` or `ux`) and may name its review page, whose verdict must equal the result; the UX loop is in `docs/card-lifecycle.md`
 - `uxui-producer`, an optional role that makes two or three HTML mock options of a screen before it is built (one `index.html` per option and a `brief.md`, in `docs/design/mocks/<card>/`), and `task:mocks <card>`, which checks the set, warns about addresses that will not load, prints the owner's pick command and, with `--shots` and the project's own Playwright, writes one full-page PNG per option and width with the network blocked (without Playwright it says "HTML only")
 - `task:page <file>` turns a review file (`docs/design/reviews/<card>.md`: verdict, scored axes, images, findings) into one page with no script and no network, the verdict first and the images side by side; a review kind is one entry of `REVIEW_PAGES`
 - A card can name the output lines its evidence must keep: `keep:` in the card frontmatter lists regular expressions, and `task:verify` stores every matching line of each "Done when" command (not only the last lines) as `commands[i].kept`
