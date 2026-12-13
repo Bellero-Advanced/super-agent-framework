@@ -257,3 +257,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-156 → folded · 2026-12-13 · T-M6-09
 - B-187 · 2026-12-13 · T-M6-09 · kit/tools-saf/lib/mergelock.mjs · lintable · pre-bash: a cd inside a subshell is treated as lasting after it, so (cd other && git pull); git commit in the main folder passes; cd -, cd ~, cd $VAR, bare cd likewise
 - B-188 · 2026-12-13 · T-M6-10 · kit/tools-saf/lib/plan.mjs · lintable · docs/plan/retros/** (like reports/** and briefs/**) is not in alwaysAllowed/PLAN_PATHS, so an uncommitted retro file in the main folder counts against an in-progress card
+- B-094 → folded · 2026-12-13 · T-M6-10
+- B-189 · 2026-12-13 · T-M6-10 · docs/ai-sdlc.md · lintable · 'two or three HTML options' copies TASTE_LIMITS (same pattern as B-165; docs/card-lifecycle.md:243 too); retro ageNote printed even with no card in progress
