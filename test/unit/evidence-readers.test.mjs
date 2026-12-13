@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { cleanup, lib, planRepo, write } from "../helpers.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, fakeCtx, lib, planRepo, write } from "../helpers.mjs";
 
 /** Hand-made or broken evidence never stops STATE.md, the mirror or the session summary (review backlog B-008, B-045, B-138 … B-141 · T-M6-12). */
+const task = await lib("task.mjs");
 const { loadPlan, renderState, sessionContext, renderMirror, verifySummary, gateResults } = await lib("plan.mjs");
 after(cleanup);
 
@@ -85,4 +88,17 @@ test("B-141 evidence that is not an object says so; text that is not JSON still 
   const issues = loadPlan(root, config).issues;
   for (const k of ["S-A", "S-B", "S-C", "S-D"]) assert.ok(issues.includes(`docs/plan/evidence/${k}.json: not an evidence object`), issues.join("\n"));
   assert.ok(issues.includes("docs/plan/evidence/S-E.json: JSON is not readable"), issues.join("\n"));
+});
+
+test("B-140 a write-back keeps a wrong-shaped verified or started as the file holds it: reopenCard changes only status and reviewFailed", async () => {
+  for (const broken of [{ verified: "hand-made" }, { verified: { at: 5, pass: true } }, { started: "x" }]) {
+    const { root, plan } = await withEvidence({ id: "T-M1-01", milestone: "M1", status: "done", attempts: 1, started: { at: T0 }, verified: { at: T0, pass: true, commands: [] }, ...broken });
+    assert.ok(plan.issues.some((i) => i.includes(EV)), plan.issues.join("\n"));
+    task.reopenCard(fakeCtx(root, plan.config), "T-M1-01", 2);
+    const onDisk = JSON.parse(readFileSync(join(root, EV), "utf8"));
+    for (const [k, v] of Object.entries(broken)) assert.deepEqual(onDisk[k], v, `${k} is still what the file held`);
+    assert.equal(onDisk.status, "failed");
+    assert.equal(onDisk.reviewFailed, 2);
+    assert.equal(onDisk.attempts, 1);
+  }
 });

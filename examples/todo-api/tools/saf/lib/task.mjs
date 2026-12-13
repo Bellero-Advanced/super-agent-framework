@@ -302,6 +302,9 @@ function carryCounters(prev, restart) {
   return { before, ...(prev.merges ? { merges: prev.merges } : {}) };
 }
 
+/** B-140: the evidence of `id` as its file holds it. `plan.evidence` holds a copy without a wrong-shaped `started` or `verified`; every write-back starts from this one, so such a field is never erased by a write. */
+const evidenceAsRead = (plan, ev) => plan.evidenceRaw?.get(ev.id) ?? ev;
+
 /** The evidence with `merges` set, placed right after `lane` so a git merge of the lane's own evidence edits does not clash with it. */
 function withMerges(ev, n) {
   const out = {};
@@ -763,16 +766,18 @@ export async function verifyCard(ctx, id) {
   if (ev.status === "done" && !lane) throw new TaskError(`${id} already passed (${verifySummary(plan, ev)}) — to check again start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
   const heldWhy = lane ? null : stopRefusal(plan, id); // a lane cannot see the rounds: task:merge refuses there
   if (heldWhy) throw new TaskError(heldWhy);
+  if (ev.started === undefined) throw new TaskError(`${id} has evidence whose "started" cannot be read (see the plan problems: ${cmd(ctx.config, "task:state", "--check")}) — fix ${evidencePath(id)} or start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
+  const stored = evidenceAsRead(plan, ev); // what every write below starts from (B-140)
   const filesBase = lane ? laneFilesBase(ctx.root, ev) : ev.started.base;
   const head = resolveCommit(ctx.root, "HEAD") ?? "";
   for (const key of ctx.config.workflow.sizesLegacy ?? []) ctx.log?.(`  ${legacySizeLine(key)}`);
   const first = cardFiles(ctx, card, ev, filesBase, { plan });
   logFileNotes(ctx, first);
   const before = cardSize(ctx, card, first, filesBase);
-  if (before.stopped.length) return stopCard(ctx, lane, ev, card, before, first, head);
+  if (before.stopped.length) return stopCard(ctx, lane, stored, card, before, first, head);
   const approved = changedApproved(ctx.root, first.changed);
-  if (approved.length) return approvalStop(ctx, lane, ev, card, before, first, approved, head);
-  if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, ev, card, before, first, head);
+  if (approved.length) return approvalStop(ctx, lane, stored, card, before, first, approved, head);
+  if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, stored, card, before, first, head);
   const { run, deferred, targeted } = planVerifyRun(ctx, card, ev, filesBase, !!lane, first);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
   if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
@@ -793,7 +798,7 @@ export async function verifyCard(ctx, id) {
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
-  const { reviewFailed: _reopened, ...kept } = ev; // the marker only lasts until this verify
+  const { reviewFailed: _reopened, ...kept } = stored; // the marker only lasts until this verify
   const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
@@ -820,9 +825,10 @@ export function branchEvidence(root, branch, id) {
  * everything else kept — task:verify then runs again without --restart and continues the attempt count.
  */
 export function reopenCard(ctx, id, round) {
-  const ev = loadPlan(ctx.root, ctx.config).evidence.get(id);
+  const plan = loadPlan(ctx.root, ctx.config);
+  const ev = plan.evidence.get(id);
   if (!ev || ev.lane) throw new TaskError(`${id} is not a main-folder card with evidence — nothing to reopen`);
-  writeJson(ctx.root, evidencePath(id), { ...ev, status: "failed", reviewFailed: round });
+  writeJson(ctx.root, evidencePath(id), { ...evidenceAsRead(plan, ev), status: "failed", reviewFailed: round });
   writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
 }
 
@@ -957,7 +963,7 @@ async function mergeLocked(ctx, id, opts) {
   const { plan, card, ev, branch, worktree } = pre;
   const mains = activeCards(plan)
     .map((c) => ({ c, e: plan.evidence.get(c.id) }))
-    .filter((x) => x.e && !x.e.lane)
+    .filter((x) => x.e && !x.e.lane && x.e.started) // a card whose `started` cannot be read has no base to compare files with
     .map((x) => ({ ...x, own: new Set(cardFiles(ctx, x.c, x.e, x.e.started.base, { plan }).changed) }));
   const ours = [STATE_FILE, MIRROR_FILE, ...mains.map((x) => evidencePath(x.e.id))];
   const saved = ours.map((f) => [f, existsSync(join(root, f)) ? readFileSync(join(root, f)) : null]);
@@ -988,7 +994,7 @@ async function mergeLocked(ctx, id, opts) {
     const stuck = rollback();
     if (!stuck && reached) {
       try {
-        commitPlanFiles(ctx, id, `chore(plan): ${id} merge run ${runNo}`, () => writeJson(root, evidencePath(id), withMerges(ev, runNo)));
+        commitPlanFiles(ctx, id, `chore(plan): ${id} merge run ${runNo}`, () => writeJson(root, evidencePath(id), withMerges(evidenceAsRead(plan, ev), runNo)));
       } catch (e) {
         why += `\n  ⚠ the merge run was not counted: ${errText(e)}`;
       }
@@ -1043,7 +1049,7 @@ async function mergeLocked(ctx, id, opts) {
     for (const { e, own } of mains) {
       const dirty = { ...e.started.dirty };
       for (const f of brought) if (!own.has(f)) dirty[f] = merged[f] ?? fileHash(root, f);
-      writeJson(root, evidencePath(e.id), { ...e, started: { ...e.started, dirty } });
+      writeJson(root, evidencePath(e.id), { ...evidenceAsRead(plan, e), started: { ...e.started, dirty } });
     }
     const own = JSON.parse(readFileSync(join(root, evidencePath(id)), "utf8"));
     writeJson(root, evidencePath(id), withMerges(own, runNo));
