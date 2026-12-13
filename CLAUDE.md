@@ -59,6 +59,7 @@ npm run task:order                     # the owner's standing orders: allow or f
 npm run task:lint -- <id>              # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence) — read only
 npm run task:prerun -- <id>            # before a card starts: which of its "Done when" commands already pass (a proving command must fail first) — read only
 npm run task:page -- <file>            # write a review file as one page next to it: verdict · axes · images side by side · findings (no script, no network)
+npm run task:mocks -- <card> --shots   # check the 2–3 mock options of a card (docs/design/mocks/<card>/) and print the owner's pick command; --shots adds full-page PNGs with the project's own Playwright, without it "HTML only"
 npm run docs:check                     # links · commands · paths in agent docs · agents · settings
 npm run spec:matrix                    # acceptance scenarios ↔ tests (--check = started cards must have tests)
 npm run check-secrets                  # no secret values in tracked files
