@@ -218,3 +218,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-155 · 2026-12-13 · T-M6-02 · docs/specs/owner-approvals.md · - · approval checks run only on counted files: a plan-only commit changing an owner-approved spec is checked by neither verify nor merge (task:approve --check still catches it); add a spec line
 - B-156 · 2026-12-13 · T-M6-02 · CHANGELOG.md · - · Unreleased: Added and Fixed come before Changed; Keep a Changelog order is Added, Changed, ..., Fixed
 - B-157 · 2026-12-13 · T-M6-02 · kit/tools-saf/lib/report.mjs · lintable · short commit id length 7 written in report.mjs, viewer.mjs and task.mjs logFileNotes; use one shared constant
+- B-158 · 2026-12-13 · T-M6-03 · kit/tools-saf/templates/en/commands/saf.md · - · lane review-fail paragraph (en and th) shows the full task:review usage line in parentheses; a short 'task:review … fail' reads better
