@@ -73,7 +73,7 @@ G9, E4 and E6 are roadmap rows outside M6 and M8 (`ROADMAP.md`, "Later").
 - [x] T-M6-01 Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines — passed 2026-12-13 08:59 (7 commands) · full suite deferred to gate
 - [x] T-M6-02 A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names — passed 2026-12-13 09:07 (7 commands) · full suite deferred to gate
 - [ ] T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way — started 2026-12-13 09:12 · not verified yet · lane 1 · .claude/worktrees/T-M6-03
-- [ ] T-M6-04 A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings
+- [ ] T-M6-04 A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings — started 2026-12-13 09:12 · not verified yet · lane 2 · .claude/worktrees/T-M6-04
 - [ ] T-M6-05 A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright
 - [ ] T-M6-06 A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round
 - [ ] T-M6-07 A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger
