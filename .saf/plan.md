@@ -78,7 +78,7 @@ G9, E4 and E6 are roadmap rows outside M6 and M8 (`ROADMAP.md`, "Later").
 - [x] T-M6-06 A ux-reviewer scores mocks and built screens on heuristics, WCAG 2.2 AA, tokens, states and the picked option, recorded as a ux review round — passed 2026-12-13 12:05 (7 commands) · full suite deferred to gate
 - [x] T-M6-07 A milestone starts from a one-page problem brief, a discovery card can end in "do not build", and every risk names its trigger — passed 2026-12-13 21:09 (8 commands) · full suite deferred to gate
 - [x] T-M6-08 task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses — passed 2026-12-13 21:29 (7 commands) · full suite deferred to gate
-- [ ] T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway
+- [ ] T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway — started 2026-12-13 21:31 · not verified yet · lane 1 · .claude/worktrees/T-M6-09
 - [ ] T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle
 - [x] T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — passed 2026-12-13 21:13 (8 commands) · full suite deferred to gate
 - [ ] T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does
