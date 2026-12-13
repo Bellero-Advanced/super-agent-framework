@@ -3,7 +3,7 @@ import { EFFORTS, scriptCommand } from "./config.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
-import { EVIDENCE_DIR, PLAN_DIR, budgetLine, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
+import { EVIDENCE_DIR, PLAN_DIR, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
 import { TEXT, textFor } from "./text.mjs";
 
 /**
@@ -42,7 +42,7 @@ export function renderReport(input, mid) {
     if (pages.length) cellText += ` · ${r.reviewPage(pages.map(cell).join(", "))}`;
     return stopState(got.rounds, plan.approvals ?? { targets: new Map() }, id) === "accept" ? `${cellText} · ${t.stop.accepted}` : cellText;
   };
-  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
+  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), ...briefRows(input, m, r, t), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
   const reviewed = [];
   const roundsOf = new Map();
   for (const id of m.cards) {
@@ -176,6 +176,38 @@ function ownerSeeRows(plan, m, r, tz) {
   out.push(r.ownerApprovals, "");
   if (!rows.length) out.push(r.ownerApprovalNone, "");
   else out.push(...rows.map(({ target, x }) => `- ${r.ownerApproval(formatTime(x.at, tz), x.kind, x.pick ?? x.gate ?? (x.files ? Object.keys(x.files).join(", ") : target), x.said)}`), "");
+  return out;
+}
+
+/**
+ * Spec sdlc-artifacts rules 4 and 7: the brief's outcome-signal line (when the milestone has a brief) and the milestone's
+ * discovery cards with the first line of their `## Outcome`. Each part ends with a blank line; nothing when there is neither.
+ */
+function briefRows(input, m, r, t) {
+  const { plan } = input;
+  const out = [];
+  if (m.brief) {
+    let line = null;
+    try {
+      line = input.files.includes(m.brief) ? briefOutcome(input.read(m.brief)) : null;
+    } catch {
+      line = null;
+    }
+    out.push(line ? r.outcomeSignal(line) : r.outcomeSignalNone(m.brief), "");
+  }
+  const found = m.cards.map((id) => plan.cards.get(id)).filter((c) => c?.kind === "discovery");
+  if (found.length) {
+    const rows = found.map((c) => {
+      let line = null;
+      try {
+        line = input.files.includes(c.file) ? cardOutcome(input.read(c.file)) : null;
+      } catch {
+        line = null;
+      }
+      return r.discoveryRow(c.id, c.title, t.status[cardStatus(plan, c.id)], line ?? r.discoveryNoOutcome);
+    });
+    out.push(r.discoveryTitle, "", ...rows, "");
+  }
   return out;
 }
 
