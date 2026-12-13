@@ -1,5 +1,6 @@
 import { posix } from "node:path";
-import { EFFORTS, scriptCommand } from "./config.mjs";
+import { EFFORTS, SIZES, scriptCommand } from "./config.mjs";
+import { FLOW_SOURCES_URL, flowOf, flowRows, formatSpan } from "./flow.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
@@ -13,6 +14,14 @@ import { TEXT, textFor } from "./text.mjs";
 
 export const reportPath = (mid) => `${PLAN_DIR}/reports/${mid}.md`;
 const cell = (s) => s.replace(/\|/g, "\\|");
+/** A time of the evidence as the plan shows it, or `?` when the text is not a date (one odd evidence file must not stop the report). */
+const shownTime = (at, tz) => {
+  try {
+    return formatTime(at, tz);
+  } catch {
+    return "?";
+  }
+};
 
 export function renderReport(input, mid) {
   const { plan } = input;
@@ -30,9 +39,13 @@ export function renderReport(input, mid) {
     try {
       got = parseReviews(input.read(file), id);
     } catch {
+      unreadable.add(id);
       return "?";
     }
-    if (!got.ok) return "?";
+    if (!got.ok) {
+      unreadable.add(id);
+      return "?";
+    }
     if (!got.rounds.length) return "—";
     reviewed.push(got.rounds);
     roundsOf.set(id, got.rounds);
@@ -45,17 +58,19 @@ export function renderReport(input, mid) {
   const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), ...briefRows(input, m, r, t), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
   const reviewed = [];
   const roundsOf = new Map();
+  const unreadable = new Set();
   for (const id of m.cards) {
     const ev = plan.evidence.get(id);
     const st = cardStatus(plan, id);
-    const passed = st === "done" && ev?.verified ? formatTime(ev.verified.at, tz) : st === "legacy" ? (m.legacy[id]?.commits.join(" · ") ?? t.nothingYet) : "—";
+    const passed = st === "done" && ev?.verified ? shownTime(ev.verified.at, tz) : st === "legacy" ? (m.legacy[id]?.commits.join(" · ") ?? t.nothingYet) : "—";
     out.push(`| ${id} | ${cell(titleOf(plan, id))} | ${t.status[st]} | ${cell(passed)} | ${ev ? ev.attempts : "—"} | ${reviewCell(id)} |`);
   }
   out.push(...ignoredRows(plan, m, r));
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
   out.push("", ...budgetRows(plan, m, r, tz));
-  out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r));
-  out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r));
+  out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r, unreadable));
+  out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r, unreadable));
+  out.push("", r.flowTitle, "", ...flowBody(plan, m.id, r, tz, input.now ?? new Date()));
   const done = m.cards.filter((id) => ["done", "legacy"].includes(cardStatus(plan, id))).length;
   out.push("", r.doneLine(done, m.cards.length), "", r.gates, "");
   const gates = plan.gateEvidence.get(m.id)?.verified;
@@ -92,25 +107,26 @@ function ignoredRows(plan, m, r) {
 }
 
 /** The "Effort and review rounds" table (spec effort-by-size rule 12): one row per (size, effort) pair; cards without started.effort in the `—` row. */
-function effortRows(plan, m, roundsOf, r) {
+function effortRows(plan, m, roundsOf, r, unreadable) {
   const groups = new Map();
   for (const id of m.cards) {
     const ev = plan.evidence.get(id);
     if (!ev) continue;
     const e = ev.started?.effort?.effort;
     const key = e ? `${plan.cards.get(id)?.size ?? "M"}|${e}` : "—|—";
-    const g = groups.get(key) ?? { cards: 0, reviewed: 0, first: 0, rounds: 0, attempts: 0 };
+    const g = groups.get(key) ?? { cards: 0, reviewed: 0, unreadable: 0, first: 0, rounds: 0, attempts: 0 };
     const rounds = roundsOf.get(id) ?? [];
     g.cards += 1;
     g.reviewed += rounds.length ? 1 : 0;
+    g.unreadable += unreadable.has(id) ? 1 : 0;
     g.first += rounds[0]?.result === "pass" ? 1 : 0;
     g.rounds += rounds.length;
     g.attempts += ev.attempts ?? 0;
     groups.set(key, g);
   }
   if (!groups.size) return [r.effortNone(m.id)];
-  const rank = (key) => (key === "—|—" ? 99 : `SM`.indexOf(key[0]) * 10 + EFFORTS.indexOf(key.split("|")[1]));
-  const rows = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([key, g]) => `| ${key.split("|").join(" | ")} | ${g.cards} | ${g.reviewed} | ${g.first} | ${g.rounds} | ${g.attempts} |`);
+  const rank = (key) => (key === "—|—" ? 99 : SIZES.indexOf(key[0]) * 10 + EFFORTS.indexOf(key.split("|")[1]));
+  const rows = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([key, g]) => `| ${key.split("|").join(" | ")} | ${g.cards} | ${g.reviewed}${g.unreadable ? "?" : ""} | ${g.first} | ${g.rounds} | ${g.attempts} |`);
   return [r.effortTable, "|---|---|---|---|---|---|---|", ...rows];
 }
 
@@ -152,7 +168,7 @@ function backlogRows(plan, r) {
 }
 
 /** The "Budget" section (spec owner-progress rule 7): the numbers, the added cards, the owner's budget answers. */
-function budgetRows(plan, m, r, tz) {
+export function budgetRows(plan, m, r, tz) {
   const out = [r.budgetTitle, "", budgetLine(plan, m.id), ""];
   const added = m.cards.map((id) => plan.cards.get(id)).filter((c) => c?.added);
   if (!added.length) out.push(r.budgetAddedNone);
@@ -212,22 +228,42 @@ function briefRows(input, m, r, t) {
 }
 
 /** The "Where the effort went" section (spec owner-progress rules 15-16): counts from evidence only; old evidence counts as zero. */
-function wentRows(plan, m, roundsOf, r) {
+function wentRows(plan, m, roundsOf, r, unreadable) {
   const rows = [];
   for (const id of m.cards) {
     const ev = plan.evidence.get(id);
     if (!ev) continue;
     const rounds = roundsOf.get(id) ?? [];
-    rows.push({ id, agent: ev.started?.effort?.agent ?? plan.cards.get(id)?.role ?? "—", starts: 1 + (ev.before?.starts ?? 0), verify: (ev.attempts ?? 0) + (ev.before?.attempts ?? 0), rounds: rounds.length, failed: rounds.filter((x) => x.result === "fail").length, merges: ev.merges ?? 0 });
+    rows.push({ id, agent: ev.started?.effort?.agent ?? plan.cards.get(id)?.role ?? "—", starts: 1 + (ev.before?.starts ?? 0), verify: (ev.attempts ?? 0) + (ev.before?.attempts ?? 0), rounds: rounds.length, failed: rounds.filter((x) => x.result === "fail").length, unreadable: unreadable.has(id), merges: ev.merges ?? 0 });
   }
   if (!rows.length) return [r.wentNone(m.id)];
   const sum = (k) => rows.reduce((n, x) => n + x[k], 0);
-  const cellOf = (rounds, failed) => `${rounds} (${failed})`;
-  const out = [r.wentHead, "|---|---|---|---|---|---|", ...rows.map((x) => `| ${x.id} | ${cell(x.agent)} | ${x.starts} | ${x.verify} | ${cellOf(x.rounds, x.failed)} | ${x.merges} |`)];
-  out.push(`| ${r.wentTotal} | | ${sum("starts")} | ${sum("verify")} | ${cellOf(sum("rounds"), sum("failed"))} | ${sum("merges")} |`, "");
+  const cellOf = (rounds, failed, unknown) => (unknown ? `${rounds}? (${failed})` : `${rounds} (${failed})`);
+  const out = [r.wentHead, "|---|---|---|---|---|---|", ...rows.map((x) => `| ${x.id} | ${cell(x.agent)} | ${x.starts} | ${x.verify} | ${cellOf(x.rounds, x.failed, x.unreadable)} | ${x.merges} |`)];
+  out.push(`| ${r.wentTotal} | | ${sum("starts")} | ${sum("verify")} | ${cellOf(sum("rounds"), sum("failed"), rows.some((x) => x.unreadable))} | ${sum("merges")} |`, "");
   const cost = (x) => x.verify + x.rounds + x.merges;
   const top = rows.filter((x) => cost(x) > 0).sort((a, b) => cost(b) - cost(a) || a.id.localeCompare(b.id)).slice(0, 3);
   if (top.length) out.push(r.wentTop, "", ...top.map((x) => `- ${r.wentTopRow(x.id, cost(x), x.verify, x.rounds, x.merges)}`), "");
   out.push(r.wentNote);
+  return out;
+}
+
+/**
+ * The body of the "Flow" section (spec sdlc-artifacts rules 17-19), also written into the retro note: the note with its link, the metric table,
+ * the cycle of each done card, the aging cards and the cards left out ("no times"). `now` (a Date) is only for the age of cards in progress.
+ */
+export function flowBody(plan, mid, r, tz, now) {
+  const lang = plan.config.people.docLanguage;
+  const flow = flowOf(plan, mid, now);
+  const out = [r.flowNote(FLOW_SOURCES_URL), "", r.flowHead, "|---|---|---|"];
+  for (const x of flowRows(flow, lang)) out.push(`| ${cell(x.name)} | ${cell(x.value)} | ${cell(x.meaning)} |`);
+  if (flow.empty) out.push("", r.flowNone(mid));
+  if (flow.done.length) {
+    out.push("", r.flowCycleTitle, "", r.flowCycleHead, "|---|---|---|---|---|");
+    for (const d of flow.done) out.push(`| ${d.id} | ${formatTime(d.startedAt, tz)} | ${formatTime(d.verifiedAt, tz)} | ${formatSpan(d.cycleMs)} | ${d.attempts ?? "?"} |`);
+  }
+  if (flow.aging.length) out.push("", r.flowAgingTitle, "", ...flow.aging.map((x) => r.flowAgingRow(x.id, formatSpan(x.ageMs), formatTime(x.startedAt, tz))));
+  if (flow.noTimes.length) out.push("", r.flowNoTimesTitle, "", ...flow.noTimes.map((x) => r.flowNoTimesRow(x.id, r.flowNoTimesWhy[x.why] ?? x.why)));
+  if (flow.reviewUnreadable.length) out.push("", r.flowReviewUnreadable(flow.reviewUnreadable.join(", ")));
   return out;
 }
