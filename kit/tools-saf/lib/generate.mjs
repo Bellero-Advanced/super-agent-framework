@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -329,6 +329,7 @@ const PACK_TEXT = {
   skipped: (who, why) => `skill pack ${who} was not installed or updated: ${why} — files already installed stay as they are`,
   mismatch: (who, now, files) => `skill pack ${who}: its content hash is now ${now}, not the one in ${CONFIG_FILE} — not installed or updated until you read it again (saf pack show) and change the hash${files.length ? `; files that would change: ${files.join(", ")}` : ""}`,
   outside: (dest) => `${dest} would leave .claude/skills/<skill>/`,
+  linked: (who, dest) => `skill pack ${who}: ${dest} is a symbolic link — SAF never writes through a link, so that file was not installed or updated`,
   notRendered: `a file cannot be rendered with the project's settings`,
   missing: "the folder does not exist",
 };
@@ -350,6 +351,32 @@ function packDests(root, pack) {
   return { dests: out };
 }
 
+/** The skills of a manifest pack record — `[]` for a record whose `skills` is not a list of text (a hand-edited manifest, B-136). */
+const skillsOf = (record) => (isObject(record) && Array.isArray(record.skills) ? record.skills.filter((x) => typeof x === "string") : []);
+
+/** Rule 14: the names in `.claude/skills/` that SAF did not write — no manifest entry under that folder. A link is left out: rule 17 refuses it with its own reason. */
+function handWrittenSkills(root, files) {
+  let names;
+  try {
+    names = readdirSync(join(root, ".claude", "skills"));
+  } catch {
+    return [];
+  }
+  return names.filter((n) => !Object.keys(files ?? {}).some((rel) => rel.startsWith(`.claude/skills/${n}/`)) && !isLink(join(root, ".claude", "skills", n)));
+}
+
+/** The record of a pack that was installed before: the manifest entry whose path resolves to `abs` or whose key is the pack's name (B-116). */
+const priorRecord = (root, before, abs, name) =>
+  Object.entries(before).find(([key, r]) => isObject(r) && ((typeof r.path === "string" && resolve(root, r.path) === abs) || (name !== undefined && key === name)));
+
+const isLink = (abs) => {
+  try {
+    return lstatSync(abs).isSymbolicLink();
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Rule 9–10, 14–17 of docs/specs/skill-packs.md: the files of every `skills.external` entry whose pack is read again now
  * (never trusting an earlier `pack show`), is valid and hashes to the entry. Anything else installs nothing and adds a
@@ -358,27 +385,41 @@ function packDests(root, pack) {
  */
 function packFiles(root, config, data, packs) {
   const out = [];
-  const taken = new Set();
+  const takenPacks = new Set();
+  const takenSkills = new Set();
+  const handWritten = handWrittenSkills(root, packs.files);
   for (const entry of config.skills.external) {
     const abs = resolve(root, entry.path);
-    const prior = Object.entries(packs.before).find(([, r]) => r?.path === entry.path);
+    let prior; // known once the pack is read (its name can match the record too)
     const carry = () => {
-      // what an entry installed this run is never replaced by the older record of a refused twin
-      for (const skill of prior?.[1]?.skills ?? []) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && !out.some((f) => f.dest === rel)) packs.carried.add(rel);
-      if (prior && !packs.record[prior[0]]) packs.record[prior[0]] = prior[1];
+      const claimed = Object.values(packs.record);
+      // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
+      if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
+      const taken = new Set(claimed.flatMap(skillsOf));
+      const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
+      if (prior && Array.isArray(prior[1].skills)) {
+        const mine = skillsOf(prior[1]);
+        for (const skill of mine.filter((x) => !taken.has(x))) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`)) keep(rel);
+        if (!packs.record[prior[0]] && !mine.some((x) => taken.has(x))) packs.record[prior[0]] = prior[1];
+      } else if (prior || packs.unknownRecord) {
+        // the manifest's record of the pack is not readable: which files the pack installed is unknown, so every skill file SAF does not ship stays (rule 10)
+        const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
+        for (const rel of Object.keys(packs.files)) if (rel.startsWith(".claude/skills/") && !shipped.has(rel.split("/")[2]) && !taken.has(rel.split("/")[2])) keep(rel);
+      }
     };
     const skip = (who, why) => {
       packs.warnings.push(PACK_TEXT.skipped(who, why));
       carry();
     };
     const given = safe(entry.path, 200);
-    const pack = readPack(abs, { taken: [...taken], project: root });
+    const pack = readPack(abs, { takenPacks: [...takenPacks], takenSkills: [...takenSkills], handWritten, project: root });
+    prior = priorRecord(root, packs.before, abs, pack.name);
     // whatever this entry names, or installed before, is taken from here on — even when the entry is then skipped
-    if (pack.name) taken.add(pack.name);
-    for (const sk of pack.skills ?? []) taken.add(sk.name);
+    if (pack.name) takenPacks.add(pack.name);
+    for (const sk of pack.skills ?? []) takenSkills.add(sk.name);
     if (prior) {
-      taken.add(prior[0]);
-      for (const sk of prior[1]?.skills ?? []) taken.add(sk);
+      takenPacks.add(prior[0]);
+      for (const sk of skillsOf(prior[1])) takenSkills.add(sk);
     }
     if (!pack.ok) {
       skip(`"${given}"`, !existsSync(abs) ? PACK_TEXT.missing : pack.problems.slice(0, 3).map((p) => safe(p, 200)).join("; "));
@@ -398,22 +439,28 @@ function packFiles(root, config, data, packs) {
       continue;
     }
     if (pack.hash !== entry.sha256) {
-      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.path);
+      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
       for (const rel of prior ? Object.keys(packs.files) : []) {
-        if ((prior[1]?.skills ?? []).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
+        if (skillsOf(prior[1]).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
       }
       packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
       carry();
       continue;
     }
+    // rule 17: a destination that is itself a link is never written through — that file stays as it is and is kept in the manifest
+    const linked = files.filter((f) => isLink(join(root, ...f.dest.split("/"))));
+    for (const f of linked) {
+      packs.carried.add(f.dest);
+      packs.warnings.push(PACK_TEXT.linked(who, f.dest));
+    }
     packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
-    out.push(...files);
+    out.push(...files.filter((f) => !linked.includes(f)));
   }
   return out;
 }
 
 /** The pack bookkeeping of one run: what the manifest recorded before (`packs`, `files`), and what the run adds. */
-const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, files: manifest.files, record: {}, carried: new Set(), warnings: [] });
+const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, unknownRecord: manifest.packs !== undefined && !isObject(manifest.packs), files: manifest.files, record: {}, carried: new Set(), warnings: [] });
 
 /** The reasons shown next to each action (data, so the dry run and the report say the same words). */
 const REASONS = {
