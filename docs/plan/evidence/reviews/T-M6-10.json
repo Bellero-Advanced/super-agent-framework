@@ -1,0 +1,19 @@
+{
+  "id": "T-M6-10",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-13T22:11:32.892Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "cycle/first-pass use last verify, not first passing verify (review bounce misreported); ai-sdlc.md copies REVIEW_STOP.fails",
+      "axis": "spec",
+      "head": "82a846781755ce19e83967d09c1ee54717451d80",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-13T22:07:44.862Z"
+    }
+  ]
+}
