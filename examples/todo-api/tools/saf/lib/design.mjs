@@ -1,15 +1,35 @@
-import { posix } from "node:path";
+import { createRequire } from "node:module";
+import { lstatSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { join, posix, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontmatter, sections } from "./markdown.mjs";
+import { TASTE_LIMITS } from "./reviews.mjs";
 import { CSS, el, esc } from "./viewer.mjs";
 import { textFor } from "./text.mjs";
 import { parseYaml } from "./yaml.mjs";
 
 /**
- * Design files — where they live and the review page (`task:page`). Spec: docs/specs/ux-loop.md rules 9–13.
+ * Design files — where they live, the mock check (`task:mocks`, rules 5–8) and the review page (`task:page`, rules 9–13). Spec: docs/specs/ux-loop.md.
  * A review kind is ONE entry of REVIEW_PAGES: no code outside the table names a kind (M7 adds `art`).
  */
 
 export const DESIGN_DIRS = { mocks: "docs/design/mocks", reviews: "docs/design/reviews" };
+
+/** The widths a mock is shot at (`<option>/<width>.png`) and the viewport height; the page is shot full height. */
+export const MOCK_VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+];
+
+/** The level-2 headings `brief.md` of a mock set must have (compared without case). */
+export const MOCK_BRIEF_HEADINGS = ["Purpose", "Options", "Tokens", "Copy", "States"];
+
+/** Files of an option that are read for an external address (rule 6) · the namespace addresses that are not a fetch. */
+export const MOCK_SCAN = { extensions: [".html", ".htm", ".css", ".svg", ".js", ".mjs"], maxBytes: 2_000_000, namespaces: ["http://www.w3.org/", "https://www.w3.org/"] };
+
+/** The modules that are the project's own Playwright, in the order they are tried. */
+export const PLAYWRIGHT_MODULES = ["playwright", "@playwright/test"];
 
 /** Limits of a review file. `words`: the most words in one cell of the axes table. */
 export const PAGE_LIMITS = { words: 25 };
@@ -199,4 +219,157 @@ export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
     el("p", "muted", esc(t.note(review.file ?? "the review file"))),
   ].join("\n");
   return `<!DOCTYPE html>\n<html lang="${esc(t.htmlLang)}"><head><meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file:; style-src 'unsafe-inline'">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>${PAGE_CSS}</style></head>\n<body><main>\n${body}\n</main></body></html>\n`;
+}
+
+// ── mocks (rules 5–8) ──
+
+const kindOf = (path) => {
+  try {
+    const st = lstatSync(path);
+    return st.isSymbolicLink() ? "link" : st.isDirectory() ? "dir" : st.isFile() ? "file" : "other";
+  } catch {
+    return null;
+  }
+};
+
+/** Every regular file under `dir`, as posix paths relative to `base`, sorted; links and special files are skipped. */
+function filesUnder(dir, base) {
+  const out = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const full = join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.isFile()) out.push(relative(base, full).split(sep).join("/"));
+    }
+  };
+  walk(dir);
+  return out.sort();
+}
+
+/**
+ * Rule 5–6 for `docs/design/mocks/<card>/`: `{ problems, warnings, options }` — each option `{ name, index, files }` (files: project-relative, sorted).
+ * `lang` picks the language of the lines. Reads only; writes nothing.
+ */
+export function checkMocks(root, card, lang = "en") {
+  const t = textFor(lang).mocks;
+  const dir = `${DESIGN_DIRS.mocks}/${card}`;
+  const problems = [];
+  const warnings = [];
+  const options = [];
+  if (kindOf(join(root, dir)) !== "dir") return { problems: [t.noFolder(dir)], warnings, options };
+  const names = readdirSync(join(root, dir))
+    .filter((n) => kindOf(join(root, dir, n)) === "dir")
+    .sort();
+  if (names.length < TASTE_LIMITS.min) problems.push(t.tooFew(dir, names.length, TASTE_LIMITS.min));
+  if (names.length > TASTE_LIMITS.max) problems.push(t.tooMany(dir, names.length, TASTE_LIMITS.max));
+  for (const name of names) {
+    const optDir = `${dir}/${name}`;
+    const index = `${optDir}/index.html`;
+    const files = filesUnder(join(root, optDir), root);
+    let usable = false;
+    if (kindOf(join(root, index)) === "file") {
+      try {
+        usable = readFileSync(join(root, index), "utf8").trim() !== "";
+      } catch {}
+    }
+    if (!usable) problems.push(t.noIndex(index));
+    for (const f of files) {
+      if (!MOCK_SCAN.extensions.some((x) => f.toLowerCase().endsWith(x))) continue;
+      let text;
+      try {
+        const buf = readFileSync(join(root, f));
+        if (buf.length > MOCK_SCAN.maxBytes) continue;
+        text = buf.toString("utf8");
+      } catch {
+        continue;
+      }
+      for (const ns of MOCK_SCAN.namespaces) text = text.split(ns).join("");
+      if (/https?:\/\//i.test(text)) warnings.push(t.network(f));
+    }
+    options.push({ name, index, files });
+  }
+  const brief = `${dir}/brief.md`;
+  if (kindOf(join(root, brief)) !== "file") problems.push(t.noBrief(brief));
+  else {
+    let text = "";
+    try {
+      text = readFileSync(join(root, brief), "utf8");
+    } catch {}
+    const have = new Set([...sections(text).keys()].map((k) => k.trim().toLowerCase()));
+    for (const h of MOCK_BRIEF_HEADINGS) if (!have.has(h.toLowerCase())) problems.push(t.noHeading(brief, h));
+  }
+  return { problems, warnings, options };
+}
+
+/** The project's own Playwright module file, or null: resolved from the project's package.json and only when it sits inside the project (rule 7). */
+export function findPlaywright(root) {
+  const req = createRequire(join(resolve(root), "package.json"));
+  let realRoot;
+  try {
+    realRoot = realpathSync(root);
+  } catch {
+    return null;
+  }
+  for (const name of PLAYWRIGHT_MODULES) {
+    try {
+      const file = realpathSync(req.resolve(name));
+      if (file.startsWith(realRoot + sep)) return file;
+    } catch {}
+  }
+  return null;
+}
+
+/** Is this request URL a `file:` URL of a path inside the project? (every other request is aborted — rule 7) */
+export function isProjectFileUrl(url, root) {
+  if (!/^file:/i.test(url)) return false;
+  try {
+    const path = fileURLToPath(url);
+    const realRoot = realpathSync(root);
+    let real;
+    try {
+      real = realpathSync(path);
+    } catch {
+      real = resolve(path);
+    }
+    return real === realRoot || real.startsWith(realRoot + sep);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Rules 7–8: shoot every option at every width of MOCK_VIEWPORTS with the Playwright module at `playwrightFile`.
+ * Resolves `{ written }` (project-relative PNG paths); on any failure removes the PNG files of this run and throws the original error.
+ */
+export async function shootMocks(root, card, options, playwrightFile, { viewports = MOCK_VIEWPORTS } = {}) {
+  const mod = await import(pathToFileURL(playwrightFile).href);
+  const chromium = mod.chromium ?? mod.default?.chromium;
+  if (!chromium || typeof chromium.launch !== "function") throw new Error("this Playwright module has no chromium launcher");
+  const written = [];
+  let browser;
+  try {
+    browser = await chromium.launch();
+    for (const o of options) {
+      for (const v of viewports) {
+        const rel = `${DESIGN_DIRS.mocks}/${card}/${o.name}/${v.width}.png`;
+        const page = await browser.newPage({ viewport: { width: v.width, height: v.height } });
+        await page.route("**/*", async (route) => {
+          if (isProjectFileUrl(route.request().url(), root)) await route.continue();
+          else await route.abort();
+        });
+        await page.goto(pathToFileURL(join(root, o.index)).href, { waitUntil: "load" });
+        written.push(rel);
+        await page.screenshot({ path: join(root, rel), fullPage: true });
+        await page.close?.();
+      }
+    }
+    return { written };
+  } catch (e) {
+    for (const rel of written) rmSync(join(root, rel), { force: true });
+    throw e;
+  } finally {
+    try {
+      await browser?.close();
+    } catch {}
+  }
 }
