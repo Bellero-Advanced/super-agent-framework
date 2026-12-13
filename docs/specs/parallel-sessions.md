@@ -42,8 +42,10 @@ respect.
    the milestone file. The card is complete from the moment its name exists (field feedback G14): the command writes
    the whole file under a temporary name in the same folder and links it into place (`linkSync`, which fails when the
    id is taken), so no session ever reads an empty or half-written card, and the written card passes
-   `npm run task:state -- --check` as it is (its "Done when" placeholder is a lint finding, not a plan error). Never
-   reserve an id by creating an empty file.
+   `npm run task:state -- --check` as it is (its "Done when" placeholder is a lint finding, not a plan error). For that,
+   a card file that no milestone's `cards:` lists yet and that has no evidence is not a plan error: the plan leaves it
+   out, and `task:start` and `task:lint` refuse it with the `cards:` line to add. A card with evidence that no
+   `cards:` lists stays a plan error. Never reserve an id by creating an empty file.
 6. Refused, nothing written, with the reason: an unknown milestone · a milestone with `status: done` · an `active`
    milestone without `--added <reason>` (a reason of `ADDED_REASONS`) · a role that is not enabled · a size other than
    M or L · a title with a line break or longer than `NEW_CARD_LIMITS.title` characters · no free id within the tries.
