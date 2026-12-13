@@ -117,6 +117,11 @@ export function recommendPacks(c) {
   return SKILL_PACKS.filter((p) => out.has(p));
 }
 
+/** Rule 12 of docs/specs/sdlc-artifacts.md: the project types with a UI, and the files the UI rule (`.claude/rules/ui.md`) loads for — setup writes it, `task:lint` (`dev-server`) reads it. */
+export const UI_TYPES = ["web-app", "mobile", "game", "erp"];
+export const UI_PATHS = ["src/**/*.{tsx,jsx,vue,svelte,astro,html,css,scss}", "app/**/*.{tsx,jsx,vue,svelte}", "client/**", "web/**", "components/**", "pages/**"];
+export const hasUiRule = (config) => UI_TYPES.includes(config.project.type) || !!config.people.i18nRequired;
+
 export const PROJECT_TYPES = ["web-app", "mobile", "game", "api", "erp", "data-ai", "library-cli", "other"];
 
 const DEFAULTS = {

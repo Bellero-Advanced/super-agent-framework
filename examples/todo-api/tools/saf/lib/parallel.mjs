@@ -1,6 +1,6 @@
 import { LOCAL_CONFIG_FILE, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
-import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
+import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
 
 /**
  * Which cards may run at the same time. Pure functions — no disk access.
@@ -72,6 +72,11 @@ export function pickParallel(plan, m) {
     const wait = unmetDepends(plan, id);
     if (wait.length) {
       skipped.push({ id, reason: `waits for ${wait.join(", ")}` });
+      continue;
+    }
+    const owner = ownerWait(plan, card);
+    if (owner) {
+      skipped.push({ id, reason: `waits for the owner: ${owner}` });
       continue;
     }
     const clash = holders.map((h) => ({ h, pairs: cardOverlaps(plan, card, h) })).find((x) => x.pairs.length);
