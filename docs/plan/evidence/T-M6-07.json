@@ -1,7 +1,7 @@
 {
   "id": "T-M6-07",
   "milestone": "M6",
-  "status": "failed",
+  "status": "done",
   "started": {
     "at": "2026-12-13T21:01:12.587Z",
     "base": "ccc8f1fe5d84c81beb82c82727812b8de0fa0756",
@@ -13,15 +13,181 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M6-07",
   "worktree": ".claude/worktrees/T-M6-07",
   "verified": {
-    "at": "2026-12-13T21:08:43.065Z",
-    "head": "dfa81d696c206a1f1eaa4f4ff22cc284a7198ff9",
-    "pass": false,
-    "commands": [],
+    "at": "2026-12-13T21:09:50.521Z",
+    "head": "34b113fbfd68ea7405815ee74fe2f0cb0834c931",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/sdlc-brief.test.mjs",
+        "exit": 0,
+        "ms": 480,
+        "tail": [
+          "ok 9 - B-152 a file outside touch that dont_touch also forbids is counted once",
+          "  ---",
+          "  duration_ms: 47.79155",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-153 the evidence page says commit is and commits are for the plan-only files",
+          "ok 10 - B-153 the evidence page says commit is and commits are for the plan-only files",
+          "  ---",
+          "  duration_ms: 0.586668",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 443.426182"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/card-lint.test.mjs test/unit/plan.test.mjs",
+        "exit": 0,
+        "ms": 1478,
+        "tail": [
+          "ok 15 - parallel picker: touch overlap, caps, main-folder roles",
+          "  ---",
+          "  duration_ms: 24.496395",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: STATE and session text render in both languages",
+          "ok 16 - STATE and session text render in both languages",
+          "  ---",
+          "  duration_ms: 19.723485",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1446.798917"
+        ]
+      },
+      {
+        "cmd": "npm run task:lint -- T-M6-08",
+        "exit": 0,
+        "ms": 242,
+        "tail": [
+          "T-M6-08 warn backlog-open: open review-backlog row B-038 on kit/tools-saf/lib/config.mjs (the release-operator role summary says only on an explicit owner order and ignores deploy:allowed) — fold it in and name B-038 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-040 on kit/tools-saf/lib/generate.mjs (duplicate helpers isObject and mergeable; setup report counts same files as written; nothing was changed is false after init --answers on a broken manifest; readJson reports EACCES or a folder as not valid JSON) — fold it in and name B-040 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-042 on docs/card-lifecycle.md (the task:culprit exit list lacks 2 (bad id) and 130/143 (interrupted)) — fold it in and name B-042 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-043 on kit/tools-saf/templates/th/docs/plan/README.md (stray separator dot before (ไม่เกิน in the lanes line (and this repo's rendered copy)) — fold it in and name B-043 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-058 on kit/tools-saf/lib/plan.mjs (step counting: accepts 1) items though rule 19 names 1.; findSection matches heading prefixes (Steps to reproduce counts); a first item indented 1-3 spaces counts only itself; spec silent on submodule cards with steps) — fold it in and name B-058 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-071 on kit/tools-saf/lib/text.mjs (only en.approvalChanged added (Thai falls back to English); task approve usage is inline in saf.mjs) — fold it in and name B-071 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-077 on kit/tools-saf/lib/text.mjs (the budget ask hard-codes the owner and เจ้าของงาน instead of people.ownerTitle; Thai ทำต่อ ตัด หรือแยก is not mapped to the English picks in the command) — fold it in and name B-077 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-083 on kit/tools-saf/lib/plan.mjs (the mirror still adds the manual suffix to a slice gate passed by approval; PROG-AC-07 does not check the HTML view for a slice gate) — fold it in and name B-083 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-084 on kit/tools-saf/lib/text.mjs (prints 1 cards at k = 1; the spec needs a plural form) — fold it in and name B-084 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-089 on kit/tools-saf/lib/text.mjs (new en lines hard-code the owner (older lines take an owner argument); th saf.md hard-codes เจ้าของงาน where en uses the owner placeholder) — fold it in and name B-089 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-090 on kit/tools-saf/lib/plan.mjs (the session summary omits the held line for an unreadable reviews file without saying why; held and taste text goes to stderr via ctx.log (consider stdout)) — fold it in and name B-090 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-093 on kit/tools-saf/lib/generate.mjs (GITIGNORE_LINES lacks the backlog .lock; every lock in alwaysAllowed must be in GITIGNORE_LINES) — fold it in and name B-093 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-147 on docs/card-lifecycle.md (the union-merge sentence leaves out that a shared file deleted on one side, or binary, still stops with exit 4) — fold it in and name B-147 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-148 on kit/tools-saf/templates/en/docs/plan/README.md (only two of the four lanes/measure combinations are rendered; a test could render all four in en and th and check section numbers have no gap) — fold it in and name B-148 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-153 on kit/tools-saf/lib/text.mjs (en evidence-page plan-only text reads 'commit abc1234 not this card's' (missing is/are)) — fold it in and name B-153 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-154 on docs/card-lifecycle.md (B-075 line sits in the verify paragraph but Owner approvals section (:327) still says only 'before any command runs'; line 26 omits the fail-fast file check) — fold it in and name B-154 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-156 on CHANGELOG.md (Unreleased: Added and Fixed come before Changed; Keep a Changelog order is Added, Changed, ..., Fixed) — fold it in and name B-156 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-165 on kit/tools-saf/lib/config.mjs (the taste range 2–3 is copied from TASTE_LIMITS into config.mjs role summary, choices.mjs, docs/roles.md, CLAUDE templates and CLAUDE.md; uxui-producer template hard-codes docs/design/mocks instead of DESIGN_DIRS.mocks) — fold it in and name B-165 in the card, or leave it open",
+          "T-M6-08 warn backlog-open: open review-backlog row B-170 on kit/tools-saf/lib/choices.mjs (ux-reviewer Thai explanation part 1 adds 'ในหน้ารีวิวสั้นหน้าเดียว' which the English part does not say) — fold it in and name B-170 in the card, or leave it open",
+          "1 cards · 0 errors · 22 warnings"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 154,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 353,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 278 · gaps 25 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 204,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 345 markdown file(s) · 466 local link(s) · 146 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 249,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 818 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/doc-languages.test.mjs' 'test/unit/sdlc-brief.test.mjs'",
+        "exit": 0,
+        "ms": 488,
+        "tail": [
+          "ok 16 - B-152 a file outside touch that dont_touch also forbids is counted once",
+          "  ---",
+          "  duration_ms: 47.326382",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-153 the evidence page says commit is and commits are for the plan-only files",
+          "ok 17 - B-153 the evidence page says commit is and commits are for the plan-only files",
+          "  ---",
+          "  duration_ms: 0.484286",
+          "  type: 'test'",
+          "  ...",
+          "1..17",
+          "# tests 17",
+          "# suites 0",
+          "# pass 17",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 456.936317"
+        ]
+      }
+    ],
     "files": {
       "changed": [
         ".claude/agents/designer-medium.md",
@@ -53,10 +219,7 @@
         "test/unit/doc-languages.test.mjs",
         "test/unit/sdlc-brief.test.mjs"
       ],
-      "outside": [
-        "test/helpers.mjs",
-        "test/unit/doc-languages.test.mjs"
-      ],
+      "outside": [],
       "forbidden": [],
       "hashes": {
         ".claude/agents/designer-medium.md": "85e8d7cab2d7d9a9a4980cae88614c706afb947c",
@@ -119,6 +282,15 @@
     "testMode": {
       "mode": "targeted",
       "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/doc-languages.test.mjs",
+        "test/unit/sdlc-brief.test.mjs"
+      ]
     }
   }
 }
