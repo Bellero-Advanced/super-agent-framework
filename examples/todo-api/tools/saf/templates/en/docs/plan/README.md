@@ -26,9 +26,9 @@ Status is never typed by hand. It is computed from three kinds of files:
 ```
 
 A card is **done** only when `task:verify` passes. A failed verify keeps the card open and records why (failed commands ·
+files outside `touch` · files in `dont_touch` · scenarios without a test).
 
 Before a card starts, `{{cmd.taskLint}}` checks it statically and `{{cmd.taskPrerun}}` runs its "Done when" commands to see that each proving command fails first. A review written as a file (verdict · axes · images · findings) becomes one page for the {{owner}} with `{{cmd.taskPage}}`.
-files outside `touch` · files in `dont_touch` · scenarios without a test).
 
 How often the **full** test suite runs is `workflow.testMode` (`every-card` · `targeted` · `milestone`; default
 `milestone`). In the deferred modes a card proves itself with its own tests and its evidence says "full suite deferred to
