@@ -15,7 +15,7 @@
   },
   "attempts": 0,
   "lane": 1,
-  "merges": 1,
+  "merges": 2,
   "branch": "card/T-M6-03",
   "worktree": ".claude/worktrees/T-M6-03"
 }
