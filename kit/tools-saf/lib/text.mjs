@@ -257,6 +257,8 @@ const en = {
     tooMany: (dir, n, max) => `${dir}/ has ${n} options — at most ${max} are allowed`,
     noIndex: (file) => `${file} is missing or empty`,
     noBrief: (file) => `${file} is missing`,
+    comma: (file) => `${file} has a comma in its name — the pick command lists files separated by commas; rename it`,
+    shotTarget: (file) => `${file} exists and is not a plain file (a link or a folder) — no screenshot was written`,
     noHeading: (file, heading) => `${file} has no "## ${heading}" heading`,
     network: (file) => `! ${file} has an http:// or https:// address — screenshots block the network; this will not load`,
     summary: (card, n) => `${card}: ${n} options`,
@@ -268,6 +270,7 @@ const en = {
     shotsDone: (n) => `${n} screenshot${n === 1 ? "" : "s"} written`,
     failed: (reason) => `the browser did not finish: ${reason}`,
     installHint: "the project installs browsers with its own Playwright command (for example: npx playwright install chromium) — no screenshot of this run was kept",
+    noneKept: "no screenshot of this run was kept",
   },
 };
 
@@ -524,6 +527,8 @@ const th = {
     tooMany: (dir, n, max) => `${dir}/ มี ${n} ตัวเลือก — มีได้ไม่เกิน ${max}`,
     noIndex: (file) => `${file} ไม่มีหรือว่างเปล่า`,
     noBrief: (file) => `ไม่มี ${file}`,
+    comma: (file) => `${file} มีเครื่องหมายจุลภาคในชื่อ — คำสั่งเลือกคั่นไฟล์ด้วยจุลภาค ให้เปลี่ยนชื่อ`,
+    shotTarget: (file) => `${file} มีอยู่แล้วและไม่ใช่ไฟล์ธรรมดา (เป็นลิงก์หรือโฟลเดอร์) — ไม่ได้เขียนภาพหน้าจอ`,
     noHeading: (file, heading) => `${file} ไม่มีหัวข้อ "## ${heading}"`,
     network: (file) => `! ${file} มีที่อยู่ http:// หรือ https:// — ตอนถ่ายภาพหน้าจอจะปิดเน็ต จึงจะไม่โหลด`,
     summary: (card, n) => `${card}: ${n} ตัวเลือก`,
@@ -535,6 +540,7 @@ const th = {
     shotsDone: (n) => `เขียนภาพหน้าจอ ${n} ภาพ`,
     failed: (reason) => `เบราว์เซอร์ทำงานไม่จบ: ${reason}`,
     installHint: "โปรเจกต์ติดตั้งเบราว์เซอร์ด้วยคำสั่ง Playwright ของตัวเอง (เช่น npx playwright install chromium) — ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
+    noneKept: "ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
   },
 };
 

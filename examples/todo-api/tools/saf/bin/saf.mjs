@@ -6,7 +6,7 @@ import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choi
 import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
 import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
-import { checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shootMocks } from "../lib/design.mjs";
+import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shellQuote, shootMocks, shotTargetProblems, visible } from "../lib/design.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
 import { ORDERS_FILE, ORDERS_MARKER, OrderError, activeOrders, appendOrder, orderLine, revokeOrder } from "../lib/orders.mjs";
@@ -406,32 +406,34 @@ async function task(sub, rest) {
       const card = words[0];
       const t = textFor(config.people.docLanguage).mocks;
       const r = checkMocks(root, card, config.people.docLanguage);
-      for (const w of r.warnings) out(w);
+      for (const w of r.warnings) out(visible(w));
       if (r.problems.length) {
-        for (const p of r.problems) err(`✗ ${p}`);
+        for (const p of r.problems) err(`✗ ${visible(p)}`);
         return 1;
       }
-      out(t.summary(card, r.options.length));
-      for (const o of r.options) out(t.option(o.name, o.index, o.files.length));
+      out(visible(t.summary(card, r.options.length)));
+      for (const o of r.options) out(visible(t.option(o.name, o.index, o.files.length)));
       out(t.pickLead);
-      for (const o of r.options) {
-        const list = o.files.join(",");
-        out(`  ${c("task:approve", `${card} --pick ${o.name} --files ${/\s/.test(list) ? `"${list}"` : list} --said "${t.said}"`)}`);
-      }
+      for (const o of r.options) out(visible(`  ${c("task:approve", `${card} --pick ${shellQuote(o.name)} --files ${shellQuote(o.files.join(","))} --said ${shellQuote(t.said)}`)}`));
       if (!flag("--shots")) return 0;
       const playwright = findPlaywright(root);
       if (!playwright) {
         out(t.htmlOnly);
         return 0;
       }
+      const blocked = shotTargetProblems(root, card, r.options, config.people.docLanguage);
+      if (blocked.length) {
+        for (const p of blocked) err(`✗ ${visible(p)}`);
+        return 1;
+      }
       try {
         const done = await shootMocks(root, card, r.options, playwright);
-        for (const f of done.written) out(t.wrote(f));
+        for (const f of done.written) out(visible(t.wrote(f)));
         out(t.shotsDone(done.written.length));
         return 0;
       } catch (e) {
-        err(`✗ ${t.failed(e instanceof Error ? e.message.split("\n")[0] : String(e))}`);
-        err(`  ${t.installHint}`);
+        err(`✗ ${visible(t.failed(e instanceof Error ? e.message.split("\n")[0] : String(e)))}`);
+        err(`  ${e instanceof MockRequestError ? t.noneKept : t.installHint}`);
         return 1;
       }
     }

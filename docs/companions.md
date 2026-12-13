@@ -60,8 +60,12 @@ The command only reads files (and runs `git log` to date the graphify report). I
   `package.json` and must sit inside the project folder. Without it the command prints "HTML only" and exits 0.
 - **Install (you run it):** add it as a dependency of your project and install a browser with its own command, for example
   `npx playwright install chromium`. SAF never installs, fetches or pins it, and exits 1 with that hint when the browser does not start.
-- **Network:** every request that is not a `file:` URL of the project is blocked during the shot, so a mock that loads a
-  font or image from the internet renders without it (`task:mocks` warns about each such file).
+- **Network:** the shots run in an offline browser context with service workers blocked; every request that is not a
+  `file:` URL of a visible file of the project (no path part starting with `.`, so not `.env` or `.git/…`) is aborted,
+  every WebSocket is closed, and the run fails when a mock asks for any other `file:` URL. A mock that loads a font or
+  image from the internet renders without it (`task:mocks` warns about each such file).
+- **Files:** each shot is written to a hidden temporary name and moved to `<option>/<width>.png` only when all shots
+  succeeded, so a failed run never replaces or deletes an earlier PNG; a target that is a link or a folder is refused.
 - **Not a companion tool:** it is your project's dependency, so `saf companions` does not detect it.
 
 ## Conflicts with SAF
