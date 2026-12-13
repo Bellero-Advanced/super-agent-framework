@@ -80,7 +80,7 @@ G9, E4 and E6 are roadmap rows outside M6 and M8 (`ROADMAP.md`, "Later").
 - [ ] T-M6-08 task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses
 - [ ] T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway
 - [ ] T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle
-- [ ] T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake
+- [ ] T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — started 2026-12-13 21:01 · not verified yet · lane 2 · .claude/worktrees/T-M6-11
 - [ ] T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does
 - [x] T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key — passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate
 
