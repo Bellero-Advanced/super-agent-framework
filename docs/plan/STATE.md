@@ -4,14 +4,14 @@
 
 ## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 2/13
 
-- In progress: none
-- Next: T-M6-02 A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names · T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way
+- In progress: **T-M6-02** A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names — started 2026-12-13 09:00 · not verified yet · lane 1 · .claude/worktrees/T-M6-02
+- Next: T-M6-03 Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way
 - budget 12 · planned 12 · added 1 (self-fix 1)
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M6-01](tasks/M6/T-M6-01.md) | Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines | ✓ passed | [T-M6-01.json](evidence/T-M6-01.json) · passed 2026-12-13 08:59 (7 commands) · full suite deferred to gate |
-| [T-M6-02](tasks/M6/T-M6-02.md) | A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names | · not started | – |
+| [T-M6-02](tasks/M6/T-M6-02.md) | A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names | ▶ in progress | [T-M6-02.json](evidence/T-M6-02.json) · started 2026-12-13 09:00 · not verified yet |
 | [T-M6-03](tasks/M6/T-M6-03.md) | Agents stop the shells they started, never use git stash, report only after verify has finished, and tests stay out of other lanes' way | · not started | – |
 | [T-M6-04](tasks/M6/T-M6-04.md) | A review becomes one short page the owner opens in a browser: verdict, scored axes, images side by side, findings | · not started | – |
 | [T-M6-05](tasks/M6/T-M6-05.md) | A uxui-producer makes 2–3 HTML mock options of a screen before it is built, with screenshots when the project has Playwright | · not started | – |
@@ -39,11 +39,11 @@
 
 ## Latest evidence
 
+- T-M6-02 A long verify no longer fails on files another session or another card in progress changed, and a card's evidence keeps the numbers it names — started 2026-12-13 09:00 · not verified yet
 - T-M6-01 Two cards that both add a CHANGELOG line can run side by side, and task:merge keeps both lines — passed 2026-12-13 08:59 (7 commands) · full suite deferred to gate
 - T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key — passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate
 - T-M4-05 A card evidence file without a start time is reported as a plan problem, not a crash of setup or STATE.md — passed 2026-12-08 15:22 (6 commands) · full suite deferred to gate
 - T-M4-03 Reinstalling SAF into a project that already has a plan keeps docs/plan and its evidence in place — passed 2026-12-08 15:10 (8 commands) · full suite deferred to gate
-- T-M4-02 /saf-setup asks for skill packs from a folder, shows what each would install, and installs only after an explicit yes — passed 2026-12-08 15:03 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
