@@ -79,6 +79,7 @@ SAF does not publish; a workflow in your repository does, on the tag. This repos
    when `release-check published` answers with exit code 3 (the registry definitely has no such version; 0 means it is already
    there and is skipped, so a re-run after a partial failure is safe; any other code, an error or a crash, stops the job), and waits until the first package is visible
    before the next.
+   The wait is bounded and grows: it asks npm after 5 s, 10 s, 20 s and so on up to 60 s between asks, and gives up with exit 1 after 10 minutes in total (the registry took more than two minutes to show 0.3.1); if it still fails, re-run the job — the publish step skips a version that is already on npm — and `release-check workflow` refuses a wait that does not fit the job's `timeout-minutes`.
 8. Creates the GitHub release with the CHANGELOG section as notes, skipped when it exists.
 
 `node scripts/release-check.mjs workflow` checks this repository's file against these rules without any network.
