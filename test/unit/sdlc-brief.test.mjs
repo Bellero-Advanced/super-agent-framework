@@ -158,3 +158,27 @@ test("SDLC-AC-15 templates: the brief template has every heading and the milesto
     }
   }
 });
+
+// folded review-backlog rows that touch files of this card
+test("B-093 every lock file that is always allowed is in the .gitignore lines setup writes", async () => {
+  const { GITIGNORE_LINES } = await lib("generate.mjs");
+  const { alwaysAllowed } = await lib("plan.mjs");
+  const locks = alwaysAllowed({}).filter((g) => g.endsWith(".lock"));
+  assert.ok(locks.length >= 3, locks.join(", "));
+  assert.deepEqual(locks.filter((l) => !GITIGNORE_LINES.includes(l)), []);
+});
+
+test("B-152 a file outside touch that dont_touch also forbids is counted once", async () => {
+  const p = await planRepo({ cards: [{ id: ID, touch: ["src/a.js"], dontTouch: ["docs/**"] }] });
+  task.startCard(fakeCtx(p.root, p.config), ID);
+  write(p.root, "docs/z.md", "x\n");
+  const lines = [];
+  await task.verifyCard(fakeCtx(p.root, p.config, { log: (l) => lines.push(l) }), ID);
+  assert.ok(lines.some((l) => l.includes("1 file(s) already count against the card")), lines.join("\n"));
+});
+
+test("B-153 the evidence page says commit is and commits are for the plan-only files", async () => {
+  const { TEXT } = await lib("text.mjs");
+  assert.equal(TEXT.en.viewer.ignoredReason["plan-only"](["abc1234"]), "commit abc1234 is not this card's");
+  assert.equal(TEXT.en.viewer.ignoredReason["plan-only"](["abc1234", "def5678"]), "commits abc1234, def5678 are not this card's");
+});

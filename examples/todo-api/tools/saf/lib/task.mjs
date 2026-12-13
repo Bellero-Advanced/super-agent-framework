@@ -723,7 +723,7 @@ function stopCard(ctx, lane, ev, card, size, files, head) {
 
 /** Rule 2 of verify-evidence (fail fast): a file already counted against the card before any command ran — no command runs, the attempt is recorded as failed. */
 function filesStop(ctx, lane, ev, card, size, files, head) {
-  ctx.log?.(textFor(ctx.config.people.docLanguage).filesStop(ev.id, files.outside.length + files.forbidden.length + files.overlap.length));
+  ctx.log?.(textFor(ctx.config.people.docLanguage).filesStop(ev.id, new Set([...files.outside, ...files.forbidden, ...files.overlap.map((x) => x.file)]).size));
   return failBeforeCommands(ctx, lane, ev, card, size, files, head);
 }
 

@@ -234,7 +234,7 @@ const en = {
     forbidden: "In dont_touch",
     overlap: "In the touch of another card in progress too",
     ignored: "Files not counted",
-    ignoredReason: { "during-run": "changed during verify, not by this card", "plan-only": (ids) => `${ids.length === 1 ? "commit" : "commits"} ${ids.join(", ")} not this card's`, "other-card": (card) => `in the touch of ${card} (in progress)` },
+    ignoredReason: { "during-run": "changed during verify, not by this card", "plan-only": (ids) => `${ids.length === 1 ? "commit" : "commits"} ${ids.join(", ")} ${ids.length === 1 ? "is" : "are"} not this card's`, "other-card": (card) => `in the touch of ${card} (in progress)` },
     kept: "Kept lines",
     keptDropped: (n) => `${n} more matching lines not kept`,
     scenarios: "Scenarios required",
