@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -121,6 +122,11 @@ test("SDLC-AC-07 dev-server: a taste card is a UI card, a card that touches no U
   assert.deepEqual(rule(p, B, "dev-server"), [], "the project has no UI rule: its web/ files are not UI files");
   const ui = await project({ config: UI, cards: { [A]: cardText(A, { touch: ["docs/x.md", "src/server/a.js"] }) } });
   assert.deepEqual(rule(ui, A, "dev-server"), []);
+  // rule 12 says overlaps: a glob entry that reaches into the UI paths counts, as rule 14 reads a touch
+  for (const touch of ["src/components/*.tsx", "web/**", "pages/index.tsx"]) {
+    write(ui.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { touch: [touch] }));
+    assert.equal(rule(ui, A, "dev-server").length, 1, touch);
+  }
 });
 
 test("SDLC-AC-07 dev-server: the rule can be silenced on a Done when line with a reason, and setup writes the same UI_PATHS into the UI rule", async () => {
@@ -220,6 +226,13 @@ test("B-102 pnpm start, pnpm build and yarn dev are scripts, not package-manager
   }
   write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: "pnpm install" }));
   assert.deepEqual(rule(p, A, "script-missing"), [], "install is the manager's own command");
+  // yarn reads them the same way
+  const y = await project({ config: { stack: { packageManager: "yarn" } }, files: { "package.json": pkg({ test: "x" }) }, cards: { [A]: cardText(A, { done: "yarn dev" }) } });
+  assert.equal(rule(y, A, "script-missing").length, 1, "yarn dev");
+  write(y.root, "package.json", pkg({ dev: "z" }));
+  assert.deepEqual(rule(y, A, "script-missing"), [], "yarn dev with the script");
+  write(y.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { done: "yarn install" }));
+  assert.deepEqual(rule(y, A, "script-missing"), []);
 });
 
 test("B-103 an unreadable package.json is reported instead of skipping the script rules in silence", async () => {
@@ -265,4 +278,56 @@ test("B-107 the lint section of docs/card-lifecycle.md says what no id lints and
   const text = readFileSync(join(REPO, "docs", "card-lifecycle.md"), "utf8").replace(/\s+/g, " ");
   assert.match(text, /With no id it lints every card without evidence in the active milestone and in every planned milestone/);
   assert.match(text, /`approved-file` \(a file in `touch` has a current owner approval/);
+});
+
+test("SDLC-AC-06 plain task:next (text and --json) leaves out a card that waits for the owner and names why", async () => {
+  const p = await project({ cards: { [A]: cardText(A, { body: "## Owner questions\n\n- [ ] which colour?\n\n" }), [B]: cardText(B, { touch: ["docs/y.md"] }) } });
+  const next = (...args) => spawnSync(process.execPath, [join(REPO, "kit", "tools-saf", "bin", "saf.mjs"), "task", "next", ...args], { cwd: p.root, encoding: "utf8" });
+  const text = next();
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /1 card\(s\) can start:/);
+  assert.ok(text.stdout.includes(`${B} card ${B}`) && text.stdout.includes(`${A} — waits for the owner: ready-question`), text.stdout);
+  assert.ok(!text.stdout.includes(`  ${A} card`), text.stdout);
+  const json = JSON.parse(next("--json").stdout);
+  assert.deepEqual(json.startable, [B]);
+  assert.deepEqual(json.waiting, [{ id: A, reason: "waits for the owner: ready-question" }]);
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { body: "## Owner questions\n\n- [x] which colour?\n\n" }));
+  commitAll(p.root, "answered");
+  const after = JSON.parse(next("--json").stdout);
+  assert.deepEqual(after.startable, [A, B]);
+  assert.equal(after.waiting, undefined);
+});
+
+test("SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it", async () => {
+  const marked = (rule) => cardText(A, { body: "## Owner questions\n\n- [ ] which colour?\n\n" }).replace("- `true`", `- \`true\` — lint ok: ${rule}: the owner is busy`);
+  const p = await project({ cards: { [A]: marked("ready-question") } });
+  const hits = rule(p, A, "lint-mark");
+  assert.equal(hits.length, 1, JSON.stringify(findings(p, A)));
+  assert.equal(hits[0].level, "error");
+  assert.ok(hits[0].message.includes("cannot silence ready-question") && hits[0].message.includes("only the owner's answer clears it"), hits[0].message);
+  assert.equal(rule(p, A, "ready-question").length, 1, "the owner question still stands");
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, marked("ready-pick"));
+  assert.ok(rule(p, A, "lint-mark")[0].message.includes("cannot silence ready-pick"));
+  const bad = await project({ config: PNPM, files: { "package.json": "{ not json" }, cards: { [A]: cardText(A) } });
+  assert.equal(rule(bad, A, "package-unreadable").length, 1);
+  write(bad.root, `docs/plan/tasks/M1/${A}.md`, cardText(A).replace("- `true`", "- `true` — lint ok: package-unreadable: generated file, fixed upstream"));
+  assert.deepEqual(rule(bad, A, "package-unreadable"), []);
+  assert.deepEqual(rule(bad, A, "lint-mark"), []);
+});
+
+test("SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not", async () => {
+  const spec = (rows) => `# Spec\n\n## Acceptance scenarios\n\n| id | given | when | then | test layer |\n|---|---|---|---|---|\n${rows}`;
+  const row = "| FEAT-AC-01 | a | b | c | unit |\n";
+  const p = await project({ files: { "docs/specs/x.md": spec(row) }, cards: { [A]: cardText(A, { front: "spec:\n  - docs/specs/x.md\n" }) } });
+  const hits = rule(p, A, "ready-scenarios");
+  assert.equal(hits.length, 1, JSON.stringify(findings(p, A)));
+  assert.equal(hits[0].level, "warn");
+  assert.ok(hits[0].message.includes("docs/specs/x.md") && hits[0].message.includes("1 acceptance scenario"), hits[0].message);
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { front: "spec:\n  - docs/specs/x.md\nscenarios:\n  - FEAT-AC-01\n" }));
+  assert.deepEqual(rule(p, A, "ready-scenarios"), []);
+  write(p.root, "docs/specs/x.md", spec(""));
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A, { front: "spec:\n  - docs/specs/x.md\n" }));
+  assert.deepEqual(rule(p, A, "ready-scenarios"), [], "a spec with no rows lists nothing to name");
+  write(p.root, `docs/plan/tasks/M1/${A}.md`, cardText(A));
+  assert.deepEqual(rule(p, A, "ready-scenarios"), [], "no spec");
 });
