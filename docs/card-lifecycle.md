@@ -333,23 +333,55 @@ Some work is finding out whether to build at all. A card with `kind: discovery` 
 A card can be wrong before any code is written: a test that pins the changed list is not in `touch`, a `node --test a b`
 command hides a file that does not exist yet, a script is not in `package.json`. `task:lint [<id>…]` reads the card, the
 files it names and the plan, and reports what it finds; it runs no command and writes nothing. With no id it lints every card
-without evidence in the active milestone and in every planned milestone.
+without evidence in the active milestone and in every planned milestone (a card that has evidence, passed or not, is not linted
+unless it is named).
 
 - one line per finding, `<id> <error|warn> <rule>: <message>`, then `<n> cards · <e> errors · <w> warnings`; the exit is 1 when
   there is an error and 0 otherwise (warnings never fail)
 - errors: `dont-touch-shadow` (a `touch` entry that `dont_touch` covers) · `script-missing` (a package script that does not exist) ·
   `file-missing` (`node <file>` names a file that is missing and not in `touch`) · `test-alone` (`node --test` with several files,
   one not written yet — give a new test file its own command) · `pipe` (a `|` outside quotes hides the exit code of the left side;
-  an unclosed quote cannot be read) · `spec-missing` · `scenario-unknown` · `lint-mark`
-- warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (tests
-  outside `touch` that mention a file the card changes) · `backlog-open` (an open review-backlog row on a file in `touch` that the
-  card does not name) · `approved-file` (a file in `touch` has an owner approval) · `live-order` (a `release-operator` card
+  an unclosed quote cannot be read) · `spec-missing` · `scenario-unknown` · `lint-mark` · `ready-pick` and `ready-question`
+  (see [Ready checks](#ready-checks))
+- warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (test files
+  outside `touch` that mention a file the card changes; a test file is known by its name, or by `stack.commands.testFiles` when
+  that holds a glob, so a shared helper is not listed, and a very common name such as `package.json` or `CLAUDE.md` is not
+  matched) · `backlog-open` (an open review-backlog row on a file in `touch` that the
+  card does not name) · `approved-file` (a file in `touch` has a current owner approval — the newest one for that file) · `live-order` (a `release-operator` card
   without `live: true`) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
-  item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief))
+  item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief)) · `package-unreadable`
+  (`package.json` is not valid JSON, so the script checks are skipped) · `ready-scenarios` · `dev-server` · `path-requires` (see
+  [Ready checks](#ready-checks))
+- the script and file checks of a "Done when" command stop at a `cd` (the files after it are not the project's); `pnpm start`,
+  `yarn build` and the like are read as scripts, not as package-manager commands; a backlog row counts as named only when its id
+  stands alone (`B-100` is not found inside `B-1000`)
 - a "Done when" item can silence one finding of its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark that names no
-  rule, or has no reason, is itself an error (`lint-mark`)
+  rule, or has no reason, is itself an error (`lint-mark`). The same mark silences a rule about the card as a whole when the rule is in
+  `LINT_SILENCEABLE` (`tools/saf/lib/lint.mjs`: `ready-scenarios`, `dev-server`, `path-requires`); `ready-pick` and `ready-question`
+  cannot be silenced — only the owner's answer clears them
 - `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are
   printed and the card starts; the designer runs `task:lint` on every new card before the hand-over
+
+### Ready checks
+
+A card is ready when the lint finds none of these — a check, not a meeting:
+
+- `ready-pick` (error): the card depends on a card with `taste: true` while that card has no recorded owner pick
+  (`task:approve <taste card> --files <mock files> --pick <option> --said "<owner words>"`)
+- `ready-question` (error): the `## Owner questions` section (in Thai `## คำถามถึงเจ้าของงาน`) has an unchecked item (`- [ ]`); the
+  owner answers in chat and the item is ticked (`- [x]`)
+- `task:start` refuses a card with either error; `task:next` and `task:next --parallel` leave it out and say
+  `waits for the owner: <rule>`
+- `ready-scenarios` (warn): the card's spec has acceptance scenarios, the card has no `scenarios:`
+- `dev-server` (warn): a card whose `touch` is covered by the UI rule's paths (`UI_PATHS` in `tools/saf/lib/config.mjs`, when the
+  project has the UI rule) or a taste card sets no `dev_server:`. The field is one of `required` (the agent starts the project's dev
+  server on the lane's port, `task:env`, before screenshot or PDF evidence; a server that will not start is a blocker to report),
+  `allowed` or `none`; another value is a plan problem
+- `path-requires` (warn or error): the project's own demands, `workflow.lintRequires` — a list of
+  `{ touch, command?, file?, level, why }`. A card whose `touch` overlaps the entry's `touch` glob needs a "Done when" command
+  that contains `command` and a `touch` that covers `file`; the finding says `why` at the entry's `level`. An entry with neither
+  `command` nor `file` is refused by the config check. A project can use it to demand that a new test file is registered where its
+  runner needs it
 
 ## Standing orders
 

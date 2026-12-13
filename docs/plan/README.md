@@ -30,6 +30,14 @@ files outside `touch` · files in `dont_touch` · scenarios without a test).
 
 Before a card starts, `npm run task:lint -- <id>` checks it statically and `npm run task:prerun -- <id>` runs its "Done when" commands to see that each proving command fails first. A review written as a file (verdict · axes · images · findings) becomes one page for the owner with `npm run task:page -- <file>`.
 
+A card is **ready** when `task:lint` finds none of these — a check in the lint, not a meeting. The first two are errors: `task:start` refuses the card and `task:next` leaves it out until the owner has answered.
+
+- `ready-pick` (error) — the card depends on a taste card the owner has not picked an option for (`task:approve <taste card> --files … --pick …`)
+- `ready-question` (error) — the card's `## Owner questions` section still has an unchecked item (`- [ ]`)
+- `ready-scenarios` (warning) — the card's spec lists acceptance scenarios but the card has no `scenarios:`
+- `dev-server` (warning) — the card changes UI files or is a taste card but sets no `dev_server:` (`required` · `allowed` · `none`)
+- `path-requires` (warning or error) — a rule of `workflow.lintRequires` asks for a command in "Done when" or a file in `touch` that the card lacks
+
 How often the **full** test suite runs is `workflow.testMode` (`every-card` · `targeted` · `milestone`; default
 `milestone`). In the deferred modes a card proves itself with its own tests and its evidence says "full suite deferred to
 gate". In `milestone` mode the exit gate always runs the full suite, and in `targeted` mode it runs when a lane card

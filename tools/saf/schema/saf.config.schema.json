@@ -186,6 +186,21 @@
         "sharedAppend": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "commandTimeoutMs": { "type": "integer", "minimum": 1000 },
         "selfFix": { "enum": ["off", "on"] },
+        "lintRequires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["touch", "level", "why"],
+            "properties": {
+              "touch": { "type": "string", "minLength": 1 },
+              "command": { "type": "string", "minLength": 1 },
+              "file": { "type": "string", "minLength": 1 },
+              "level": { "enum": ["error", "warn"] },
+              "why": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "testMode": { "enum": ["every-card", "targeted", "milestone"] }
       }
     },

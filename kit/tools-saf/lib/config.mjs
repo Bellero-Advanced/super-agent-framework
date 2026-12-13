@@ -160,6 +160,7 @@ const DEFAULTS = {
     sharedAppend: ["CHANGELOG.md"],
     commandTimeoutMs: 30 * 60 * 1000,
     selfFix: "off",
+    lintRequires: [],
   },
   policies: {
     push: "owner-order",
@@ -319,7 +320,14 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw)];
+}
+
+/** Rule 14 of docs/specs/sdlc-artifacts.md: one error per `workflow.lintRequires` entry that sets neither `command` nor `file` — it names the entry (the other fields are checked by the schema). */
+function lintRequiresErrors(raw) {
+  const list = raw?.workflow?.lintRequires;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((e, i) => (isObj(e) && typeof e.command !== "string" && typeof e.file !== "string" ? [`$.workflow.lintRequires[${i}]: the entry for touch ${JSON.stringify(e.touch)} needs a command or a file — what the card must run or must have in touch`] : []));
 }
 
 /** One error per custom role named like a variant agent of an enabled role (the file `.claude/agents/<name>.md` would clash). */
