@@ -56,7 +56,7 @@ test("PAR-AC-04 an L card keeps Steps, --added is written, an active milestone t
   assert.match(text, /^title: "big"\nadded: scope$/m);
   assert.match(text, /^size: L$/m);
   assert.match(text, /^## Steps$/m);
-  assert.deepEqual(loadPlan(root, loadConfig(root)).issues.filter((i) => !/not listed in cards|card T-M1-04 has no file/.test(i)), []);
+  assert.deepEqual(loadPlan(root, loadConfig(root)).issues.filter((i) => !/card T-M1-04 has no file/.test(i)), []);
   write(root, "docs/plan/milestones/M2.md", milestone({ id: "M2", status: "planned", cards: [], brief: true }));
   assert.equal(newCard(root, config, "M2", { title: "first" }).id, "T-M2-01");
   assert.ok(existsSync(join(root, "docs/plan/tasks/M2/T-M2-01.md")), "the milestone folder was created");
@@ -68,13 +68,12 @@ test("PAR-AC-04 an L card keeps Steps, --added is written, an active milestone t
 
 test("PAR-AC-05 two task:new processes started together get two ids and no state check sees a half-written card", async () => {
   const { root } = await folder({ cards: ["T-M1-01", "T-M1-03", "T-M1-04"], files: ["T-M1-01", "T-M1-03", "T-M1-04"] });
-  const listed = /^✗ docs\/plan\/tasks\/M1\/T-M1-\d+\.md: not listed in cards of M1$/; // task:new never edits the milestone (rule 5)
   let running = true;
   const seen = [];
   const watcher = (async () => {
     do {
       const r = await saf(root, "task", "state", "--check");
-      seen.push(...r.stderr.split("\n").filter((l) => l.startsWith("✗") && !listed.test(l)));
+      if (r.code !== 0) seen.push(`exit ${r.code}: ${r.stderr.trim()}`);
     } while (running);
   })();
   const made = await Promise.all([saf(root, "task", "new", "M1", "--title", "one"), saf(root, "task", "new", "M1", "--title", "two")]);
@@ -85,7 +84,7 @@ test("PAR-AC-05 two task:new processes started together get two ids and no state
   assert.deepEqual(files, ["T-M1-05.md", "T-M1-06.md"]);
   assert.deepEqual(files.map((f) => /^title: "(.*)"$/m.exec(readFileSync(join(root, "docs/plan/tasks/M1", f), "utf8"))[1]).sort(), ["one", "two"]);
   assert.deepEqual(names(root).filter((f) => f.startsWith(".")), [], "no temporary file is left");
-  assert.deepEqual([...new Set(seen)], [], "only the not-listed finding of a finished card is ever seen");
+  assert.deepEqual([...new Set(seen)], [], "every task:state --check run passed");
 });
 
 test("PAR-AC-06 every refusal says why and writes nothing", async () => {

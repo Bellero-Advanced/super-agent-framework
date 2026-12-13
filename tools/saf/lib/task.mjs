@@ -34,7 +34,7 @@ import {
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
-import { lintIo, lintLine, lintPlan } from "./lint.mjs";
+import { lintIo, lintLine, lintPlan, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
@@ -187,6 +187,8 @@ export function requireLiveOrders(ctx, plan, card) {
 export function requireCard(plan, id) {
   const card = plan.cards.get(id);
   if (card) return card;
+  const loose = plan.unlisted?.get(id);
+  if (loose) throw new TaskError(`${id} cannot start — ${unlistedFinding(plan, loose).message}`);
   if (cardStatus(plan, id) === "legacy") throw new TaskError(`${id} was done before cards existed (see done_before_cards in the milestone file)`);
   throw new TaskError(`no card ${id} in ${TASK_DIR}/`);
 }

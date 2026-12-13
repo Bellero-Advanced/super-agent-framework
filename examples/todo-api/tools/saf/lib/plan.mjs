@@ -363,7 +363,15 @@ export function loadPlan(root, config, io = diskIo(root)) {
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
   const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
   const orders = io.has(ORDERS_FILE) ? parseOrders(read(ORDERS_FILE)) : { orders: [], issues: [], hasMarker: false };
-  const plan = { config, milestones, cards, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
+  // spec parallel-sessions rule 5: a card file that no milestone lists yet and that has no evidence (task:new wrote it, the designer has not added its line to `cards:`) is not a plan error — it is left out of `cards` and kept in `unlisted`
+  const listedIds = new Set(milestones.flatMap((m) => m.cards));
+  const unlisted = new Map();
+  for (const [id, c] of cards) {
+    if (listedIds.has(id) || evidence.has(id)) continue;
+    unlisted.set(id, c);
+    cards.delete(id);
+  }
+  const plan = { config, milestones, cards, unlisted, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
   issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues);
   return plan;
 }

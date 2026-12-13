@@ -247,7 +247,7 @@ async function task(sub, rest) {
         throw e;
       }
       out(`✓ wrote ${made.file}`);
-      out(`  add this line under cards: in ${made.milestoneFile}: ${made.line}   (task:new never edits the milestone file — until then ${c("task:state", "--check")} says the card is not listed)`);
+      out(`  add this line under cards: in ${made.milestoneFile}: ${made.line}   (task:new never edits the milestone file — until then ${c("task:start", "<id>")} and ${c("task:lint", "<id>")} refuse the card)`);
       return 0;
     }
     case "state": {
@@ -360,7 +360,7 @@ async function task(sub, rest) {
         err(["✗ the plan has problems — fix them first (task:state --check):", ...plan.issues.map((i) => `  ✗ ${i}`)].join("\n"));
         return 2;
       }
-      const unknown = rest.filter((id) => !plan.cards.has(id));
+      const unknown = rest.filter((id) => !plan.cards.has(id) && !plan.unlisted.has(id));
       if (unknown.length) {
         err(`✗ no card ${unknown.join(", ")} — ${usage}`);
         return 2;
