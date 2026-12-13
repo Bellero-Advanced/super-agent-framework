@@ -37,7 +37,9 @@ export function renderReport(input, mid) {
     reviewed.push(got.rounds);
     roundsOf.set(id, got.rounds);
     const byAxis = Object.keys(REVIEW_AXES).filter((a) => a !== DEFAULT_AXIS).map((a) => [a, got.rounds.filter((x) => x.axis === a).length]).filter(([, n]) => n);
-    const cellText = r.reviewCell(got.rounds.length, got.rounds.filter((x) => x.result === "fail").length) + byAxis.map(([a, n]) => ` · ${a} ${n}`).join("");
+    let cellText = r.reviewCell(got.rounds.length, got.rounds.filter((x) => x.result === "fail").length) + byAxis.map(([a, n]) => ` · ${r.reviewAxis(a, n)}`).join("");
+    const pages = [...new Set(got.rounds.map((x) => x.page).filter(Boolean))];
+    if (pages.length) cellText += ` · ${r.reviewPage(pages.map(cell).join(", "))}`;
     return stopState(got.rounds, plan.approvals ?? { targets: new Map() }, id) === "accept" ? `${cellText} · ${t.stop.accepted}` : cellText;
   };
   const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
