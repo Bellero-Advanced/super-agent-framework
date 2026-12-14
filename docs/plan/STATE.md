@@ -29,12 +29,12 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | every card of M6 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) | manual check |
-| owner-slice | the owner has seen, on his own machine and in a UI project of his choice: a uxui-producer mock set of one screen (2–3 options, with screenshots when the project has Playwright, otherwise the HTML pages), the ux-reviewer's review page of it opened in a browser, and his pick recorded with task:approve --pick | manual check |
-| matrix | every acceptance scenario of the M6 cards has a passing test | not checked |
-| lint | every card that has not started yet (M6 and later) passes card lint | not checked |
-| approvals | no owner-approved file changed after its approval | not checked |
-| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step, and its registry wait fits the job | not checked |
-| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| owner-slice | the owner has seen, on his own machine and in a UI project of his choice: a uxui-producer mock set of one screen (2–3 options, with screenshots when the project has Playwright, otherwise the HTML pages), the ux-reviewer's review page of it opened in a browser, and his pick recorded with task:approve --pick | ✓ passed 2026-12-14 18:02 |
+| matrix | every acceptance scenario of the M6 cards has a passing test | ✓ passed 2026-12-14 18:02 |
+| lint | every card that has not started yet (M6 and later) passes card lint | ✓ passed 2026-12-14 18:02 |
+| approvals | no owner-approved file changed after its approval | ✓ passed 2026-12-14 18:02 |
+| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step, and its registry wait fits the job | ✓ passed 2026-12-14 18:02 |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | ✓ passed 2026-12-14 18:02 |
 | owner | the owner tried the UX/UI loop end to end, task:new, a parallel pair of cards that both changed CHANGELOG.md, the ready lint, the M6 flow numbers in task:report M6 and the M6 retro note, and accepts them | manual check |
 
 ## Latest evidence
