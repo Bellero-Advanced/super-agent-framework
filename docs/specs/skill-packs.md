@@ -63,6 +63,10 @@ prompts still apply). So:
     the new hash and the names of the files that would change.
 11. A pack whose entry was removed: its unedited installed files are removed, edited ones kept (as for a dropped kit
     pack). Edited installed files are kept on upgrade and re-run like kit skills.
+    When a pack's record in the manifest cannot be read (`packs` is not an object, or its `skills` is not a list), rule 10
+    wins over this rule: every installed skill folder that no other entry or valid record owns stays, is recorded under
+    that pack again and the run warns that the record was rebuilt; such a folder is retired by this rule only after the
+    pack installs again or its entry is removed.
 12. SAF writes pack files only inside `.claude/skills/<pack skill>/` and never executes, imports or fetches anything.
 
 ### Interview
