@@ -26,13 +26,17 @@ export const PACK_LIMITS = {
   toolChars: 100, // one asked tool: longer is a problem, never a silent cut
 };
 
+/** The longest pack or skill name; `PACK.namePattern` is built from it. */
+const NAME_CHARS = 64;
+
 export const PACK = {
+  nameChars: NAME_CHARS,
   manifest: "saf-pack.json",
   skillsDir: "skills",
   skillFile: "SKILL.md",
   extension: ".md",
   /** skill names, pack names and each folder or file name of an installed path */
-  namePattern: /^[a-z0-9][a-z0-9-]{0,63}$/,
+  namePattern: new RegExp(`^[a-z0-9][a-z0-9-]{0,${NAME_CHARS - 1}}$`),
   segmentPattern: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,
   windowsReserved: /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i,
   vcsFolder: ".git", // listed as refused, never walked
@@ -216,6 +220,15 @@ function hashTexts(pairs) {
   return sum.digest("hex");
 }
 
+/** Why `name` is not a pack or skill name — built from the pattern's own limits — or null. */
+function nameProblem(name) {
+  if (typeof name !== "string" || !name) return "must be non-empty text";
+  if (PACK.namePattern.test(name)) return null;
+  if (name.length > PACK.nameChars) return `is longer than ${PACK.nameChars} characters`;
+  if (!/^[a-z0-9]/.test(name)) return "must start with a lower-case letter or a digit";
+  return `may only hold lower-case letters, digits and "-"`;
+}
+
 function readManifest(root, problems) {
   let st;
   try {
@@ -255,12 +268,14 @@ function readManifest(root, problems) {
     problems.push(M.badManifest(why));
     ok = false;
   };
-  if (typeof raw.name !== "string" || !PACK.namePattern.test(raw.name)) bad(`"name" must match the name pattern (lower-case letters, digits and "-")`);
+  const badName = nameProblem(raw.name);
+  if (badName) bad(`"name" ${badName}`);
   if (typeof raw.version !== "string" || !raw.version.trim()) bad(`"version" must be non-empty text`);
   if (typeof raw.description !== "string" || !raw.description.trim()) bad(`"description" must be non-empty text`);
   const list = raw.skills;
   if (!Array.isArray(list) || !list.length || list.length > PACK_LIMITS.skills || list.some((s) => typeof s !== "string" || !PACK.namePattern.test(s)) || new Set(list).size !== list.length) {
-    bad(`"skills" must be a non-empty list of at most ${PACK_LIMITS.skills} different names (lower-case letters, digits and "-")`);
+    const why = Array.isArray(list) ? list.map(nameProblem).find(Boolean) : null;
+    bad(`"skills" must be a non-empty list of at most ${PACK_LIMITS.skills} different names${why ? ` (a name ${why})` : ""}`);
   }
   return ok ? { name: raw.name, version: safe(raw.version), description: safe(raw.description), skills: list, text } : null;
 }

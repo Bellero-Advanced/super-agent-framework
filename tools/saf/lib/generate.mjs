@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
@@ -398,33 +398,48 @@ function packFiles(root, config, data, packs) {
   const takenPacks = new Set();
   const takenSkills = new Set();
   const handWritten = handWrittenSkills(root, packs.files);
-  for (const entry of config.skills.external) {
+  const entries = config.skills.external;
+  let listed; // lazy: the skills each entry's pack lists now, read before any entry is looked at (a later entry's skills are not this entry's)
+  const listedBy = () => (listed ??= entries.map((e) => readPack(resolve(root, e.path), { project: root }).skills.map((x) => x.name)));
+  const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
+  const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
+  /** A record under `key` for `skills` — under a key no pack can have (`~`) when `key` is already used this run, so kept files always keep a record. */
+  const addRecord = (key, base, skills) => {
+    if (!skills.length) return;
+    let at = key;
+    for (let n = 2; packs.record[at]; n++) at = `${key}~${n}`;
+    packs.record[at] = { ...base, skills };
+  };
+  for (const [index, entry] of entries.entries()) {
     const abs = resolve(root, entry.path);
     let prior; // known once the pack is read (its name can match the record too)
+    let pack;
     const carry = () => {
       const claimed = Object.values(packs.record);
       // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
       if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
       const taken = new Set(claimed.flatMap(skillsOf));
       const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
+      const keepSkill = (skill) => {
+        let any = false;
+        for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && keep(rel) !== false) any = true;
+        return any;
+      };
       if (prior && Array.isArray(prior[1].skills)) {
-        const mine = skillsOf(prior[1]);
-        for (const skill of mine.filter((x) => !taken.has(x))) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`)) keep(rel);
-        if (!packs.record[prior[0]] && !mine.some((x) => taken.has(x))) packs.record[prior[0]] = prior[1];
+        const own = skillsOf(prior[1]).filter((x) => !taken.has(x));
+        addRecord(prior[0], prior[1], own.filter(keepSkill));
       } else if (prior || packs.unknownRecord) {
-        // the manifest's record of the pack is not readable: which files the pack installed is unknown, so every skill file SAF does not ship stays (rule 10)
-        const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
-        const kept = new Set();
-        for (const rel of Object.keys(packs.files)) {
-          const skill = rel.split("/")[2];
-          if (rel.startsWith(".claude/skills/") && !shipped.has(skill) && !taken.has(skill) && keep(rel) !== false) kept.add(skill);
-        }
-        // write a record for what stays, so the next run knows these files belong to a pack and does not retire them (rule 10): rebuilt from the folders kept
-        const key = prior?.[0] ?? pack.name ?? (basename(entry.path.replace(/[\\/]+$/, "")) || "pack");
-        if (kept.size && !packs.record[key]) {
-          const old = isObject(prior?.[1]) ? prior[1] : {};
-          packs.record[key] = { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}), skills: [...kept].sort() };
-        }
+        // the manifest's record of the pack is not readable, so which files the pack installed is guessed (rule 10 keeps them, rule 11 retires what no entry owns):
+        // a readable pack owns the skills it lists now; an unreadable one the folders nobody else owns. Never what another valid record or another entry lists.
+        const others = new Set(Object.entries(packs.before).filter(([key, r]) => key !== prior?.[0] && isObject(r) && Array.isArray(r.skills)).flatMap(([, r]) => skillsOf(r)));
+        const readable = pack.name !== undefined;
+        const elsewhere = new Set(listedBy().flatMap((l, j) => (j === index || (readable && j > index) ? [] : l)));
+        const candidates = readable ? pack.skills.map((x) => x.name) : [...folders];
+        const own = candidates.filter((x) => folders.has(x) && !shipped.has(x) && !taken.has(x) && !others.has(x) && !elsewhere.has(x));
+        const old = isObject(prior?.[1]) ? prior[1] : {};
+        // a key no later pack can be named: a name pattern has no ":"
+        const key = prior?.[0] ?? pack.name ?? `unreadable:${entry.path}`;
+        addRecord(key, { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}) }, own.filter(keepSkill).sort());
       }
     };
     const skip = (who, why) => {
@@ -432,7 +447,7 @@ function packFiles(root, config, data, packs) {
       carry();
     };
     const given = safe(entry.path, 200);
-    const pack = readPack(abs, { takenPacks: [...takenPacks], takenSkills: [...takenSkills], handWritten, project: root });
+    pack = readPack(abs, { takenPacks: [...takenPacks], takenSkills: [...takenSkills], handWritten, project: root });
     prior = priorRecord(root, packs.before, abs, pack.name);
     // whatever this entry names, or installed before, is taken from here on — even when the entry is then skipped
     if (pack.name) takenPacks.add(pack.name);

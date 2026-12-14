@@ -7,7 +7,7 @@ import { cleanup, lib, tmp, write } from "../helpers.mjs";
 
 /** Pack install safety, second round (docs/specs/skill-packs.md rules 14 and 17 · review backlog B-115 … B-136 · T-M6-12). */
 const { generate: gen, planSetup, refreshKitFiles } = await lib("generate.mjs");
-const { packHash, readPack, readChecked } = await lib("packs.mjs");
+const { PACK, packHash, readPack, readChecked } = await lib("packs.mjs");
 after(cleanup);
 
 const generate = (root, a) => gen(root, a).report;
@@ -201,6 +201,91 @@ test("B-136 a packs record whose skills value is not a list never throws and kee
   assert.deepEqual(Object.keys(manifestOf(root).packs), ["team-pack"], "the record keeps its key");
 });
 
+/** Setup twice and `upgrade` once with the same answers; returns what each run reported and checks the manifest stops changing after the first. */
+function runsOf(root, answers_) {
+  const first = generate(root, answers_);
+  const m1 = manifestOf(root);
+  const second = generate(root, answers_);
+  const m2 = manifestOf(root);
+  const up = refreshKitFiles(root);
+  return { first, second, up, m1, m2, m3: manifestOf(root) };
+}
+
+test("B-116 an unreadable record of pack A, listed before a valid pack B: A's record holds only A's skills, B installs, and a removed entry's files are retired (rule 11)", () => {
+  const a = pack("team-a", ["alpha"]);
+  const b = pack("team-b", ["gamma"]);
+  const c = pack("team-c", ["delta"]);
+  const root = project();
+  generate(root, answers(entry(a), entry(b), entry(c)));
+  const manifest = manifestOf(root);
+  manifest.packs["team-a"].skills = "alpha"; // hand-edited: not a list
+  writeFileSync(at(root, ".saf/manifest.json"), JSON.stringify(manifest));
+  const stale = entry(a).sha256;
+  writeFileSync(at(a, "skills/alpha/SKILL.md"), skillText("alpha", "Changed body.")); // A: hash mismatch, but readable
+  const eB = entry(b);
+  const run = runsOf(root, answers({ path: a, sha256: stale }, eB)); // C's entry is gone
+  for (const [name, report] of [["first", run.first], ["second", run.second], ["upgrade", run.up]]) {
+    assert.deepEqual(warned(report, /clashes with/), [], `${name} run: B is not refused as a clash — ${report.warnings.join("\n")}`);
+  }
+  assert.ok(run.first.removed.includes(".claude/skills/delta/SKILL.md"), "the removed entry's unedited files are retired");
+  assert.ok(!existsSync(at(root, ".claude/skills/delta/SKILL.md")) && !existsSync(at(root, ".claude/skills/delta/notes/more.md")), "and stay gone");
+  assert.match(read(root, ".claude/skills/gamma/SKILL.md"), /Run npm run task:verify/);
+  assert.match(read(root, ".claude/skills/alpha/SKILL.md"), /Run npm run task:verify/, "A's installed files stay byte-identical");
+  for (const m of [run.m1, run.m2, run.m3]) {
+    assert.deepEqual(m.packs["team-a"].skills, ["alpha"], "A's record holds only A's skills");
+    assert.deepEqual(m.packs["team-b"], { path: eB.path, version: "1.2.0", sha256: eB.sha256, skills: ["gamma"] }, "B keeps its own record");
+    assert.deepEqual(Object.keys(m.packs).sort(), ["team-a", "team-b"]);
+  }
+  assert.deepEqual(run.m2, run.m1, "a second run changes nothing");
+  assert.deepEqual(run.m3.packs, run.m1.packs);
+  assert.deepEqual(run.second.removed, []);
+});
+
+test("B-116 the record rebuilt for a pack whose folder is gone gets a key no later pack can have, and names only folders no other entry lists", () => {
+  const dir = tmp("saf-safety-x-");
+  const a = join(dir, "team-x"); // the folder is named like B's pack
+  write(a, "saf-pack.json", { name: "team-a", version: "1.0.0", description: "Our team skills", skills: ["alpha"] });
+  write(a, "skills/alpha/SKILL.md", skillText("alpha"));
+  const b = pack("team-x", ["gamma"]);
+  const root = project();
+  generate(root, answers(entry(a), entry(b)));
+  const manifest = manifestOf(root);
+  manifest.packs = "broken";
+  writeFileSync(at(root, ".saf/manifest.json"), JSON.stringify(manifest));
+  rmSync(a, { recursive: true });
+  const eB = entry(b);
+  const run = runsOf(root, answers({ path: a, sha256: "0".repeat(64) }, eB));
+  for (const m of [run.m1, run.m2, run.m3]) {
+    assert.deepEqual(m.packs["team-x"], { path: eB.path, version: "1.2.0", sha256: eB.sha256, skills: ["gamma"] }, "B's record is B's");
+    const mine = Object.entries(m.packs).filter(([k]) => k !== "team-x");
+    assert.equal(mine.length, 1);
+    assert.ok(mine[0][0].includes(":"), "the key is not a name a pack can have");
+    assert.deepEqual(mine[0][1].skills, ["alpha"]);
+  }
+  assert.deepEqual(run.m2, run.m1);
+  assert.deepEqual(run.second.removed, []);
+  assert.ok(existsSync(at(root, ".claude/skills/alpha/SKILL.md")) && existsSync(at(root, ".claude/skills/gamma/SKILL.md")));
+});
+
+test("B-116 kept files keep a record even when the record's key is used by another pack this run", () => {
+  const one = pack("pack-x", ["s-one"]);
+  const root = project();
+  generate(root, answers(entry(one)));
+  const installed = skillsTree(root);
+  const two = pack("pack-x", ["s-two"]); // a new pack named like the old record
+  write(one, "saf-pack.json", { name: "pack-y", version: "2.0.0", description: "Renamed", skills: ["s-one"] });
+  writeFileSync(at(one, "skills/s-one/SKILL.md"), skillText("s-one", "Changed body.")); // stale hash from here on
+  const eTwo = entry(two);
+  const run = runsOf(root, answers(eTwo, { path: one, sha256: "0".repeat(64) }));
+  for (const m of [run.m1, run.m2, run.m3]) {
+    assert.deepEqual(Object.values(m.packs).flatMap((r) => r.skills).sort(), ["s-one", "s-two"]);
+    assert.equal(m.packs["pack-x"].path, eTwo.path);
+  }
+  assert.deepEqual(run.m2, run.m1);
+  for (const [rel, text] of Object.entries(installed)) assert.equal(read(root, rel), text, `${rel} is still there`);
+  assert.deepEqual(run.second.removed, []);
+});
+
 test("B-120 a dangling symbolic link at .claude/skills/<skill> counts as hand-written: the dry run and the real run both refuse the pack and nothing is written through it", (t) => {
   const src = pack("team-pack", ["alpha"]);
   const root = project();
@@ -251,4 +336,18 @@ test("B-124 readChecked reads a regular file within the limit and flags one over
   write(dir, "a.md", "hello\n");
   assert.equal(readChecked(dir, "a.md", 100).buf.toString(), "hello\n");
   assert.deepEqual(readChecked(dir, "a.md", 3), { tooBig: true });
+});
+
+test("B-116 the manifest problem for a bad pack or skill name says why: too long, bad first character, other characters", () => {
+  const problemOf = (name, skills = ["alpha"]) => {
+    const dir = tmp("saf-safety-name-");
+    write(dir, "saf-pack.json", { name, version: "1", description: "d", skills });
+    write(dir, "skills/alpha/SKILL.md", skillText("alpha"));
+    return readPack(dir).problems.join("\n");
+  };
+  assert.match(problemOf("a".repeat(PACK.nameChars + 1)), new RegExp(`"name" is longer than ${PACK.nameChars} characters`));
+  assert.match(problemOf("-team"), /"name" must start with a lower-case letter or a digit/);
+  assert.match(problemOf("team_pack"), /"name" may only hold lower-case letters, digits and "-"/);
+  assert.match(problemOf("team-pack", ["alpha_x"]), /"skills" must be a non-empty list.*\(a name may only hold lower-case letters/);
+  assert.equal(problemOf("a".repeat(PACK.nameChars)), "", "a name at the limit is fine");
 });
