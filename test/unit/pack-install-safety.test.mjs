@@ -241,6 +241,51 @@ test("B-116 an unreadable record of pack A, listed before a valid pack B: A's re
   assert.deepEqual(run.second.removed, []);
 });
 
+test("B-116 an unreadable manifest record: the skill folders no entry owns stay while A's record is rebuilt, and go once A installs again or A's entry is removed (rules 10, 11)", () => {
+  for (const how of ["installs again", "entry removed"]) {
+    const a = pack("team-a", ["alpha"]);
+    const c = pack("team-c", ["delta"]);
+    const root = project();
+    generate(root, answers(entry(a), entry(c)));
+    const manifest = manifestOf(root);
+    manifest.packs = "broken"; // no valid record: nobody can say whose delta is
+    writeFileSync(at(root, ".saf/manifest.json"), JSON.stringify(manifest));
+    writeFileSync(at(a, "skills/alpha/SKILL.md"), skillText("alpha", "Changed body."));
+    const stale = { path: a, sha256: "0".repeat(64) };
+    const run = runsOf(root, answers(stale)); // C's entry is gone
+    assert.ok(warned(run.first, /record .*was rebuilt/).length, run.first.warnings.join("\n"));
+    for (const m of [run.m1, run.m2, run.m3]) assert.deepEqual(Object.values(m.packs).flatMap((r) => r.skills).sort(), ["alpha", "delta"], "the rebuilt record owns the folders nobody else owns");
+    assert.ok(existsSync(at(root, ".claude/skills/delta/SKILL.md")), "C's files stay while A's record is rebuilt");
+    assert.deepEqual(run.second.removed, []);
+    assert.deepEqual(run.m2, run.m1);
+    const later = how === "installs again" ? answers(entry(a)) : answers();
+    const report = generate(root, later);
+    assert.ok(report.removed.includes(".claude/skills/delta/SKILL.md"), `${how}: delta is retired`);
+    assert.ok(!existsSync(at(root, ".claude/skills/delta/SKILL.md")));
+    if (how === "installs again") assert.match(read(root, ".claude/skills/alpha/SKILL.md"), /Changed body/);
+    else assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")), "A's own files go with its entry");
+  }
+});
+
+test("B-116 a readable pack with an unreadable record whose mismatched new content drops a skill: the dropped skill's files stay over setup twice and upgrade", () => {
+  const a = pack("team-a", ["alpha", "beta"]);
+  const root = project();
+  generate(root, answers(entry(a)));
+  const installed = skillsTree(root);
+  const stale = entry(a).sha256;
+  const manifest = manifestOf(root);
+  manifest.packs["team-a"].skills = "alpha,beta";
+  writeFileSync(at(root, ".saf/manifest.json"), JSON.stringify(manifest));
+  write(a, "saf-pack.json", { name: "team-a", version: "2.0.0", description: "Our team skills", skills: ["alpha"] });
+  rmSync(at(a, "skills/beta"), { recursive: true });
+  const run = runsOf(root, answers({ path: a, sha256: stale }));
+  assert.ok(warned(run.first, /record .*was rebuilt/).length, run.first.warnings.join("\n"));
+  assert.deepEqual(skillsTree(root), installed, "alpha and beta are byte-identical");
+  for (const m of [run.m1, run.m2, run.m3]) assert.deepEqual(m.packs["team-a"].skills, ["alpha", "beta"]);
+  assert.deepEqual(run.m2, run.m1);
+  assert.deepEqual(run.first.removed.concat(run.second.removed, run.up.removed), []);
+});
+
 test("B-116 the record rebuilt for a pack whose folder is gone gets a key no later pack can have, and names only folders no other entry lists", () => {
   const dir = tmp("saf-safety-x-");
   const a = join(dir, "team-x"); // the folder is named like B's pack
@@ -255,6 +300,7 @@ test("B-116 the record rebuilt for a pack whose folder is gone gets a key no lat
   rmSync(a, { recursive: true });
   const eB = entry(b);
   const run = runsOf(root, answers({ path: a, sha256: "0".repeat(64) }, eB));
+  assert.ok(warned(run.first, /record .*was rebuilt/).length, run.first.warnings.join("\n"));
   for (const m of [run.m1, run.m2, run.m3]) {
     assert.deepEqual(m.packs["team-x"], { path: eB.path, version: "1.2.0", sha256: eB.sha256, skills: ["gamma"] }, "B's record is B's");
     const mine = Object.entries(m.packs).filter(([k]) => k !== "team-x");
