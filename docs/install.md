@@ -38,7 +38,8 @@ node tools/saf/bin/saf.mjs setup --answers answers.json
 SAF detects an existing project (package.json, CLAUDE.md, `.claude/`, `docs/INDEX.md` or `src/`). Then:
 
 - files in `.claude/agents`, `.claude/commands`, `.claude/rules` and `docs/plan` that SAF did not write are **moved** to
-  `docs/archive/pre-saf/` (same relative path) — nothing is deleted
+  `docs/archive/pre-saf/` (same relative path) — nothing is deleted. The exception is `docs/plan` when it already holds a
+  plan (at least one milestone file): it stays where it is, edited milestone and card files are kept, and setup says so
 - `CLAUDE.md`, `docs/INDEX.md`, `docs/DECISIONS.md` are archived the same way before SAF writes its own
 - `.claude/settings.json` is merged: SAF adds its two hooks; an `env` block moves to `.claude/settings.local.json` (untracked)
 - `package.json` scripts are merged: SAF adds `task:*`, `docs:check`, `spec:matrix`, `check-secrets`, `measure`; an existing
