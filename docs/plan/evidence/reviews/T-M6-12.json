@@ -42,6 +42,20 @@
       "head": "c369ee5117a80451c56275323130b0c41588017f",
       "verifyAttempts": 5,
       "verifyAt": "2026-12-14T05:07:17.442Z"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-14T16:55:39.588Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "unreadable-record carry drops a folder another failing entry only lists; it is retired against rule 10/11 (needs 3 faults at once)",
+      "axis": "spec",
+      "head": "5e5d58fa845465386f0c028b83b63a84ebcd2107",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-14T16:52:58.309Z"
     }
   ]
 }
