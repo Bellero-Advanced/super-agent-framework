@@ -81,7 +81,7 @@ G9, E4 and E6 are roadmap rows outside M6 and M8 (`ROADMAP.md`, "Later").
 - [x] T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway — passed 2026-12-13 21:56 (8 commands) · full suite deferred to gate
 - [x] T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle — passed 2026-12-13 22:13 (9 commands) · full suite deferred to gate
 - [x] T-M6-11 The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake — passed 2026-12-13 21:13 (8 commands) · full suite deferred to gate
-- [ ] T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does — started 2026-12-13 22:14 · not verified yet · lane 1 · .claude/worktrees/T-M6-12
+- [x] T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does — passed 2026-12-14 16:52 (10 commands) · full suite deferred to gate
 - [x] T-M6-13 check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key — passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate
 
 ## Risks

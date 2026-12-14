@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -329,6 +329,8 @@ const PACK_TEXT = {
   skipped: (who, why) => `skill pack ${who} was not installed or updated: ${why} — files already installed stay as they are`,
   mismatch: (who, now, files) => `skill pack ${who}: its content hash is now ${now}, not the one in ${CONFIG_FILE} — not installed or updated until you read it again (saf pack show) and change the hash${files.length ? `; files that would change: ${files.join(", ")}` : ""}`,
   outside: (dest) => `${dest} would leave .claude/skills/<skill>/`,
+  linked: (who, dest) => `skill pack ${who}: ${dest} is a symbolic link — SAF never writes through a link, so that file was not installed or updated`,
+  rebuilt: (who, skills) => `skill pack ${who}: its record in ${MANIFEST} could not be read — the record was rebuilt from the installed skill folders no other pack owns (${skills.join(", ")}); they stay until the pack installs again or its entry is removed`,
   notRendered: `a file cannot be rendered with the project's settings`,
   missing: "the folder does not exist",
 };
@@ -350,6 +352,42 @@ function packDests(root, pack) {
   return { dests: out };
 }
 
+/** The skills of a manifest pack record — `[]` for a record whose `skills` is not a list of text (a hand-edited manifest, B-136). */
+const skillsOf = (record) => (isObject(record) && Array.isArray(record.skills) ? record.skills.filter((x) => typeof x === "string") : []);
+
+/** Rule 14: the names in `.claude/skills/` that SAF did not write — no manifest entry under that folder. A link that leads somewhere is left out (rule 17 refuses it with its own reason); a dangling link counts, so the dry run and the apply agree. */
+function handWrittenSkills(root, files) {
+  let names;
+  try {
+    names = readdirSync(join(root, ".claude", "skills"));
+  } catch {
+    return [];
+  }
+  return names.filter((n) => !Object.keys(files ?? {}).some((rel) => rel.startsWith(`.claude/skills/${n}/`)) && !isLiveLink(join(root, ".claude", "skills", n)));
+}
+
+/** The record of a pack that was installed before: the manifest entry whose path resolves to `abs` or whose key is the pack's name (B-116). */
+const priorRecord = (root, before, abs, name) =>
+  Object.entries(before).find(([key, r]) => isObject(r) && ((typeof r.path === "string" && resolve(root, r.path) === abs) || (name !== undefined && key === name)));
+
+const isLink = (abs) => {
+  try {
+    return lstatSync(abs).isSymbolicLink();
+  } catch {
+    return false;
+  }
+};
+/** A symbolic link whose target exists (`realpath` works). */
+const isLiveLink = (abs) => {
+  if (!isLink(abs)) return false;
+  try {
+    realpathSync(abs);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Rule 9–10, 14–17 of docs/specs/skill-packs.md: the files of every `skills.external` entry whose pack is read again now
  * (never trusting an earlier `pack show`), is valid and hashes to the entry. Anything else installs nothing and adds a
@@ -358,27 +396,70 @@ function packDests(root, pack) {
  */
 function packFiles(root, config, data, packs) {
   const out = [];
-  const taken = new Set();
-  for (const entry of config.skills.external) {
+  const takenPacks = new Set();
+  const takenSkills = new Set();
+  const handWritten = handWrittenSkills(root, packs.files);
+  const entries = config.skills.external;
+  let listed; // lazy: the skills each entry's pack lists now, read before any entry is looked at (a later entry's skills are not this entry's)
+  const listedBy = () => (listed ??= entries.map((e) => readPack(resolve(root, e.path), { project: root }).skills.map((x) => x.name)));
+  const listBefore = (index) => new Set(listedBy().slice(0, index).flat()); // the skills earlier entries list: they win a name
+  const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
+  const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
+  /** A record under `key` for `skills` — under a key no pack can have (`~`) when `key` is already used this run, so kept files always keep a record. */
+  const addRecord = (key, base, skills) => {
+    if (!skills.length) return;
+    let at = key;
+    for (let n = 2; packs.record[at]; n++) at = `${key}~${n}`;
+    packs.record[at] = { ...base, skills };
+  };
+  for (const [index, entry] of entries.entries()) {
     const abs = resolve(root, entry.path);
-    const prior = Object.entries(packs.before).find(([, r]) => r?.path === entry.path);
+    let prior; // known once the pack is read (its name can match the record too)
+    let pack;
     const carry = () => {
-      // what an entry installed this run is never replaced by the older record of a refused twin
-      for (const skill of prior?.[1]?.skills ?? []) for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && !out.some((f) => f.dest === rel)) packs.carried.add(rel);
-      if (prior && !packs.record[prior[0]]) packs.record[prior[0]] = prior[1];
+      const claimed = Object.values(packs.record);
+      // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
+      if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
+      const taken = new Set(claimed.flatMap(skillsOf));
+      const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
+      const keepSkill = (skill) => {
+        let any = false;
+        for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && keep(rel) !== false) any = true;
+        return any;
+      };
+      if (prior && Array.isArray(prior[1].skills)) {
+        const own = skillsOf(prior[1]).filter((x) => !taken.has(x));
+        addRecord(prior[0], prior[1], own.filter(keepSkill));
+      } else if (prior || packs.unknownRecord) {
+        // the manifest's record of the pack is not readable, so which files the pack installed is guessed (rule 10 keeps them, rule 11 retires what no entry owns):
+        // rule 11: rule 10 wins — a readable pack owns the skills it lists now plus the folders nobody else owns, an unreadable one the folders nobody else owns.
+        // Never what another valid record or another entry lists.
+        const others = new Set(Object.entries(packs.before).filter(([key, r]) => key !== prior?.[0] && isObject(r) && Array.isArray(r.skills)).flatMap(([, r]) => skillsOf(r)));
+        const readable = pack.name !== undefined;
+        const elsewhere = new Set(listedBy().flatMap((l, j) => (j === index ? [] : l)));
+        const listedNow = new Set(readable ? pack.skills.map((x) => x.name) : []); // this pack's own list wins over a later entry that lists the same name (that entry is the one refused)
+        const own = [...new Set([...listedNow, ...folders])].filter((x) => folders.has(x) && !shipped.has(x) && !taken.has(x) && !others.has(x) && (listedNow.has(x) || !elsewhere.has(x)) && !(listedNow.has(x) && listBefore(index).has(x)));
+        const old = isObject(prior?.[1]) ? prior[1] : {};
+        // a key no later pack can be named: a name pattern has no ":"
+        const key = prior?.[0] ?? pack.name ?? `unreadable:${entry.path}`;
+        const kept = own.filter(keepSkill).sort();
+        addRecord(key, { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}) }, kept);
+        if (kept.length) packs.warnings.push(PACK_TEXT.rebuilt(readable ? `"${safe(pack.name)}" (${given})` : `"${given}"`, kept));
+      }
     };
     const skip = (who, why) => {
       packs.warnings.push(PACK_TEXT.skipped(who, why));
       carry();
     };
     const given = safe(entry.path, 200);
-    const pack = readPack(abs, { taken: [...taken], project: root });
+    pack = readPack(abs, { takenPacks: [...takenPacks], takenSkills: [...takenSkills], handWritten, project: root });
+    prior = priorRecord(root, packs.before, abs, pack.name);
     // whatever this entry names, or installed before, is taken from here on — even when the entry is then skipped
-    if (pack.name) taken.add(pack.name);
-    for (const sk of pack.skills ?? []) taken.add(sk.name);
+    if (pack.name) takenPacks.add(pack.name);
+    for (const sk of pack.skills ?? []) takenSkills.add(sk.name);
     if (prior) {
-      taken.add(prior[0]);
-      for (const sk of prior[1]?.skills ?? []) taken.add(sk);
+      takenPacks.add(prior[0]);
+      for (const sk of skillsOf(prior[1])) takenSkills.add(sk);
     }
     if (!pack.ok) {
       skip(`"${given}"`, !existsSync(abs) ? PACK_TEXT.missing : pack.problems.slice(0, 3).map((p) => safe(p, 200)).join("; "));
@@ -398,22 +479,28 @@ function packFiles(root, config, data, packs) {
       continue;
     }
     if (pack.hash !== entry.sha256) {
-      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.path);
+      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
       for (const rel of prior ? Object.keys(packs.files) : []) {
-        if ((prior[1]?.skills ?? []).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
+        if (skillsOf(prior[1]).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
       }
       packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
       carry();
       continue;
     }
+    // rule 17: a destination that is itself a link is never written through — that file stays as it is and is kept in the manifest
+    const linked = files.filter((f) => isLink(join(root, ...f.dest.split("/"))));
+    for (const f of linked) {
+      packs.carried.add(f.dest);
+      packs.warnings.push(PACK_TEXT.linked(who, safe(f.dest, 200)));
+    }
     packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
-    out.push(...files);
+    out.push(...files.filter((f) => !linked.includes(f)));
   }
   return out;
 }
 
 /** The pack bookkeeping of one run: what the manifest recorded before (`packs`, `files`), and what the run adds. */
-const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, files: manifest.files, record: {}, carried: new Set(), warnings: [] });
+const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, unknownRecord: manifest.packs !== undefined && !isObject(manifest.packs), files: manifest.files, record: {}, carried: new Set(), warnings: [] });
 
 /** The reasons shown next to each action (data, so the dry run and the report say the same words). */
 const REASONS = {
@@ -427,8 +514,16 @@ const REASONS = {
   "keep-unplanned": "no longer shipped, but edited in this project — kept",
   adopt: "existing file SAF did not write — moved aside first",
 };
-/** Said once when adopt leaves docs/plan alone because it already holds a plan (spec rule 37). */
-const PLAN_KEPT = "docs/plan/ already holds a plan (milestones found) — adopt leaves it where it is; agent folders are still adopted";
+/** Said once when a first run leaves docs/plan alone because it already holds a plan (spec rule 37): with adopt on, and with adopt off. */
+const PLAN_KEPT = {
+  adopt: "docs/plan/ already holds a plan (milestones found) — adopt leaves it where it is; agent folders are still adopted",
+  plain: "docs/plan/ already holds a plan (milestones found) — setup leaves its milestone and card files where they are",
+};
+const PLAN_KEPT_TEXTS = Object.values(PLAN_KEPT);
+
+/** Why a `docs/plan` file cannot be read (spec rule 37): the words for the error codes a file read gives; any other code is named as it is. */
+const READ_FAILS = { EACCES: "permission denied", EPERM: "permission denied", EISDIR: "it is a folder", ENOENT: "it is gone", EMFILE: "too many files open" };
+const readFailure = (rel, e) => new ConfigError(`${rel} cannot be read (${READ_FAILS[e?.code] ?? e?.code ?? "unreadable"}) — nothing was changed; fix the file or its permissions, then run setup again`);
 
 /** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
 function archiveDest(root, rel, taken) {
@@ -692,7 +787,15 @@ function planStatus(root, config, writes, moved) {
   for (const [rel, content] of writes) if (rel.startsWith("docs/plan/")) files.set(rel, String(content));
   const io = {
     has: (rel) => files.has(rel),
-    read: (rel) => files.get(rel) ?? readFileSync(join(root, rel), "utf8"),
+    read: (rel) => {
+      const planned = files.get(rel);
+      if (planned !== null && planned !== undefined) return planned;
+      try {
+        return readFileSync(join(root, rel), "utf8");
+      } catch (e) {
+        throw readFailure(rel, e);
+      }
+    },
     list: (dir) => {
       const seen = new Map();
       for (const rel of files.keys()) {
@@ -760,10 +863,10 @@ export function planSetup(root, answers, opts = {}) {
 
   // 1. adopt: pre-existing agent docs and plan files that SAF did not write move into the archive
   const adoptMoves = [];
-  let planKept = false;
+  // rule 37: a first run (adopt on or off) leaves the milestone and card files of a plan that loadPlan reads where they are
+  const planKept = !rerun && planStatus(root, resolveConfig(answers), new Map(), new Set()).milestones.length > 0;
+  if (planKept) report.warnings.push(adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain);
   if (adopt) {
-    planKept = planStatus(root, resolveConfig(answers), new Map(), new Set()).milestones.length > 0;
-    if (planKept) report.warnings.push(PLAN_KEPT);
     for (const dir of [".claude/agents", ".claude/commands", ".claude/rules", ...(planKept ? [] : ["docs/plan"])]) {
       for (const abs of walk(join(root, dir))) {
         const rel = relative(root, abs).split("\\").join("/");
@@ -939,7 +1042,7 @@ export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
   for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
-  if (m.planKept) lines.push(`${"adopt-skip".padEnd(PAD)} docs/plan  ${PLAN_KEPT}`);
+  if (m.planKept) lines.push(`${(plan.adopt ? "adopt-skip" : "plan-kept").padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
   const p = m.packageJson;
@@ -948,7 +1051,8 @@ export function planLines(plan) {
   lines.push(`  ${SETTINGS}: ${s.action}${s.archivedTo ? ` — ${s.archivedWhy}, archived to ${s.archivedTo}` : ""}${s.hooks.length ? ` — add hooks ${s.hooks.join(", ")}` : ""}${s.envMoved ? ` — env block moves to ${SETTINGS_LOCAL}` : ""}${s.localArchivedTo ? ` — ${SETTINGS_LOCAL} ${s.localArchivedWhy}, archived to ${s.localArchivedTo}` : ""}`);
   lines.push(`  ${CONFIG_FILE}: ${m.config.action}`);
   for (const f of [...m.status, { path: MANIFEST, action: m.manifest.action }]) lines.push(`  ${f.path}: ${f.action}`);
-  if (plan.report.warnings.length) lines.push("", "warnings:", ...plan.report.warnings.map((w) => `  ⚠ ${w}`));
+  const warnings = plan.report.warnings.filter((w) => !(m.planKept && PLAN_KEPT_TEXTS.includes(w))); // the adopt-skip or plan-kept line above already says it (B-137)
+  if (warnings.length) lines.push("", "warnings:", ...warnings.map((w) => `  ⚠ ${w}`));
   return lines;
 }
 

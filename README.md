@@ -22,7 +22,7 @@ npx create-saf             # copies the engine (tools/saf/) and the setup skill
 claude                     # then type: /saf-setup
 ```
 
-`/saf-setup` asks a few grouped questions (each with a recommended answer), generates everything, runs the first card,
+`/saf-setup` asks a few grouped questions (each with a recommended answer, except "Install this pack?"), generates everything, runs the first card,
 and has the designer draft your first milestone — then waits for your Go.
 
 Without npm's `create` step: `npx github:Bellero-Advanced/super-agent-framework init`. Without questions:

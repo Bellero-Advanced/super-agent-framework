@@ -26,13 +26,17 @@ export const PACK_LIMITS = {
   toolChars: 100, // one asked tool: longer is a problem, never a silent cut
 };
 
+/** The longest pack or skill name; `PACK.namePattern` is built from it. */
+const NAME_CHARS = 64;
+
 export const PACK = {
+  nameChars: NAME_CHARS,
   manifest: "saf-pack.json",
   skillsDir: "skills",
   skillFile: "SKILL.md",
   extension: ".md",
   /** skill names, pack names and each folder or file name of an installed path */
-  namePattern: /^[a-z0-9][a-z0-9-]{0,63}$/,
+  namePattern: new RegExp(`^[a-z0-9][a-z0-9-]{0,${NAME_CHARS - 1}}$`),
   segmentPattern: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,
   windowsReserved: /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i,
   vcsFolder: ".git", // listed as refused, never walked
@@ -66,6 +70,8 @@ const M = {
   longTool: (p, n) => `${p} asks for a tool whose name is longer than ${n} characters`,
   clash: (name, with_) => `skill "${name}" clashes with ${with_}`,
   packTaken: (n) => `pack name "${n}" is already used by another pack`,
+  packNameIsSkill: (n) => `pack name "${n}" is already used by a skill of an earlier pack`,
+  insideClaude: (p) => `${p} is inside ${PACK.ownSkillsFolder[0]}/ (or is that folder) — SAF writes its skills, agents, commands and rules there; keep a pack outside it`,
   caseClash: (p) => `${p} differs from another file only by upper and lower case`,
   changedWhileRead: (p) => `${p} changed while it was being read`,
   insideSkills: (p) => `${p} is inside ${PACK.ownSkillsFolder.join("/")}/ — installing it would copy it over itself`,
@@ -163,7 +169,7 @@ function walk(root, problems) {
  * device, inode and type as the `lstat` saw). The bytes come from that handle; the file is never read by name again.
  * @returns {{buf:Buffer}|{problem:string}|{tooBig:true}}
  */
-function readChecked(root, rel, max) {
+export function readChecked(root, rel, max) {
   const abs = join(root, ...rel.split("/"));
   const shown = safe(rel);
   let before;
@@ -214,6 +220,15 @@ function hashTexts(pairs) {
   return sum.digest("hex");
 }
 
+/** Why `name` is not a pack or skill name — built from the pattern's own limits — or null. */
+function nameProblem(name) {
+  if (typeof name !== "string" || !name) return "must be non-empty text";
+  if (PACK.namePattern.test(name)) return null;
+  if (name.length > PACK.nameChars) return `is longer than ${PACK.nameChars} characters`;
+  if (!/^[a-z0-9]/.test(name)) return "must start with a lower-case letter or a digit";
+  return `may only hold lower-case letters, digits and "-"`;
+}
+
 function readManifest(root, problems) {
   let st;
   try {
@@ -253,12 +268,14 @@ function readManifest(root, problems) {
     problems.push(M.badManifest(why));
     ok = false;
   };
-  if (typeof raw.name !== "string" || !PACK.namePattern.test(raw.name)) bad(`"name" must be lower-case letters, digits and "-" (at most 64)`);
+  const badName = nameProblem(raw.name);
+  if (badName) bad(`"name" ${badName}`);
   if (typeof raw.version !== "string" || !raw.version.trim()) bad(`"version" must be non-empty text`);
   if (typeof raw.description !== "string" || !raw.description.trim()) bad(`"description" must be non-empty text`);
   const list = raw.skills;
   if (!Array.isArray(list) || !list.length || list.length > PACK_LIMITS.skills || list.some((s) => typeof s !== "string" || !PACK.namePattern.test(s)) || new Set(list).size !== list.length) {
-    bad(`"skills" must be a non-empty list of at most ${PACK_LIMITS.skills} different names (lower-case letters, digits and "-")`);
+    const why = Array.isArray(list) ? list.map(nameProblem).find(Boolean) : null;
+    bad(`"skills" must be a non-empty list of at most ${PACK_LIMITS.skills} different names${why ? ` (a name ${why})` : ""}`);
   }
   return ok ? { name: raw.name, version: safe(raw.version), description: safe(raw.description), skills: list, text } : null;
 }
@@ -283,24 +300,28 @@ export function withinOrSame(child, parent) {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
-function clashOf(skill, taken) {
+function clashOf(skill, { taken, takenSkills, handWritten }) {
   if (CORE_SKILLS.includes(skill)) return "a core skill";
   if (SKILL_PACKS.includes(skill)) return "a kit skill pack";
   if (PACK.reserved.includes(skill)) return "the setup skill";
-  if (taken.has(skill)) return "a skill of another pack";
+  if (handWritten.has(skill)) return `a hand-written skill in ${PACK.ownSkillsFolder.join("/")}/ (SAF did not write it)`;
+  if (taken.has(skill) || takenSkills.has(skill)) return "a skill of another pack";
   return null;
 }
 
 /**
- * Read one pack folder. Never throws for a bad pack: `{ ok: false, problems }`. `taken` = names already used by other packs.
+ * Read one pack folder. Never throws for a bad pack: `{ ok: false, problems }`. The names already taken (rules 5 and 14):
+ * `taken` — names that block both a pack name and a skill name; `takenPacks` — names of earlier packs; `takenSkills` — skills of earlier packs;
+ * `handWritten` — skill folders of the project that SAF did not write.
  * `project` (the project root, install time) adds the rule 17 check: the REAL path of the pack folder may not be the project's real
- * `.claude/skills/` or inside it. `texts` holds the text of each installed file (LF, no leading BOM) as it was hashed (rule 16).
+ * `.claude` folder or inside it. `texts` holds the text of each installed file (LF, no leading BOM) as it was hashed (rule 16).
  * @returns {{ ok:boolean, name?:string, version?:string, description?:string, skills:{name:string,description:string,tools:string[],files:string[]}[],
  *   files:{path:string,size:number}[], texts:Record<string,string>, refused:{path:string,why:string}[], problems:string[], hash:string|null }}
  */
-export function readPack(dir, { taken = [], project } = {}) {
+export function readPack(dir, { taken = [], takenPacks = [], takenSkills = [], handWritten = [], project } = {}) {
   const root = resolve(String(dir));
-  const takenSet = new Set(taken);
+  const names = { taken: new Set(taken), takenSkills: new Set(takenSkills), handWritten: new Set(handWritten) };
+  const packsTaken = new Set([...taken, ...takenPacks]);
   const problems = [];
   const result = { ok: false, skills: [], files: [], texts: {}, refused: [], problems, hash: null };
   const real = realOf(root);
@@ -309,6 +330,7 @@ export function readPack(dir, { taken = [], project } = {}) {
     return segments.some((seg, i) => seg === PACK.ownSkillsFolder[0] && segments[i + 1] === PACK.ownSkillsFolder[1]);
   }) || (project !== undefined && withinOrSame(real, join(realOf(resolve(String(project))), ...PACK.ownSkillsFolder)));
   if (inside) problems.push(M.insideSkills(safe(root)));
+  else if (project !== undefined && withinOrSame(real, join(realOf(resolve(String(project))), PACK.ownSkillsFolder[0]))) problems.push(M.insideClaude(safe(root)));
   let rootStat;
   try {
     rootStat = lstatSync(root);
@@ -333,7 +355,8 @@ export function readPack(dir, { taken = [], project } = {}) {
   }
   if (!manifest) return result;
   Object.assign(result, { name: manifest.name, version: manifest.version, description: manifest.description });
-  if (takenSet.has(manifest.name)) problems.push(M.packTaken(manifest.name));
+  if (packsTaken.has(manifest.name)) problems.push(M.packTaken(manifest.name));
+  else if (names.takenSkills.has(manifest.name)) problems.push(M.packNameIsSkill(manifest.name));
 
   const skillOf = (rel) => {
     const [top, skill] = rel.split("/");
@@ -363,7 +386,7 @@ export function readPack(dir, { taken = [], project } = {}) {
 
   const present = new Set(result.files.map((f) => f.path));
   for (const skill of manifest.skills) {
-    const clash = clashOf(skill, takenSet);
+    const clash = clashOf(skill, names);
     if (clash) problems.push(M.clash(skill, clash));
     const file = `${PACK.skillsDir}/${skill}/${PACK.skillFile}`;
     if (!entries.some((e) => e.path.startsWith(`${PACK.skillsDir}/${skill}/`))) {

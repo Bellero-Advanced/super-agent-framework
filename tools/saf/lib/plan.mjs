@@ -322,26 +322,39 @@ export function loadPlan(root, config, io = diskIo(root)) {
     if (r.card) cards.set(r.card.id, r.card);
   }
   const evidence = new Map();
+  const evidenceRaw = new Map(); // what the file holds, as read: the map above holds a copy without a wrong-shaped `started` or `verified` (B-140)
   const gateEvidence = new Map();
   for (const f of listFiles(io, EVIDENCE_DIR, ".json", false)) {
+    let data;
     try {
-      const data = JSON.parse(read(f));
-      if (data.kind === "milestone") {
-        gateEvidence.set(data.id, data);
-        if (!Array.isArray(data.verified?.gates)) issues.push(`${f}: gates is not a list — read as no gate results`);
-      }
-      else {
-        // minimal evidence ({ id, status }) stays loaded; readers tolerate a missing started/verified. Only a wrong-shaped or non-text `verified.at` is a problem
-        const v = data.verified;
-        if ("verified" in data && (v === null || typeof v !== "object" || (v.at !== undefined && typeof v.at !== "string"))) {
-          issues.push(`${f}: verified has no time — read as not verified`);
-          delete data.verified;
-        }
-        evidence.set(data.id, data);
-      }
+      data = JSON.parse(read(f));
     } catch {
       issues.push(`${f}: JSON is not readable`);
+      continue;
     }
+    if (data === null || typeof data !== "object" || Array.isArray(data)) {
+      issues.push(`${f}: not an evidence object`);
+      continue;
+    }
+    if (data.kind === "milestone") {
+      gateEvidence.set(data.id, data);
+      if (!Array.isArray(data.verified?.gates)) issues.push(`${f}: gates is not a list — read as no gate results`);
+      continue;
+    }
+    // minimal evidence ({ id, status }) stays loaded; readers tolerate a missing started/verified. Only a wrong-shaped `started` or `verified` (or a non-text `at`) is a problem
+    const copy = { ...data };
+    const v = data.verified;
+    if ("verified" in data && (v === null || typeof v !== "object" || (v.at !== undefined && typeof v.at !== "string"))) {
+      issues.push(`${f}: verified has no time — read as not verified`);
+      delete copy.verified;
+    }
+    const s = data.started;
+    if ("started" in data && (s === null || typeof s !== "object" || Array.isArray(s) || (s.at !== undefined && typeof s.at !== "string"))) {
+      issues.push(`${f}: started has no time — its time is shown as -`);
+      delete copy.started;
+    }
+    evidence.set(data.id, copy);
+    evidenceRaw.set(data.id, data);
   }
   const approvals = { targets: new Map() };
   for (const e of io.list(approvalsDir())) {
@@ -371,7 +384,7 @@ export function loadPlan(root, config, io = diskIo(root)) {
     unlisted.set(id, c);
     cards.delete(id);
   }
-  const plan = { config, milestones, cards, unlisted, evidence, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
+  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
   issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues);
   return plan;
 }
@@ -634,21 +647,42 @@ export function formatTime(iso, timeZone = "UTC") {
   const f = new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
   return f.format(new Date(iso));
 }
-const timeOf = (plan, iso) => formatTime(iso, plan.config.people.timeZone);
+/** `formatTime` for STATE.md, the mirror and the hooks: a time that is not a date reads `?` — one odd evidence file never stops them (the report does the same). */
+const timeOf = (plan, iso) => {
+  try {
+    return formatTime(iso, plan.config.people.timeZone);
+  } catch {
+    return "?";
+  }
+};
+
+/** The time text of `ev.started` — "" unless it is a text (hand-made evidence may hold anything). */
+const startedAt = (ev) => (typeof ev?.started?.at === "string" ? ev.started.at : "");
+const listOf = (x) => (Array.isArray(x) ? x : []);
+
+/** Review-failed line, one table per document language (B-008): the card is open again until `task:verify` runs. */
+const REVIEW_FAILED = {
+  en: (n) => `review round ${n} failed — verify again`,
+  th: (n) => `รอบรีวิวที่ ${n} ไม่ผ่าน — ตรวจซ้ำ`,
+};
 
 export function verifySummary(plan, ev) {
   const t = T(plan);
   if (!ev) return t.notStarted;
+  if (Number.isInteger(ev.reviewFailed) && ev.reviewFailed > 0) return (REVIEW_FAILED[plan.config.people.docLanguage] ?? REVIEW_FAILED.en)(ev.reviewFailed);
   const v = ev.verified;
-  if (!v) return t.startedNotVerified(timeOf(plan, ev.started?.at));
-  if (v.pass) return t.passed(timeOf(plan, v.at), v.commands.length) + (v.deferred?.length ? t.deferredToGate : "");
+  if (!v) return t.startedNotVerified(timeOf(plan, startedAt(ev)));
+  const commands = listOf(v.commands).filter((c) => c !== null && typeof c === "object");
+  if (v.pass) return t.passed(timeOf(plan, v.at), commands.length) + (listOf(v.deferred).length ? t.deferredToGate : "");
   const why = [];
-  const failed = v.commands.filter((c) => c.exit !== 0).map((c) => `\`${c.cmd}\``);
+  const failed = commands.filter((c) => c.exit !== 0).map((c) => `\`${c.cmd}\``);
   if (failed.length) why.push(t.whyCommands(failed.join(" · ")));
-  if (v.files.outside.length) why.push(t.whyOutside(v.files.outside.length));
-  if (v.files.forbidden.length) why.push(t.whyForbidden(v.files.forbidden.length));
-  if (v.files.overlap?.length) why.push(t.whyOverlap(v.files.overlap.length));
-  if (v.scenarios.missing.length) why.push(t.whyScenarios(v.scenarios.missing.join(", ")));
+  const files = v.files !== null && typeof v.files === "object" ? v.files : {};
+  if (listOf(files.outside).length) why.push(t.whyOutside(files.outside.length));
+  if (listOf(files.forbidden).length) why.push(t.whyForbidden(files.forbidden.length));
+  if (listOf(files.overlap).length) why.push(t.whyOverlap(files.overlap.length));
+  const missing = listOf(v.scenarios?.missing);
+  if (missing.length) why.push(t.whyScenarios(missing.join(", ")));
   return t.failed(timeOf(plan, v.at), why.join(" · "));
 }
 
@@ -660,7 +694,10 @@ export function laneTag(plan, id) {
 const cell = (s) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 /** The gate results of milestone evidence — a list, `[]` for anything else (hand-made or broken evidence never throws). */
-export const gateResults = (gateEvidence) => (Array.isArray(gateEvidence?.verified?.gates) ? gateEvidence.verified.gates.filter((x) => x !== null && typeof x === "object") : []);
+export const gateResults = (gateEvidence) =>
+  Array.isArray(gateEvidence?.verified?.gates)
+    ? gateEvidence.verified.gates.filter((x) => x !== null && typeof x === "object").map((x) => (Array.isArray(x.commands) && x.commands.some((c) => c === null || typeof c !== "object") ? { ...x, commands: x.commands.filter((c) => c !== null && typeof c === "object") } : x))
+    : [];
 
 /**
  * The ONE place that decides a gate's result word (spec evidence-viewer rule 10) — STATE.md, the mirror, the report and the page use it.
@@ -729,7 +766,7 @@ export function renderState(plan) {
   }
   for (const tr of sideTracks(plan)) out.push(...stateBlock(plan, { ...tr.m, cards: tr.cards }, t.sideHeading(tr.m.id, tr.m.title), true), "");
   const recent = [...plan.evidence.values()]
-    .map((e) => ({ e, at: e.verified?.at ?? e.started?.at ?? "" }))
+    .map((e) => ({ e, at: e.verified?.at ?? startedAt(e) }))
     .sort((a, b) => b.at.localeCompare(a.at) || a.e.id.localeCompare(b.e.id))
     .slice(0, 5);
   out.push(t.recent, "");

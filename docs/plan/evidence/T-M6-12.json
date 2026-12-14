@@ -1,7 +1,7 @@
 {
   "id": "T-M6-12",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-13T22:14:57.860Z",
     "base": "b3ddcd32762d6772c38678d527c8648e6e8dfcdc",
@@ -13,8 +13,331 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 6,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M6-12",
-  "worktree": ".claude/worktrees/T-M6-12"
+  "worktree": ".claude/worktrees/T-M6-12",
+  "verified": {
+    "at": "2026-12-14T16:52:58.309Z",
+    "head": "814df7a4d82a710c9e1a27e123d86c08a011a475",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/evidence-readers.test.mjs",
+        "exit": 0,
+        "ms": 552,
+        "tail": [
+          "ok 8 - B-141 evidence that is not an object says so; text that is not JSON still says it is not readable",
+          "  ---",
+          "  duration_ms: 18.609999",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-140 a write-back keeps a wrong-shaped verified or started as the file holds it: reopenCard changes only status and reviewFailed",
+          "ok 9 - B-140 a write-back keeps a wrong-shaped verified or started as the file holds it: reopenCard changes only status and reviewFailed",
+          "  ---",
+          "  duration_ms: 56.219349",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 518.960898"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/pack-install-safety.test.mjs",
+        "exit": 0,
+        "ms": 455,
+        "tail": [
+          "ok 19 - B-124 readChecked reads a regular file within the limit and flags one over it by its size",
+          "  ---",
+          "  duration_ms: 0.253648",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-116 the manifest problem for a bad pack or skill name says why: too long, bad first character, other characters",
+          "ok 20 - B-116 the manifest problem for a bad pack or skill name says why: too long, bad first character, other characters",
+          "  ---",
+          "  duration_ms: 2.078315",
+          "  type: 'test'",
+          "  ...",
+          "1..20",
+          "# tests 20",
+          "# suites 0",
+          "# pass 20",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 424.810011"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/reinstall-plan.test.mjs",
+        "exit": 0,
+        "ms": 390,
+        "tail": [
+          "ok 2 - RERUN-AC-23 with adopt on the dry run says the reason once too (B-137): the adopt-skip line, not the warning list",
+          "  ---",
+          "  duration_ms: 48.633379",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: RERUN-AC-24 a plan file that cannot be read stops setup with one line naming it by its project path and the reason; nothing is written",
+          "ok 3 - RERUN-AC-24 a plan file that cannot be read stops setup with one line naming it by its project path and the reason; nothing is written",
+          "  ---",
+          "  duration_ms: 110.592664",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 355.623463"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/skill-packs-setup.test.mjs test/unit/plan-evidence-shape.test.mjs",
+        "exit": 0,
+        "ms": 216,
+        "tail": [
+          "ok 13 - B-123 docs/skills.md points to the name pattern and does not copy its length",
+          "  ---",
+          "  duration_ms: 0.29672",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
+          "ok 14 - B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
+          "  ---",
+          "  duration_ms: 0.40329",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 183.545128"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/skill-packs-install.test.mjs test/unit/setup-reinstall.test.mjs test/unit/setup-rerun.test.mjs",
+        "exit": 0,
+        "ms": 648,
+        "tail": [
+          "ok 21 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
+          "  ---",
+          "  duration_ms: 5.781901",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
+          "ok 22 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
+          "  ---",
+          "  duration_ms: 1.032445",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
+          "# suites 0",
+          "# pass 22",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 616.6727"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 156,
+        "tail": [
+          "> super-agent-framework@0.4.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 458,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 302 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 224,
+        "tail": [
+          "> super-agent-framework@0.4.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 346 markdown file(s) · 481 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 266,
+        "tail": [
+          "> super-agent-framework@0.4.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 851 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/evidence-readers.test.mjs' 'test/unit/pack-install-safety.test.mjs' 'test/unit/plan-evidence-shape.test.mjs' 'test/unit/reinstall-plan.test.mjs' 'test/unit/skill-packs-setup.test.mjs'",
+        "exit": 0,
+        "ms": 612,
+        "tail": [
+          "ok 45 - B-123 docs/skills.md points to the name pattern and does not copy its length",
+          "  ---",
+          "  duration_ms: 0.400444",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
+          "ok 46 - B-130 the lines of the group 5 bullet in docs/setup-questions.md wrap near 120 characters",
+          "  ---",
+          "  duration_ms: 0.507226",
+          "  type: 'test'",
+          "  ...",
+          "1..46",
+          "# tests 46",
+          "# suites 0",
+          "# pass 46",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 573.271112"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "README.md",
+        "README.th.md",
+        "docs/DECISIONS.md",
+        "docs/install.md",
+        "docs/setup-questions.md",
+        "docs/skills.md",
+        "docs/specs/setup-rerun.md",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/packs.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "test/unit/evidence-readers.test.mjs",
+        "test/unit/pack-install-safety.test.mjs",
+        "test/unit/plan-evidence-shape.test.mjs",
+        "test/unit/reinstall-plan.test.mjs",
+        "test/unit/skill-packs-setup.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "3cde5703ab7d8eedf735312b41e2219be05a0ea3",
+        "README.md": "d0b7a101c1e710c9257544f4836e5123bfbb5d17",
+        "README.th.md": "8d15d5ed024a7f6c4d05edebcadce11ad2674748",
+        "docs/DECISIONS.md": "099c4dda447c713facd1a83cb5db647b93690058",
+        "docs/install.md": "f645b94a9f2984de4cb9893bdfc71f8657311bbd",
+        "docs/setup-questions.md": "f302fcb2469b0983eeff5e916fe87bf0ddd55bfe",
+        "docs/skills.md": "c7f3bcb95af1e7c0a4da03ec56bc37a0891a75af",
+        "docs/specs/setup-rerun.md": "33f8ee64596500f7f954dc0676b81c578851df83",
+        "kit/claude/skills/saf-setup/SKILL.md": "6b3a25400007047c2dcde97b108f28036946127a",
+        "kit/tools-saf/lib/choices.mjs": "e4a28cde575163069b062fcd18d837b8bd5f6491",
+        "kit/tools-saf/lib/generate.mjs": "d82b0bf6d9d28e5434f5daa8a12f0b6872838dcf",
+        "kit/tools-saf/lib/packs.mjs": "4e6d5123d3472df87b74c96fe9be719d52817cfb",
+        "kit/tools-saf/lib/plan.mjs": "e94555783817f953dbca5ee9b0c672f3e273ddbb",
+        "kit/tools-saf/lib/task.mjs": "9b7ed9c4c0ef75f00835dc83752056eb74c66592",
+        "test/unit/evidence-readers.test.mjs": "ba65193a6198721dd6e186bddea4a40801c29601",
+        "test/unit/pack-install-safety.test.mjs": "afdb89b2ba4e0a315ebbbe168dd7761017851974",
+        "test/unit/plan-evidence-shape.test.mjs": "7d782072a560bb48f3769cf8640662d2b59c47e6",
+        "test/unit/reinstall-plan.test.mjs": "13529e78320e257f13792e0ec1c145645ad95b2e",
+        "test/unit/skill-packs-setup.test.mjs": "d2abce377852890947590d5d45166cf4d0d5d28d"
+      }
+    },
+    "ignored": [
+      {
+        "file": "docs/specs/skill-packs.md",
+        "reason": "plan-only",
+        "commits": [
+          "b48b3b40fafa3a85502b342ebf05dad355bde683"
+        ],
+        "hash": "dfeb91d324f0e6425d057812ed548b1f4a94e6ab"
+      }
+    ],
+    "scenarios": {
+      "required": [
+        "PACK-AC-09",
+        "PACK-AC-10",
+        "RERUN-AC-23",
+        "RERUN-AC-24"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 351,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 693,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/evidence-readers.test.mjs",
+        "test/unit/pack-install-safety.test.mjs",
+        "test/unit/plan-evidence-shape.test.mjs",
+        "test/unit/reinstall-plan.test.mjs",
+        "test/unit/skill-packs-setup.test.mjs"
+      ]
+    }
+  }
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { cleanup, lib, planRepo, write } from "../helpers.mjs";
 
-const { loadPlan, renderState, sessionContext, cardStatus, renderMirror } = await lib("plan.mjs");
+const { loadPlan, renderState, sessionContext, cardStatus, renderMirror, verifySummary } = await lib("plan.mjs");
 after(cleanup);
 
 const EV = "docs/plan/evidence/T-M1-01.json";
@@ -29,6 +29,8 @@ test("evidence whose verified has no time keeps the card as started, not verifie
   const ev = plan.evidence.get("T-M1-01");
   assert.ok(ev);
   assert.equal("verified" in ev, false);
+  assert.equal(cardStatus(plan, "T-M1-01"), "in_progress", "B-142: the card reads as in progress");
+  assert.match(verifySummary(plan, ev), /^started 2026-01-01 00:00 · not verified yet$/, "B-142: and as started, not verified");
   assert.doesNotThrow(() => renderState(plan));
 });
 
