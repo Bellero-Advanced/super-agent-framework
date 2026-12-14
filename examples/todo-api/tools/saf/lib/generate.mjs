@@ -330,6 +330,7 @@ const PACK_TEXT = {
   mismatch: (who, now, files) => `skill pack ${who}: its content hash is now ${now}, not the one in ${CONFIG_FILE} — not installed or updated until you read it again (saf pack show) and change the hash${files.length ? `; files that would change: ${files.join(", ")}` : ""}`,
   outside: (dest) => `${dest} would leave .claude/skills/<skill>/`,
   linked: (who, dest) => `skill pack ${who}: ${dest} is a symbolic link — SAF never writes through a link, so that file was not installed or updated`,
+  rebuilt: (who, skills) => `skill pack ${who}: its record in ${MANIFEST} could not be read — the record was rebuilt from the installed skill folders no other pack owns (${skills.join(", ")}); they stay until the pack installs again or its entry is removed`,
   notRendered: `a file cannot be rendered with the project's settings`,
   missing: "the folder does not exist",
 };
@@ -401,6 +402,7 @@ function packFiles(root, config, data, packs) {
   const entries = config.skills.external;
   let listed; // lazy: the skills each entry's pack lists now, read before any entry is looked at (a later entry's skills are not this entry's)
   const listedBy = () => (listed ??= entries.map((e) => readPack(resolve(root, e.path), { project: root }).skills.map((x) => x.name)));
+  const listBefore = (index) => new Set(listedBy().slice(0, index).flat()); // the skills earlier entries list: they win a name
   const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
   const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
   /** A record under `key` for `skills` — under a key no pack can have (`~`) when `key` is already used this run, so kept files always keep a record. */
@@ -430,16 +432,19 @@ function packFiles(root, config, data, packs) {
         addRecord(prior[0], prior[1], own.filter(keepSkill));
       } else if (prior || packs.unknownRecord) {
         // the manifest's record of the pack is not readable, so which files the pack installed is guessed (rule 10 keeps them, rule 11 retires what no entry owns):
-        // a readable pack owns the skills it lists now; an unreadable one the folders nobody else owns. Never what another valid record or another entry lists.
+        // rule 11: rule 10 wins — a readable pack owns the skills it lists now plus the folders nobody else owns, an unreadable one the folders nobody else owns.
+        // Never what another valid record or another entry lists.
         const others = new Set(Object.entries(packs.before).filter(([key, r]) => key !== prior?.[0] && isObject(r) && Array.isArray(r.skills)).flatMap(([, r]) => skillsOf(r)));
         const readable = pack.name !== undefined;
-        const elsewhere = new Set(listedBy().flatMap((l, j) => (j === index || (readable && j > index) ? [] : l)));
-        const candidates = readable ? pack.skills.map((x) => x.name) : [...folders];
-        const own = candidates.filter((x) => folders.has(x) && !shipped.has(x) && !taken.has(x) && !others.has(x) && !elsewhere.has(x));
+        const elsewhere = new Set(listedBy().flatMap((l, j) => (j === index ? [] : l)));
+        const listedNow = new Set(readable ? pack.skills.map((x) => x.name) : []); // this pack's own list wins over a later entry that lists the same name (that entry is the one refused)
+        const own = [...new Set([...listedNow, ...folders])].filter((x) => folders.has(x) && !shipped.has(x) && !taken.has(x) && !others.has(x) && (listedNow.has(x) || !elsewhere.has(x)) && !(listedNow.has(x) && listBefore(index).has(x)));
         const old = isObject(prior?.[1]) ? prior[1] : {};
         // a key no later pack can be named: a name pattern has no ":"
         const key = prior?.[0] ?? pack.name ?? `unreadable:${entry.path}`;
-        addRecord(key, { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}) }, own.filter(keepSkill).sort());
+        const kept = own.filter(keepSkill).sort();
+        addRecord(key, { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}) }, kept);
+        if (kept.length) packs.warnings.push(PACK_TEXT.rebuilt(readable ? `"${safe(pack.name)}" (${given})` : `"${given}"`, kept));
       }
     };
     const skip = (who, why) => {
