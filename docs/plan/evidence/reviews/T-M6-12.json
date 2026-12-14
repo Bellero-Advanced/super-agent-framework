@@ -28,6 +28,20 @@
       "head": "79ff3c7966cb6c2379d95bd36d29f621a1b0457a",
       "verifyAttempts": 4,
       "verifyAt": "2026-12-13T22:36:26.561Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-14T05:09:53.501Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "readable pack with unreadable record and mismatch: a dropped skill's unedited files are retired, against rule 10",
+      "axis": "spec",
+      "head": "c369ee5117a80451c56275323130b0c41588017f",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-14T05:07:17.442Z"
     }
   ]
 }
