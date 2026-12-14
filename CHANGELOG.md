@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-14
+
 ### Added
 
 - `task:new <M> --title "<text>"` writes the next card file of a milestone from the card template: the id is one more than the highest card file and `cards:` id, taken with an exclusive create so two designer sessions never get the same id (field feedback G10); the card is written whole under a temporary name and linked into place, so no session reads a half-written one, and a card file that no milestone lists yet is not a plan error (`task:start` and `task:lint` refuse it with the `cards:` line to add). It prints the line to add to `cards:` and refuses an unknown or finished milestone, an active one without `--added`, a role that is not enabled, a size other than M or L and a bad title. The designer agent creates every new card with it

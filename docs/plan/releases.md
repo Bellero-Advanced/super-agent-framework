@@ -6,3 +6,4 @@ One line per release, added by `task:release --prepare`. Append only: never edit
 - v0.3.0 · 2026-12-08 · M5 · gate 524f88f · from v0.2.0 · bump minor (Added)
 - v0.3.1 · 2026-12-08 · M5 · gate 068987c · from v0.3.0 · bump patch (Fixed)
 - v0.4.0 · 2026-12-09 · M4 · gate a77b71a · from v0.3.1 · bump minor (Added)
+- v0.5.0 · 2026-12-14 · M6 · gate d2eec0e · from v0.4.0 · bump minor (Added)
