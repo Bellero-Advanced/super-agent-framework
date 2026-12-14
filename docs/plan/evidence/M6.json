@@ -1,0 +1,169 @@
+{
+  "id": "M6",
+  "kind": "milestone",
+  "verified": {
+    "at": "2026-12-14T18:02:20.223Z",
+    "head": "d2eec0ef1cbaf48d0b57290a5decaa57640892ea",
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferredCards": [
+      "T-M6-01",
+      "T-M6-02",
+      "T-M6-03",
+      "T-M6-04",
+      "T-M6-05",
+      "T-M6-06",
+      "T-M6-07",
+      "T-M6-08",
+      "T-M6-09",
+      "T-M6-10",
+      "T-M6-11",
+      "T-M6-12",
+      "T-M6-13"
+    ],
+    "gates": [
+      {
+        "id": "cards",
+        "pass": null,
+        "commands": []
+      },
+      {
+        "id": "owner-slice",
+        "pass": true,
+        "by": "approval 1",
+        "commands": []
+      },
+      {
+        "id": "matrix",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run spec:matrix -- --check",
+            "exit": 0,
+            "ms": 409,
+            "tail": [
+              "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+              "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+              "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+              "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+              "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+              "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+              "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "303 scenario(s) in 31 spec(s) · with test 302 · gaps 1 · gaps of started cards 0"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lint",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run task:lint",
+            "exit": 0,
+            "ms": 203,
+            "tail": [
+              "0 cards · 0 errors · 0 warnings"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "approvals",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run task:approve -- --check",
+            "exit": 0,
+            "ms": 160,
+            "tail": [
+              "no approved files"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "release-workflow",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "node scripts/release-check.mjs workflow",
+            "exit": 0,
+            "ms": 57,
+            "tail": [
+              "✓ runs only when a v* tag is pushed",
+              "✓ top-level permissions are contents: read only",
+              "✓ one job `publish` on a GitHub-hosted runner, in the environment `npm`",
+              "✓ no step or job has a condition (`if`): every step runs, none can be skipped",
+              "✓ the job has a time limit",
+              "✓ the registry waits of the publish steps fit the job's time limit",
+              "✓ the job asks for contents: write, id-token: <redacted> and actions: read, nothing more",
+              "✓ no npm token, secrets, force flags, unpublish, deprecate or pull_request_target",
+              "✓ event values reach scripts only through environment variables",
+              "✓ the GitHub token goes only to the steps that call gh",
+              "✓ the tag name is validated first",
+              "✓ actions are first-party and pinned (full commit id or major version tag)",
+              "✓ checkout has full history and keeps no git credentials",
+              "✓ Node >= 22.14.0 and npm >= 11.5.1, with a link to npm's trusted-publishing docs",
+              "✓ the guards step comes before every publish and release step, and no step is optional",
+              "✓ each package is published with provenance, in order, the kill switch checked right before",
+              "✓ the GitHub release comes after the last publish, then the npm and release checks"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "project-checks",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "ms": 11602,
+            "tail": [
+              "ok 880 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "  ---",
+              "  duration_ms: 52.291073",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 881 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "  ---",
+              "  duration_ms: 118.511169",
+              "  type: 'test'",
+              "  ...",
+              "1..881",
+              "# tests 881",
+              "# suites 0",
+              "# pass 880",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 1",
+              "# todo 0",
+              "# duration_ms 11399.971816"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "owner",
+        "pass": null,
+        "commands": []
+      }
+    ]
+  }
+}
