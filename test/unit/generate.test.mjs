@@ -42,9 +42,10 @@ test("existing files are archived, settings env moves to the untracked local fil
   write(root, ".claude/settings.json", { env: { ANTHROPIC_MODEL: "x" }, permissions: { allow: ["Bash(ls)"] } });
   const answers = { stack: { packageManager: "none" }, firstMilestone: { goal: "Ship the first screen. More later." } };
   const r1 = generate(root, answers);
-  assert.ok(r1.report.archived.some((a) => a.startsWith("CLAUDE.md → docs/archive/pre-saf/CLAUDE.md")));
+  assert.ok(!r1.report.archived.some((a) => a.startsWith("CLAUDE.md")), "the old CLAUDE.md is not archived — its rules stay binding");
   assert.ok(r1.report.archived.some((a) => a.startsWith(".claude/agents/old.md")));
-  assert.equal(read(root, "docs/archive/pre-saf/CLAUDE.md"), "# my old notes\n");
+  assert.equal(read(root, "docs/project-rules.md"), "# my old notes\n");
+  assert.match(read(root, "CLAUDE.md"), /@docs\/project-rules\.md/);
   const settings = JSON.parse(read(root, ".claude/settings.json"));
   assert.equal(settings.env, undefined);
   assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });

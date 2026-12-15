@@ -88,7 +88,9 @@ test("RERUN-AC-03 planSetup on a first run with --adopt lists the archive moves 
   assert.deepEqual(yes.merges.adopt.map((a) => a.path), [".claude/agents/mine.md"]);
   assert.equal(yes.merges.adopt[0].to, "docs/archive/pre-saf/.claude/agents/mine.md");
   assert.deepEqual(no.merges.adopt, []);
-  assert.equal(no.actions.find((a) => a.path === "CLAUDE.md").action, "replace-edited");
+  const stays = no.actions.find((a) => a.path === "CLAUDE.md");
+  assert.equal(stays.action, "keep-edited", "adopt off: the project's own CLAUDE.md is not touched (adopt-rules.md rule 6)");
+  assert.match(stays.reason, /adopt is off — the project's rules stay where they are and are not imported/);
 });
 
 test("RERUN-AC-03 the CLI --dry-run in a set-up project and in an empty folder: exit 0, nothing-written line first, tree unchanged", async () => {

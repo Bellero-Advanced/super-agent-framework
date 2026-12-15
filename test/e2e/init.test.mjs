@@ -137,10 +137,12 @@ test("profile 3 — Thai · Economy · existing npm project (adopt)", () => {
     workflow: { worktrees: false },
   });
   assert.match(out, /existing project detected/);
-  for (const f of ["CLAUDE.md", ".claude/agents/old-helper.md", ".claude/commands/deploy.md", "docs/INDEX.md"]) {
+  for (const f of [".claude/agents/old-helper.md", ".claude/commands/deploy.md", "docs/INDEX.md"]) {
     assert.ok(existsSync(join(root, "docs/archive/pre-saf", f)), `archived ${f}`);
   }
-  assert.equal(read(root, "docs/archive/pre-saf/CLAUDE.md"), "# old rules\nbe careful\n");
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/CLAUDE.md")), "the old CLAUDE.md is not archived");
+  assert.equal(read(root, "docs/project-rules.md"), "# old rules\nbe careful\n");
+  assert.match(read(root, "CLAUDE.md"), /@docs\/project-rules\.md/);
   const m = modelsOf(root);
   assert.equal(m.designer, "claude-sonnet-5-5");
   assert.equal(m.implementer, "claude-haiku-5-5");

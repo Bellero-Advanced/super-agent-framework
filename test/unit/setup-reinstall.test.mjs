@@ -59,7 +59,7 @@ test("RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under 
   assert.ok(act("docs/plan/milestones/M1.md"), "the milestone file is a planned file");
   assert.equal(act("docs/plan/milestones/M1.md").action, "keep-edited");
   assert.ok(act("docs/DECISIONS.md"), "DECISIONS.md is a planned file");
-  assert.equal(act("docs/DECISIONS.md").action, "replace-edited", "living files outside docs/plan follow today's first-run rule");
+  assert.equal(act("docs/DECISIONS.md").action, "keep", "the project's own DECISIONS.md is kept and SAF's rows are appended");
   const reasons = planLines(plan).filter((l) => l.startsWith("adopt-skip"));
   assert.equal(reasons.length, 1);
   assert.match(reasons[0], /docs\/plan/);
@@ -71,8 +71,9 @@ test("RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under 
   assert.equal(before["docs/plan/notes.md"], tree(root, "docs/plan")["docs/plan/notes.md"]);
   assert.match(read(root, "docs/plan/milestones/M1.md"), /Our own line\./);
   assert.deepEqual(tree(root, "docs/archive/pre-saf/docs/plan"), {}, "nothing from docs/plan reached the archive");
-  assert.ok(!/D-900/.test(read(root, "docs/DECISIONS.md")), "the edited DECISIONS.md was replaced");
-  assert.match(read(root, "docs/archive/pre-saf/docs/DECISIONS.md"), /D-900/);
+  assert.match(read(root, "docs/DECISIONS.md"), /D-900/, "the project's DECISIONS rows stay");
+  assert.match(read(root, "docs/DECISIONS.md"), /## SAF setup decisions[\s\S]*\| D-901 \|/, "SAF's rows follow the highest id");
+  assert.ok(!existsSync(at(root, "docs/archive/pre-saf/docs/DECISIONS.md")), "DECISIONS.md is not archived");
 
   // a second run changes nothing and the kept files stay kept
   const settled = { plan: tree(root, "docs/plan"), archive: tree(root, "docs/archive"), decisions: read(root, "docs/DECISIONS.md") };

@@ -837,6 +837,8 @@ function resolveKeep(root, keepAsked, files) {
 /** The project's rules from before SAF (docs/specs/adopt-rules.md): where an old CLAUDE.md goes, the first free `docs/project-rules[.<n>].md`. */
 const RULES_FILE = "docs/project-rules";
 const rulesName = (n) => `${RULES_FILE}${n ? `.${n}` : ""}.md`;
+const RULES_FILES = ["CLAUDE.md", "docs/DECISIONS.md"];
+const RULES_STAY_REASON = "adopt is off — the project's rules stay where they are and are not imported";
 const RULES_REASON = "existing CLAUDE.md SAF did not write — its rules stay binding: moved here and imported by the new CLAUDE.md";
 const DECISIONS_REASON = "existing decisions SAF did not write — kept as they are, SAF's setup rows appended";
 
@@ -1003,13 +1005,14 @@ export function planSetup(root, answers, opts = {}) {
       const cur = readText(abs);
       current = cur;
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
-      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
+      const stays = !rerun && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
+      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
       }
     }
-    const reason = rulesMove && f.dest === "CLAUDE.md" ? `new file — the old one is ${rulesMove.to}, imported here` : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
+    const reason = action === "keep-edited" && !rerun && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest] ? RULES_STAY_REASON : rulesMove && f.dest === "CLAUDE.md" ? `new file — the old one is ${rulesMove.to}, imported here` : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
     const showsCurrent = current !== undefined && action !== "same";
     actions.push({ path: f.dest, action, reason, content: f.content, ...(showsCurrent ? { current } : {}), ...(to ? { to } : {}) });
     if (action === "keep-edited") {
