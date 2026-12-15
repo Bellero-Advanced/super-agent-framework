@@ -71,6 +71,20 @@
       "head": "d015bc97c5b5d2f342ea0c6d3101ee7b783abff1",
       "verifyAttempts": 6,
       "verifyAt": "2026-12-15T17:33:42.704Z"
+    },
+    {
+      "round": 6,
+      "at": "2026-12-15T18:57:24.629Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "comment rule: # inside ${ } hides a git commit under the lock; strict mode must not skip comments",
+      "axis": "spec",
+      "head": "8a5c75a1e7dbf736db1a56d22328c01121a433c0",
+      "verifyAttempts": 7,
+      "verifyAt": "2026-12-15T18:55:34.032Z"
     }
   ]
 }
