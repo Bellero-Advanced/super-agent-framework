@@ -1,7 +1,7 @@
 {
   "id": "T-M7-08",
   "milestone": "M7",
-  "status": "failed",
+  "status": "done",
   "started": {
     "at": "2026-12-15T13:54:21.136Z",
     "base": "4648dc75faf44a93168dbec40f970767a99747fa",
@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 4,
+  "attempts": 5,
   "lane": 2,
   "branch": "card/T-M7-08",
   "worktree": ".claude/worktrees/T-M7-08",
   "verified": {
-    "at": "2026-12-15T13:59:47.302Z",
-    "head": "a7baaf5e2373df4448573ebf12e051aba701700c",
-    "pass": false,
+    "at": "2026-12-15T14:00:47.107Z",
+    "head": "deb1ddaf15015240487fdb3d1e01314494f76654",
+    "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/adopt-rules.test.mjs",
         "exit": 0,
-        "ms": 219,
+        "ms": 210,
         "tail": [
           "ok 6 - ADOPT-AC-05 a re-run keeps an edited docs/project-rules.md, the DECISIONS rows and the import",
           "  ---",
-          "  duration_ms: 13.604846",
+          "  duration_ms: 13.975387",
           "  type: 'test'",
           "  ...",
           "# Subtest: adopt-rules rule 6: adopt off: neither file is moved or imported",
           "ok 7 - adopt-rules rule 6: adopt off: neither file is moved or imported",
           "  ---",
-          "  duration_ms: 11.768005",
+          "  duration_ms: 11.367527",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 183.916291"
+          "# duration_ms 179.088446"
         ]
       },
       {
         "cmd": "node --test test/unit/setup-rerun.test.mjs test/unit/setup-dry-run.test.mjs test/unit/reinstall-plan.test.mjs",
         "exit": 0,
-        "ms": 1028,
+        "ms": 997,
         "tail": [
           "ok 19 - RERUN-AC-02 a re-run leaves package.json byte-identical when no script is missing, and adds only the missing one otherwise",
           "  ---",
-          "  duration_ms: 118.868142",
+          "  duration_ms: 99.713436",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-02 setup still creates a missing package.json, warns on invalid JSON, and upgrade shares the one merge function",
           "ok 20 - RERUN-AC-02 setup still creates a missing package.json, warns on invalid JSON, and upgrade shares the one merge function",
           "  ---",
-          "  duration_ms: 145.190659",
+          "  duration_ms: 144.18561",
           "  type: 'test'",
           "  ...",
           "1..20",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 998.336119"
+          "# duration_ms 967.778997"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 159,
+        "ms": 152,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 432,
+        "ms": 440,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 196,
+        "ms": 202,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 251,
+        "ms": 254,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -134,82 +134,44 @@
         ]
       },
       {
-        "cmd": "node --test 'test/e2e/init.test.mjs' 'test/unit/adopt-rules.test.mjs' 'test/unit/generate.test.mjs' 'test/unit/setup-dry-run.test.mjs' 'test/unit/setup-reinstall.test.mjs'",
-        "exit": 1,
-        "ms": 6298,
+        "cmd": "node --test 'test/e2e/init.test.mjs' 'test/unit/adopt-rules.test.mjs' 'test/unit/checks.test.mjs' 'test/unit/generate.test.mjs' 'test/unit/setup-dry-run.test.mjs' 'test/unit/setup-reinstall.test.mjs'",
+        "exit": 0,
+        "ms": 7619,
         "tail": [
-          "  duration_ms: 56.598957",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-04 one fixture with every action: the plan's actions match the real run, list for list",
-          "ok 30 - RERUN-AC-04 one fixture with every action: the plan's actions match the real run, list for list",
+          "ok 43 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
           "  ---",
-          "  duration_ms: 54.671894",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-04 the plan's merges and status files are what the real run leaves on disk",
-          "ok 31 - RERUN-AC-04 the plan's merges and status files are what the real run leaves on disk",
-          "  ---",
-          "  duration_ms: 10.283529",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-04 an invalid package.json and invalid settings.json are planned the way the real run treats them",
-          "ok 32 - RERUN-AC-04 an invalid package.json and invalid settings.json are planned the way the real run treats them",
-          "  ---",
-          "  duration_ms: 8.578315",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-04 a first run with --adopt: the status files moved aside are recreated and the plan matches the disk",
-          "ok 33 - RERUN-AC-04 a first run with --adopt: the status files moved aside are recreated and the plan matches the disk",
-          "  ---",
-          "  duration_ms: 9.800566",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
-          "ok 34 - RERUN-AC-03 a link under docs/plan does not break the plan, and the dry run lists the warnings",
-          "  ---",
-          "  duration_ms: 120.971799",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under docs/plan, keeps edited living files, still adopts the agents file and says why",
-          "ok 35 - RERUN-AC-21 a reinstall (plan intact, no manifest) archives nothing under docs/plan, keeps edited living files, still adopts the agents file and says why",
-          "  ---",
-          "  duration_ms: 108.676087",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: RERUN-AC-21 docs/plan without a milestone is still adopted as before",
-          "ok 36 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
-          "  ---",
-          "  duration_ms: 4.056267",
+          "  duration_ms: 4.1899",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
-          "ok 37 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "ok 44 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "  ---",
-          "  duration_ms: 15.45805",
+          "  duration_ms: 14.970178",
           "  type: 'test'",
           "  ...",
-          "1..37",
-          "# tests 37",
+          "1..44",
+          "# tests 44",
           "# suites 0",
-          "# pass 36",
-          "# fail 1",
+          "# pass 44",
+          "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 6263.164"
+          "# duration_ms 7582.911313"
         ]
       }
     ],
     "files": {
       "changed": [
         "CHANGELOG.md",
+        "kit/tools-saf/lib/docs.mjs",
         "kit/tools-saf/lib/generate.mjs",
         "kit/tools-saf/lib/text.mjs",
         "kit/tools-saf/templates/en/CLAUDE.template.md",
         "kit/tools-saf/templates/th/CLAUDE.template.md",
         "test/e2e/init.test.mjs",
         "test/unit/adopt-rules.test.mjs",
+        "test/unit/checks.test.mjs",
         "test/unit/generate.test.mjs",
         "test/unit/setup-dry-run.test.mjs",
         "test/unit/setup-reinstall.test.mjs"
@@ -218,12 +180,14 @@
       "forbidden": [],
       "hashes": {
         "CHANGELOG.md": "e84ae47af6ecf7934d11f6eafdc027f3c824a815",
+        "kit/tools-saf/lib/docs.mjs": "59daab0169e48d6f828b01e59ec0f84f42986d4f",
         "kit/tools-saf/lib/generate.mjs": "c4e345f3dbc8c0ea24a221a48893331beff3fe62",
         "kit/tools-saf/lib/text.mjs": "133e35cad153cc48e209343762c8c84f613a2327",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "629c038c203209b0336e7175a03b77592eef7f79",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "31ac2da6aa61f0d39c9188a1dce287c6fe53ae13",
         "test/e2e/init.test.mjs": "cf1abd2ba7030467e506746d20a1605a9ed7407a",
         "test/unit/adopt-rules.test.mjs": "aa30f17d142f8852265e2fe483e3e4636dd67f1e",
+        "test/unit/checks.test.mjs": "2def03c94594477afa2a0a16f2070c08d4fd109c",
         "test/unit/generate.test.mjs": "64bea626ef2cc0116376d1c27424034a38c243a7",
         "test/unit/setup-dry-run.test.mjs": "6f411f49d6de833adda3b9a1c5416112f052fe59",
         "test/unit/setup-reinstall.test.mjs": "8793fd92f924348930b700cd2721f04d4dab653c"
@@ -242,12 +206,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 130,
+        "lines": 132,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 122,
+        "lines": 143,
         "cap": 600,
         "stop": 1200
       },
@@ -265,6 +229,7 @@
       "files": [
         "test/e2e/init.test.mjs",
         "test/unit/adopt-rules.test.mjs",
+        "test/unit/checks.test.mjs",
         "test/unit/generate.test.mjs",
         "test/unit/setup-dry-run.test.mjs",
         "test/unit/setup-reinstall.test.mjs"
