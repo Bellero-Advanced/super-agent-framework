@@ -32,6 +32,8 @@ export const TEST_MODE_ENV = "SAF_TEST_MODE";
 export const LOCAL_KEYS = ["workflow.testMode", "workflow.lanes.code", "workflow.sideLanes.max", "models.effort"];
 /** Typo guard for the lane caps (the schema maximum of workflow.lanes.code and workflow.sideLanes.max equals it). */
 export const LANE_CEILING = 32;
+/** The code-lane cap as a number: `"auto"` counts as `LANE_CEILING` here (docs/specs/machine-capacity.md rule 6). */
+export const codeCap = (config) => (config.workflow.lanes.code === "auto" ? LANE_CEILING : config.workflow.lanes.code);
 /** The highest TCP port; the highest lane port must stay at or below it. */
 export const MAX_PORT = 65535;
 /** `stack.commands` keys whose command is "the full test suite". */
@@ -426,8 +428,9 @@ export function loadConfig(root, env = process.env) {
   config.models.effortSource = raw.models?.effort ? "repo" : "default";
   if (localKeys.includes("models.effort")) config.models.effortSource = "local";
   const w = config.workflow;
-  const top = w.lanePorts.base + w.lanePorts.step * w.lanes.code;
-  if (w.worktrees && w.lanes.code >= 1 && w.lanePorts.env.length && top > MAX_PORT)
+  const cap = codeCap(config);
+  const top = w.lanePorts.base + w.lanePorts.step * cap;
+  if (w.worktrees && cap >= 1 && w.lanePorts.env.length && top > MAX_PORT)
     throw new ConfigError(`workflow.lanes.code (${w.lanes.code}, from ${codeCapFile}) with workflow.lanePorts.base (${w.lanePorts.base}) and workflow.lanePorts.step (${w.lanePorts.step}) needs port ${top}, above ${MAX_PORT} — lower the cap or the base/step`);
   config.workflow.localKeys = localKeys;
   config.workflow.testMode = mode;
