@@ -1,7 +1,7 @@
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { CONFIG_FILE, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
+import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
@@ -884,6 +884,40 @@ function branchAllowed(root, branch) {
   }
 }
 
+/** Spec merge-allowed rules 8–9: the children of the incoming engine (limits in data, not in logic). */
+const PLAN_PROBLEMS_SHOWN = 5;
+export const MERGE_ENGINE = { timeoutMs: 120_000, tailLines: 12 };
+
+/** Rule 7: does the branch change a file of the engine folder since the merge base? */
+export const bringsEngine = (root, base, branch) => diffNames(root, base, `refs/heads/${branch}`).some((f) => f.startsWith(`${ENGINE_DIR}/`));
+
+/** Runs the engine in `cwd` as a child process (no shell). A context may replace it with `ctx.engineChild` (tests count the calls). */
+function engineChild(ctx, cwd, args) {
+  const script = join(cwd, ENGINE_DIR, "bin", "saf.mjs");
+  if (ctx.engineChild) return ctx.engineChild({ cwd, script, args, timeoutMs: MERGE_ENGINE.timeoutMs });
+  return spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", timeout: MERGE_ENGINE.timeoutMs, killSignal: "SIGKILL", windowsHide: true });
+}
+
+const childFailure = (r) => (r.error ? (r.error.code === "ETIMEDOUT" ? "timed out" : errText(r.error)) : r.signal ? `killed by ${r.signal}` : `exit ${r.status}`);
+
+/** Rule 8: the globs the branch's engine always allows, asked in the lane worktree; null (and the reason) when it cannot say (rule 11). */
+function incomingAllowed(ctx, dir) {
+  let r;
+  try {
+    r = engineChild(ctx, dir, ["internal", "allowed", "--json"]);
+  } catch (e) {
+    return { why: errText(e) };
+  }
+  if (r.error || r.status !== 0) return { why: childFailure(r) };
+  try {
+    const globs = JSON.parse(r.stdout ?? "");
+    if (Array.isArray(globs) && globs.every((g) => typeof g === "string")) return { globs };
+  } catch {
+    // reported below
+  }
+  return { why: "its answer is not a JSON list of strings" };
+}
+
 function precheck(ctx, id) {
   const root = ctx.root;
   const refuse = (why) => {
@@ -894,7 +928,11 @@ function precheck(ctx, id) {
   const dirty = changedSince(root, "HEAD");
   if (dirty.length) refuse(`the main folder has uncommitted or new files (commit them first — merge checks must run on what will be committed): ${list(dirty)}`);
   const plan = loadPlan(root, ctx.config);
-  if (plan.issues.length) refuse(`the plan has ${plan.issues.length} problem(s) (task:state --check)`);
+  if (plan.issues.length) {
+    const shown = plan.issues.slice(0, PLAN_PROBLEMS_SHOWN).map((i) => `\n  ✗ ${i}`);
+    const more = plan.issues.length - PLAN_PROBLEMS_SHOWN;
+    refuse(`the plan has ${plan.issues.length} problem(s) (task:state --check):${shown.join("")}${more > 0 ? `\n  …and ${more} more` : ""}`);
+  }
   const card = plan.cards.get(id) ?? refuse(`no card ${id} in ${TASK_DIR}/`);
   const ev = plan.evidence.get(id);
   if (!ev?.lane || !ev.branch || !ev.worktree) refuse(`${id} is not an open lane card (never opened, or abandoned) — task:merge merges lane cards only`);
@@ -917,16 +955,33 @@ function precheck(ctx, id) {
   const changedOnBranch = diffNames(root, base, `refs/heads/${branch}`);
   // the lane verified with its own always-allowed list: count the branch's globs only when its config is the verified one
   const verifiedConfig = !changedOnBranch.includes(CONFIG_FILE) || (v.files.changed.includes(CONFIG_FILE) && v.files.hashes[CONFIG_FILE] === fileHash(dir, CONFIG_FILE));
-  const branchSkip = (verifiedConfig ? branchAllowed(root, branch) : []).map((g) => globToRegExp(g));
+  const branchGlobs = verifiedConfig ? branchAllowed(root, branch) : [];
+  // rules 7–8: a branch that brings an engine is also judged by the paths its own engine always allows (rule 4 keeps a config edited after verification out)
+  const engine = bringsEngine(root, base, branch);
+  // rule 8: the engine is run only when every engine file the branch changed is one the lane verified, with the same bytes
+  const engineFiles = changedOnBranch.filter((f) => f.startsWith(`${ENGINE_DIR}/`));
+  const engineVerified = engineFiles.every((f) => v.files.changed.includes(f) && v.files.hashes[f] === fileHash(dir, f));
+  let engineGlobs = [];
+  if (engine && engineVerified) {
+    const asked = incomingAllowed(ctx, dir);
+    if (asked.globs) {
+      const configured = verifiedConfig ? [] : branchAllowed(root, branch);
+      engineGlobs = asked.globs.filter((g) => !configured.includes(g));
+    } else ctx.log?.(`  ! the always-allowed list of the engine on ${branch} could not be read (${asked.why}) — judging with the lists of the main folder and of ${CONFIG_FILE} on the branch`);
+  }
+  const branchSkip = branchGlobs.map((g) => globToRegExp(g));
+  const engineSkip = engineGlobs.map((g) => globToRegExp(g));
+  // an engine glob never skips the config, the engine itself or a file the owner approved (the approval check below must see it)
+  const engineSkips = (f) => f !== CONFIG_FILE && !f.startsWith(`${ENGINE_DIR}/`) && engineSkip.some((re) => re.test(f)) && !changedApproved(root, [f], dir).length;
   // a file the verify did not count (spec verify-evidence rule 5) is left out while it still has the recorded content
   const notCounted = new Set((Array.isArray(v.ignored) ? v.ignored : []).filter((x) => x && typeof x.file === "string" && x.hash === fileHash(dir, x.file)).map((x) => x.file));
-  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f))) && !notCounted.has(f));
+  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f)) && !engineSkips(f)) && !notCounted.has(f));
   const verified = [...v.files.changed].sort();
   const off = [...files.filter((f) => !verified.includes(f) || v.files.hashes[f] !== fileHash(dir, f)), ...verified.filter((f) => !files.includes(f))];
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
   const approved = changedApproved(root, files, dir);
   if (approved.length) refuse(`a file the owner approved has changed:\n${approvalLines(ctx, approved).join("\n")}`);
-  return { plan, card, ev, branch, worktree };
+  return { plan, card, ev, branch, worktree, engine };
 }
 
 /**
@@ -960,7 +1015,7 @@ async function mergeLocked(ctx, id, opts) {
     if (e instanceof MergeStop || !(e instanceof TaskError)) throw e;
     throw new MergeStop(`refused before merging — ${e.message}`, 3);
   }
-  const { plan, card, ev, branch, worktree } = pre;
+  const { plan, card, ev, branch, worktree, engine } = pre;
   const mains = activeCards(plan)
     .map((c) => ({ c, e: plan.evidence.get(c.id) }))
     .filter((x) => x.e && !x.e.lane && x.e.started) // a card whose `started` cannot be read has no base to compare files with
@@ -1053,9 +1108,20 @@ async function mergeLocked(ctx, id, opts) {
     }
     const own = JSON.parse(readFileSync(join(root, evidencePath(id)), "utf8"));
     writeJson(root, evidencePath(id), withMerges(own, runNo));
-    writeGenerated(root, loadPlan(root, ctx.config));
-    const st = stateCheck(ctx);
-    if (st.issues.length || st.stale.length) await fail(`merge check failed: task:state --check — ${list([...st.issues, ...st.stale])}`, 5);
+    if (engine) {
+      // rule 9: the merged engine rebuilds the status files and checks the plan (rule 11: no fallback here)
+      for (const args of [["task", "state"], ["task", "state", "--check"]]) {
+        const r = engineChild(ctx, root, args);
+        if (r.error || r.status !== 0) {
+          const tail = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.split(/\r?\n/).filter((l) => l.trim()).slice(-MERGE_ENGINE.tailLines);
+          await fail([`merge check failed: ${ENGINE_DIR}/bin/saf.mjs ${args.join(" ")} of the merged engine (${childFailure(r)})`, ...tail.map((l) => `  │ ${l}`)].join("\n"), 5);
+        }
+      }
+    } else {
+      writeGenerated(root, loadPlan(root, ctx.config));
+      const st = stateCheck(ctx);
+      if (st.issues.length || st.stale.length) await fail(`merge check failed: task:state --check — ${list([...st.issues, ...st.stale])}`, 5);
+    }
     gitWrite(root, ["add", "-A", "--", evidencePath(id), ...ours.filter((f) => existsSync(join(root, f)))]);
     gitWrite(root, ["commit", "-m", `merge(${card.milestone}): ${id} ${card.title} (task:merge lane ${ev.lane})`]);
   } catch (e) {
