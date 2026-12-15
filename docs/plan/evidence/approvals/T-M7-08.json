@@ -1,0 +1,13 @@
+{
+  "target": "T-M7-08",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-15T14:10:20.735Z",
+      "kind": "stop",
+      "said": "แก้อีกรอบ (แนะนำ)",
+      "pick": "more",
+      "head": "fcd25ae3d2363dcd34c1af8dbe437fcd0f47178b"
+    }
+  ]
+}
