@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-06",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:58:32.960Z",
+      "result": "fail",
+      "kinds": [
+        "missing-test",
+        "docs"
+      ],
+      "note": "test reads real machine (auto) and uses GNU touch -d; control chars in /tmp names printed raw; exit-1 line omits auto",
+      "axis": "spec",
+      "head": "e617f35d0052e417544db999d74b3ddc15a32da1",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T14:55:19.283Z"
+    }
+  ]
+}
