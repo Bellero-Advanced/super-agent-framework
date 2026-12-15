@@ -121,17 +121,26 @@ test("EXT-AC-01 saf:refresh never writes, restores or deletes anything under the
   git(root, "commit", "-q", "-m", "example");
   task.startCard(fakeCtx(root, config), "T-M1-01");
   const out = [];
+  const example = join(root, EX, EXTENSION_DIR);
+  let rewrite = false;
   const spawn = (cmd, args) => {
     if (args[3] === join(root, EX)) {
-      writeFileSync(join(root, EX, EXTENSION_DIR, RULES), "changed by something else\n");
-      writeFileSync(join(root, EX, EXTENSION_DIR, "new.json"), "[]\n");
+      if (rewrite) {
+        writeFileSync(join(example, RULES), "changed by something else\n");
+        writeFileSync(join(example, "new.json"), "[]\n");
+      }
       mkdirSync(join(root, EX, "tools/saf"), { recursive: true });
       writeFileSync(join(root, EX, "tools/saf/x.mjs"), "engine\n");
     }
     return 0;
   };
-  const code = await refreshScript.refresh({ root, spawn, out: (l) => out.push(l), err: (l) => out.push(l) });
-  assert.equal(code, 0, out.join("\n"));
+  const before = snapshot(example);
+  assert.equal((await refreshScript.refresh({ root, spawn, out: (l) => out.push(l), err: (l) => out.push(l) })), 0, out.join("\n"));
+  assert.deepEqual(snapshot(example), before, "the example's files there are byte for byte what they were");
+  rewrite = true; // something else changes them during the refresh: the refresh neither puts them back nor removes the new one
+  assert.equal((await refreshScript.refresh({ root, spawn, out: (l) => out.push(l), err: (l) => out.push(l) })), 0, out.join("\n"));
+  assert.equal(readFileSync(join(example, RULES), "utf8"), "changed by something else\n");
+  assert.equal(readFileSync(join(example, "new.json"), "utf8"), "[]\n");
   assert.deepEqual(out.filter((l) => l.includes("saf-local")), [], "the refresh names nothing there: it did not restore or remove it");
 });
 
@@ -246,6 +255,21 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     `git commit -m "$(cat <<'EOF'\nfix: don't (break) this\nEOF\n)"`,
     `git -C ${q(root)} add .`,
     `cd ${q(lane)}; cd ${q(root)}; git commit -m x`,
+    "command git commit -v -m x",
+    "command -p git commit -m x",
+    "function f { git commit -m x; }; f",
+    "function f() { git commit -m x; }; f",
+    "f() { git commit -m x; }; f",
+    "echo $(( $(git add .) ))",
+    "echo $(( `git add .` ))",
+    'echo "$(( $(git add .) ))"',
+    'cat <<E"O"F\nx\nEOF\ngit commit -m x',
+    "cat <<'EO'F\nx\nEOF\ngit commit -m x",
+    "cat <<\\EOF\nx\nEOF\ngit commit -m x",
+    "echo ${x:-<<EOF}\ngit commit -m x",
+    `cat <<${"a".repeat(1000)}\nx\ngit commit -m x`,
+    "cat <<EOF\ngit commit -m x",
+    "cat <<A <<B\nx\nA\ny\nB\ngit add .",
   ];
   for (const command of refused) {
     const r = hook(root, command);
@@ -269,6 +293,10 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     `git -C ${q(lane)} add .`,
     "echo 2>&1 hi; git status",
     "git diff HEAD~1",
+    "command -v git commit",
+    "cat <<E\"O\"F\ngit commit\nEOF",
+    "echo ${x:-a} <<EOF\ngit commit -m x\nEOF",
+    "cat <<A <<B\ngit commit\nA\ngit add .\nB",
   ];
   for (const command of allowed) {
     const r = hook(root, command);
@@ -314,10 +342,12 @@ test("EXT-AC-03 the command split gives each simple command the folder it runs i
 
 test("EXT-AC-03 a hostile command line (deep nesting, a long line, an open quote) is split in bounded time and never throws", () => {
   const here = tmp("saf-split-");
-  const lines = ["(".repeat(5000), "$(".repeat(5000), `${"a ".repeat(200000)}`, `echo '${"x".repeat(100000)}`, '"$(' + "`".repeat(1001), "<<".repeat(3000), "a;".repeat(50000)];
+  const lines = ["(".repeat(5000), "nohup ".repeat(100000), "command ".repeat(100000), "FOO=1 ".repeat(100000), "$((".repeat(5000), "<<a ".repeat(50000), "$(".repeat(5000), `${"a ".repeat(200000)}`, `echo '${"x".repeat(100000)}`, '"$(' + "`".repeat(1001), "<<".repeat(3000), "a;".repeat(50000)];
   const started = Date.now();
   for (const line of lines) assert.ok(Array.isArray(guard.commandsOf(line, here)));
   assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
+  assert.deepEqual(guard.commandsOf(`${"nohup ".repeat(100000)}git commit`, here).map((c) => c.words), [["git", "commit"]], "100 000 wrappers are looked through in time");
+  assert.ok(Date.now() - started < 8000, `${Date.now() - started} ms`);
 });
 
 test("EXT-AC-04 a rules file that is not valid says so in one line naming the file and the field, the hook exits 0, and the merge lock still applies", () => {
@@ -460,4 +490,17 @@ test("EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, 
     assert.match(r.stderr, new RegExp(`^${id}: `));
     assert.equal(hook(root, fine).status, 0, `${id}: ${fine}`);
   }
+});
+
+test("EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints", () => {
+  const found = guard.matchRules([{ id: "odd", pattern: Symbol("p"), reason: "r", where: "any" }], guard.commandsOf("ls", "/x"));
+  assert.equal(found.hit, null);
+  assert.equal(found.problems.length, 1);
+  assert.match(found.problems[0], /rule "odd" skipped — it could not be run \(/);
+  assert.doesNotMatch(found.problems[0], /longer than/);
+  const { root } = project('[{"id":"a","pattern":"x"}]');
+  const field = /\(([^)]*)\) — project rules were not applied/.exec(guard.loadRules(root).problems[0])[1];
+  const doc = readFileSync(join(REPO, "docs", "extensions.md"), "utf8");
+  assert.ok(doc.includes(field), `docs/extensions.md shows ${field}`);
+  assert.doesNotMatch(doc, /\d+ (KiB|ms|rules|characters)|\d+ seconds/, "the limits live in RULE_LIMITS, not in the page");
 });

@@ -27,7 +27,7 @@ export const RULE_LIMITS = {
 
 /** Data, not logic: the words that start a command line without being the command (`then git commit`), and the lines that are only syntax. */
 const KEYWORDS = ["!", "{", "}", "if", "then", "else", "elif", "do", "while", "until"];
-const SYNTAX_ONLY = ["fi", "done", "esac", "for", "select", "case", "function", "in", "[["];
+const SYNTAX_ONLY = ["fi", "done", "esac", "for", "select", "case", "in", "[["];
 /** Data, not logic: commands that run the next command (rule 6): the options that take a value, whether `VAR=x` words follow, how many plain words (the `5` of `timeout 5`). */
 const WRAPPERS = {
   env: { assign: true, value: ["-u", "-C", "-S"] },
@@ -65,9 +65,9 @@ function cdTarget(words, cwd) {
   return cwd === null ? null : resolve(cwd, target);
 }
 
-/** Take a wrapper (`timeout 5`, `env A=1`, `sudo -u x`) off the front of `words`: what is left. */
-function unwrap(words, spec) {
-  let i = 1;
+/** Where `words` goes on after the wrapper that starts at `at` (`timeout 5`, `env A=1`, `sudo -u x`): an index, or -1 for a query (`command -v git` runs nothing). Only the wrapper's own option words are read. */
+function unwrap(words, at, spec) {
+  let i = at + 1;
   for (; i < words.length; i++) {
     const w = words[i];
     if (spec.assign && ASSIGN.test(w)) continue;
@@ -76,9 +76,21 @@ function unwrap(words, spec) {
       break;
     }
     if (!w.startsWith("-") || w === "-") break;
+    if (spec.query?.includes(w)) return -1;
     if (spec.value?.includes(w)) i++;
   }
-  return words.slice(i + (spec.plain ?? 0));
+  return Math.min(i + (spec.plain ?? 0), words.length);
+}
+
+/** The index of the first word that is not a leading keyword, a `VAR=x` word or the head of a function definition (`function name`). */
+function skipLeading(words, at, only = false) {
+  let i = at;
+  while (i < words.length) {
+    if (ASSIGN.test(words[i]) || (!only && KEYWORDS.includes(words[i]))) i++;
+    else if (!only && words[i] === "function") i += 2;
+    else break;
+  }
+  return i;
 }
 
 /**
@@ -94,6 +106,46 @@ export function commandsOf(line, cwd = null) {
   return ctx.out;
 }
 
+/** The delimiter word after `<<`, unquoted as the shell does (`E"O"F`, `'EO'F` and `\\EOF` are all `EOF`): `{ word, end }`. */
+function heredocWord(text, from) {
+  let word = "";
+  let k = from;
+  while (k < text.length && !/[\s;&|()<>]/.test(text[k])) {
+    const c = text[k];
+    if (c === "'") {
+      const end = text.indexOf("'", k + 1);
+      word += text.slice(k + 1, end < 0 ? text.length : end);
+      k = end < 0 ? text.length : end + 1;
+    } else if (c === '"') {
+      for (k++; k < text.length && text[k] !== '"'; k++) {
+        if (text[k] === "\\" && k + 1 < text.length) k++;
+        word += text[k];
+      }
+      k++;
+    } else if (c === "\\" && k + 1 < text.length) {
+      word += text[k + 1];
+      k += 2;
+    } else {
+      word += c;
+      k++;
+    }
+  }
+  return { word, end: Math.min(k, text.length) };
+}
+
+/** Where the text goes on after the body of a heredoc that starts at `from`; with no end line the body is not skipped: what follows is read as commands (the lock must not be lost to a missing delimiter). */
+function afterHeredoc(text, from, delim, dash) {
+  let i = from;
+  while (i < text.length) {
+    let lineEnd = text.indexOf("\n", i);
+    if (lineEnd < 0) lineEnd = text.length;
+    const line = text.slice(i, lineEnd);
+    i = Math.min(lineEnd + 1, text.length);
+    if ((dash ? line.replace(/^\t+/, "") : line) === delim) return i;
+  }
+  return from;
+}
+
 function run(text, start, startCwd, closer, depth, ctx) {
   let cwd = startCwd;
   let words = [];
@@ -101,6 +153,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
   let has = false;
   let prevOp = "";
   const heredocs = [];
+  let braces = 0; // inside ${ … }: a << there is text, not a heredoc
   let i = start;
 
   const endWord = () => {
@@ -113,19 +166,19 @@ function run(text, start, startCwd, closer, depth, ctx) {
 
   const emit = (op) => {
     const persists = prevOp !== "|" && op !== "|" && op !== "&";
-    let raw = words;
-    while (raw.length && (KEYWORDS.includes(raw[0]) || ASSIGN.test(raw[0]))) raw = raw.slice(1);
-    let w = raw;
+    let at = skipLeading(words, 0);
+    const raw = at ? words.slice(at) : words;
     for (;;) {
-      const spec = w.length ? WRAPPERS[base(w[0])] : undefined;
+      const spec = at < words.length ? WRAPPERS[base(words[at])] : undefined;
       if (!spec) break;
-      if (spec.query && w.slice(1).some((x) => spec.query.includes(x))) {
-        w = [];
+      const next = unwrap(words, at, spec);
+      if (next < 0) {
+        at = words.length;
         break;
       }
-      w = unwrap(w, spec);
-      while (w.length && ASSIGN.test(w[0])) w = w.slice(1);
+      at = skipLeading(words, next, true);
     }
+    const w = at ? words.slice(at) : words;
     if (!w.length || SYNTAX_ONLY.includes(w[0])) return;
     ctx.out.push({ words: w, raw, cwd });
     const head = base(w[0]);
@@ -192,7 +245,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
         if (c === "\\" && i + 1 < text.length) {
           if (text[i + 1] !== "\n") word += text[i + 1];
           i += 2;
-        } else if (c === "$" && text[i + 1] === "(" && text[i + 2] !== "(" && substitution(i + 2, ")", i)) continue;
+        } else if (c === "$" && text[i + 1] === "(" && substitution(i + 2, ")", i)) continue;
         else if (c === "`" && substitution(i + 1, "`", i)) continue;
         else word += text[i++];
       }
@@ -203,11 +256,6 @@ function run(text, start, startCwd, closer, depth, ctx) {
         has = true;
         i++;
       }
-    } else if (ch === "$" && next === "(" && text[i + 2] === "(") {
-      const end = text.indexOf("))", i + 3);
-      word += text.slice(i, end < 0 ? text.length : end + 2);
-      has = true;
-      i = end < 0 ? text.length : end + 2;
     } else if (ch === "$" && next === "(") {
       if (!substitution(i + 2, ")", i)) {
         word += ch;
@@ -218,24 +266,26 @@ function run(text, start, startCwd, closer, depth, ctx) {
       word += ch;
       has = true;
       if (!substitution(i + 2, ")", i + 1)) i++;
-    } else if (ch === "<" && next === "<" && text[i + 2] !== "<") {
+    } else if (ch === "$" && next === "{") {
+      word += "${";
+      has = true;
+      braces++;
+      i += 2;
+    } else if (ch === "}" && braces > 0) {
+      word += ch;
+      has = true;
+      braces--;
+      i++;
+    } else if (ch === "<" && next === "<" && text[i + 2] !== "<" && braces === 0) {
       let j = i + 2;
       const dash = text[j] === "-";
       if (dash) j++;
       while (text[j] === " " || text[j] === "\t") j++;
-      const q = text[j] === "'" || text[j] === '"' ? text[j] : "";
-      let delim;
-      if (q) {
-        const end = text.indexOf(q, j + 1);
-        delim = text.slice(j + 1, end < 0 ? text.length : end);
-        i = end < 0 ? text.length : end + 1;
-      } else {
-        const token = /^[^\s;&|()<>]*/.exec(text.slice(j, j + RULE_LIMITS.pattern))[0];
-        delim = token.replace(/\\/g, "");
-        i = j + token.length;
-      }
+      const token = heredocWord(text, j);
+      const delim = token.word;
+      i = token.end;
       if (delim) heredocs.push({ delim, dash });
-    } else if (ch === "<" && next === "<") {
+    } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0) {
       word += "<<<";
       has = true;
       i += 3;
@@ -244,16 +294,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
     } else if (ch === "\n") {
       endCommand("\n");
       i++;
-      for (const { delim, dash } of heredocs.splice(0)) {
-        for (;;) {
-          if (i >= text.length) break;
-          let lineEnd = text.indexOf("\n", i);
-          if (lineEnd < 0) lineEnd = text.length;
-          const lineText = text.slice(i, lineEnd);
-          i = Math.min(lineEnd + 1, text.length);
-          if ((dash ? lineText.replace(/^\t+/, "") : lineText) === delim) break;
-        }
-      }
+      for (const { delim, dash } of heredocs.splice(0)) i = afterHeredoc(text, i, delim, dash);
     } else if (ch === " " || ch === "\t" || ch === "\r") {
       endWord();
       i++;
@@ -316,6 +357,7 @@ const MSG = {
   skipped: (file, id, why) => `${file}: rule "${id}" skipped — ${why}`,
   badPattern: (why) => `the pattern is not a valid regular expression (${why})`,
   slow: (ms) => `it took longer than ${ms} ms`,
+  failed: (why) => `it could not be run (${why})`,
   stopped: (file, ms) => `${file}: project rules stopped after ${ms} ms — the rest of the command was not checked by them`,
 };
 
@@ -426,9 +468,10 @@ export function matchRules(rules, commands, { inMain = () => true, now = Date.no
         sandbox.text = text;
         try {
           if (script.runInContext(sandbox, { timeout: Math.min(RULE_LIMITS.matchMs, left) })) return { hit: { rule, text }, problems };
-        } catch {
+        } catch (e) {
           dead.add(rule.id);
-          problems.push(`${MSG.prefix} ${MSG.skipped(RULES_REL, rule.id, MSG.slow(RULE_LIMITS.matchMs))}`);
+          const why = e?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT" ? MSG.slow(RULE_LIMITS.matchMs) : MSG.failed(oneLine(e?.message ?? "unknown error"));
+          problems.push(`${MSG.prefix} ${MSG.skipped(RULES_REL, rule.id, why)}`);
           break;
         }
       }

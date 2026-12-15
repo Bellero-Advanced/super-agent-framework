@@ -22,20 +22,23 @@ The file is a JSON list of rules, checked against `tools/saf/schema/bash-rules.s
 
 | Field | Meaning |
 |---|---|
-| `id` | a short name, printed in the refusal: letters, digits, `.`, `_`, `-`, up to 64 characters, unique in the file |
-| `pattern` | a JavaScript regular expression (no flags, case sensitive), up to 500 characters |
-| `reason` | the sentence the refusal shows, up to 300 characters |
+| `id` | a short name, printed in the refusal: letters, digits, `.`, `_`, `-`, starting with a letter or digit, unique in the file |
+| `pattern` | a JavaScript regular expression (no flags, case sensitive) |
+| `reason` | the sentence the refusal shows |
 | `where` | `any` (default) or `main-folder`: the rule applies only to a command that runs in the project's main folder (a command whose folder cannot be known counts as being there) |
 
-At most 200 rules and 64 KiB per file. A matching rule makes the hook exit 2 and print `<id>: <reason>`; the first matching
+The limits (rules per file, the length of a pattern and of a reason, the size of the file, the time one pattern may take
+and the time all of them may take per call) are the table `RULE_LIMITS` in `tools/saf/lib/bashguard.mjs`. A matching rule makes the hook exit 2 and print `<id>: <reason>`; the first matching
 rule in the file wins.
 
 ### What the pattern is matched against
 
 The hook splits a Bash call into simple commands and matches the pattern against each one. The text is the command's words
 joined by single spaces with the quotes removed: `psql -c "DELETE FROM t"` is `psql -c DELETE FROM t`. The text is tried
-twice: without the leading words that only start a command (`then`, `FOO=1`, `timeout 5`, `exec`, `nohup`, `env`, `sudo`,
-`command`, `time`, `nice`) and with the wrappers kept, so `^pkill` matches `timeout 5 pkill -f x`.
+twice: without the leading words that only start a command or run the next one (`then`, `FOO=1`, `function name`, and the
+wrappers `env`, `command`, `sudo`, `time`, `nice`, `ionice`, `nohup`, `exec`, `timeout`, `setsid`, `stdbuf`, `builtin`) and
+with the wrappers kept, so `^pkill` matches `timeout 5 pkill -f x`. A `command -v …` or `command -V …` line only looks a
+command up and is not a command here.
 
 The split understands `;` `&&` `||` `|` `&` and line ends, `( … )` groups, `$( … )`, backticks, `bash -c "…"` and `sh -c "…"`
 (also `zsh`, `dash`, `ksh`, `ash`), `eval`, the keywords `if` `then` `else` `elif` `do` `while` `until` `!`, and a backslash
@@ -51,10 +54,10 @@ It is a guard against slips, not a sandbox: a command built from a variable, a s
 The hook never blocks because of a problem in the file:
 
 - a file that is not valid JSON, or does not match the schema, or is over a limit, is skipped as a whole: one line on stderr
-  naming `tools/saf-local/bash-rules.json` and the field (`$[0].reason: missing required "reason"`), then `project rules were not applied`; the merge lock still applies
+  naming `tools/saf-local/bash-rules.json` and the field (`$[0]: missing required "reason"`), then `project rules were not applied`; the merge lock still applies
 - a rule whose pattern is not a regular expression is skipped with one line naming its `id`; the other rules still apply
-- a pattern that takes longer than 100 ms on one command is stopped, skipped for the rest of the call and named in one line;
-  all the rules together get 3 seconds per call
+- a pattern that takes longer than its time limit on one command is stopped, skipped for the rest of the call and named in one
+  line (a rule that fails to run for another reason is named with that reason); all the rules together have a time limit per call
 - a file that is a link to somewhere outside the project, or lives in a folder that is, is not read
 
 With no merge lock and no `bash-rules.json` the hook exits at once without reading its input.
