@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:21:10.834Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "round robin ignores cards already holding a lane, so one milestone can take every lane (D-038 1)",
+      "axis": "spec",
+      "head": "12c01282da09e3e665d0dee67042be6f434c932b",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-15T14:16:15.745Z"
+    }
+  ]
+}
