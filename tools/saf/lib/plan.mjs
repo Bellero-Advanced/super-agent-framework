@@ -36,7 +36,7 @@ export const STATE_FILE = `${PLAN_DIR}/STATE.md`;
 export const MIRROR_FILE = ".saf/plan.md";
 export const SPEC_DIR = "docs/specs/";
 /** Spec verify-evidence rule 1: the plan and decision files. A change to one that is not the card's is not counted against it (data, not logic). */
-export const PLAN_PATHS = [`${MILESTONE_DIR}/**`, `${TASK_DIR}/**`, "docs/specs/**", "docs/DECISIONS.md", "docs/INDEX.md", `${PLAN_DIR}/notes/**`, `${PLAN_DIR}/feedback/**`, `${PLAN_DIR}/retros/**`];
+export const PLAN_PATHS = [`${MILESTONE_DIR}/**`, `${TASK_DIR}/**`, "docs/specs/**", "docs/DECISIONS.md", "docs/INDEX.md", `${PLAN_DIR}/notes/**`, `${PLAN_DIR}/feedback/**`];
 const PLAN_PATH_RES = PLAN_PATHS.map((g) => globToRegExp(g));
 export const isPlanPath = (f) => PLAN_PATH_RES.some((re) => re.test(f));
 export const ROOT_REPO = ".";
@@ -73,7 +73,7 @@ export const DEV_SERVER = ["required", "allowed", "none"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -799,7 +799,7 @@ export function renderMirror(plan) {
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
 }
 
-/** One active milestone of the mirror; the side lanes' task lists close the last section (rule 13). */
+/** One active milestone of the mirror; the side lanes' task lists close the last section (so a plan with one active milestone prints what it did before). */
 function mirrorSection(plan, m, out, withSide) {
   const t = T(plan);
   const c = cmdOf(plan);

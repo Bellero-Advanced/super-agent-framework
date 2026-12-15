@@ -160,7 +160,15 @@ test("B-090 the session summary says why a held line is missing when a reviews f
   assert.match(line[0], /^⚠ T-M1-01: .*T-M1-01\.json/);
 });
 
-test("B-188 an uncommitted retro file does not count against a card in progress", () => {
-  assert.ok(plan.isPlanPath("docs/plan/retros/M1.md"));
-  assert.ok(!plan.isPlanPath("src/retros/M1.md"));
+test("B-188 an untracked retro file in the main folder does not count against a card in progress", async () => {
+  const r = await planRepo({ cards: [c("T-M1-01", "a/**")] });
+  const ctx = fakeCtx(r.root, r.config);
+  task.startCard(ctx, "T-M1-01");
+  write(r.root, "docs/plan/retros/M1.md", "# retro\n");
+  write(r.root, "a/x.txt", "mine\n");
+  const p = load(r);
+  const got = task.cardFiles(ctx, p.cards.get("T-M1-01"), p.evidence.get("T-M1-01"));
+  assert.deepEqual(got.changed, ["a/x.txt"]);
+  assert.ok(!got.raw.includes("docs/plan/retros/M1.md"));
+  assert.ok(plan.alwaysAllowed(r.config).includes("docs/plan/retros/**"));
 });
