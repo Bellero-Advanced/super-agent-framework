@@ -20,7 +20,7 @@ export function laneOf(plan, card) {
 }
 
 /** Lane a card in progress really holds: a lane worktree (evidence lane number) or the main folder. */
-const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
+export const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
 
 /** Patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
 function comparable(plan, card, patterns) {
@@ -82,6 +82,7 @@ export const sideIds = (plan, ids) => [...new Set(ids.filter((id) => isSideCard(
 export const startableCards = (plan, m) => nextCards(plan, { ...m, cards: walkOrder(plan, m) }, Infinity);
 
 /** Rules 9-10: the cards of the walk that could start but wait for the owner — `[{ id, reason }]`, reason `waits for the owner: <rule>`. */
+/** `m` given → that milestone's walk, else every active milestone's (rule 4). */
 export function ownerWaiting(plan, m) {
   return walkOrder(plan, m)
     .filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length && plan.cards.has(id))
