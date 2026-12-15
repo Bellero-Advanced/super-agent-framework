@@ -308,3 +308,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-213 · 2026-12-15 · T-M7-06 · docs/specs/card-lint.md · - · B-183 second half: rule 9 still describes the old test-file globs
 - B-214 · 2026-12-15 · T-M7-06 · test/unit/doctor.test.mjs · lintable · 'writes nothing' test never checks writes; CAP-AC-09-labelled test checks a data invariant, not the scenario
 - B-215 · 2026-12-15 · T-M7-06 · kit/tools-saf/lib/capacity.mjs · - · stale worktree names are not screened for control characters (low risk, inside project)
+- B-216 · 2026-12-15 · T-M7-07 · kit/tools-saf/templates/en/commands/saf.md · - · the side-card sentence (en and th) is not inside {{#if sideOn}}, so /saf describes side cards when side lanes are off
+- B-217 · 2026-12-15 · T-M7-07 · docs/card-lifecycle.md · - · self-fix line: 'the one its friction entry names' — the entry names a card; the target is that card's milestone
