@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-24",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:01:17.073Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "install.md: upgrade adds only PreToolUse, not any missing hook; hook count copied from HOOKS will drift again",
+      "axis": "spec",
+      "head": "dfbb79f4eed089f7f6678198cfe6cd06e66e988b",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-15T13:57:38.922Z"
+    }
+  ]
+}
