@@ -15,6 +15,20 @@
       "head": "0f447b608190639475ab74f189329cfccb16dfa7",
       "verifyAttempts": 5,
       "verifyAt": "2026-12-15T14:00:47.107Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T14:06:22.878Z",
+      "result": "fail",
+      "kinds": [
+        "docs",
+        "missing-test"
+      ],
+      "note": "re-run of an adopted project prints 'adopt is off' as the keep reason; file kept correctly, reason false",
+      "axis": "spec",
+      "head": "c09be7ae8a954c5713ee0c610e188610b30886ba",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-15T14:05:01.221Z"
     }
   ]
 }
