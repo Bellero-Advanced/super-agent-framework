@@ -134,8 +134,9 @@ if the budget answer cuts T-M7-14, T-M7-17 or T-M7-20, those items are looked at
   posts to a chat. A message to real users is a live action ([standing-orders.md](../../specs/standing-orders.md) rule
   6).
 - **Gap:** SAF has no notifier, so nothing to skip.
-- **Verdict: do not build.** The tag is a convention between the project's commits and its own deploy workflow; a
-  project can make its Bash rules demand it with a `tools/saf-local/bash-rules.json` rule once T-M7-20 lands.
+- **Verdict: do not build.** The tag is a convention between the project's commits and its own deploy workflow; once T-M7-20
+  lands, a `tools/saf-local/bash-rules.json` rule can catch an inline `-m` commit without it (not a message given with
+  `-F` or typed in an editor).
 
 ### 6b. Notes digest (E21)
 
