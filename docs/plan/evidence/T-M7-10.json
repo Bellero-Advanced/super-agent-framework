@@ -1,0 +1,89 @@
+{
+  "id": "T-M7-10",
+  "milestone": "M7",
+  "status": "done",
+  "started": {
+    "at": "2026-12-15T13:56:33.880Z",
+    "base": "f09e17207c6e54ef37fd71b06ec76a90d4592882",
+    "dirty": {
+      ".saf/plan.md": "931b06ecfce9ecd94822f93f9c8d2eb3bda321d5",
+      "docs/plan/STATE.md": "37313b91a78e9522295bf46afab58dae1e73af31",
+      "docs/plan/evidence/T-M7-10.json": "978c11714c302a8649bc9f191f2bfb761d3cd616",
+      "docs/plan/notes/M7-discovery.md": "5fd9cc4ee69e16030dbf6d419a9b911e0e15deb5",
+      "docs/plan/tasks/M7/T-M7-10.md": "0d7cb1610749934cad3644623e08913d5db8b0f7"
+    },
+    "effort": {
+      "agent": "designer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 1,
+  "before": {
+    "starts": 1,
+    "attempts": 2
+  },
+  "verified": {
+    "at": "2026-12-15T13:56:36.124Z",
+    "head": "f09e17207c6e54ef37fd71b06ec76a90d4592882",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node -e \"const o = require('fs').readFileSync('docs/plan/tasks/M7/T-M7-10.md', 'utf8').split('\\n## Outcome')[1].split('\\n## Out of scope')[0].trim(); process.exit(o === '' || o.startsWith('(the first line') ? 1 : 0)\"",
+        "exit": 0,
+        "ms": 167,
+        "tail": []
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 853,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 391 markdown file(s) · 686 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run task:state -- --check",
+        "exit": 0,
+        "ms": 660,
+        "tail": [
+          "> super-agent-framework@0.5.1 task:state",
+          "> node tools/saf/bin/saf.mjs task state --check",
+          "✓ plan is valid · STATE.md and .saf/plan.md match plan + evidence"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {}
+    },
+    "scenarios": {
+      "required": [],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 0,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 0,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    }
+  }
+}
