@@ -301,6 +301,14 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "echo $(( (1 <<2\n) ))\ngit commit -m x\n2",
     "echo $(( $(git add .) <<2\n))",
     "echo $((1 <<2\n))\ncat <<EOF\nx\nEOF\ngit commit -m x",
+    "if ((1<<2\n)); then git commit -m x; fi\n2",
+    "for ((i=0; i<(1<<2\n); i++)); do git commit -m x; done\n2",
+    "while ((1<<2\n)); do git commit -m x; done\n2",
+    "until ((1<<2\n)); do git commit -m x; done\n2",
+    "if false; then :; elif ((1<<2\n)); then git commit -m x; fi\n2",
+    "! ((1<<2\n)); git commit -m x\n2",
+    "time ((1<<2\n)); git commit -m x\n2",
+    "echo ((1<<2\n)); git commit -m x\n2",
   ];
   for (const command of refused) {
     const r = hook(root, command);
@@ -312,9 +320,6 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "echo git commit -m x",
     "# git commit -m x",
     "echo hi # git commit -m x",
-    "cat <<EOF\ngit commit -m x\nEOF",
-    "cat <<'EOF'\ngit add .\nEOF",
-    "cat <<-EOF\n\tgit commit\n\tEOF",
     "git status && git log --oneline | head && git diff",
     `cd ${q(lane)} && git commit -m x`,
     `(cd ${q(lane)} && git commit -m x); git status`,
@@ -325,6 +330,17 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "echo 2>&1 hi; git status",
     "git diff HEAD~1",
     "command -v git commit",
+  ];
+  for (const command of allowed) {
+    const r = hook(root, command);
+    assert.equal(r.status, 0, `${JSON.stringify(command)}: ${r.stderr}`);
+    assert.equal(r.stderr, "", "allowed without a word");
+  }
+  // a heredoc body is read as commands while a lock is held (the accepted over-refusal), and skipped for the project's rules when no lock is held
+  const skippable = [
+    "cat <<EOF\ngit commit -m x\nEOF",
+    "cat <<'EOF'\ngit add .\nEOF",
+    "cat <<-EOF\n\tgit commit\n\tEOF",
     "cat <<E\"O\"F\ngit commit\nEOF",
     "echo ${x:-a} <<EOF\ngit commit -m x\nEOF",
     "cat <<A <<B\ngit commit\nA\ngit add .\nB",
@@ -338,11 +354,14 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "echo $[1 << 2]\ncat <<EOF\ngit commit\nEOF",
     "echo $(( $(cat <<EOF\ngit commit\nEOF\n) ))",
   ];
-  for (const command of allowed) {
-    const r = hook(root, command);
-    assert.equal(r.status, 0, `${JSON.stringify(command)}: ${r.stderr}`);
-    assert.equal(r.stderr, "", "allowed without a word");
+  const rulesOnly = project([{ id: "no-write", pattern: "^git +(commit|add)\\b", reason: "no" }]).root;
+  for (const command of skippable) {
+    const held = hook(root, command);
+    assert.equal(held.status, 2, `with the lock held ${JSON.stringify(command)}: ${held.stderr}`);
+    const free = hook(rulesOnly, command);
+    assert.equal(free.status, 0, `with no lock ${JSON.stringify(command)}: ${free.stderr}`);
   }
+  for (const command of refused.filter((c) => c.includes("<<") && /git (commit|add)/.test(c))) assert.equal(hook(rulesOnly, command).status, 2, `with no lock ${JSON.stringify(command)} hides nothing`);
   // a lane: its own writes pass, the main folder through cd - / a variable does not
   assert.equal(hook(lane, "git add . && git commit -m x").status, 0);
   assert.equal(hook(lane, "cd -; git commit -m x").status, 2);
