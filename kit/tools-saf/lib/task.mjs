@@ -263,8 +263,8 @@ function parallelBlock(plan, id) {
   if (!card || !m) return null;
   const evidence = new Map(plan.evidence);
   evidence.delete(id);
-  // a side card starts only in capacity the active milestone leaves free: walk the active milestone's startable cards first
-  const walk = isSideCard(plan, id) ? { id: "side", cards: [...(activeMilestone(plan)?.cards ?? []), id] } : { ...m, cards: [id] };
+  // a side card starts only in capacity the active milestones leave free: walk their startable cards first (rules 6-7: caps count every milestone)
+  const walk = isSideCard(plan, id) ? { id: "side", cards: [...activeMilestones(plan).flatMap((x) => x.cards), id] } : { ...m, cards: [id] };
   const r = pickParallel({ ...plan, evidence }, walk);
   const all = [...r.parallel.code, ...r.parallel.main];
   return all.includes(id) ? null : (r.skipped[0]?.reason ?? r.blocked ?? "not allowed by the parallel rules");

@@ -1,13 +1,13 @@
 import { LOCAL_CONFIG_FILE, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
-import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
+import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
 
 /**
  * Which cards may run at the same time. Pure functions — no disk access.
  * Rules: no touch overlap with a card already picked or in progress · per-lane caps · "solo" paths
  * (e.g. migrations) run alone in the code lane. When unsure → overlap (the safe mistake).
- * Side lanes: cards of the active milestone are walked first, then side cards — so side cards only get capacity the
- * active milestone leaves free, and at most workflow.sideLanes.max of them run at once.
+ * Side lanes: cards of the active milestones are walked first, then side cards — so side cards only get capacity the
+ * active milestones leave free, and at most workflow.sideLanes.max of them run at once.
  */
 
 export const LANE_NAME = { code: "code lane", main: "main-folder lane" };
@@ -38,8 +38,28 @@ const isSolo = (plan, card) => {
   return solo.length > 0 && touchOverlaps(comparableTouch(plan, card), solo).length > 0;
 };
 
-/** Walk order: the active milestone's cards first, then side cards of planned milestones (each in `cards` order). */
-export const walkOrder = (plan, m) => [...new Set([...(m?.cards ?? []), ...sideTracks(plan).flatMap((t) => t.cards)])];
+/**
+ * Spec multi-milestone rule 4: the cards of every active milestone as a round robin — the k-th startable card of each
+ * milestone (in milestone order) comes before the (k+1)-th card of any. A card that cannot start yet sorts with the next
+ * startable card of its milestone, so with one active milestone the order is that milestone's own.
+ */
+export function roundRobin(plan, milestones) {
+  const rows = milestones.flatMap((m, mi) => {
+    let startable = 0;
+    return m.cards.map((id, pos) => {
+      const row = { id, rank: startable, mi, pos };
+      if (nextCards(plan, { cards: [id] }).length) startable++;
+      return row;
+    });
+  });
+  return rows.sort((a, b) => a.rank - b.rank || a.mi - b.mi || a.pos - b.pos).map((r) => r.id);
+}
+
+/**
+ * Walk order: with a milestone given, its cards; without one, every active milestone as a round robin (rule 4).
+ * Then side cards of planned milestones (each in `cards` order).
+ */
+export const walkOrder = (plan, m) => [...new Set([...(m ? m.cards : roundRobin(plan, activeMilestones(plan))), ...sideTracks(plan).flatMap((t) => t.cards)])];
 
 /** Ids in a result that are side cards (in order, no repeats). */
 export const sideIds = (plan, ids) => [...new Set(ids.filter((id) => isSideCard(plan, id)))];
@@ -58,6 +78,7 @@ export function ownerWaiting(plan, m) {
 
 const pairText = (pairs) => pairs.map(([x, y]) => `${x} ↔ ${y}`).join(", ");
 
+/** The pick: `m` given → that milestone's cards, else every active milestone (rule 4). */
 export function pickParallel(plan, m) {
   const caps = { code: plan.config.workflow.worktrees ? plan.config.workflow.lanes.code : 0, main: plan.config.workflow.lanes.main };
   const active = activeCards(plan);
