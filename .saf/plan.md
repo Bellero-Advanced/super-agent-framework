@@ -81,7 +81,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
 - [x] T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) — passed 2026-12-15 16:20 (7 commands) · full suite deferred to gate
 - [x] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build — passed 2026-12-15 13:59 (3 commands)
-- [ ] T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
+- [ ] T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook — started 2026-12-15 16:20 · not verified yet · lane 1 · .claude/worktrees/T-M7-20
 - [ ] T-M7-21 Edits outside touch are refused when they happen, and agent files keep their mandatory text
 - [ ] T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
 - [ ] T-M7-19 A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env
