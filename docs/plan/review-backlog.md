@@ -295,3 +295,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-201 · 2026-12-15 · T-M7-01 · kit/tools-saf/lib/task.mjs · - · precheck prints nothing when the branch engine is not verified (rule 11 prints one warning line for a failing child); generate.mjs and docs.mjs still spell tools/saf instead of ENGINE_DIR
 - B-202 · 2026-12-15 · T-M7-08 · test/unit/adopt-rules.test.mjs · lintable · no test for a symlinked or unreadable CLAUDE.md (spec §4 edge case)
 - B-203 · 2026-12-15 · T-M7-08 · kit/tools-saf/lib/generate.mjs · - · a Thai dry run mixes Thai adopt-rules reasons with the English REASONS table
+- B-204 · 2026-12-15 · T-M7-02 · kit/tools-saf/bin/saf.mjs · - · with several active milestones task:next --json puts owner-waiting side cards under a top-level waiting key; rule 15 shape is { milestones, active, side } — T-M7-03 adopts or moves it; CHANGELOG silent
+- B-205 · 2026-12-15 · T-M7-02 · test/unit/multi-milestone.test.mjs · lintable · MMS-AC-19 covers only an in-progress card holding a lane, not a failed one
+- B-206 · 2026-12-15 · T-M7-02 · kit/tools-saf/lib/friction.mjs · - · copies the activeMilestones sort and CARD_ID pattern from plan.mjs
