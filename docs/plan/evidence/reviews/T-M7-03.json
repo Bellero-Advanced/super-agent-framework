@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:38:58.235Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "B-188 fold: an uncommitted retro file still counts against the card; test only checks isPlanPath",
+      "axis": "spec",
+      "head": "ccfb9b902ca1191c8faa170b7f58f8966bbdf9e6",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T14:36:14.584Z"
+    }
+  ]
+}
