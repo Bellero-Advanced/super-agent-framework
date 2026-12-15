@@ -67,3 +67,7 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-004 → carded · 2026-12-15 · T-M7-24
 - F-033 · 2026-12-15 · workaround · - · task:verify · re-verifying after a card-file fix needs a restart, and a restart drops the card's own changes from its evidence and review diff · evidence: T-M7-10: verify passed on a half-way Done-when command; the designer restarted the card to re-verify, and after the restart the base includes the already-changed files, so evidence says 0 files changed and task:diff is empty
 - F-034 · 2026-12-15 · workaround · - · saf:refresh · saf:refresh and the example upgrade do not re-render the example's docs/plan/README.md after a template change · evidence: T-M7-24 lane: after the plan README template changed, upgrade --dir examples/todo-api left examples/todo-api/docs/plan/README.md stale (SIZE-AC-14 red); implementer rendered it with planSetup by script and fixed the manifest hash
+- F-004 → fixed · 2026-12-15 · T-M7-24
+- F-014 → fixed · 2026-12-15 · T-M7-24
+- F-029 → fixed · 2026-12-15 · T-M7-24
+- F-032 → fixed · 2026-12-15 · T-M7-24

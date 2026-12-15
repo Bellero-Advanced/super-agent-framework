@@ -284,3 +284,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-192 → folded · 2026-12-15 · T-M7-22
 - B-163 → folded · 2026-12-15 · T-M7-23
 - B-186 → folded · 2026-12-15 · T-M7-24
+- B-193 · 2026-12-15 · T-M7-24 · scripts/refresh-copies.mjs · - · a manifest-recorded root file missing on disk is neither re-rendered nor flagged by --check (action create filtered out); the root re-render runs before step (a), not inside it as rule 19 says
+- B-194 · 2026-12-15 · T-M7-24 · test/unit/refresh-copies.test.mjs · lintable · nothing checks that examples/todo-api/docs/plan/README.md equals its rendering (the rule-17 sync test could)
+- B-195 · 2026-12-15 · T-M7-24 · docs/install.md · - · when T-M7-21 adds its edit hook to UPGRADE_HOOKS, 'adds only the PreToolUse (Bash) hook' must be reworded with the list
