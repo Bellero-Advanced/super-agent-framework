@@ -12,6 +12,8 @@ import { validate } from "./schema.mjs";
 
 export const CONFIG_FILE = "saf.config.json";
 export const LOCAL_CONFIG_FILE = "saf.config.local.json";
+/** The folder the engine is vendored in (spec merge-allowed rule 7). */
+export const ENGINE_DIR = "tools/saf";
 export const SAF_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 export const SCHEMA_FILE = join(SAF_DIR, "schema", "saf.config.schema.json");
 
@@ -201,7 +203,7 @@ export function scriptCommand(pm, script, args = "") {
     case "bun":
       return `bun run ${script}${a}`;
     case "none":
-      return `node tools/saf/bin/saf.mjs ${ENGINE_SCRIPTS[script] ?? script}${a}`;
+      return `node ${ENGINE_DIR}/bin/saf.mjs ${ENGINE_SCRIPTS[script] ?? script}${a}`;
     default:
       return `npm run ${script}${args ? ` -- ${args}` : ""}`;
   }

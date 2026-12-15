@@ -70,3 +70,28 @@ test("MALLOW-AC-03 guard: a config edited after verification cannot widen the ch
   commitAll(lane, "widen after verification");
   await assert.rejects(task.mergeCard(ctx, "T-M1-01", { checks: [] }), (e) => refused(e, "saf.config.json", "src/late.ts"));
 });
+
+test("MALLOW rule 5 guard: a branch config that is not valid JSON adds no globs and does not throw", async () => {
+  const { root, config } = await planRepo({
+    config: { workflow: { lanes: { code: 2, main: 1 } } },
+    cards: [{ id: "T-M1-01", touch: ["src/**", "saf.config.json"] }],
+  });
+  const ctx = fakeCtx(root, config);
+  const ev = task.startCard(ctx, "T-M1-01", { worktree: true });
+  const lane = join(root, ev.worktree);
+  write(lane, "saf.config.json", "{ this is not json\n");
+  write(lane, "src/a.ts", "a\n");
+  // the lane's own config cannot be read, so it is verified with the main folder's config
+  const v = await task.verifyCard(fakeCtx(lane, config), "T-M1-01");
+  assert.equal(v.status, "done");
+  commitAll(lane, "T-M1-01 work");
+  write(lane, "src/late.ts", "late\n");
+  commitAll(lane, "late");
+  await assert.rejects(task.mergeCard(ctx, "T-M1-01", { checks: [] }), (e) => {
+    assert.equal(e.exitCode, 3, e.message);
+    assert.match(e.message, /changed after verification/);
+    assert.ok(e.message.includes("src/late.ts"));
+    return true;
+  });
+  assert.equal(git(root, "status", "--porcelain"), "");
+});
