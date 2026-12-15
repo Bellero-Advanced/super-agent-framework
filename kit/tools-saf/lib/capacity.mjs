@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { availableParallelism, freemem, loadavg, tmpdir, totalmem } from "node:os";
+import { availableParallelism, freemem, tmpdir, totalmem } from "node:os";
 import { existsSync, lstatSync, readdirSync, statfsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { commonGitDir, git } from "./git.mjs";
-import { measureStatus, lockPathFor } from "./measure.mjs";
+import { loadPerCore, measureStatus, lockPathFor } from "./measure.mjs";
 import { activeCards, loadPlan } from "./plan.mjs";
 import { textFor } from "./text.mjs";
 import { heldLane } from "./parallel.mjs";
@@ -92,6 +92,8 @@ export function machineRoom(plan, root, read = (r, dir) => readMachine(r, { work
  */
 export const DOCTOR = { tempPrefixes: ["saf-"], tempAgeMs: 24 * 3600 * 1000, dockerTimeoutMs: 10_000, diskFloor: 2 * GIB };
 
+/** A name with a control character could forge a line or a command: such a folder is counted, never printed. */
+const CONTROL = /[\u0000-\u001f\u007f]/;
 const mib = (bytes) => (bytes >= GIB ? gib(bytes) : `${(bytes / 1024 ** 2).toFixed(1)} MiB`);
 const days = (ms) => `${Math.floor(ms / (24 * 3600 * 1000))} d`;
 const quote = (p, win) => (win ? `"${p}"` : /^[\w./:@+-]+$/.test(p) ? p : `'${p.replaceAll("'", "'\\''")}'`);
@@ -141,7 +143,8 @@ export function doctorReport(root, probe, config) {
   lines.push(lockErr ? "measure lock: could not read measure lock" : `measure lock: ${lock}`);
   json.measureLock = lock ?? null;
 
-  const [used] = attempt(() => probe.used());
+  const [used, usedErr] = attempt(() => probe.used());
+  if (usedErr) cannot("lane room", "lanes in use");
   const cap = config.workflow.lanes.code;
   const r = laneRoom(m, used ?? 0, config);
   const figures = r.rooms.map((x) => `${x.resource} ${x.room} (${x.value})`).concat(r.unread.map((u) => `${u} unread`)).join(" · ");
@@ -161,7 +164,10 @@ export function doctorReport(root, probe, config) {
   const [entries, entriesErr] = attempt(() => probe.tempEntries());
   json.tempFolders = [];
   if (entriesErr) cannot("temp folders", "temp folders");
-  for (const e of (entries ?? []).filter((x) => DOCTOR.tempPrefixes.some((p) => x.name.startsWith(p)) && x.ageMs > DOCTOR.tempAgeMs)) {
+  const leaked = (entries ?? []).filter((x) => DOCTOR.tempPrefixes.some((p) => x.name.startsWith(p)) && x.ageMs > DOCTOR.tempAgeMs);
+  const clean = leaked.filter((x) => !CONTROL.test(x.name) && !CONTROL.test(x.path));
+  if (clean.length < leaked.length) lines.push(`skipped ${leaked.length - clean.length} temp folder(s) whose name has a control character — look at the temp folder by hand`);
+  for (const e of clean) {
     const command = win ? `rmdir /s /q ${quote(e.path, true)}` : `rm -rf ${quote(e.path, false)}`;
     json.tempFolders.push({ path: e.path, bytes: e.bytes, ageMs: e.ageMs, command });
     lines.push(`leaked temp folder: ${e.name} — ${mib(e.bytes)} · ${days(e.ageMs)} old · ${command}`);
@@ -225,7 +231,7 @@ export function doctorProbe(root, config, now = Date.now()) {
   return {
     machine: () => readMachine(main, { worktreeDir }),
     totalMemory: () => totalmem(),
-    load: () => loadavg()[0] / Math.max(1, availableParallelism()),
+    load: () => loadPerCore(),
     tempDir: () => tmpdir(),
     tempFreeDisk: () => statfs(tmpdir()),
     tempEntries: () =>
@@ -244,7 +250,7 @@ export function doctorProbe(root, config, now = Date.now()) {
       const dir = join(main, worktreeDir);
       if (!existsSync(dir)) return [];
       const plan = planOf();
-      const held = new Set(activeCards(plan).map((c) => resolve(main, plan.evidence.get(c.id)?.worktree ?? `${worktreeDir}/${c.id}`)));
+      const held = new Set(activeCards(plan).map((c) => plan.evidence.get(c.id)?.worktree).filter(Boolean).map((w) => resolve(main, w)));
       return readdirSync(dir, { withFileTypes: true })
         .filter((e) => e.isDirectory())
         .map((e) => ({ path: join(dir, e.name), held: held.has(resolve(dir, e.name)) }));
@@ -255,7 +261,7 @@ export function doctorProbe(root, config, now = Date.now()) {
     },
     measure: () => measureStatus(lockPathFor(root)),
     docker: (args) => {
-      const r = spawnSync("docker", args, { encoding: "utf8", timeout: DOCTOR.dockerTimeoutMs });
+      const r = spawnSync("docker", args, { encoding: "utf8", timeout: DOCTOR.dockerTimeoutMs, killSignal: "SIGKILL" });
       if (r.error?.code === "ENOENT") throw r.error;
       return { status: r.status ?? 1, stdout: r.stdout ?? "" };
     },

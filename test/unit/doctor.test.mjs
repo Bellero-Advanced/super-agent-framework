@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, gitRepo, lib, tmp, write } from "../helpers.mjs";
@@ -69,6 +69,20 @@ test("CAP-AC-07 every fact is on its own line, a stale worktree and a leaked saf
   assert.equal(r.json.tempFolders.length, 1);
   assert.equal(r.json.exit, 0);
   assert.ok(has(/^docker: /).length >= 1 && r.lines.some((l) => l.includes("keep the build cache")));
+});
+
+test("CAP-AC-07 a temp folder name with a newline, a return or an escape never reaches a line or a remove command", () => {
+  const old = DOCTOR.tempAgeMs + DAY;
+  const hostile = ["saf-x\nok: within limits", "saf-y\rz", "saf-\u001b[2Jq", "saf-del\u007f"];
+  const r = run(probe({ tempEntries: () => [...hostile.map((name) => ({ name, path: `/tmp/${name}`, ageMs: old, bytes: 1 })), { name: "saf-fine", path: "/tmp/saf-fine", ageMs: old, bytes: 1 }] }));
+  assert.ok(r.lines.every((l) => !/[\u0000-\u001f\u007f]/.test(l)), "no control character in any line");
+  assert.deepEqual(r.json.tempFolders.map((t) => t.path), ["/tmp/saf-fine"], "only the clean name gets a remove command");
+  assert.ok(r.lines.some((l) => /skipped 4 temp folder/.test(l)));
+});
+
+test("CAP-AC-09 a used count that cannot be read is a 'could not read' line, not 0", () => {
+  const r = run(probe({ used: () => { throw new Error("x"); } }));
+  assert.ok(r.lines.some((l) => l.includes("could not read lanes in use")), r.lines.join("\n"));
 });
 
 test("CAP-AC-08 free disk below DOCTOR.diskFloor exits 1 and the last line says to free disk", () => {
@@ -153,7 +167,7 @@ function snapshot(dir) {
 
 test("CAP-AC-07 saf doctor and saf doctor --json in a temp project: facts on lines with remove commands, exit 0, nothing changed, docker never sees prune", { skip: POSIX_ONLY }, () => {
   const root = gitRepo();
-  write(root, "saf.config.json", { version: 1, workflow: { lanes: { code: "auto" } } });
+  write(root, "saf.config.json", { version: 1, workflow: { lanes: { code: 2 } } }); // an integer: the exit code never depends on this machine's free memory
   write(root, "README.md", "x\n");
   commitAll(root);
   mkdirSync(join(root, ".claude", "worktrees", "T-STALE-01"), { recursive: true });
@@ -162,8 +176,8 @@ test("CAP-AC-07 saf doctor and saf doctor --json in a temp project: facts on lin
   const leaked = join(fakeTmp, "saf-leaked");
   mkdirSync(leaked);
   writeFileSync(join(leaked, "a.txt"), "leak");
-  const long = (Date.now() - DOCTOR.tempAgeMs - DAY) / 1000;
-  spawnSync("touch", ["-d", `@${Math.floor(long)}`, leaked]);
+  const long = new Date(Date.now() - DOCTOR.tempAgeMs - DAY);
+  utimesSync(leaked, long, long);
   const bin = tmp("saf-doctor-bin-");
   const log = join(bin, "calls.log");
   writeFileSync(join(bin, "docker"), `#!/bin/sh\necho "$@" >> "${log}"\necho "TYPE TOTAL"\necho "Images 1"\n`);
