@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, lib, planRepo, write, card } from "../helpers.mjs";
@@ -45,6 +46,21 @@ test("MMS-AC-02 the pick is a round robin over the active milestones — A1, B1,
   for (const s of p.skipped) assert.match(s.reason, /code lane is full/);
 });
 
+test("MMS-AC-19 a milestone that already holds a lane waits behind one that holds none, and task:start keeps checking only the lane caps", async () => {
+  const r = await two([c("T-M1-01", "a1/**"), c("T-M1-02", "a2/**")], [c("T-M2-01", "b1/**")], { workflow: { lanes: { code: 2, main: 1 } } });
+  const ctx = fakeCtx(r.root, r.config);
+  task.startCard(ctx, "T-M1-01", { worktree: true });
+  const p = pickParallel(load(r));
+  assert.deepEqual(p.parallel.code, ["T-M2-01"]);
+  assert.match(p.skipped.find((s) => s.id === "T-M1-02").reason, /code lane is full/);
+  // with one active milestone the order is its own
+  const one = await planRepo({ config: { workflow: { lanes: { code: 2, main: 1 } } }, cards: [c("T-M1-01", "a1/**"), c("T-M1-02", "a2/**"), c("T-M1-03", "a3/**")] });
+  task.startCard(fakeCtx(one.root, one.config), "T-M1-01", { worktree: true });
+  assert.deepEqual(pickParallel(load(one)).parallel.code, ["T-M1-02"]);
+  // task:start of a milestone card checks the lane caps only: the second lane is free, so T-M1-02 may start
+  assert.equal(task.startCard(ctx, "T-M1-02", { worktree: true }).status, "in_progress");
+});
+
 test("MMS-AC-03 active milestones are read in milestone order — M2 before M10 — by activeMilestones and task next", async () => {
   const r = await planRepo({ config: ROOMY, cards: [c("T-M1-01", "a/**"), c("T-M2-01", "b/**"), c("T-M10-01", "c/**")], extra: [{ id: "M2", status: "active", cards: ["T-M2-01"] }, { id: "M10", status: "active", cards: ["T-M10-01"] }] });
   assert.deepEqual(activeMilestones(load(r)).map((m) => m.id), ["M1", "M2", "M10"]);
@@ -87,7 +103,15 @@ test("MMS-AC-05 the main-folder lane holds one card of any milestone: the second
 
 test("MMS-AC-06 a card of a planned milestone without side cards is refused naming every active milestone", async () => {
   const r = await two([c("T-M1-01", "a/**")], [c("T-M2-01", "b/**")], ROOMY, { cards: [c("T-M3-01", "e/**")], extra: [{ id: "M3", status: "planned", cards: ["T-M3-01"] }] });
-  assert.throws(() => task.startCard(fakeCtx(r.root, r.config), "T-M3-01", { worktree: true }), /T-M3-01 belongs to M3, which is not status: active.*active milestones now: M1, M2/);
+  assert.throws(() => task.startCard(fakeCtx(r.root, r.config), "T-M3-01", { worktree: true }), /T-M3-01 belongs to M3, which is not status: active.*only cards of an active milestone or side cards can start \(active milestones now: M1, M2\)/);
+  // exactly one active milestone: today's words, no list
+  const one = await planRepo({ config: ROOMY, cards: [c("T-M1-01", "a/**"), c("T-M3-01", "e/**")], extra: [{ id: "M3", status: "planned", cards: ["T-M3-01"] }] });
+  assert.throws(() => task.startCard(fakeCtx(one.root, one.config), "T-M3-01", { worktree: true }), (e) => e.message === "T-M3-01 belongs to M3, which is not status: active and T-M3-01 is not in its side_cards — only cards of the active milestone or side cards can start");
+  // none active
+  const none = await planRepo({ config: ROOMY, cards: [c("T-M1-01", "a/**")] });
+  write(none.root, "docs/plan/milestones/M1.md", readFileSync(join(none.root, "docs/plan/milestones/M1.md"), "utf8").replace("status: active", "status: planned"));
+  commitAll(none.root, "planned");
+  assert.throws(() => task.startCard(fakeCtx(none.root, none.config), "T-M1-01", { worktree: true }), /only cards of an active milestone or side cards can start \(no milestone is active now\)/);
 });
 
 test("MMS-AC-07 a slice ask of one milestone refuses only that milestone's cards", async () => {
