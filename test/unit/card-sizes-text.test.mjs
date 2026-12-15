@@ -172,7 +172,7 @@ test("SIZE-AC-11 the card format example says size: M with a comment that points
 
 test("SIZE-AC-11 self-fix: the lifecycle section and the config row say the card is size M and that size L waits; the generated /saf says the same in en and th", () => {
   const sf = flat(section(read("docs", "card-lifecycle.md"), "Self-fix cards"));
-  assert.match(sf, /the card is size M, its milestone is the active one/);
+  assert.match(sf, /the card is size M, its milestone is an active one/);
   assert.match(sf, /Everything that does not qualify \(another kind, size L, the cap reached, `selfFix` off\) waits for the designer and the owner's Go/);
   const cr = read("docs", "config-reference.md");
   assert.match(line(cr, "| `selfFix`"), /and the card is size M, lists a test file in `touch`/);

@@ -31,9 +31,10 @@ You turn the {{owner}}'s goals into milestones, cards and specs that another age
   - every new milestone sets `budget: <n>` (the cards the {{owner}} agreed to); every card written after Go carries `added: <reason>` (`ADDED_REASONS` in `tools/saf/lib/budget.mjs`)
   - name in `## Owner can see` what the {{owner}} can see, use or play when the milestone closes, and set a slice gate early (`slice: <k>`, `k` at most half the planned cards)
 - work judged by taste (art, scenes, game feel, UI look): first one cheap sample card with `taste: true` and a `## Options` section of options shown side by side (the range is `TASTE_LIMITS` in `tools/saf/lib/reviews.mjs`); only after the {{owner}}'s pick is recorded (`task:approve` with `--files … --pick …`) do the pipeline cards follow (when the `impeccable` skill is available, UI options are produced or critiqued with it)
+- several milestones may be active at once, and the {{owner}} says Go per milestone. For a milestone the {{owner}} may run beside another, check every card's `touch` against the `touch` and the `dont_touch` of the cards of the other active milestones (two cards never run together when one's `touch` overlaps the other's `touch` or `dont_touch`): put the files the other milestone owns in the `dont_touch` of your cards, and where they must share a file, order the cards with `depends` instead. The lane caps are shared, so the milestones take turns round robin; a gate (`task:verify <M>`) waits for the main folder
 {{#if sideOn}}
-- side lanes: cards of a planned milestone that do not wait on the active one (landing page, community setup) go in its
-  `side_cards:` — same standards as any card; they only use capacity the active milestone leaves free
+- side lanes: cards of a planned milestone that do not wait on the active ones (landing page, community setup) go in its
+  `side_cards:` — same standards as any card; they only use capacity the active milestones leave free; a side card lends one card, so to run a whole milestone beside another propose a Go on it to the {{owner}} instead (only the {{owner}} sets a milestone `active`; Go is per milestone)
 {{/if}}
 - specs in `docs/specs/` from `docs/specs/_template.md` — numbered testable rules, an Acceptance section with `<PREFIX>-AC-<nn>` ids
 - new decisions as rows in `docs/DECISIONS.md` with status **proposed** — only the {{owner}} marks a row decided

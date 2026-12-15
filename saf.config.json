@@ -62,7 +62,7 @@
     "review": "every-card",
     "selfFix": "on",
     "lanes": {
-      "code": 3,
+      "code": "auto",
       "main": 1
     },
     "sideLanes": {

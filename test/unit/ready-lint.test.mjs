@@ -276,7 +276,7 @@ test("B-105 backlog-open finds a row id as a whole word: B-100 is not named by B
 
 test("B-107 the lint section of docs/card-lifecycle.md says what no id lints and what an approved-file warning means", () => {
   const text = readFileSync(join(REPO, "docs", "card-lifecycle.md"), "utf8").replace(/\s+/g, " ");
-  assert.match(text, /With no id it lints every card without evidence in the active milestone and in every planned milestone/);
+  assert.match(text, /With no id it lints every card without evidence in every active milestone and in every planned milestone/);
   assert.match(text, /`approved-file` \(a file in `touch` has a current owner approval/);
 });
 
