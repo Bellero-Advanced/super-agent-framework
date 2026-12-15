@@ -48,6 +48,8 @@ test("MMS-AC-18 the plan README says the pick order, the shared caps, side card 
   for (const [f, words] of [
     ["kit/tools-saf/templates/en/docs/plan/README.md", [/round robin/, /shared/, /side card/, /refuses before any gate command/, /Go per milestone/]],
     ["kit/tools-saf/templates/th/docs/plan/README.md", [/วนเป็นรอบ/, /ใช้ร่วมกัน/, /สายข้าง/, /ไม่ยอมรันก่อนคำสั่งประตู/, /ทีละ milestone/]],
+    ["kit/tools-saf/templates/en/commands/saf.md", [/round robin/, /caps shared/, /a side card only lends one card/]],
+    ["kit/tools-saf/templates/th/commands/saf.md", [/วนเป็นรอบ/, /ใช้ร่วมกัน/, /การ์ดสายข้างแค่ยืม/]],
     ["docs/card-lifecycle.md", [/round robin/, /Second active milestone or side card/, /`MERGE_LOCK` is held/]],
   ]) {
     const text = flat(read(f));
@@ -55,7 +57,7 @@ test("MMS-AC-18 the plan README says the pick order, the shared caps, side card 
   }
 });
 
-test("MMS-AC-18 the rendered plan README (en, th) has the active-milestone text in every lanes and measure combination", () => {
+test("MMS-AC-18 the rendered plan README (en, th) with default settings has the active-milestone text", () => {
   for (const lang of ["en", "th"]) {
     const get = render(lang);
     const text = flat(get("docs/plan/README.md"));
@@ -120,7 +122,7 @@ test("CAP-AC-10 the setup skill recommends auto and this repository's saf.config
   assert.equal(JSON.parse(read("saf.config.json")).workflow.lanes.code, "auto");
 });
 
-test("CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line", () => {
+test("CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)", () => {
   for (const lang of ["en", "th"]) {
     const text = render(lang, { lanes: { code: "auto", main: 1 } })("docs/plan/README.md");
     assert.match(text, /auto — (from this machine|คำนวณจากเครื่องนี้)/, lang);

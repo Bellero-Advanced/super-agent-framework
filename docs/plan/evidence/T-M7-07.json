@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 4,
+  "attempts": 6,
   "lane": 1,
   "branch": "card/T-M7-07",
   "worktree": ".claude/worktrees/T-M7-07",
   "verified": {
-    "at": "2026-12-15T15:56:05.136Z",
-    "head": "eab0938231af8e412371c0fdec4a154bafa0db63",
+    "at": "2026-12-15T16:00:48.891Z",
+    "head": "6081bce8afef07e7dc6599160695a5729a4b3410",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/multi-milestone-docs.test.mjs",
         "exit": 0,
-        "ms": 249,
+        "ms": 520,
         "tail": [
           "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
           "  ---",
-          "  duration_ms: 0.683843",
+          "  duration_ms: 1.284549",
           "  type: 'test'",
           "  ...",
-          "# Subtest: CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
-          "ok 10 - CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "# Subtest: CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
+          "ok 10 - CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
           "  ---",
-          "  duration_ms: 17.99099",
+          "  duration_ms: 37.103609",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 214.575074"
+          "# duration_ms 452.750981"
         ]
       },
       {
         "cmd": "node --test test/unit/lane-caps-docs.test.mjs",
         "exit": 0,
-        "ms": 100,
+        "ms": 208,
         "tail": [
           "ok 2 - LCAP-AC-06 the lanes and side-lanes explanations name the worktree, the install step, the per-machine file and why the main lane stays one",
           "  ---",
-          "  duration_ms: 0.346345",
+          "  duration_ms: 0.615043",
           "  type: 'test'",
           "  ...",
           "# Subtest: LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
           "ok 3 - LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
           "  ---",
-          "  duration_ms: 1.638179",
+          "  duration_ms: 3.204099",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 69.234105"
+          "# duration_ms 151.49455"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 226,
+        "ms": 503,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 467,
+        "ms": 938,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 211,
+        "ms": 449,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 276,
+        "ms": 578,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/multi-milestone-docs.test.mjs'",
         "exit": 0,
-        "ms": 260,
+        "ms": 594,
         "tail": [
           "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
           "  ---",
-          "  duration_ms: 1.107965",
+          "  duration_ms: 1.386783",
           "  type: 'test'",
           "  ...",
-          "# Subtest: CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
-          "ok 10 - CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "# Subtest: CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
+          "ok 10 - CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
           "  ---",
-          "  duration_ms: 19.74684",
+          "  duration_ms: 43.463005",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 232.074082"
+          "# duration_ms 527.592677"
         ]
       }
     ],
@@ -184,23 +184,23 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/agents/designer-medium.md": "5beaf234ff019fed9cf36883ee9f895ed032ed89",
-        ".claude/agents/designer.md": "8e300118200f7a8d4de38c317f0b4ee0401631e6",
-        ".claude/commands/saf.md": "826f4ec0934d31d500821c4e560b1c7317624056",
+        ".claude/agents/designer-medium.md": "1ed48ff0c01968968d5e8ba719064b5409cb6b4e",
+        ".claude/agents/designer.md": "abc8a515d109d6d4bc8923f1d8981830fa57ecd3",
+        ".claude/commands/saf.md": "7fdb5b9d5d59eb106ea2394b32826cef563bf489",
         "CHANGELOG.md": "265d1e52188bf74597be9853926ee43436ce9a0e",
-        "docs/card-lifecycle.md": "14a6877d4cea8aa0eb10e7db42dd5d02c88be144",
-        "docs/config-reference.md": "a9fc32e161f5327589b6524b739b88bed8aa2778",
-        "docs/plan/README.md": "547ea185d727708f1102c061ba642df1fb6a5ecd",
-        "examples/todo-api/docs/plan/README.md": "891ff8579a5e137d9f130c8825421d00ec859350",
+        "docs/card-lifecycle.md": "1056df6ed34d4218d8e49fef1134a27930fada4e",
+        "docs/config-reference.md": "ccb66eac09994363cb9586f29d93ab44f2c7fb72",
+        "docs/plan/README.md": "99e20812ca56117057ae20058f4b7a6c34ad93d6",
+        "examples/todo-api/docs/plan/README.md": "0f16118a8f4bbf8dde1470abf658dba883b282eb",
         "kit/claude/skills/saf-setup/SKILL.md": "331b7bce5cf7475ba6b78b1161793a578a70a99b",
-        "kit/claude/skills/saf-setup/questions.md": "ec2395e6ec378ce2a0dbe539a28ce6820737d60b",
-        "kit/tools-saf/templates/agents/designer.md": "5c7072d087b047923b0dd0d2fe74aadce2e0402c",
-        "kit/tools-saf/templates/en/commands/saf.md": "93abc468ee4401271c3e7460c7346c7a9f4cfb12",
-        "kit/tools-saf/templates/en/docs/plan/README.md": "ed71bac369c0ab424ae64da6b7c62014cd8c199c",
-        "kit/tools-saf/templates/th/commands/saf.md": "8608b55e43918618538879a980e19da0a87895d2",
-        "kit/tools-saf/templates/th/docs/plan/README.md": "764e7243a7d8f08da4b29a90ac0400df3c1a4f89",
+        "kit/claude/skills/saf-setup/questions.md": "0e5d20757c82babd6c56c1ead5194a89c006810c",
+        "kit/tools-saf/templates/agents/designer.md": "eca0b1e9c72ce84ca319c4721656756b0187d400",
+        "kit/tools-saf/templates/en/commands/saf.md": "1a0d08696732367b4dff2550d9df086c3f31bf30",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "28d22212fe2e5ccd61176ede5d4bb771e6e92c5a",
+        "kit/tools-saf/templates/th/commands/saf.md": "37b1a48429f939e2d61c6f0478c539b52252f57e",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "e959b61a0e74b560eb151631a8f2cfb99318595f",
         "saf.config.json": "b1b30b903a37c2d12d0cf088fb062dddcadac6da",
-        "test/unit/multi-milestone-docs.test.mjs": "c4fc3b73dc33b3d3d905fa462f13d10ced2b9212"
+        "test/unit/multi-milestone-docs.test.mjs": "1575667e1ce625968604310f2c0754ecfc985274"
       }
     },
     "scenarios": {
@@ -213,12 +213,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 167,
+        "lines": 175,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 128,
+        "lines": 130,
         "cap": 600,
         "stop": 1200
       },
