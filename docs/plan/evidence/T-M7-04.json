@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M7-04",
   "worktree": ".claude/worktrees/T-M7-04",
   "verified": {
-    "at": "2026-12-15T14:51:04.773Z",
-    "head": "9336f27c06b9cd329afa5df13afd83d9d029649c",
+    "at": "2026-12-15T14:52:11.459Z",
+    "head": "218f2c3c051fd7f14c87aa6372a1a974a6ae43dc",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/multi-milestone-gates.test.mjs",
         "exit": 0,
-        "ms": 1619,
+        "ms": 1697,
         "tail": [
           "ok 6 - MMS-AC-17 the dry run and the release-log entry list the cards of other milestones released with M1 and not M1's own",
           "  ---",
-          "  duration_ms: 224.62739",
+          "  duration_ms: 226.386181",
           "  type: 'test'",
           "  ...",
           "# Subtest: MMS-AC-17 with no card of another milestone in the range the line is left out",
           "ok 7 - MMS-AC-17 with no card of another milestone in the range the line is left out",
           "  ---",
-          "  duration_ms: 120.167699",
+          "  duration_ms: 131.182528",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1584.741663"
+          "# duration_ms 1662.170924"
         ]
       },
       {
         "cmd": "node --test test/unit/release-guards.test.mjs test/unit/culprit.test.mjs test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 4356,
+        "ms": 4376,
         "tail": [
           "ok 44 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
           "  ---",
-          "  duration_ms: 0.196362",
+          "  duration_ms: 0.19009",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
           "ok 45 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
           "  ---",
-          "  duration_ms: 356.38017",
+          "  duration_ms: 368.25182",
           "  type: 'test'",
           "  ...",
           "1..45",
@@ -73,23 +73,21 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4324.745312"
+          "# duration_ms 4344.843296"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 229,
+        "ms": 220,
         "tail": [
-          "> super-agent-framework@0.5.1 saf:refresh",
-          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 446,
+        "ms": 448,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,37 +114,33 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 198,
+        "ms": 204,
         "tail": [
-          "> super-agent-framework@0.5.1 docs:check",
-          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 391 markdown file(s) · 691 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 258,
+        "ms": 254,
         "tail": [
-          "> super-agent-framework@0.5.1 check-secrets",
-          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 929 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/culprit.test.mjs' 'test/unit/merge-lock.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/release-guards.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/side-lanes.test.mjs'",
         "exit": 0,
-        "ms": 6919,
+        "ms": 7125,
         "tail": [
           "ok 86 - side lanes: hook, probe and the milestone gate",
           "  ---",
-          "  duration_ms: 133.944611",
+          "  duration_ms: 130.108693",
           "  type: 'test'",
           "  ...",
           "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
           "ok 87 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
           "  ---",
-          "  duration_ms: 201.250432",
+          "  duration_ms: 198.262415",
           "  type: 'test'",
           "  ...",
           "1..87",
@@ -157,7 +151,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 6885.626124"
+          "# duration_ms 7093.307941"
         ]
       }
     ],
