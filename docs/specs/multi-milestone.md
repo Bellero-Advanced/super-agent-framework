@@ -118,7 +118,7 @@ count every card in progress whatever its milestone, and the number of code lane
 
 - `activeMilestones`, `MULTI_LIMITS`, the plan check, `startableMilestone`, `renderState`, `renderMirror`,
   `sessionContext`: `kit/tools-saf/lib/plan.mjs`
-- pick order and pairing: `walkOrder`, `pickParallel`, `cardOverlaps` in `kit/tools-saf/lib/parallel.mjs`
+- pick order and pairing: `walkOrder`, `pickParallel`, `cardClash` in `kit/tools-saf/lib/parallel.mjs`
 - `startCard` (`parallelBlock`), `verifyMilestone`, `mergeCard` (next proposal), `probeTarget`, `PROBE_QUESTION`:
   `kit/tools-saf/lib/task.mjs` · `task:next`: `kit/tools-saf/bin/saf.mjs`
 - self-fix target: `kit/tools-saf/lib/friction.mjs` · culprit: `kit/tools-saf/lib/culprit.mjs` · release guards and
