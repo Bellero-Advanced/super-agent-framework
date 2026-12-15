@@ -427,7 +427,9 @@ export function startCard(ctx, id, opts = {}) {
   if (m?.status !== "active" && !side) {
     const hint = m?.status === "planned" ? ` and ${id} is not in its side_cards` : "";
     const now = activeMilestones(plan).map((x) => x.id);
-    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start (${now.length ? `active milestones now: ${now.join(", ")}` : "no milestone is active now"})`);
+    // rule 3: with exactly one active milestone the words are today's; the list comes only when none or several are active
+    const tail = now.length === 1 ? "only cards of the active milestone or side cards can start" : `only cards of an active milestone or side cards can start (${now.length ? `active milestones now: ${now.join(", ")}` : "no milestone is active now"})`;
+    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — ${tail}`);
   }
   if (side && !opts.restart) {
     const running = activeSideCards(plan).filter((c) => c.id !== id);
