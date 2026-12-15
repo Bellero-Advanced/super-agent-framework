@@ -303,3 +303,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-209 · 2026-12-15 · T-M7-05 · kit/tools-saf/schema/saf.config.schema.json · - · an integer lanes.code above the ceiling now says 'does not match any allowed form' instead of 'must be ≤ 32'
 - B-204 → dropped · 2026-12-15 · spec rule 15 now names the top-level waiting key the code already writes
 - B-210 · 2026-12-15 · T-M7-03 · kit/tools-saf/lib/plan.mjs · - · sessionContext: a milestone shown as one line (past MULTI_LIMITS.summaryFull) hides its budget and slice asks from the summary; mirror puts side-lane task lists inside the last milestone section before its Risks
+- B-211 · 2026-12-15 · T-M7-04 · kit/tools-saf/lib/mergelock.mjs · - · B-184 leftovers: card id ceiling 999 in newcard.mjs is not named data; stale lock take-over race in mergelock.mjs (two takers)
