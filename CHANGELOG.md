@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- Adopting SAF into a project that already has a `CLAUDE.md` or a `docs/DECISIONS.md` no longer archives them (field feedback E29): `docs/DECISIONS.md` stays where it is and SAF's setup rows are appended under a "SAF setup decisions" heading with ids continuing after the highest one, and `CLAUDE.md` moves to `docs/project-rules.md` (`docs/project-rules.<n>.md` when that name exists), which the new `CLAUDE.md` imports with `@docs/project-rules.md`, so the project's own rules stay binding in every session; `docs/INDEX.md` and the decisions table point to the file, the dry run lists both as `keep` and `move`, and a re-run treats `docs/project-rules.md` as a living file. Adopt off changes nothing
+
 ## 0.5.1 — 2026-12-15
 
 ### Fixed
