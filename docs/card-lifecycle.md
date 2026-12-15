@@ -350,7 +350,7 @@ Some work is finding out whether to build at all. A card with `kind: discovery` 
 A card can be wrong before any code is written: a test that pins the changed list is not in `touch`, a `node --test a b`
 command hides a file that does not exist yet, a script is not in `package.json`. `task:lint [<id>…]` reads the card, the
 files it names and the plan, and reports what it finds; it runs no command and writes nothing. With no id it lints every card
-without evidence in the active milestone and in every planned milestone (a card that has evidence, passed or not, is not linted
+without evidence in every active milestone and in every planned milestone (a card that has evidence, passed or not, is not linted
 unless it is named).
 
 - one line per finding, `<id> <error|warn> <rule>: <message>`, then `<n> cards · <e> errors · <w> warnings`; the exit is 1 when
@@ -502,7 +502,7 @@ engine reports the card as a plan problem (`task:state --check` fails, and `task
 these hold:
 
 - the entry `F-<nnn>` exists and is open, or carded to this card; its kind is `command-failed` or `doc-drift`
-- the card is size M, its milestone is the active one, its `touch` lists a test file and a "Done when" command names that file
+- the card is size M, its milestone is an active one, its `touch` lists a test file and a "Done when" command names that file
 - the milestone holds at most `SELF_FIX_LIMITS.perMilestone` (`tools/saf/lib/friction.mjs`) self-fix cards
 
 A card that has already passed keeps its history: its entry may be fixed by it (also while the card is reopened after a
