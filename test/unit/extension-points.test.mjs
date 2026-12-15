@@ -157,6 +157,13 @@ test("EXT-AC-02 a rule in bash-rules.json refuses a matching command with <id>: 
   }
   assert.equal(hook(root, 'echo "git push --force"').status, 2, "the pattern is matched against the text of each command, as the project wrote it");
   assert.equal(hook(root, "cat <<EOF\ngit push --force\nEOF").status, 0, "a heredoc body is not a command");
+  // a commit message in a heredoc: its lines are text, not commands (a rule that is anchored with ^ sees none of them)
+  const anchored = project([{ id: "no-force", pattern: "^git push .*--force", reason: "no" }]).root;
+  const message = (delim) => `git commit -m "$(cat <<${delim}\ngit push --force\nEOF\n)"`;
+  for (const delim of ["'EOF'", "EOF", '"EOF"']) assert.equal(hook(anchored, message(delim)).status, 0, `a commit message heredoc with ${delim} is not a command`);
+  assert.equal(hook(anchored, `${message("EOF")}\ngit push --force`).status, 2, "a command after it is still seen");
+  holdLock(anchored);
+  assert.equal(hook(anchored, "cat <<'EOF'\nhi\nEOF").status, 0, "with a lock held a heredoc that runs nothing passes");
 });
 
 test("EXT-AC-02 where main-folder applies in the main folder and where the folder is unknown, never in a lane; where any applies everywhere; the first rule in the file names the refusal", () => {
@@ -276,6 +283,15 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "cat <<$'E\\x4fF'\nx\nEOF\ngit commit -m x",
     "cat <<$\"EOF\"\nx\nEOF\ngit commit -m x",
     "cat <<(\nx\nEOF\ngit commit -m x",
+    "cat <<EOF\rX\nhi\nEOF\rX\ngit commit -m x\nEOF",
+    "cat <<EOF\u00a0\nhi\nEOF\u00a0\ngit commit -m x",
+    "cat <<EOF\vX\nhi\nEOF\vX\ngit commit -m x",
+    "cat <<${x:- a}\nhi\n${x:- a}\ngit commit -m x\n${x:-",
+    "cat <<`echo EOF`\nhi\n`echo EOF`\ngit commit -m x",
+    '<<$(echo ")") cat\nhi\n$(echo ")")\ngit commit -m x',
+    'cat <<$(echo ")")\nhi\n$(echo ")")\ngit commit -m x\n$(echo ")")',
+    "(cat <<EOF)\nx\nEOF\ngit commit -m x",
+    "cat <<EO-F.1_x/y\nx\nEO-F.1_x/y\ngit commit -m x",
   ];
   for (const command of refused) {
     const r = hook(root, command);
@@ -303,12 +319,11 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "cat <<E\"O\"F\ngit commit\nEOF",
     "echo ${x:-a} <<EOF\ngit commit -m x\nEOF",
     "cat <<A <<B\ngit commit\nA\ngit add .\nB",
-    'cat <<"E\\OF"\ngit commit\nE\\OF',
-    "cat <<'E\\OF'\ngit commit\nE\\OF",
-    'cat <<"E\\$F"\ngit commit\nE$F',
-    "cat <<$(x)\ngit commit\n$(x)",
     "cat <<E\\\nOF\ngit commit\nEOF",
-    'cat <<$"EOF"\ngit commit\nEOF',
+    "cat <<'EOF';\ngit commit\nEOF",
+    'cat <<"EOF" | cat\ngit commit\nEOF',
+    "cat <<EOF>out\ngit commit\nEOF",
+    "cat <<A.b-c_1\ngit commit\nA.b-c_1",
   ];
   for (const command of allowed) {
     const r = hook(root, command);
