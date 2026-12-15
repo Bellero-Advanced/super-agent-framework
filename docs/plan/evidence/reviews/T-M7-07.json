@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-07",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T15:59:38.833Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "/saf templates miss rule-24 facts the CHANGELOG claims; 'one active = same output' too broad; self-fix docs still say the active milestone",
+      "axis": "spec",
+      "head": "9b5d818eb993cfb10a954759bca53887fac0681f",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-15T15:56:05.136Z"
+    }
+  ]
+}
