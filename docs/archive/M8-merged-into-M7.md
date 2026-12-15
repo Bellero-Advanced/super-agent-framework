@@ -1,35 +1,18 @@
----
-id: M8
-title: "Ideas, machine care and live work"
-status: planned
-budget: 12
-cards: []
-gates:
-  - id: cards
-    text: every card of M8 passed task:verify and has a spec review pass round recorded with task:review
-  - id: owner-slice
-    text: the owner has tried the idea bank (/saf idea) and saf doctor on his own machine
-    slice: 6
-  - id: matrix
-    text: every acceptance scenario of the M8 cards has a passing test
-    run: ["npm run spec:matrix -- --check"]
-  - id: lint
-    text: every card that has not started yet passes card lint
-    run: ["npm run task:lint"]
-  - id: project-checks
-    text: the project's own checks pass on Linux, macOS and Windows (CI matrix green)
-    run: ["npm test"]
-  - id: owner
-    text: the owner tried the idea bank, saf doctor, pause and resume, the live-action log, the privacy lint and the self-driving loop template in this repository and accepts them
----
+# History — the planned M8, merged into M7
 
-# M8 — Ideas, machine care and live work
+**History, not a source of truth** (`docs/DECISIONS.md` §0). On 2026-12-15 the owner ordered M7 and M8 planned as one
+milestone ([D-036](../DECISIONS.md)); the scope below now lives in [M7](../plan/milestones/M7.md). The file is kept as it
+was when it stopped being a milestone (its frontmatter gates are dropped: `budget: 12`, `slice: 6`, gates cards ·
+owner-slice · matrix · lint · project-checks · owner).
+
+
+## M8 — Ideas, machine care and live work (as planned)
 
 Not planned in cards yet. This was the scope of M6 until the owner's order of 2026-12-12 made M6 the AI-SDLC milestone
-([D-031](../../DECISIONS.md), proposed). The designer writes the cards when the owner picks the order and says Go;
+([D-031](../DECISIONS.md), proposed). The designer writes the cards when the owner picks the order and says Go;
 `budget: 12` and `slice: 6` are the designer's proposal (M5's size) and are confirmed or changed at Go. Sources:
-[M5 brief](../../archive/M5-owner-brief.md) groups C and D and §3, and the roadmap rows of the
-[December 2026 field feedback](../feedback/field-2026-12.md).
+[M5 brief](M5-owner-brief.md) groups C and D and §3, and the roadmap rows of the
+[December 2026 field feedback](../plan/feedback/field-2026-12.md).
 
 ## Goal
 
