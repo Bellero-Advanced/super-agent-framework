@@ -3,7 +3,7 @@
 Decision: [D-013](../DECISIONS.md) (decided — deferred to M3). Cards: T-M3-13 (rules 1–7) · T-M4-01 (rules 8–12,
 14–17) · T-M4-02 (rule 13) — were T-M2-03 · T-M2-23 · T-M2-24; T-M4-01 and T-M4-02 were T-M3-14 and T-M3-15, moved to M4
 by owner order 2026-11-25 (0.2.0 ships the format and `pack show` only) · T-M7-22 (rules 18–22 and the "owns" part of
-rule 11, D-040 proposed). **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill.
+rule 11, D-040 decided). **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill.
 
 ## 1. Purpose
 
@@ -75,7 +75,7 @@ prompts still apply). So:
     backlog B-192, T-M7-22).
 12. SAF writes pack files only inside `.claude/skills/<pack skill>/` and never executes, imports or fetches anything.
 
-### Packs SAF ships (T-M7-22, [D-040](../DECISIONS.md) proposed)
+### Packs SAF ships (T-M7-22, [D-040](../DECISIONS.md) decided)
 
 18. SAF's own packs live in `kit/packs/<name>/` (shipped in the npm package) in the format of rules 1–5; `PACKS_SHIPPED`
     (`packs.mjs`) lists their names. They are never installed by themselves.

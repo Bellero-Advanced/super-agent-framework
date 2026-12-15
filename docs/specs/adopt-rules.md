@@ -1,7 +1,6 @@
 # Spec — adopting SAF keeps the project's rules, and a look-alike tool has a way in
 
-Decisions: [D-039](../DECISIONS.md) (awaiting owner — rules 1–6 follow its recommended option (a) until the owner
-answers; card T-M7-08 holds an owner question). Cards: T-M7-08 (rules 1–6) · T-M7-09 (rules 7–13). Field feedback
+Decisions: [D-039](../DECISIONS.md) (decided 2026-12-15: option (a), which rules 1–6 follow). Cards: T-M7-08 (rules 1–6) · T-M7-09 (rules 7–13). Field feedback
 ([December 2026](../plan/feedback/field-2026-12.md)): E29 (rules 1–6), E14 and E30 (rules 7–13). Builds on
 [setup-rerun.md](setup-rerun.md) (first-run adopt, rule 37, D-019) and [upgrade-scripts.md](upgrade-scripts.md) (D-010:
 existing scripts are never changed).
