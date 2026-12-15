@@ -39,8 +39,7 @@ A card is **ready** when `task:lint` finds none of these — a check in the lint
 - `path-requires` (warning or error) — a rule of `workflow.lintRequires` asks for a command in "Done when" or a file in `touch` that the card lacks
 
 How often the **full** test suite runs is `workflow.testMode` (`every-card` · `targeted` · `milestone`; default
-`milestone`). In the deferred modes a card proves itself with its own tests and its evidence says "full suite deferred to
-gate". In `milestone` mode the exit gate always runs the full suite, and in `targeted` mode it runs when a lane card
+`milestone`). In the deferred modes a card proves itself with its own tests and its evidence says which commands were deferred (`verified.deferred`) and which targeted run replaced them (`verified.targeted`: the files it ran, or why it fell back to the full suite), and `task:verify` prints "full suite deferred to gate". In `milestone` mode the exit gate always runs the full suite, and in `targeted` mode it runs when a lane card
 merges (when the gate fails, `npm run task:culprit -- <M>` finds the card that broke it). Each person can override the mode with
 `SAF_TEST_MODE` or an untracked `saf.config.local.json` (it may hold `workflow.testMode`, `workflow.lanes.code`,
 `workflow.sideLanes.max` and `models.effort`; any other key, including `$schema`, is refused). Lane caps have no environment variable (every
