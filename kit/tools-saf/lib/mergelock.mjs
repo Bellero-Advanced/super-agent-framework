@@ -59,7 +59,7 @@ export function commonDirOf(start) {
 }
 
 /** Where the lock file lives for the project at `root`. */
-export const lockPath = (root) => join(commonDirOf(root) ?? commonGitDir(root), MERGE_LOCK);
+export const lockPath = (root) => join(realOf(commonDirOf(root) ?? commonGitDir(root)), MERGE_LOCK);
 
 /** The lock's content `{ card, pid, at, token }`; null when there is no file; `{ broken: true }` for a file that cannot be read. */
 export function readLock(path) {
