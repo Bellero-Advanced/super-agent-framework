@@ -14,6 +14,19 @@
       "head": "03b2a15f94802c2b1a6ed55db191aa6ee9c41e61",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-15T16:05:29.570Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T16:11:52.197Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "migrate.md:10 code-block comment still says init copies 'nothing else' (contradicts lines 14-15)",
+      "axis": "spec",
+      "head": "babfea584c8b8869ba6fd41ca177cbc2c0baacd2",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-15T16:10:59.988Z"
     }
   ]
 }
