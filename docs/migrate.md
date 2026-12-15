@@ -7,7 +7,7 @@ it does with them and how to check the result. For a project with no such tool, 
 ## 1. Put SAF in, look before anything is written
 
 ```bash
-npx github:Bellero-Advanced/super-agent-framework init            # copies tools/saf/ and the /saf-setup skill, nothing else
+npx github:Bellero-Advanced/super-agent-framework init            # copies tools/saf/ and the /saf-setup skill, adds a saf.config.json stub and .gitignore lines
 node tools/saf/bin/saf.mjs setup --answers answers.json --dry-run --diff
 ```
 
