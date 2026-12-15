@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-09",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T16:09:38.962Z",
+      "result": "fail",
+      "kinds": [
+        "docs",
+        "spec-mismatch"
+      ],
+      "note": "migrate.md false on init writes, repointed commands, --no-adopt, evidence-move condition; install.md:43 stale; evidence scan follows symlinks",
+      "axis": "spec",
+      "head": "4c0be3c1311e7bf96819c1fd0292d271b6af4dc0",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-15T16:05:29.570Z"
+    }
+  ]
+}
