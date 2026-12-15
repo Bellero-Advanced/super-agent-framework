@@ -14,6 +14,14 @@ This file = unbreakable rules + commands + where to start. Everything else lives
 3. Conflicting information → precedence in `docs/DECISIONS.md` §0: latest {{owner}} order → DECISIONS → the topic's home · `docs/archive/` is history, never a source of truth
 4. Path-scoped rules in `.claude/rules/` load by themselves when you touch matching files
 
+{{#if projectRules}}
+## {{projectRulesHeading}}
+
+{{#each projectRules}}
+@{{.path}}
+{{/each}}
+
+{{/if}}
 ## Open a session per role
 
 Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card size{{else}}effort fixed per role{{/if}} — `{{cmd.docsCheck}}` verifies) · `/saf <anything in plain words>` routes the work (card loop · plan · bug · test · security · help) · skills in `.claude/skills/` load by themselves.

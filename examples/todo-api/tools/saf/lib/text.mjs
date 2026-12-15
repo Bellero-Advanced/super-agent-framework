@@ -339,6 +339,18 @@ const en = {
     installHint: "the project installs browsers with its own Playwright command (for example: npx playwright install chromium) — no screenshot of this run was kept",
     noneKept: "no screenshot of this run was kept",
   },
+  adoptRules: {
+    heading: "Project rules from before SAF — binding",
+    setupDecisions: "SAF setup decisions",
+    rulesRowDecision: (path) => `\`${path}\` holds the project's rules from before SAF and is binding at the level of the rows of this file with status decided.`,
+    rulesStay: "adopt is off — the project's rules stay where they are and are not imported",
+    rulesOwn: "the project's own file — SAF never wrote it, kept as it is",
+    rulesMoved: "existing CLAUDE.md SAF did not write — its rules stay binding: moved here and imported by the new CLAUDE.md",
+    rulesNewFile: (to) => `new file — the old one is ${to}, imported here`,
+    decisionsKept: "existing decisions SAF did not write — kept as they are, SAF's setup rows appended",
+    noIds: "docs/DECISIONS.md has no D-<n> ids — SAF's setup rows start at D-001 under their own heading",
+    indexRow: (path) => `| Project rules from before SAF (binding) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
+  },
 };
 
 const th = {
@@ -674,6 +686,18 @@ const th = {
     failed: (reason) => `เบราว์เซอร์ทำงานไม่จบ: ${reason}`,
     installHint: "โปรเจกต์ติดตั้งเบราว์เซอร์ด้วยคำสั่ง Playwright ของตัวเอง (เช่น npx playwright install chromium) — ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
     noneKept: "ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
+  },
+  adoptRules: {
+    heading: "กฎของโปรเจกต์ก่อนใช้ SAF — มีผลบังคับ",
+    setupDecisions: "การตัดสินใจตอนติดตั้ง SAF",
+    rulesRowDecision: (path) => `\`${path}\` เก็บกฎของโปรเจกต์ก่อนใช้ SAF และมีผลบังคับเท่ากับแถวของไฟล์นี้ที่สถานะ ตัดสินแล้ว`,
+    rulesStay: "ปิดการรับช่วงโปรเจกต์เดิม (adopt) — กฎของโปรเจกต์ยังอยู่ที่เดิมและไม่ถูกนำเข้า",
+    rulesOwn: "ไฟล์ของโปรเจกต์เอง — SAF ไม่เคยเขียน เก็บไว้ตามเดิม",
+    rulesMoved: "CLAUDE.md เดิมที่ SAF ไม่ได้เขียน — กฎยังมีผลบังคับ: ย้ายมาที่นี่และ CLAUDE.md ใหม่นำเข้าไฟล์นี้",
+    rulesNewFile: (to) => `ไฟล์ใหม่ — ไฟล์เดิมอยู่ที่ ${to} และถูกนำเข้าที่นี่`,
+    decisionsKept: "การตัดสินใจเดิมที่ SAF ไม่ได้เขียน — เก็บไว้ตามเดิม แล้วต่อท้ายด้วยแถวตั้งค่าของ SAF",
+    noIds: "docs/DECISIONS.md ไม่มี id แบบ D-<n> — แถวตั้งค่าของ SAF เริ่มที่ D-001 ใต้หัวข้อของตัวเอง",
+    indexRow: (path) => `| กฎของโปรเจกต์ก่อนใช้ SAF (มีผลบังคับ) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
   },
 };
 
