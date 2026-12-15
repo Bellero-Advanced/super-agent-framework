@@ -91,4 +91,10 @@ test("adopt-rules rule 6: adopt off: neither file is moved or imported", () => {
   const plan = planSetup(root, ANSWERS, { adopt: false });
   assert.equal(plan.merges.rulesMove, null);
   assert.ok(!/project-rules/.test(plan.actions.find((a) => a.path === "CLAUDE.md").content));
+  const lines = planLines(plan);
+  for (const f of ["CLAUDE.md", "docs/DECISIONS.md"]) assert.ok(lines.some((l) => l.startsWith("keep-edited") && l.includes(f) && /adopt is off — the project's rules stay where they are and are not imported/.test(l)), lines.join("\n"));
+  generate(root, ANSWERS, { adopt: false });
+  assert.equal(read(root, "CLAUDE.md"), OLD_CLAUDE);
+  assert.equal(read(root, "docs/DECISIONS.md"), OLD_DECISIONS);
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/CLAUDE.md")));
 });
