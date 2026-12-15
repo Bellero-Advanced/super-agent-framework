@@ -2,7 +2,52 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M7 Several active milestones, machine room, packs and live work — cards done 0/25
+
+- In progress: none
+- Next: T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) · T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) · T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build
+- budget 25 · planned 25 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M7-01](tasks/M7/T-M7-01.md) | A merge is judged by the engine it brings in, not by the main folder's older engine (E15) | · not started | – |
+| [T-M7-02](tasks/M7/T-M7-02.md) | Several milestones can be active at once, and their cards start side by side without colliding | · not started | – |
+| [T-M7-05](tasks/M7/T-M7-05.md) | The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk | · not started | – |
+| [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | · not started | – |
+| [T-M7-04](tasks/M7/T-M7-04.md) | Exit gates, task:culprit and task:release work per milestone while other milestones stay active | · not started | – |
+| [T-M7-06](tasks/M7/T-M7-06.md) | saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room | · not started | – |
+| [T-M7-07](tasks/M7/T-M7-07.md) | Docs, templates and the designer agent explain several active milestones and machine lane room | · not started | – |
+| [T-M7-08](tasks/M7/T-M7-08.md) | Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) | · not started | – |
+| [T-M7-09](tasks/M7/T-M7-09.md) | A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) | · not started | – |
+| [T-M7-10](tasks/M7/T-M7-10.md) | Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build | · not started | – |
+| [T-M7-20](tasks/M7/T-M7-20.md) | Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook | · not started | – |
+| [T-M7-21](tasks/M7/T-M7-21.md) | Edits outside touch are refused when they happen, and agent files keep their mandatory text | · not started | – |
+| [T-M7-18](tasks/M7/T-M7-18.md) | Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured | · not started | – |
+| [T-M7-19](tasks/M7/T-M7-19.md) | A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env | · not started | – |
+| [T-M7-16](tasks/M7/T-M7-16.md) | Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane | · not started | – |
+| [T-M7-11](tasks/M7/T-M7-11.md) | Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one | · not started | – |
+| [T-M7-12](tasks/M7/T-M7-12.md) | saf pause and saf resume close and reopen the work from one resume note | · not started | – |
+| [T-M7-13](tasks/M7/T-M7-13.md) | Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round | · not started | – |
+| [T-M7-14](tasks/M7/T-M7-14.md) | Live-action log and AI decision log: one append-only row each, checked at the gate | · not started | – |
+| [T-M7-15](tasks/M7/T-M7-15.md) | Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public | · not started | – |
+| [T-M7-17](tasks/M7/T-M7-17.md) | Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence | · not started | – |
+| [T-M7-22](tasks/M7/T-M7-22.md) | saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files | · not started | – |
+| [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | · not started | – |
+| [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
+| [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | · not started | – |
+
+### Exit gates of M7 (checked with `npm run task:verify -- M7`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | every card of M7 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) | manual check |
+| owner-slice | the owner has seen, on his own machine: two milestones set active at once, task:next --parallel interleaving their cards, STATE.md and the session summary showing both, a card of each running side by side, and saf doctor (npm run task:doctor) reporting the lane room that lanes.code auto used | manual check |
+| matrix | every acceptance scenario of the M7 cards has a passing test | not checked |
+| lint | every card that has not started yet (M7 and later) passes card lint | not checked |
+| approvals | no owner-approved file changed after its approval | not checked |
+| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step, and its registry wait fits the job | not checked |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | not checked |
+| owner | the owner tried, in this repository or one of his projects, two active milestones through their exit gates, saf doctor, pause and resume, the idea bank, the live-action log, the privacy lint, the self-driving loop, a quick fix round, a project Bash rule in tools/saf-local, the creative pack's art review page and one domain pack, and accepts them | manual check |
 
 ## Latest evidence
 
@@ -21,4 +66,3 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M4 Skill packs and reinstall — done
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
-- M7 Several active milestones, machine room, packs and live work — planned
