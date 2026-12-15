@@ -32,6 +32,11 @@ test("ADOPT-AC-01 an existing docs/DECISIONS.md is kept; SAF's rows follow from 
   assert.match(added, /\| D-005 \|/);
   assert.doesNotMatch(added, /\| D-00[1-4] \|/);
   assert.ok(!existsSync(join(root, "docs/archive/pre-saf/docs/DECISIONS.md")));
+  const again = planSetup(root, ANSWERS);
+  const keptLine = again.actions.find((x) => x.path === "docs/DECISIONS.md");
+  assert.equal(keptLine.action, "keep-edited");
+  assert.match(keptLine.reason, /the project's own file — SAF never wrote it, kept as it is/);
+  assert.doesNotMatch(keptLine.reason, /adopt is off/);
 });
 
 test("ADOPT-AC-01 ids that are not D-<n>: SAF's rows start at D-001 and the plan warns", () => {
