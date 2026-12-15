@@ -58,3 +58,10 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-031 → carded · 2026-12-15 · T-M6-14
 - F-031 → fixed · 2026-12-15 · T-M6-14
 - F-032 · 2026-12-15 · doc-drift · - · docs · install.md says setup adds two hooks; it adds three since M6 · evidence: docs/install.md adopt section says 'SAF adds its two hooks'; HOOKS in kit/tools-saf/lib/generate.mjs has three since T-M6-09 (SessionStart, Stop, PreToolUse pre-bash)
+- F-005 → carded · 2026-12-15 · T-M7-01
+- F-023 → carded · 2026-12-15 · T-M7-01
+- F-028 → carded · 2026-12-15 · T-M7-24
+- F-014 → carded · 2026-12-15 · T-M7-24
+- F-029 → carded · 2026-12-15 · T-M7-24
+- F-032 → carded · 2026-12-15 · T-M7-24
+- F-004 → carded · 2026-12-15 · T-M7-24
