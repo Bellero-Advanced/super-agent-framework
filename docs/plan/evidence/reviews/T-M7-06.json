@@ -14,6 +14,17 @@
       "head": "5b0ac61466c0b0e7d3ced67bcdfb339204a75823",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-15T14:55:19.283Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T14:59:59.811Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "code fixes all correct; only stale evidence was flagged and verify was re-run on 1b283fa",
+      "axis": "spec",
+      "head": "446a4081f1216e61558f9b63f6832d2c1b1c2c30",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-15T14:59:56.178Z"
     }
   ]
 }
