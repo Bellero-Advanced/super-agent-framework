@@ -73,7 +73,7 @@ export const DEV_SERVER = ["required", "allowed", "none"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -565,6 +565,9 @@ export function cardStatus(plan, id) {
   return plan.evidence.get(id)?.status ?? "todo";
 }
 
+/** Spec multi-milestone rule 14: how many active milestones the session summary writes in full; every one after that gets a single line (data, not logic). */
+export const MULTI_LIMITS = { summaryFull: 3 };
+
 const milestoneNumber = (m) => Number(m.id.slice(1));
 
 /** Spec multi-milestone rule 2: every active milestone, in milestone order (by the number after M: M2 before M10). */
@@ -753,11 +756,11 @@ export function renderState(plan) {
   const t = T(plan);
   const c = cmdOf(plan);
   const out = [t.stateTitle, "", t.stateNote(c), ""];
-  const m = activeMilestone(plan);
-  if (!m) {
-    out.push(t.noActive, "");
-  } else {
-    out.push(...stateBlock(plan, m, `${m.id} ${m.title}`));
+  const actives = activeMilestones(plan);
+  if (!actives.length) out.push(t.noActive, "");
+  for (const m of actives) {
+    // rule 11: one active milestone keeps today's heading; rule 12: several get the text table's heading
+    out.push(...stateBlock(plan, m, actives.length > 1 ? t.activeHeading(m.id, m.title) : `${m.id} ${m.title}`));
     const extra = undeclaredGates(plan, m);
     if (m.gates.length || extra.length) {
       out.push("", t.gatesTitle(m.id, c("task:verify", m.id)), "", t.gatesTable, "|---|---|---|");
@@ -776,7 +779,7 @@ export function renderState(plan) {
   out.push(t.recent, "");
   if (!recent.length) out.push(t.nothingYet, "");
   else for (const { e } of recent) out.push(`- ${e.id} ${titleOf(plan, e.id)} — ${verifySummary(plan, e)}`);
-  const others = plan.milestones.filter((x) => x !== m);
+  const others = plan.milestones.filter((x) => !actives.includes(x));
   if (others.length) {
     out.push("", t.others, "");
     for (const x of others) out.push(`- ${x.id} ${x.title} — ${x.status}`);
@@ -784,14 +787,23 @@ export function renderState(plan) {
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
 }
 
-/** `.saf/plan.md` — compact mirror of the active milestone (Goal · Scope · Done When · Task List · Risks). */
+/** `.saf/plan.md` — compact mirror of every active milestone, one section each (Goal · Scope · Done When · Task List · Risks). */
 export function renderMirror(plan) {
   const t = T(plan);
   const c = cmdOf(plan);
-  const m = activeMilestone(plan);
+  const actives = activeMilestones(plan);
   const head = [t.mirrorHead(c("task:state"))];
-  if (!m) return `${[...head, t.mirrorIdle, ""].join("\n")}`;
-  const out = [...head, `# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), budgetLine(plan, m.id), ""];
+  if (!actives.length) return `${[...head, t.mirrorIdle, ""].join("\n")}`;
+  const out = [...head];
+  actives.forEach((m, i) => mirrorSection(plan, m, out, i === actives.length - 1));
+  return `${out.join("\n").replace(/\n+$/, "")}\n`;
+}
+
+/** One active milestone of the mirror; the side lanes' task lists close the last section (so a plan with one active milestone prints what it did before). */
+function mirrorSection(plan, m, out, withSide) {
+  const t = T(plan);
+  const c = cmdOf(plan);
+  out.push(`# Plan: ${plan.config.project.name} — ${m.id} ${m.title}`, `Status: ${m.status}`, t.mirrorSource(m.file, c("task:verify", "<id>")), budgetLine(plan, m.id), "");
   const sec = (title, key) => {
     const body = [...m.sections].find(([k]) => MILESTONE_HEADINGS[key].some((h) => k.toLowerCase().startsWith(h.toLowerCase())))?.[1];
     if (body) out.push(`## ${title}`, body, "");
@@ -800,7 +812,8 @@ export function renderMirror(plan) {
   sec("Scope", "scope");
   out.push("## Done When");
   const results = gateResults(plan.gateEvidence.get(m.id));
-  const line = (g, r) => `- [${gateWord(t, g, r) === "✓" ? "x" : " "}] ${g.id} ${g.text}${g.run.length ? "" : t.manualSuffix}`;
+  // a gate that needs a person is marked "manual" — unless the owner's recorded look already passed it (B-083)
+  const line = (g, r) => `- [${gateWord(t, g, r) === "✓" ? "x" : " "}] ${g.id} ${g.text}${g.run.length || (g.slice !== undefined && r?.pass === true) ? "" : t.manualSuffix}`;
   for (const g of m.gates) out.push(line(g, results.find((x) => x.id === g.id)));
   for (const g of undeclaredGates(plan, m)) out.push(line(g, g.result));
   const tasks = (x, ids) => {
@@ -818,13 +831,13 @@ export function renderMirror(plan) {
   };
   out.push("", "## Task List");
   tasks(m, m.cards);
-  for (const tr of sideTracks(plan)) {
-    out.push(t.mirrorSide(tr.m.id));
-    tasks(tr.m, tr.cards);
-    out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`, "");
-  }
+  if (withSide)
+    for (const tr of sideTracks(plan)) {
+      out.push(t.mirrorSide(tr.m.id));
+      tasks(tr.m, tr.cards);
+      out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`, "");
+    }
   sec("Risks", "risks");
-  return `${out.join("\n").replace(/\n+$/, "")}\n`;
 }
 
 /** Session lines for one card in progress: a lane card → where it lives · a main-folder card → criteria + touch. */
@@ -840,21 +853,25 @@ export function sessionContext(plan, laneStatus = () => "-") {
   const t = T(plan);
   const c = cmdOf(plan);
   const out = [t.sessionHead(plan.config.project.name)];
-  const m = activeMilestone(plan);
-  if (!m) {
-    out.push(t.sessionNoActive(plan.config.people.ownerTitle));
-  } else {
+  const actives = activeMilestones(plan);
+  if (!actives.length) out.push(t.sessionNoActive(plan.config.people.ownerTitle));
+  actives.forEach((m, i) => {
+    const act = activeCards(plan).filter((x) => x.milestone === m.id);
+    // rule 14: after `summaryFull` milestones each one is a single line, so the summary stays short
+    if (i >= MULTI_LIMITS.summaryFull) {
+      out.push(t.sessionBrief(m.id, doneCount(plan, m), m.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none));
+      return;
+    }
     out.push(t.sessionMilestone(m.id, m.title, doneCount(plan, m), m.cards.length));
     out.push(budgetLine(plan, m.id));
     const ask = budgetAsk(plan, m.id);
     if (ask) out.push(ask);
     const slice = sliceAsk(plan, m.id);
     if (slice) out.push(`⚠ ${slice}`);
-    const act = activeCards(plan).filter((x) => x.milestone === m.id);
     if (!act.length) out.push(t.sessionNoCard);
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
     out.push(t.sessionNext(nextLine(plan, m)));
-  }
+  });
   for (const tr of sideTracks(plan)) {
     const sm = { ...tr.m, cards: tr.cards };
     const act = activeCards(plan).filter((x) => tr.cards.includes(x.id));
@@ -867,6 +884,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
     if (sideSlice) out.push(`⚠ ${sideSlice}`);
   }
   for (const id of plan.cards.keys()) if (cardHeld(plan, id)) out.push(t.stop.summary(id, failedCount(plan, id)));
+  // B-090: a card whose reviews file cannot be read is not counted as held — say why the held line is missing
+  for (const [id, why] of plan.unreadableReviews ?? []) if (plan.cards.has(id) && plan.evidence.get(id)?.status !== "done") out.push(t.stop.unreadable(id, why));
   const recent = [...plan.evidence.values()]
     .filter((e) => e.verified)
     .sort((a, b) => (b.verified?.at ?? "").localeCompare(a.verified?.at ?? ""))
