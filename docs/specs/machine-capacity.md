@@ -1,7 +1,7 @@
 # Spec — lane room from the machine, and `saf doctor`
 
 Decisions: [D-037](../DECISIONS.md) (decided, owner order 2026-12-15: how many lanes run follows the machine that runs
-them, not a fixed count) and [D-038](../DECISIONS.md) (proposed — the defaults below). Cards: T-M7-05 (rules 1–9) ·
+them, not a fixed count) and [D-038](../DECISIONS.md) (decided 2026-12-15 — the defaults below). Cards: T-M7-05 (rules 1–9) ·
 T-M7-06 (rules 10–17) · T-M7-07 (rule 18). Source: the old M8 scope "`saf doctor` and machine hygiene" (brief idea 9),
 the AEGIZOR comparison "a heavy-run queue gated by load per core vs `measure.mjs`". Builds on
 [lane-caps.md](lane-caps.md) (whose §6 "detecting the machine's CPU, memory or disk" this spec now covers) and

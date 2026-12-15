@@ -1,7 +1,7 @@
 # Spec — domain packs: checklists for regulated and hardware-heavy work
 
 Decisions: [D-013](../DECISIONS.md) (pack trust model: skills, rules and checklists only, nothing ever run) and
-[D-040](../DECISIONS.md) (proposed: packs SAF ships). Card: T-M7-25. Sources: the
+[D-040](../DECISIONS.md) (decided 2026-12-15: packs SAF ships). Card: T-M7-25. Sources: the
 [M5 brief](../archive/M5-owner-brief.md) idea 19; field feedback E20 (a database migration runbook), E27 (pinned
 security scanners). Builds on [skill-packs.md](skill-packs.md) rules 18–22.
 

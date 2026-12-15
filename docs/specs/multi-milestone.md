@@ -1,8 +1,7 @@
 # Spec — several active milestones at once
 
 Decisions: [D-037](../DECISIONS.md) (decided, owner order 2026-12-15: several milestones may be active at once, no fixed
-count, limited only by collisions and the machine) and [D-038](../DECISIONS.md) (proposed — the design defaults below;
-the cards follow them until the owner answers). Cards: T-M7-02 (rules 1–10, 23) · T-M7-03 (rules 11–17) · T-M7-04
+count, limited only by collisions and the machine) and [D-038](../DECISIONS.md) (decided 2026-12-15 — the design defaults below). Cards: T-M7-02 (rules 1–10, 23) · T-M7-03 (rules 11–17) · T-M7-04
 (rules 18–22) · T-M7-07 (rule 24). Field feedback ([December 2026](../plan/feedback/field-2026-12.md)): E24, G22.
 Builds on [lane-caps.md](lane-caps.md), [parallel-sessions.md](parallel-sessions.md), [role-lanes.md](role-lanes.md),
 [verify-evidence.md](verify-evidence.md), [owner-progress.md](owner-progress.md), [auto-release.md](auto-release.md),

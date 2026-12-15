@@ -1,6 +1,6 @@
 # Spec — builder and reviewer pairing by risk
 
-Decisions: [D-041](../DECISIONS.md) (proposed — the cards follow its recommended option until the owner answers),
+Decisions: [D-041](../DECISIONS.md) (decided 2026-12-15: option (a)),
 checked against D-016, D-020, D-021 (effort by size) and D-025 (the review stop rule). Card: T-M7-13. Field feedback
 ([December 2026](../plan/feedback/field-2026-12.md)): E9, G17, G21 (1); brief idea 11 (AEGIZOR PD-276, GPS GD-52).
 
