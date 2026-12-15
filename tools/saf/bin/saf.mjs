@@ -18,7 +18,7 @@ import { lockedWhy, preBash } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
-import { machineRoom } from "../lib/capacity.mjs";
+import { doctorProbe, doctorReport, machineRoom } from "../lib/capacity.mjs";
 import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
 import { CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
@@ -94,6 +94,7 @@ import {
  *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
+ *   doctor [--json]   read only: CPU load · memory · disk · measure lock · lane room · stale worktrees · leaked temp folders · Docker advice (exit 0 within limits · 1 free disk below the floor or no lane room with "auto" · 2 usage) — prints remove commands, never runs one
  *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · companions [--json] · config --check · version
  *   choices --group <1-8|flow> [--lang en|th]   what each option of an interview group means (exit 2 usage)
  *   choices --not-asked [--lang en|th]          settings the setup interview does not ask, and where to change them (exit 2 usage)
@@ -994,6 +995,18 @@ async function main() {
       }
       return runMeasured({ root, config, name: sub, argv: rawArgv.slice(dash + 1) });
     }
+    case "doctor": {
+      if (rawArgv.slice(1).some((a) => a !== "--json") || rawArgv.filter((a) => a === "--json").length > 1) {
+        err("usage: doctor [--json] — nothing was done");
+        return EXIT_REFUSED;
+      }
+      const root = findRoot();
+      const config = loadConfig(root);
+      const r = doctorReport(root, doctorProbe(root, config), config);
+      if (rawArgv.includes("--json")) out(JSON.stringify(r.json, null, 2));
+      else for (const l of r.lines) out(l);
+      return r.exit;
+    }
     case "setup": {
       const i = rawArgv.indexOf("--answers");
       const file = i >= 0 ? rawArgv[i + 1] : undefined;
@@ -1111,7 +1124,7 @@ async function main() {
       out(readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim());
       return 0;
     default:
-      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | setup | choices | pack show | detect | companions | config --check | version");
+      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | doctor | setup | choices | pack show | detect | companions | config --check | version");
       return 2;
   }
 }

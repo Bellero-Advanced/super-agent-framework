@@ -228,6 +228,7 @@ export function templateData(config, detected, opts = {}) {
       taskPage: c("task:page", "<file>"),
       taskMocks: c("task:mocks", "<card> --shots"),
       taskDiff: c("task:diff", "<id>"),
+      taskDoctor: c("task:doctor"),
       taskFriction: c("task:friction"),
       taskFrictionAdd: c("task:friction", "add --kind <kind> --area <area> --evidence <text> <summary>"),
       taskFrictionClose: c("task:friction", "close <F-id> carded|fixed|dropped <card id or reason>"),
