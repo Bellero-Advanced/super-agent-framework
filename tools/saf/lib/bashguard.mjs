@@ -23,6 +23,7 @@ export const RULE_LIMITS = {
   matchMs: 100, // one pattern on one command
   totalMs: 3000, // all patterns on all commands of one hook call
   depth: 24, // nested ( ), $( ), backticks and bash -c
+  heredocParens: 1000, // characters of a ( … ) read as part of a heredoc delimiter (longer: the heredoc is not skipped)
 };
 
 /** Data, not logic: the words that start a command line without being the command (`then git commit`), and the lines that are only syntax. */
@@ -106,31 +107,53 @@ export function commandsOf(line, cwd = null) {
   return ctx.out;
 }
 
-/** The delimiter word after `<<`, unquoted as the shell does (`E"O"F`, `'EO'F` and `\\EOF` are all `EOF`): `{ word, end }`. */
+/**
+ * The delimiter word after `<<`, unquoted as the shell does: `E"O"F`, `'EO'F`, `\\EOF` and `E\\<newline>OF` are all `EOF`; a backslash inside double quotes goes only before
+ * `$`, a backtick, `"`, `\\` or a newline; `$"EOF"` is `"EOF"`; the text of a `( … )` (a `$(x)`) is part of the word, unexpanded. → `{ word, end, sure }` —
+ * `sure` is false for a word whose value this reader does not work out (`$'…\\x4f…'`): the caller then skips no body, so nothing after it is hidden.
+ */
 function heredocWord(text, from) {
   let word = "";
+  let sure = true;
   let k = from;
-  while (k < text.length && !/[\s;&|()<>]/.test(text[k])) {
+  // a quote or parenthesis that never closes is a syntax error in the shell: nothing is taken, the text after `<<` is read as it is
+  const open = (at) => ({ word: "", end: at, sure: false });
+  while (k < text.length && !/[\s;&|<>)]/.test(text[k])) {
     const c = text[k];
-    if (c === "'") {
-      const end = text.indexOf("'", k + 1);
-      word += text.slice(k + 1, end < 0 ? text.length : end);
-      k = end < 0 ? text.length : end + 1;
-    } else if (c === '"') {
-      for (k++; k < text.length && text[k] !== '"'; k++) {
-        if (text[k] === "\\" && k + 1 < text.length) k++;
-        word += text[k];
+    const at = k;
+    if (c === "'" || (c === "$" && text[k + 1] === "'")) {
+      const ansi = c === "$";
+      const end = text.indexOf("'", k + (ansi ? 2 : 1));
+      if (end < 0) return open(at);
+      const body = text.slice(k + (ansi ? 2 : 1), end);
+      if (ansi && body.includes("\\")) sure = false;
+      word += body;
+      k = end + 1;
+    } else if (c === '"' || (c === "$" && text[k + 1] === '"')) {
+      for (k += c === "$" ? 2 : 1; k < text.length && text[k] !== '"'; k++) {
+        if (text[k] === "\\" && k + 1 < text.length && "$`\"\\\n".includes(text[k + 1])) k++;
+        if (text[k] !== "\n" || text[k - 1] !== "\\") word += text[k];
       }
+      if (k >= text.length) return open(at);
       k++;
     } else if (c === "\\" && k + 1 < text.length) {
-      word += text[k + 1];
+      if (text[k + 1] !== "\n") word += text[k + 1];
       k += 2;
+    } else if (c === "(") {
+      let depth = 0;
+      for (; k < text.length && k - at < RULE_LIMITS.heredocParens; k++) {
+        word += text[k];
+        if (text[k] === "(") depth++;
+        else if (text[k] === ")" && --depth === 0) break;
+      }
+      if (depth > 0) return open(at);
+      k++;
     } else {
       word += c;
       k++;
     }
   }
-  return { word, end: Math.min(k, text.length) };
+  return { word, end: Math.min(k, text.length), sure };
 }
 
 /** Where the text goes on after the body of a heredoc that starts at `from`; with no end line the body is not skipped: what follows is read as commands (the lock must not be lost to a missing delimiter). */
@@ -284,7 +307,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
       const token = heredocWord(text, j);
       const delim = token.word;
       i = token.end;
-      if (delim) heredocs.push({ delim, dash });
+      if (delim && token.sure) heredocs.push({ delim, dash });
     } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0) {
       word += "<<<";
       has = true;
