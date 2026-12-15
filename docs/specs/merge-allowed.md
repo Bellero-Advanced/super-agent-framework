@@ -44,7 +44,10 @@ F-023) or relaxes a plan rule (E15: a raised side-milestone cap) cannot merge un
 8. Before merging, when the branch brings an engine, the precheck also skips the paths the **branch's** engine always
    allows: it runs `node <worktree>/tools/saf/bin/saf.mjs internal allowed --json` with the lane worktree as the working
    folder (read-only, timeout `MERGE_ENGINE.timeoutMs`) and adds the globs it prints to the skip list. Rules 3 and 4
-   still apply to `saf.config.json`.
+   still apply to `saf.config.json`. The branch engine is asked only when every file under `tools/saf/` that the
+   branch changes is in the evidence's `verified.files` with the same hash in the worktree; otherwise no child starts,
+   no engine globs are added and the merge goes on with rules 1–4 (a file only the branch engine allows → exit 3).
+   Engine globs never skip `saf.config.json`, a path under `tools/saf/` or an owner-approved file.
 9. After `git merge --no-commit`, when the branch brings an engine, the status rebuild and the plan check of the merge
    run as child processes of the **merged** engine in the main folder (`node tools/saf/bin/saf.mjs task state`, then
    `… task state --check`), not with the code already loaded; a child that exits non-zero fails the merge with exit 5
@@ -92,6 +95,7 @@ its own `loadConfig`.
 | MALLOW-AC-05 | the same temp project; the branch changes `tools/saf/lib/plan.mjs` so a plan the main engine refuses (a milestone field only the new engine reads, used in a milestone file on the branch) is valid | `task.mergeCard` | merged; the plan check ran as a child process of the merged engine (no "task:state --check" failure) | integration |
 | MALLOW-AC-06 | a branch that brings an engine whose `internal allowed` exits 1 | `task.mergeCard` | one warning line naming the reason; the merge goes on with main's lists (a file only the branch engine allows → exit 3 as today) | integration |
 | MALLOW-AC-07 | a branch that changes only `src/**` | `task.mergeCard` with a spawn counter injected | no child process started; result as today | unit |
+| MALLOW-AC-08 | the MALLOW-AC-04 branch, but after verification it also commits an edit to an engine file outside `verified.files` that makes `internal allowed` print that file and `src/evil.js`, then commits `src/evil.js` | `task.mergeCard` with a spawn counter injected | exit 3 naming the unverified files; no child process started; no lock left | integration |
 
 MALLOW-AC-01 fails today (refused, `gen/out.txt` is not in `verified.files`); MALLOW-AC-02 fails today (the message
 also names `gen/out.txt`). MALLOW-AC-03 holds on today's code — it passes by design: it is the guard of rules 3 and 4
