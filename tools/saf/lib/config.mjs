@@ -236,6 +236,7 @@ export const ENGINE_SCRIPTS = {
   "task:mocks": "task mocks",
   "task:diff": "task diff",
   "task:release": "task release",
+  "task:doctor": "doctor",
   "docs:check": "docs-check",
   "spec:matrix": "spec-matrix",
   "check-secrets": "check-secrets",
