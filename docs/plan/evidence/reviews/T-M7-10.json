@@ -14,6 +14,17 @@
       "head": "a6ecdb025518b5089802532dc529ab560e403fd5",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-15T13:56:36.124Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T14:01:37.368Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "round 2 pass on 697fee8; two non-blocking wording fixes committed after verify",
+      "axis": "spec",
+      "head": "6b92738408a9576d5aef63d726af26d191da1939",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T13:59:57.516Z"
     }
   ]
 }
