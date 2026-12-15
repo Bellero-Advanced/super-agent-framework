@@ -4,7 +4,7 @@
 
 ## M7 Several active milestones, machine room, packs and live work — cards done 0/25
 
-- In progress: **T-M7-01** A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — started 2026-12-15 13:54 · not verified yet · lane 1 · .claude/worktrees/T-M7-01 · **T-M7-08** Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet · lane 2 · .claude/worktrees/T-M7-08
+- In progress: **T-M7-01** A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — started 2026-12-15 13:54 · not verified yet · lane 1 · .claude/worktrees/T-M7-01 · **T-M7-08** Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet · lane 2 · .claude/worktrees/T-M7-08 · **T-M7-24** saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — started 2026-12-15 13:54 · not verified yet · lane 3 · .claude/worktrees/T-M7-24
 - Next: T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook · T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
 - budget 25 · planned 25 · added 0
 
@@ -34,7 +34,7 @@
 | [T-M7-22](tasks/M7/T-M7-22.md) | saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files | · not started | – |
 | [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | · not started | – |
 | [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
-| [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | · not started | – |
+| [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | ▶ in progress | [T-M7-24.json](evidence/T-M7-24.json) · started 2026-12-15 13:54 · not verified yet |
 
 ### Exit gates of M7 (checked with `npm run task:verify -- M7`)
 
@@ -51,11 +51,11 @@
 
 ## Latest evidence
 
+- T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — started 2026-12-15 13:54 · not verified yet
 - T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet
 - T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — started 2026-12-15 13:54 · not verified yet
 - T-M6-14 The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — passed 2026-12-15 06:26 (7 commands) · full suite deferred to gate
 - T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does — passed 2026-12-14 16:52 (10 commands) · full suite deferred to gate
-- T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle — passed 2026-12-13 22:13 (9 commands) · full suite deferred to gate
 
 ## Other milestones
 

@@ -95,7 +95,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [ ] T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files
 - [ ] T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page
 - [ ] T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration
-- [ ] T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed
+- [ ] T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — started 2026-12-15 13:54 · not verified yet · lane 3 · .claude/worktrees/T-M7-24
 
 ## Risks
 - **The largest milestone so far (25 cards).** Trigger: added cards reach the budget step (5 of 25), or the discovery
