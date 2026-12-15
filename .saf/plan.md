@@ -80,7 +80,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [ ] T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room
 - [ ] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet · lane 2 · .claude/worktrees/T-M7-08
 - [ ] T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30)
-- [ ] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build
+- [x] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build — passed 2026-12-15 13:59 (3 commands)
 - [ ] T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
 - [ ] T-M7-21 Edits outside touch are refused when they happen, and agent files keep their mandatory text
 - [ ] T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
