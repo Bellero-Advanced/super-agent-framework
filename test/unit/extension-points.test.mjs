@@ -292,6 +292,15 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     'cat <<$(echo ")")\nhi\n$(echo ")")\ngit commit -m x\n$(echo ")")',
     "(cat <<EOF)\nx\nEOF\ngit commit -m x",
     "cat <<EO-F.1_x/y\nx\nEO-F.1_x/y\ngit commit -m x",
+    "echo $((1 <<2\n))\ngit commit -m x\n2",
+    "(( x = 1 << 2\n))\ngit commit -m x\n2",
+    "$[1 <<2\n]\ngit commit -m x\n2",
+    "echo $[1 <<2\n]\ngit commit -m x\n2",
+    "echo $[a[1] <<2\n]\ngit commit -m x\n2",
+    'echo "$((1 <<2\n))"\ngit commit -m x\n2',
+    "echo $(( (1 <<2\n) ))\ngit commit -m x\n2",
+    "echo $(( $(git add .) <<2\n))",
+    "echo $((1 <<2\n))\ncat <<EOF\nx\nEOF\ngit commit -m x",
   ];
   for (const command of refused) {
     const r = hook(root, command);
@@ -324,6 +333,10 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     'cat <<"EOF" | cat\ngit commit\nEOF',
     "cat <<EOF>out\ngit commit\nEOF",
     "cat <<A.b-c_1\ngit commit\nA.b-c_1",
+    "echo $((1 << 2))\ncat <<EOF\ngit commit\nEOF",
+    "(( x = 1 << 2 ))\ncat <<EOF\ngit commit\nEOF",
+    "echo $[1 << 2]\ncat <<EOF\ngit commit\nEOF",
+    "echo $(( $(cat <<EOF\ngit commit\nEOF\n) ))",
   ];
   for (const command of allowed) {
     const r = hook(root, command);
@@ -369,7 +382,7 @@ test("EXT-AC-03 the command split gives each simple command the folder it runs i
 
 test("EXT-AC-03 a hostile command line (deep nesting, a long line, an open quote) is split in bounded time and never throws", () => {
   const here = tmp("saf-split-");
-  const lines = ["(".repeat(5000), "nohup ".repeat(100000), "command ".repeat(100000), "FOO=1 ".repeat(100000), "$((".repeat(5000), "<<a ".repeat(50000), "<<(".repeat(50000), "<<$(".repeat(50000), '<<"'.repeat(50001), "<<$'".repeat(50001), "$(".repeat(5000), `${"a ".repeat(200000)}`, `echo '${"x".repeat(100000)}`, '"$(' + "`".repeat(1001), "<<".repeat(3000), "a;".repeat(50000)];
+  const lines = ["(".repeat(5000), "nohup ".repeat(100000), "command ".repeat(100000), "FOO=1 ".repeat(100000), "$((".repeat(5000), "$[".repeat(50000), "((".repeat(50000), "<<a ".repeat(50000), "<<(".repeat(50000), "<<$(".repeat(50000), '<<"'.repeat(50001), "<<$'".repeat(50001), "$(".repeat(5000), `${"a ".repeat(200000)}`, `echo '${"x".repeat(100000)}`, '"$(' + "`".repeat(1001), "<<".repeat(3000), "a;".repeat(50000)];
   const started = Date.now();
   for (const line of lines) assert.ok(Array.isArray(guard.commandsOf(line, here)));
   assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
