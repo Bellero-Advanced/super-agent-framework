@@ -72,7 +72,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 
 ## Task List
 - [x] T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate
-- [ ] T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding
+- [ ] T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding — started 2026-12-15 14:12 · not verified yet · lane 1 · .claude/worktrees/T-M7-02
 - [ ] T-M7-05 The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk
 - [ ] T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone
 - [ ] T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active
