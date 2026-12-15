@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-01",
   "worktree": ".claude/worktrees/T-M7-01",
   "verified": {
-    "at": "2026-12-15T13:57:17.537Z",
-    "head": "4648dc75faf44a93168dbec40f970767a99747fa",
+    "at": "2026-12-15T14:02:30.630Z",
+    "head": "713c30fece96de0f5a6ab86667ddf9a5d650e0c6",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/merge-incoming-engine.test.mjs",
         "exit": 0,
-        "ms": 1846,
+        "ms": 3175,
         "tail": [
-          "ok 4 - MALLOW-AC-07 a branch that changes no engine file starts no child process",
+          "ok 7 - MALLOW rule 9 a failing child of the merged engine fails the merge with exit 5 and undoes it",
           "  ---",
-          "  duration_ms: 181.200201",
+          "  duration_ms: 313.630172",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-110 the refusal for a broken plan lists the first five problems and counts the rest",
-          "ok 5 - B-110 the refusal for a broken plan lists the first five problems and counts the rest",
+          "ok 8 - B-110 the refusal for a broken plan lists the first five problems and counts the rest",
           "  ---",
-          "  duration_ms: 29.02814",
+          "  duration_ms: 30.586408",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..8",
+          "# tests 8",
           "# suites 0",
-          "# pass 5",
+          "# pass 8",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1812.513657"
+          "# duration_ms 3135.119767"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-allowed.test.mjs test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 3862,
+        "ms": 3806,
         "tail": [
           "ok 15 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 38.237799",
+          "  duration_ms: 35.989271",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 16 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 12.75004",
+          "  duration_ms: 12.883453",
           "  type: 'test'",
           "  ...",
           "1..16",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3828.874806"
+          "# duration_ms 3776.141525"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 154,
+        "ms": 148,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 468,
+        "ms": 429,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -110,13 +110,13 @@
           "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
           "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
           "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
-          "431 scenario(s) in 46 spec(s) · with test 306 · gaps 125 · gaps of started cards 0"
+          "432 scenario(s) in 46 spec(s) · with test 307 · gaps 125 · gaps of started cards 0"
         ]
       },
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 205,
+        "ms": 201,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 268,
+        "ms": 270,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/merge-allowed.test.mjs' 'test/unit/merge-incoming-engine.test.mjs'",
         "exit": 0,
-        "ms": 1786,
+        "ms": 3393,
         "tail": [
-          "ok 8 - MALLOW-AC-07 a branch that changes no engine file starts no child process",
+          "ok 11 - MALLOW rule 9 a failing child of the merged engine fails the merge with exit 5 and undoes it",
           "  ---",
-          "  duration_ms: 172.429493",
+          "  duration_ms: 474.90065",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-110 the refusal for a broken plan lists the first five problems and counts the rest",
-          "ok 9 - B-110 the refusal for a broken plan lists the first five problems and counts the rest",
+          "ok 12 - B-110 the refusal for a broken plan lists the first five problems and counts the rest",
           "  ---",
-          "  duration_ms: 29.323468",
+          "  duration_ms: 32.421967",
           "  type: 'test'",
           "  ...",
-          "1..9",
-          "# tests 9",
+          "1..12",
+          "# tests 12",
           "# suites 0",
-          "# pass 9",
+          "# pass 12",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1754.110435"
+          "# duration_ms 3364.146936"
         ]
       }
     ],
@@ -174,17 +174,28 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "b3650540d6fb59e3194b2ee7aca67802a69820c3",
-        "docs/card-lifecycle.md": "3845106628e304c4e00e857321edfc1fed932c0c",
+        "CHANGELOG.md": "cfbd8f6b7ae72c057dbb0fbaac4f2e8d9af1ad71",
+        "docs/card-lifecycle.md": "c14dcd475a5b8b8ff7236d21147da2e61bf0357a",
         "kit/tools-saf/bin/saf.mjs": "bab9066c10c33eed0b91852cee176a78c99acd2c",
         "kit/tools-saf/lib/config.mjs": "940d53de35e23d59ae50b5be649f1e63a96c1491",
-        "kit/tools-saf/lib/task.mjs": "898f03d3dd160021894b34d383a2f8ae392027b9",
+        "kit/tools-saf/lib/task.mjs": "f973265f44b7dda0fbb371f86563addaf7d516b4",
         "test/unit/merge-allowed.test.mjs": "6eb83d785fd2bbb0ec34edbbf076ca641af74106",
-        "test/unit/merge-incoming-engine.test.mjs": "61a6a0d3a17a72d5819742bf62e85110b0f45c52"
+        "test/unit/merge-incoming-engine.test.mjs": "0ea686bada94a731573bc57699202b3fc18c893d"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/merge-allowed.md",
+        "reason": "plan-only",
+        "commits": [
+          "713c30fece96de0f5a6ab86667ddf9a5d650e0c6"
+        ],
+        "hash": "365152f284f623e7aab327ee0e6da55a3ce9d58e"
+      }
+    ],
     "scenarios": {
       "required": [
+        "MALLOW-AC-08",
         "MALLOW-AC-04",
         "MALLOW-AC-05",
         "MALLOW-AC-06",
@@ -195,12 +206,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 100,
+        "lines": 108,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 143,
+        "lines": 207,
         "cap": 1200,
         "stop": 2400
       },

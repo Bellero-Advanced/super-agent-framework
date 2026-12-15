@@ -895,7 +895,7 @@ export const bringsEngine = (root, base, branch) => diffNames(root, base, `refs/
 function engineChild(ctx, cwd, args) {
   const script = join(cwd, ENGINE_DIR, "bin", "saf.mjs");
   if (ctx.engineChild) return ctx.engineChild({ cwd, script, args, timeoutMs: MERGE_ENGINE.timeoutMs });
-  return spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", timeout: MERGE_ENGINE.timeoutMs, windowsHide: true });
+  return spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", timeout: MERGE_ENGINE.timeoutMs, killSignal: "SIGKILL", windowsHide: true });
 }
 
 const childFailure = (r) => (r.error ? (r.error.code === "ETIMEDOUT" ? "timed out" : errText(r.error)) : r.signal ? `killed by ${r.signal}` : `exit ${r.status}`);
@@ -958,18 +958,24 @@ function precheck(ctx, id) {
   const branchGlobs = verifiedConfig ? branchAllowed(root, branch) : [];
   // rules 7–8: a branch that brings an engine is also judged by the paths its own engine always allows (rule 4 keeps a config edited after verification out)
   const engine = bringsEngine(root, base, branch);
+  // rule 8: the engine is run only when every engine file the branch changed is one the lane verified, with the same bytes
+  const engineFiles = changedOnBranch.filter((f) => f.startsWith(`${ENGINE_DIR}/`));
+  const engineVerified = engineFiles.every((f) => v.files.changed.includes(f) && v.files.hashes[f] === fileHash(dir, f));
   let engineGlobs = [];
-  if (engine) {
+  if (engine && engineVerified) {
     const asked = incomingAllowed(ctx, dir);
     if (asked.globs) {
       const configured = verifiedConfig ? [] : branchAllowed(root, branch);
       engineGlobs = asked.globs.filter((g) => !configured.includes(g));
     } else ctx.log?.(`  ! the always-allowed list of the engine on ${branch} could not be read (${asked.why}) — judging with the lists of the main folder and of ${CONFIG_FILE} on the branch`);
   }
-  const branchSkip = [...branchGlobs, ...engineGlobs].map((g) => globToRegExp(g));
+  const branchSkip = branchGlobs.map((g) => globToRegExp(g));
+  const engineSkip = engineGlobs.map((g) => globToRegExp(g));
+  // an engine glob never skips the config, the engine itself or a file the owner approved (the approval check below must see it)
+  const engineSkips = (f) => f !== CONFIG_FILE && !f.startsWith(`${ENGINE_DIR}/`) && engineSkip.some((re) => re.test(f)) && !changedApproved(root, [f], dir).length;
   // a file the verify did not count (spec verify-evidence rule 5) is left out while it still has the recorded content
   const notCounted = new Set((Array.isArray(v.ignored) ? v.ignored : []).filter((x) => x && typeof x.file === "string" && x.hash === fileHash(dir, x.file)).map((x) => x.file));
-  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f))) && !notCounted.has(f));
+  const files = changedOnBranch.filter((f) => !skip.some((re) => re.test(f)) && (f === CONFIG_FILE || !branchSkip.some((re) => re.test(f)) && !engineSkips(f)) && !notCounted.has(f));
   const verified = [...v.files.changed].sort();
   const off = [...files.filter((f) => !verified.includes(f) || v.files.hashes[f] !== fileHash(dir, f)), ...verified.filter((f) => !files.includes(f))];
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
