@@ -110,5 +110,5 @@ Every row fails on today's code: `CHANGELOG.md` counts as an overlap and conflic
 ## 6. Out of scope
 
 - A merge queue or merging in a temporary worktree (team mode, ROADMAP)
-- Lane slots for watch-only cards — M8 (self-driving loop, the second half of G3)
+- Lane slots for watch-only cards — M7 (M8 merged into M7, D-036): [self-driving.md](self-driving.md) rule 2
 - A git `pre-commit` hook (D-035 option c)

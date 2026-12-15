@@ -2,7 +2,8 @@
 
 Decision: [D-013](../DECISIONS.md) (decided — deferred to M3). Cards: T-M3-13 (rules 1–7) · T-M4-01 (rules 8–12,
 14–17) · T-M4-02 (rule 13) — were T-M2-03 · T-M2-23 · T-M2-24; T-M4-01 and T-M4-02 were T-M3-14 and T-M3-15, moved to M4
-by owner order 2026-11-25 (0.2.0 ships the format and `pack show` only). **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill.
+by owner order 2026-11-25 (0.2.0 ships the format and `pack show` only) · T-M7-22 (rules 18–22 and the "owns" part of
+rule 11, D-040 proposed). **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill.
 
 ## 1. Purpose
 
@@ -67,7 +68,27 @@ prompts still apply). So:
     wins over this rule: every installed skill folder that no other entry or valid record owns stays, is recorded under
     that pack again and the run warns that the record was rebuilt; such a folder is retired by this rule only after the
     pack installs again or its entry is removed.
+    An entry or record **owns** a skill folder in a run only when, in that run, it writes the folder's files, keeps them
+    under its own valid record, or is another pack's valid record that lists the folder. An entry that only lists the
+    skill in its `saf-pack.json` but fails (hash mismatch, missing folder, invalid pack) owns nothing, so it never takes
+    a folder away from an unreadable record; the unreadable records are carried after every entry was handled (review
+    backlog B-192, T-M7-22).
 12. SAF writes pack files only inside `.claude/skills/<pack skill>/` and never executes, imports or fetches anything.
+
+### Packs SAF ships (T-M7-22, [D-040](../DECISIONS.md) proposed)
+
+18. SAF's own packs live in `kit/packs/<name>/` (shipped in the npm package) in the format of rules 1–5; `PACKS_SHIPPED`
+    (`packs.mjs`) lists their names. They are never installed by themselves.
+19. `saf pack add <name>` (the CLI, like `saf pack show`: `node tools/saf/bin/saf.mjs pack add <name>`; no npm script) prints
+    the `pack show` output of that pack first, then — only with `--yes` — copies the pack folder to `packs/<name>/` in
+    the project (refused when that folder exists and differs) and appends the `skills.external` entry with its hash to
+    `saf.config.json`; without `--yes` it writes nothing and ends with the `--yes` command. The install itself is the
+    next setup or upgrade (rule 9), unchanged.
+20. `saf pack list` prints every shipped pack with its description and whether this project has an entry for it.
+21. The copied folder is the project's from then on (its own git pins it, as with a submodule); a newer SAF never
+    changes it. `saf pack add <name> --update` shows the difference and, with `--yes`, replaces the folder and the hash.
+22. The setup skill offers shipped packs in group 5 (no recommended answer, as rule 13) through `pack list` and
+    `pack add`.
 
 ### Interview
 
@@ -106,6 +127,8 @@ The install is the first step that writes pack content into a project, so it tru
 - `PACK_LIMITS`, the name pattern, `readPack`, `packHash`: `kit/tools-saf/lib/packs.mjs`
 - `skills.external`: schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `kit/tools-saf/lib/config.mjs`
 - Core skills and kit packs: `CORE_SKILLS` · `SKILL_PACKS` in `config.mjs`
+- Packs SAF ships: `kit/packs/<name>/` · `PACKS_SHIPPED`, `pack add`, `pack list`: `kit/tools-saf/lib/packs.mjs` and
+  `kit/tools-saf/bin/saf.mjs`
 
 ## 5. Edge cases and errors
 
@@ -128,6 +151,11 @@ The install is the first step that writes pack content into a project, so it tru
 | PACK-AC-08 | (a) a `skills.external` path reached through a symlinked folder whose real path is inside the project's `.claude/skills/`; (b) two entries whose packs both list a skill `team-review`; (c) an installed pack whose `skills/<skill>/SKILL.md` is then replaced by a symbolic link to a file with the same text | setup, then `upgrade` for (c) | (a) and the second entry of (b) install nothing and warn naming the reason (inside `.claude/skills/` · the clash); the first entry of (b) installs; (c) installed files byte-identical and the warning names the link | unit |
 | PACK-AC-09 | (a) a `skills.external` path whose real folder is the project's `.claude`; (b) a hand-written `.claude/skills/team-review/SKILL.md` with no manifest entry and a pack that lists `team-review`; (c) an installed pack whose destination `SKILL.md` was replaced by a symbolic link to a file outside the project with the **same** text (so its hash still equals the manifest), then the pack's `SKILL.md` changes and its entry gets the new hash | setup; upgrade for (c) | (a) and (b) install nothing and warn naming the reason (inside `.claude` · the hand-written skill); the hand-written file is byte-identical; (c) the outside file is byte-identical (today upgrade writes the new text through the link), the warning names the link | unit |
 | PACK-AC-10 | a pack named `alpha` after an earlier pack that has a skill named `alpha`; a pack named like an earlier pack | setup | the first warning says the name is used by a skill of the earlier pack; the second says it is used by another pack | unit |
+| PACK-AC-11 | pack A installed with its manifest record broken (`skills` not a list); entry B (hash mismatch) lists the same skill folder as A | setup, setup again, then `upgrade` | every run keeps the folder's files byte-equal, records them under A again and warns that the record was rebuilt; B installs nothing and owns nothing | unit |
+| PACK-AC-12 | `kit/packs/creative/` shipped | `saf pack add creative` without `--yes`; then with `--yes` | the first prints the `pack show` output and the `--yes` line, nothing written; the second writes `packs/creative/` byte-equal and one `skills.external` entry whose hash equals `packHash` | unit |
+| PACK-AC-13 | `packs/creative/` exists and differs; an unknown pack name | `saf pack add creative --yes`; `saf pack add nope` | refused naming the folder / listing the shipped names; nothing written | unit |
+| PACK-AC-14 | a project with an entry for `creative` only | `saf pack list` | every shipped pack with its description; `creative` marked as added | unit |
+| PACK-AC-15 | `packs/creative/` added, then the shipped pack changes | `saf pack add creative --update`; then with `--yes` | the difference listed, nothing written; then the folder and the hash replaced | unit |
 
 ## 7. Out of scope
 
