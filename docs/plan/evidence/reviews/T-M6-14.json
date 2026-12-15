@@ -1,0 +1,19 @@
+{
+  "id": "T-M6-14",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T06:25:45.973Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "lockPath never reaches realOf, so PAR-AC-07 line 104 stays red on macOS/Windows; the new PAR-AC-07 test wraps both sides in real() and passes on old code",
+      "axis": "spec",
+      "head": "1c0fc2926491c8c704863fb17b86c9133f05375f",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-15T06:23:13.216Z"
+    }
+  ]
+}
