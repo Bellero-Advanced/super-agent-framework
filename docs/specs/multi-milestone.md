@@ -72,7 +72,7 @@ count every card in progress whatever its milestone, and the number of code lane
     stays short.
 15. `task:next` without `--parallel`: one section per active milestone (`<id> — <n> card(s) can start:` …), then one
     `in progress:` line. `--json` with several active milestones: `{ milestones: [{ milestone, startable, waiting? }],
-    active, side }`; `task:next --parallel --json`: `milestones: [<ids>]` in place of `milestone`. With one active
+    active, waiting?, side }` (the top-level `waiting` holds side cards that wait for the owner, as today's key does); `task:next --parallel --json`: `milestones: [<ids>]` in place of `milestone`. With one active
     milestone both JSON shapes are today's (rule 11).
 16. `task:probe`: with several active milestones the question asks for every active milestone with its done count and
     every card in progress; the answer passes only when it names each active milestone with its `<done>/<total>` and
