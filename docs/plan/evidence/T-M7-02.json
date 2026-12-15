@@ -1,7 +1,7 @@
 {
   "id": "T-M7-02",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T14:12:01.775Z",
     "base": "72e3c08d1499bd134b1399187dd929dba412c9f7",
@@ -13,8 +13,218 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M7-02",
-  "worktree": ".claude/worktrees/T-M7-02"
+  "worktree": ".claude/worktrees/T-M7-02",
+  "verified": {
+    "at": "2026-12-15T14:16:15.745Z",
+    "head": "ef8219d77c11599dfaa9e3338b8c6a9a706dfbb9",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/multi-milestone.test.mjs",
+        "exit": 0,
+        "ms": 932,
+        "tail": [
+          "ok 8 - MMS-AC-08 a self-fix card of any active milestone is accepted, of a planned one refused; the draft goes to the milestone the entry names",
+          "  ---",
+          "  duration_ms: 39.949844",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-146 B-151 task next --parallel labels a card in progress by the lane it really holds and names every active milestone",
+          "ok 9 - B-146 B-151 task next --parallel labels a card in progress by the lane it really holds and names every active milestone",
+          "  ---",
+          "  duration_ms: 156.137233",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 898.932969"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/side-lanes.test.mjs test/unit/lane-caps.test.mjs test/unit/shared-append.test.mjs test/unit/role-lanes.test.mjs",
+        "exit": 0,
+        "ms": 2294,
+        "tail": [
+          "ok 28 - side lanes: hook, probe and the milestone gate",
+          "  ---",
+          "  duration_ms: 51.303752",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "ok 29 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "  ---",
+          "  duration_ms: 175.689127",
+          "  type: 'test'",
+          "  ...",
+          "1..29",
+          "# tests 29",
+          "# suites 0",
+          "# pass 29",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2265.856412"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 218,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 452,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "432 scenario(s) in 46 spec(s) · with test 323 · gaps 109 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 204,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 391 markdown file(s) · 688 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 269,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 917 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/merge-incoming-engine.test.mjs' 'test/unit/multi-milestone.test.mjs'",
+        "exit": 0,
+        "ms": 2857,
+        "tail": [
+          "ok 16 - MMS-AC-08 a self-fix card of any active milestone is accepted, of a planned one refused; the draft goes to the milestone the entry names",
+          "  ---",
+          "  duration_ms: 39.930126",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-146 B-151 task next --parallel labels a card in progress by the lane it really holds and names every active milestone",
+          "ok 17 - B-146 B-151 task next --parallel labels a card in progress by the lane it really holds and names every active milestone",
+          "  ---",
+          "  duration_ms: 163.521169",
+          "  type: 'test'",
+          "  ...",
+          "1..17",
+          "# tests 17",
+          "# suites 0",
+          "# pass 17",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2826.614228"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/friction.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "test/unit/merge-incoming-engine.test.mjs",
+        "test/unit/multi-milestone.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "3e3302d160afa99d9ebcc2d0e5c8cf5d92be0087",
+        "kit/tools-saf/bin/saf.mjs": "ad6f2c7ab898c2104d1556543721b57307738bac",
+        "kit/tools-saf/lib/friction.mjs": "2bc65253e1c244295d4851c956e8a2ec9ad7fc2a",
+        "kit/tools-saf/lib/parallel.mjs": "53610781b76a2b2f4f450e1b8224fc89816d7101",
+        "kit/tools-saf/lib/plan.mjs": "bf5dbcc6b70092bc184433979e1856c12af2e0a0",
+        "kit/tools-saf/lib/task.mjs": "c695086ce4f2628d2accf73c42bb4d8f3ccbcddc",
+        "test/unit/merge-incoming-engine.test.mjs": "07bd8b8c4621e3cd05fc665806e7570d4aad0817",
+        "test/unit/multi-milestone.test.mjs": "c8881a0735d683e7a091eec410518c20930cad8e"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "MMS-AC-01",
+        "MMS-AC-02",
+        "MMS-AC-03",
+        "MMS-AC-04",
+        "MMS-AC-05",
+        "MMS-AC-06",
+        "MMS-AC-07",
+        "MMS-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 170,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 142,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/merge-incoming-engine.test.mjs",
+        "test/unit/multi-milestone.test.mjs"
+      ]
+    }
+  }
 }

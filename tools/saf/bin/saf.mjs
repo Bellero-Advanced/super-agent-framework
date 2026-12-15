@@ -18,8 +18,8 @@ import { lockedWhy, preBash } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
-import { LANE_NAME, laneOf, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
-import { CARD_ID, MILESTONE_ID, activeCards, activeMilestone, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
+import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
+import { CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
@@ -275,34 +275,59 @@ async function task(sub, rest) {
     }
     case "next": {
       const plan = loadPlan(root, config);
-      const m = activeMilestone(plan);
-      if (!m) {
+      const actives = activeMilestones(plan);
+      if (!actives.length) {
         err("✗ no milestone is status: active — no card to pick");
         return 1;
       }
       if (plan.issues.length) throw new TaskError(["the plan has problems — no proposal until fixed:", ...plan.issues.map((i) => `  ✗ ${i}`)].join("\n"));
+      const several = actives.length > 1;
       // side cards carry a tag; a plan without side_cards prints exactly what it did before
       const label = (id) => `${id} ${titleOf(plan, id)}${isSideCard(plan, id) ? ` [side lane ${plan.cards.get(id)?.milestone ?? ""}]` : ""}`;
       if (!flag("--parallel")) {
-        const startable = startableCards(plan, m);
+        const startable = startableCards(plan);
         const active = activeCards(plan).map((x) => x.id);
-        const waiting = ownerWaiting(plan, m);
-        if (flag("--json")) out(JSON.stringify({ milestone: m.id, startable, active, ...(waiting.length ? { waiting } : {}), side: sideIds(plan, [...startable, ...active]) }, null, 2));
-        else {
-          out(`${m.id} — ${startable.length} card(s) can start:`);
-          for (const id of startable) out(`  ${label(id)}`);
-          for (const w of waiting) out(`  · ${w.id} — ${w.reason}`);
-          out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
+        const waiting = ownerWaiting(plan);
+        const side = sideIds(plan, [...startable, ...active]);
+        if (!several) {
+          const [m] = actives;
+          if (flag("--json")) out(JSON.stringify({ milestone: m.id, startable, active, ...(waiting.length ? { waiting } : {}), side }, null, 2));
+          else {
+            out(`${m.id} — ${startable.length} card(s) can start:`);
+            for (const id of startable) out(`  ${label(id)}`);
+            for (const w of waiting) out(`  · ${w.id} — ${w.reason}`);
+            out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
+          }
+          return 0;
         }
+        // several active milestones: one section per milestone (its own cards), the side cards after them
+        const own = actives.map((m) => ({ m, startable: startable.filter((id) => m.cards.includes(id) && !isSideCard(plan, id)), waiting: waiting.filter((w) => m.cards.includes(w.id)) }));
+        const sideStartable = startable.filter((id) => isSideCard(plan, id));
+        if (flag("--json")) {
+          out(JSON.stringify({ milestones: own.map((x) => ({ milestone: x.m.id, startable: x.startable, ...(x.waiting.length ? { waiting: x.waiting } : {}) })), active, side }, null, 2));
+          return 0;
+        }
+        for (const x of own) {
+          out(`${x.m.id} — ${x.startable.length} card(s) can start:`);
+          for (const id of x.startable) out(`  ${label(id)}`);
+          for (const w of x.waiting) out(`  · ${w.id} — ${w.reason}`);
+        }
+        if (sideStartable.length) {
+          out(`side lanes — ${sideStartable.length} card(s) can start:`);
+          for (const id of sideStartable) out(`  ${label(id)}`);
+        }
+        out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
         return 0;
       }
-      const r = pickParallel(plan, m);
+      const r = pickParallel(plan);
+      const names = actives.map((x) => x.id);
       if (flag("--json")) {
-        out(JSON.stringify({ milestone: m.id, ...r }, null, 2));
+        out(JSON.stringify(several ? { milestones: names, ...r } : { milestone: names[0], ...r }, null, 2));
         return 0;
       }
-      out(`${m.id} — set that can start together (read only · starts nothing)`);
-      out(`in progress: ${r.active.length ? r.active.map((id) => `${label(id)} [${LANE_NAME[laneOf(plan, plan.cards.get(id))]}]`).join(" · ") : "none"}`);
+      out(`${names.join(", ")} — set that can start together (read only · starts nothing)`);
+      // the lane a card in progress really holds (its evidence lane), not its role's lane
+      out(`in progress: ${r.active.length ? r.active.map((id) => `${label(id)} [${LANE_NAME[heldLane(plan, plan.cards.get(id))]}]`).join(" · ") : "none"}`);
       for (const lane of ["code", "main"]) {
         out(`${LANE_NAME[lane]}:${r.parallel[lane].length ? "" : " none"}`);
         for (const id of r.parallel[lane]) out(`  ✓ ${label(id)}`);

@@ -19,7 +19,7 @@ import { textFor } from "./text.mjs";
 /**
  * Card-based plan — reads docs/plan/ and computes status from evidence only.
  *
- *   milestones/M1.md        goal · scope · exit gates · ordered card list · status (one active at a time) ·
+ *   milestones/M1.md        goal · scope · exit gates · ordered card list · status (several may be active at once) ·
  *                           side_cards: cards that may run as a side lane while the milestone is still planned
  *   tasks/M1/T-M1-01.md     one card per file (frontmatter + a criteria section whose items are commands)
  *   evidence/T-M1-01.json   evidence — written by task:start / task:verify only
@@ -518,8 +518,6 @@ export function sliceAsk(plan, mid) {
 export function validatePlan(plan) {
   const issues = [];
   const ids = new Set(plan.milestones.map((m) => m.id));
-  const active = plan.milestones.filter((m) => m.status === "active");
-  if (active.length > 1) issues.push(`at most one milestone may be status: active (now: ${active.map((m) => m.id).join(", ")})`);
   const listed = new Map();
   for (const m of plan.milestones) {
     for (const cid of m.cards) {
@@ -567,7 +565,13 @@ export function cardStatus(plan, id) {
   return plan.evidence.get(id)?.status ?? "todo";
 }
 
-export const activeMilestone = (plan) => plan.milestones.find((m) => m.status === "active");
+const milestoneNumber = (m) => Number(m.id.slice(1));
+
+/** Spec multi-milestone rule 2: every active milestone, in milestone order (by the number after M: M2 before M10). */
+export const activeMilestones = (plan) => plan.milestones.filter((m) => m.status === "active").sort((a, b) => milestoneNumber(a) - milestoneNumber(b));
+
+/** The first active milestone, for callers that need one (rule 2). */
+export const activeMilestone = (plan) => activeMilestones(plan)[0];
 
 // ── side lanes ───────────────────────────────────────────────────────────────
 // A planned milestone may list `side_cards`: those cards can start, verify and merge while the active milestone runs —
@@ -590,7 +594,7 @@ export const isSideCard = (plan, id) => sideTracks(plan).some((t) => t.cards.inc
 /** Side cards started but not passed. */
 export const activeSideCards = (plan) => activeCards(plan).filter((c) => isSideCard(plan, c.id));
 
-/** The card's milestone lets it start: the active milestone, or a side card. */
+/** The card's milestone lets it start: any active milestone (rule 3), or a side card. */
 export function startableMilestone(plan, id) {
   const mid = plan.cards.get(id)?.milestone ?? id.match(CARD_ID)?.[1];
   return plan.milestones.some((m) => m.id === mid && m.status === "active") || isSideCard(plan, id);

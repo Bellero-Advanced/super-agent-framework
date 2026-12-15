@@ -48,6 +48,7 @@ import {
   TASK_DIR,
   activeCards,
   activeMilestone,
+  activeMilestones,
   activeSideCards,
   budgetAsk,
   sliceAsk,
@@ -262,8 +263,8 @@ function parallelBlock(plan, id) {
   if (!card || !m) return null;
   const evidence = new Map(plan.evidence);
   evidence.delete(id);
-  // a side card starts only in capacity the active milestone leaves free: walk the active milestone's startable cards first
-  const walk = isSideCard(plan, id) ? { id: "side", cards: [...(activeMilestone(plan)?.cards ?? []), id] } : { ...m, cards: [id] };
+  // a side card starts only in capacity the active milestones leave free: walk their startable cards first (rules 6-7: caps count every milestone)
+  const walk = isSideCard(plan, id) ? { id: "side", cards: [...activeMilestones(plan).flatMap((x) => x.cards), id] } : { ...m, cards: [id] };
   const r = pickParallel({ ...plan, evidence }, walk);
   const all = [...r.parallel.code, ...r.parallel.main];
   return all.includes(id) ? null : (r.skipped[0]?.reason ?? r.blocked ?? "not allowed by the parallel rules");
@@ -425,7 +426,8 @@ export function startCard(ctx, id, opts = {}) {
   if (slice) throw new TaskError(`✗ ${slice}`);
   if (m?.status !== "active" && !side) {
     const hint = m?.status === "planned" ? ` and ${id} is not in its side_cards` : "";
-    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start`);
+    const now = activeMilestones(plan).map((x) => x.id);
+    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start (${now.length ? `active milestones now: ${now.join(", ")}` : "no milestone is active now"})`);
   }
   if (side && !opts.restart) {
     const running = activeSideCards(plan).filter((c) => c.id !== id);
@@ -1139,8 +1141,7 @@ async function mergeLocked(ctx, id, opts) {
     }
   }
   const after = loadPlan(root, ctx.config);
-  const m = activeMilestone(after);
-  return { commit, checks, skipped, warnings, next: m ? pickParallel(after, m) : null };
+  return { commit, checks, skipped, warnings, next: activeMilestones(after).length ? pickParallel(after) : null }; // spec multi-milestone rule 2: the proposal covers every active milestone
 }
 
 // ── hooks ───────────────────────────────────────────────────────────────────
