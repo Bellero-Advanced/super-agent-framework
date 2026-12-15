@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.5.1 — 2026-12-15
+
 ### Fixed
 
 - The merge lock and its pre-bash hook now know a folder by any spelling of its path (macOS `/private` links, Windows short names), so a git write in the main folder is refused during a merge on every OS
