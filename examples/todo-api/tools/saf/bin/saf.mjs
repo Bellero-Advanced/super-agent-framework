@@ -301,10 +301,11 @@ async function task(sub, rest) {
           return 0;
         }
         // several active milestones: one section per milestone (its own cards), the side cards after them
-        const own = actives.map((m) => ({ m, startable: startable.filter((id) => m.cards.includes(id) && !isSideCard(plan, id)), waiting: waiting.filter((w) => m.cards.includes(w.id)) }));
+        const own = actives.map((m) => ({ m, startable: startable.filter((id) => m.cards.includes(id) && !isSideCard(plan, id)), waiting: waiting.filter((w) => m.cards.includes(w.id) && !isSideCard(plan, w.id)) }));
         const sideStartable = startable.filter((id) => isSideCard(plan, id));
+        const sideWaiting = waiting.filter((w) => isSideCard(plan, w.id));
         if (flag("--json")) {
-          out(JSON.stringify({ milestones: own.map((x) => ({ milestone: x.m.id, startable: x.startable, ...(x.waiting.length ? { waiting: x.waiting } : {}) })), active, side }, null, 2));
+          out(JSON.stringify({ milestones: own.map((x) => ({ milestone: x.m.id, startable: x.startable, ...(x.waiting.length ? { waiting: x.waiting } : {}) })), active, ...(sideWaiting.length ? { waiting: sideWaiting } : {}), side }, null, 2));
           return 0;
         }
         for (const x of own) {
@@ -312,9 +313,10 @@ async function task(sub, rest) {
           for (const id of x.startable) out(`  ${label(id)}`);
           for (const w of x.waiting) out(`  · ${w.id} — ${w.reason}`);
         }
-        if (sideStartable.length) {
+        if (sideStartable.length || sideWaiting.length) {
           out(`side lanes — ${sideStartable.length} card(s) can start:`);
           for (const id of sideStartable) out(`  ${label(id)}`);
+          for (const w of sideWaiting) out(`  · ${w.id} — ${w.reason}`);
         }
         out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
         return 0;

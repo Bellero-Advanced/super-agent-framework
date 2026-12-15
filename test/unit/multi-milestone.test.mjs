@@ -154,3 +154,15 @@ test("B-146 B-151 task next --parallel labels a card in progress by the lane it 
   assert.equal(json.milestone, undefined);
   assert.deepEqual(json.active, ["T-M1-01"]);
 });
+
+test("task next with several active milestones still lists a side card that waits for the owner, in text and in --json", async () => {
+  const r = await two([c("T-M1-01", "a/**")], [c("T-M2-01", "b/**")], ROOMY, { cards: [c("T-M3-01", "e/**")], extra: [{ id: "M3", status: "planned", cards: ["T-M3-01"], sideCards: ["T-M3-01"] }] });
+  const file = "docs/plan/tasks/M3/T-M3-01.md";
+  write(r.root, file, `${readFileSync(join(r.root, file), "utf8")}\n## Owner questions\n\n- [ ] which colour?\n`);
+  commitAll(r.root, "question");
+  const text = cli(r, "task", "next");
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /side lanes — 0 card\(s\) can start:\n {2}· T-M3-01 — waits for the owner/);
+  const json = JSON.parse(cli(r, "task", "next", "--json").stdout);
+  assert.deepEqual(json.waiting.map((w) => w.id), ["T-M3-01"]);
+});

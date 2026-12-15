@@ -43,27 +43,25 @@ export function cardClash(plan, a, b) {
   return { touch: touchOverlaps(comparableTouch(plan, a), comparableTouch(plan, b)), dont: [...dont(a, b), ...dont(b, a)] };
 }
 
-export const cardOverlaps = (plan, a, b) => {
-  const clash = cardClash(plan, a, b);
-  return [...clash.touch, ...clash.dont];
-};
-
 const isSolo = (plan, card) => {
   const solo = plan.config.workflow.solo ?? [];
   return solo.length > 0 && touchOverlaps(comparableTouch(plan, card), solo).length > 0;
 };
 
 /**
- * Spec multi-milestone rule 4: the cards of every active milestone as a round robin — the k-th startable card of each
- * milestone (in milestone order) comes before the (k+1)-th card of any. A card that cannot start yet sorts with the next
- * startable card of its milestone, so with one active milestone the order is that milestone's own.
+ * Spec multi-milestone rule 4: the cards of every active milestone as a round robin, so every milestone gets a lane
+ * before any gets a second. A card's rank is the number of cards of its milestone that already hold a lane (in
+ * progress, or failed) plus the startable cards before it in that milestone; lower ranks first, ties in milestone
+ * order. A card that cannot start yet takes the rank of the next startable one. With one active milestone the order is
+ * that milestone's own.
  */
 export function roundRobin(plan, milestones) {
+  const held = activeCards(plan);
   const rows = milestones.flatMap((m, mi) => {
-    let startable = 0;
+    let rank = held.filter((c) => c.milestone === m.id).length;
     return m.cards.map((id, pos) => {
-      const row = { id, rank: startable, mi, pos };
-      if (nextCards(plan, { cards: [id] }).length) startable++;
+      const row = { id, rank, mi, pos };
+      if (nextCards(plan, { cards: [id] }).length) rank++;
       return row;
     });
   });
