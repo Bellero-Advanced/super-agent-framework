@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import { commandsOf, hasRules, loadRules, matchRules } from "./bashguard.mjs";
 import { commonGitDir } from "./git.mjs";
 
 /**
@@ -9,9 +10,9 @@ import { commonGitDir } from "./git.mjs";
  * This module reads nothing but files and uses no signal: process liveness is `process.kill(pid, 0)`, which Windows has too.
  */
 
-/** Data, not logic: the lock file's name (in the git common folder) · the git sub-commands that write the main folder's branch, index or stash (rule 10). */
+/** Data, not logic: the lock file's name (in the git common folder) · the git sub-commands that write the main folder's branch, index or stash (parallel-sessions rule 10; extension-points rule 7 adds the ones that write the index). */
 export const MERGE_LOCK = "MERGE_LOCK";
-export const MERGE_LOCK_GIT = ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am"];
+export const MERGE_LOCK_GIT = ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am", "add", "rm", "mv", "restore", "apply"];
 /** git options that come before the sub-command and take the next word as their value (the others are single words). */
 const GIT_VALUE_OPTIONS = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix", "--config-env"];
 
@@ -170,49 +171,7 @@ export function releaseMergeLock(path, token) {
   }
 }
 
-// ── the PreToolUse hook (rules 10-11) ───────────────────────────────────────
-
-/** Split a shell command line into simple commands, each a list of words; quotes are honoured, `;` `&&` `||` `|` `&` and line ends separate. */
-export function simpleCommands(line) {
-  const out = [];
-  let words = [];
-  let word = "";
-  let has = false;
-  let quote = "";
-  const endWord = () => {
-    if (has) words.push(word);
-    word = "";
-    has = false;
-  };
-  const endCommand = () => {
-    endWord();
-    if (words.length) out.push(words);
-    words = [];
-  };
-  const text = String(line);
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quote) {
-      if (ch === quote) quote = "";
-      else if (ch === "\\" && quote === '"' && i + 1 < text.length) word += text[++i];
-      else word += ch;
-    } else if (ch === "'" || ch === '"') {
-      quote = ch;
-      has = true;
-    } else if (ch === "\\" && i + 1 < text.length) {
-      word += text[++i];
-      has = true;
-    } else if (/\s/.test(ch) && ch !== "\n") endWord();
-    else if (ch === "\n" || ch === ";" || ch === "&" || ch === "|") endCommand();
-    else if (ch === "(" || ch === ")" || ch === "{" || ch === "}") endCommand();
-    else {
-      word += ch;
-      has = true;
-    }
-  }
-  endCommand();
-  return out;
-}
+// ── the PreToolUse hook (parallel-sessions rules 10-11, extension-points rules 4-8) ──
 
 const realOf = (p) => {
   try {
@@ -223,16 +182,23 @@ const realOf = (p) => {
 };
 const sameFolder = (a, b) => !!a && !!b && realOf(a) === realOf(b);
 
-/** What one simple command does to the main folder: `{ sub, cwd }` of a git call (after `-C` and the other global options), or null for anything else. */
+/** Is a command that runs in `cwd` in the main folder of the project whose git common folder is `common`? An unknown folder (null) counts as the main folder. */
+function inMainFolder(cwd, common) {
+  if (cwd === null) return true;
+  if (!common) return true; // not a git project: there is only one folder
+  return !!worktreeOf(cwd)?.main && sameFolder(commonDirOf(cwd), common);
+}
+
+/** What one simple command does to the main folder: `{ sub, cwd }` of a git call (after `-C` and the other global options; `cwd` null = unknown folder), or null for anything else. */
 function gitCall(words, cwd) {
-  let i = 0;
-  while (i < words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]) || ["env", "command", "sudo", "time", "nice"].includes(words[i]))) i++;
-  if (!/(^|[\\/])git(\.exe)?$/i.test(words[i] ?? "")) return null;
+  if (!/(^|[\\/])git(\.exe)?$/i.test(words[0] ?? "")) return null;
   let at = cwd;
-  for (i++; i < words.length; i++) {
+  for (let i = 1; i < words.length; i++) {
     const w = words[i];
-    if (w === "-C" && words[i + 1] !== undefined) at = resolve(at, words[++i]);
-    else if (GIT_VALUE_OPTIONS.includes(w)) i++;
+    if (w === "-C" && words[i + 1] !== undefined) {
+      const dir = words[++i];
+      at = isAbsolute(dir) ? resolve(dir) : at === null ? null : resolve(at, dir);
+    } else if (GIT_VALUE_OPTIONS.includes(w)) i++;
     else if (w.startsWith("-")) continue;
     else return { sub: w, cwd: at };
   }
@@ -240,33 +206,45 @@ function gitCall(words, cwd) {
 }
 
 /**
- * The hook's decision for one Bash command: the git sub-commands of MERGE_LOCK_GIT that would run in the main folder, as a list of words, or null.
- * `cwd` is where the tool runs; a leading `cd <dir>` moves it. The target must be the main folder of the project whose git common folder is `common`: its own `.git` is a folder (a linked worktree has a `.git` file) and that folder is the lock's — another repository, or one nested in the project, is not held.
+ * The merge lock's decision for one Bash command: the git sub-commands of MERGE_LOCK_GIT that would run in the main folder, as a list of words, or null.
+ * `cwd` is where the tool runs; the split of bashguard.mjs follows `cd`, subshells, `bash -c` and the rest (extension-points rule 6). The target must be the main folder of the project whose git common folder is `common`: its own `.git` is a folder (a linked worktree has a `.git` file) and that folder is the lock's — another repository, or one nested in the project, is not held.
  */
-export function mainFolderGit(command, cwd, common = commonDirOf(cwd)) {
-  let at = cwd;
-  for (const words of simpleCommands(command)) {
-    if (words[0] === "cd" && words[1] !== undefined) {
-      at = resolve(at, words[1]);
-      continue;
-    }
-    const call = gitCall(words, at);
-    if (call && MERGE_LOCK_GIT.includes(call.sub) && worktreeOf(call.cwd)?.main && sameFolder(commonDirOf(call.cwd), common)) return `git ${call.sub}`;
+export function mainFolderGit(command, cwd, common = commonDirOf(cwd), commands = commandsOf(command, cwd)) {
+  for (const c of commands) {
+    const call = gitCall(c.words, c.cwd);
+    if (call && MERGE_LOCK_GIT.includes(call.sub) && inMainFolder(call.cwd, common)) return `git ${call.sub}`;
   }
   return null;
 }
 
-/** `saf hook pre-bash` (rule 10): with no lock file the answer is `{ code: 0 }` before `readInput` is called; otherwise `preBashDecision` of what it returns. */
+/** The folder of the project whose rules apply: the work tree that holds `root`. */
+const projectOf = (root) => worktreeOf(root)?.root ?? root;
+
+/**
+ * `saf hook pre-bash` (parallel-sessions rule 10, extension-points rule 5): with neither a lock file nor a rules file the answer is `{ code: 0 }` before `readInput` is called;
+ * otherwise `preBashDecision` of what it returns. A bug in the hook is one line on stderr and exit 0 (rule 8), never a refusal.
+ */
 export function preBash(root, readInput, opts) {
-  const common = commonDirOf(root);
-  if (!common || !existsSync(join(common, MERGE_LOCK))) return { code: 0 };
-  return preBashDecision(root, readInput(), opts);
+  try {
+    const common = commonDirOf(root);
+    const locked = !!common && existsSync(join(common, MERGE_LOCK));
+    if (!locked && !hasRules(projectOf(root))) return { code: 0 };
+    return preBashDecision(root, readInput(), opts);
+  } catch (e) {
+    return { code: 0, line: `saf hook pre-bash: the hook failed (${String(e?.message ?? e).split("\n")[0]}) — nothing was checked` };
+  }
 }
 
-/** The hook's answer for `input` (the JSON Claude Code sends) while a lock exists: `{ code: 2, line }` to block, `{ code: 0 }` to allow, `{ code: 0, line }` to allow with one line on stderr. */
+/**
+ * The hook's answer for `input` (the JSON Claude Code sends): `{ code: 2, line }` to block, `{ code: 0 }` to allow, `{ code: 0, line }` to allow with lines on stderr.
+ * The merge lock is checked first and is unchanged; the project's rules come after and can only add a refusal.
+ */
 export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   const lock = lockState(root, alive);
-  if (lock.state !== "held") return { code: 0 };
+  const held = lock.state === "held";
+  const project = projectOf(root);
+  const ruled = hasRules(project);
+  if (!held && !ruled) return { code: 0 };
   let input;
   try {
     input = JSON.parse(rawInput);
@@ -276,6 +254,16 @@ export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   const command = input?.tool_input?.command;
   if (typeof command !== "string") return { code: 0, line: "saf hook pre-bash: the hook input has no tool_input.command — nothing was checked" };
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : root;
-  const hit = mainFolderGit(command, cwd, commonDirOf(root));
-  return hit ? { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the ${holderOf(lock.card).noun} to finish (if that process is not a ${holderOf(lock.card).command} any more, delete the lock file)` } : { code: 0 };
+  const common = commonDirOf(root);
+  const commands = commandsOf(command, cwd);
+  if (held) {
+    const hit = mainFolderGit(command, cwd, common, commands);
+    if (hit) return { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the ${holderOf(lock.card).noun} to finish (if that process is not a ${holderOf(lock.card).command} any more, delete the lock file)` };
+  }
+  if (!ruled) return { code: 0 };
+  const loaded = loadRules(project);
+  const found = loaded.rules.length ? matchRules(loaded.rules, commands, { inMain: (at) => inMainFolder(at, common) }) : { hit: null, problems: [] };
+  if (found.hit) return { code: 2, line: `${found.hit.rule.id}: ${found.hit.rule.reason}` };
+  const problems = [...loaded.problems, ...found.problems];
+  return problems.length ? { code: 0, line: problems.join("\n") } : { code: 0 };
 }
