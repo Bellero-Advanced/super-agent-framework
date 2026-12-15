@@ -156,13 +156,14 @@ function afterHeredoc(text, from, delim, dash) {
   return from;
 }
 
-function run(text, start, startCwd, closer, depth, ctx) {
+function run(text, start, startCwd, closer, depth, ctx, arith = false) {
   let cwd = startCwd;
   let words = [];
   let word = "";
   let has = false;
   let prevOp = "";
   const heredocs = [];
+  let brackets = 0; // inside $[ … ]: the [ ] of an index inside it
   let braces = 0; // inside ${ … }: a << there is text, not a heredoc
   let i = start;
 
@@ -172,7 +173,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
     has = false;
   };
   /** Run `src` as a command line of its own from the folder `at`; the folder it ends in is returned. */
-  const nested = (src, at, close, from = 0) => (depth < RULE_LIMITS.depth ? run(src, from, at, close, depth + 1, ctx) : null);
+  const nested = (src, at, close, from = 0, inArith = false) => (depth < RULE_LIMITS.depth ? run(src, from, at, close, depth + 1, ctx, inArith) : null);
 
   const emit = (op) => {
     const persists = prevOp !== "|" && op !== "|" && op !== "&";
@@ -211,8 +212,8 @@ function run(text, start, startCwd, closer, depth, ctx) {
     prevOp = op;
   };
   /** A `$( … )`, backtick or `<( … )` that starts at `from` (the first character after its opener): the text through its end is part of the word. */
-  const substitution = (from, close, wordFrom) => {
-    const res = nested(text, cwd, close, from);
+  const substitution = (from, close, wordFrom, inArith = false) => {
+    const res = nested(text, cwd, close, from, inArith);
     if (!res) return false;
     word += text.slice(wordFrom, res.i);
     has = true;
@@ -223,7 +224,9 @@ function run(text, start, startCwd, closer, depth, ctx) {
   while (i < text.length) {
     const ch = text[i];
     const next = text[i + 1];
-    if (ch === closer && (closer === ")" || closer === "`")) {
+    if (closer === "]" && ch === "[") brackets++;
+    else if (ch === closer && closer === "]" && brackets > 0) brackets--;
+    else if (ch === closer && (closer === ")" || closer === "`" || closer === "]")) {
       endCommand("");
       return { i: i + 1, cwd };
     }
@@ -255,7 +258,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
         if (c === "\\" && i + 1 < text.length) {
           if (text[i + 1] !== "\n") word += text[i + 1];
           i += 2;
-        } else if (c === "$" && text[i + 1] === "(" && substitution(i + 2, ")", i)) continue;
+        } else if (c === "$" && text[i + 1] === "(" && substitution(i + 2, ")", i, text[i + 2] === "(")) continue;
         else if (c === "`" && substitution(i + 1, "`", i)) continue;
         else word += text[i++];
       }
@@ -266,8 +269,14 @@ function run(text, start, startCwd, closer, depth, ctx) {
         has = true;
         i++;
       }
+    } else if (ch === "$" && next === "[") {
+      if (!substitution(i + 2, "]", i, true)) {
+        word += ch;
+        has = true;
+        i++;
+      }
     } else if (ch === "$" && next === "(") {
-      if (!substitution(i + 2, ")", i)) {
+      if (!substitution(i + 2, ")", i, text[i + 2] === "(")) {
         word += ch;
         has = true;
         i++;
@@ -286,7 +295,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
       has = true;
       braces--;
       i++;
-    } else if (ch === "<" && next === "<" && text[i + 2] !== "<" && braces === 0) {
+    } else if (ch === "<" && next === "<" && text[i + 2] !== "<" && braces === 0 && !arith) {
       let j = i + 2;
       const dash = text[j] === "-";
       if (dash) j++;
@@ -294,7 +303,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
       const token = heredocWord(text, j);
       if (token.sure) heredocs.push({ delim: token.word, dash });
       i = token.sure ? token.end : j; // a delimiter that is not certain skips no body and hides nothing: its text is read as words
-    } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0) {
+    } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0 && !arith) {
       word += "<<<";
       has = true;
       i += 3;
@@ -336,7 +345,7 @@ function run(text, start, startCwd, closer, depth, ctx) {
       }
     } else if (ch === "(") {
       if (!has && words.length === 0) {
-        const res = nested(text, cwd, ")", i + 1);
+        const res = nested(text, cwd, ")", i + 1, arith || next === "(");
         if (res) {
           i = res.i;
           prevOp = ";";
