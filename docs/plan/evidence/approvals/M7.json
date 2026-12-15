@@ -1,0 +1,13 @@
+{
+  "target": "M7",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-15T15:50:14.772Z",
+      "kind": "slice",
+      "said": "รับ ทำต่อ (แนะนำ)",
+      "gate": "owner-slice",
+      "head": "5e7b0d0e90e9dc6b96443dff8edf7710a65f5c8b"
+    }
+  ]
+}
