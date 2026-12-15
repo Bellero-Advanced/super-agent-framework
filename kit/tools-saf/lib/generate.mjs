@@ -36,7 +36,7 @@ const readText = (abs) => readFileSync(abs, "utf8").replace(/\r\n/g, "\n");
 const readTemplate = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 export const COMMANDS = ["saf", "saf-plan"];
 /** Files the team keeps writing in after setup: a re-run keeps them when edited (a trailing "/" = everything under that folder). */
-export const LIVING_FILES = ["docs/DECISIONS.md", "docs/INDEX.md", "docs/plan/milestones/", "docs/plan/tasks/"];
+export const LIVING_FILES = ["docs/DECISIONS.md", "docs/INDEX.md", "docs/project-rules.md", "docs/plan/milestones/", "docs/plan/tasks/"];
 const isLiving = (rel) => !posix.basename(rel).startsWith("_") && LIVING_FILES.some((p) => (p.endsWith("/") ? rel.startsWith(p) : rel === p));
 
 /** Agent-facing folders SAF owns files in — a file SAF wrote there that is no longer planned is removed when unedited. */
@@ -834,6 +834,55 @@ function resolveKeep(root, keepAsked, files) {
   return found;
 }
 
+/** The project's rules from before SAF (docs/specs/adopt-rules.md): where an old CLAUDE.md goes, the first free `docs/project-rules[.<n>].md`. */
+const RULES_FILE = "docs/project-rules";
+const rulesName = (n) => `${RULES_FILE}${n ? `.${n}` : ""}.md`;
+const RULES_REASON = "existing CLAUDE.md SAF did not write — its rules stay binding: moved here and imported by the new CLAUDE.md";
+const DECISIONS_REASON = "existing decisions SAF did not write — kept as they are, SAF's setup rows appended";
+
+/** An existing regular file at `rel` that SAF did not write; a link or a file that cannot be read stops setup before anything is written. */
+function projectFile(root, rel) {
+  const abs = join(root, rel);
+  let st;
+  try {
+    st = lstatSync(abs);
+  } catch (e) {
+    if (e?.code === "ENOENT") return null;
+    throw readFailure(rel, e);
+  }
+  if (!st.isFile()) throw new ConfigError(`${rel} is a link or not a regular file — nothing was changed; replace it with the file itself, then run setup again`);
+  try {
+    return readFileSync(abs, "utf8");
+  } catch (e) {
+    throw readFailure(rel, e);
+  }
+}
+
+/** Adds one row to the last row of the decision table of rendered text (same date and status cells, next id). */
+function addDecisionRow(text, decision) {
+  const rows = [...text.matchAll(/^\| D-(\d+) \|.*$/gm)];
+  const last = rows.at(-1);
+  if (!last) return text;
+  const cells = last[0].split(" | ");
+  const id = `D-${String(Number(last[1]) + 1).padStart(3, "0")}`;
+  const row = `| ${id} | ${cells[1]} | ${decision} | ${cells.at(-1)}`;
+  return text.slice(0, last.index + last[0].length) + "\n" + row + text.slice(last.index + last[0].length);
+}
+
+/** The kept docs/DECISIONS.md: its bytes, then SAF's rows under their own heading with ids continuing after the highest one. */
+function appendSetupRows(old, rendered, heading) {
+  const lines = rendered.split("\n");
+  const first = lines.findIndex((l) => /^\| D-\d+ \|/.test(l));
+  if (first < 2) return { text: old, continued: false };
+  const head = lines.slice(first - 2, first);
+  const rows = lines.slice(first).filter((l) => /^\| D-\d+ \|/.test(l));
+  const ids = [...old.matchAll(/^\|\s*D-(\d+)\s*\|/gm)].map((m) => Number(m[1]));
+  const max = ids.length ? Math.max(...ids) : 0;
+  const renumbered = rows.map((r, i) => r.replace(/^\| D-\d+ \|/, `| D-${String(max + i + 1).padStart(3, "0")} |`));
+  const gap = old.endsWith("\n\n") ? "" : old.endsWith("\n") ? "\n" : "\n\n";
+  return { text: `${old}${gap}## ${heading}\n\n${[...head, ...renumbered].join("\n")}\n`, continued: ids.length > 0 };
+}
+
 /**
  * Computes everything a setup run would do and writes nothing (no file, folder, manifest or `.saf/`).
  * Returns the per-file `actions` (create · same · update · replace-edited · keep-edited · remove · keep-unplanned, each with
@@ -878,6 +927,22 @@ export function planSetup(root, answers, opts = {}) {
     }
   }
   const moved = new Set(adoptMoves.map((a) => a.path));
+  // adopt-rules.md rules 1–2: the project's own CLAUDE.md and docs/DECISIONS.md stay binding instead of going to the archive
+  let rulesMove = null;
+  let oldDecisions = null;
+  if (adopt) {
+    if (!manifest.files["CLAUDE.md"] && !keptLower.has("claude.md") && projectFile(root, "CLAUDE.md") !== null) {
+      let n = 0;
+      while (existsSync(join(root, rulesName(n)))) n++;
+      rulesMove = { path: "CLAUDE.md", to: rulesName(n), reason: RULES_REASON };
+    }
+    if (!manifest.files["docs/DECISIONS.md"] && !keptLower.has("docs/decisions.md")) oldDecisions = projectFile(root, "docs/DECISIONS.md");
+  }
+  // the files the generated CLAUDE.md imports: the project's own (a first run with adopt, or a re-run), then the one just moved
+  const projectRules = [];
+  if (adopt || rerun) {
+    for (let n = 0; existsSync(join(root, rulesName(n))) || rulesMove?.to === rulesName(n); n++) projectRules.push(rulesName(n));
+  }
 
   // 2. config + package scripts first (templates need to know which scripts exist)
   let config = resolveConfig(answers);
@@ -901,9 +966,16 @@ export function planSetup(root, answers, opts = {}) {
   report.written.push(CONFIG_FILE);
 
   // 3. rendered files: one action each
-  const data = templateData(config, detected, { now: opts.now, scripts, version: SAF_VERSION() });
+  const adoptText = textFor(config.people.docLanguage).adoptRules;
+  const data = { ...templateData(config, detected, { now: opts.now, scripts, version: SAF_VERSION() }), projectRules: projectRules.map((path) => ({ path })), projectRulesHeading: adoptText.heading };
   const packs = packState(manifest);
   const files = plannedFiles(config, data, detected, root, packs);
+  if (projectRules.length) {
+    for (const f of files) {
+      if (f.dest === "docs/DECISIONS.md") f.content = projectRules.reduce((t, p) => addDecisionRow(t, adoptText.rulesRowDecision(p)), f.content);
+      if (f.dest === "docs/INDEX.md") f.content = f.content.replace(/^.*\]\(\.\.\/CLAUDE\.md\) \|[ \t]*$/m, (line) => [line, ...projectRules.map((p) => adoptText.indexRow(p))].join("\n"));
+    }
+  }
   report.warnings.push(...packs.warnings);
   for (const f of files) if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));
   const asked = resolveKeep(root, keepAsked, files);
@@ -911,7 +983,15 @@ export function planSetup(root, answers, opts = {}) {
   const actions = [];
   for (const f of files) {
     const abs = join(root, f.dest);
-    const present = existsSync(abs) && !moved.has(f.dest);
+    const present = existsSync(abs) && !moved.has(f.dest) && !(rulesMove && f.dest === "CLAUDE.md");
+    if (oldDecisions !== null && f.dest === "docs/DECISIONS.md") {
+      const kept = appendSetupRows(oldDecisions, f.content, adoptText.setupDecisions);
+      if (!kept.continued) report.warnings.push("docs/DECISIONS.md has no D-<n> ids — SAF's setup rows start at D-001 under their own heading");
+      // no manifest entry: the file is the project's, so a re-run keeps it as an edited living file
+      actions.push({ path: f.dest, action: "keep", reason: DECISIONS_REASON, content: kept.text, current: oldDecisions });
+      report.written.push(f.dest);
+      continue;
+    }
     if (present && !statSync(abs).isFile()) throw new Error(`${f.dest} is a folder — SAF plans a file there`);
     let action = "create";
     let to;
@@ -929,7 +1009,7 @@ export function planSetup(root, answers, opts = {}) {
         report.archived.push(archiveLine(f.dest, to));
       }
     }
-    const reason = moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
+    const reason = rulesMove && f.dest === "CLAUDE.md" ? `new file — the old one is ${rulesMove.to}, imported here` : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
     const showsCurrent = current !== undefined && action !== "same";
     actions.push({ path: f.dest, action, reason, content: f.content, ...(showsCurrent ? { current } : {}), ...(to ? { to } : {}) });
     if (action === "keep-edited") {
@@ -985,6 +1065,7 @@ export function planSetup(root, answers, opts = {}) {
     report,
     merges: {
       adopt: adoptMoves,
+      rulesMove,
       planKept,
       gitignore,
       packageJson,
@@ -1006,6 +1087,7 @@ export function applySetup(root, plan) {
   const m = plan.merges;
   const report = JSON.parse(JSON.stringify(plan.report));
   for (const a of m.adopt) moveAside(root, a.path, a.to);
+  if (m.rulesMove) moveAside(root, m.rulesMove.path, m.rulesMove.to);
   if (m.gitignore.text !== null) writeFileSync(join(root, ".gitignore"), m.gitignore.text);
   if (m.packageJson.text !== null) writeFileSync(join(root, "package.json"), m.packageJson.text);
   writeFileSync(join(root, CONFIG_FILE), m.config.text);
@@ -1042,6 +1124,7 @@ export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
   for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
+  if (m.rulesMove) lines.push(`${"move".padEnd(PAD)} ${m.rulesMove.path} → ${m.rulesMove.to}  ${m.rulesMove.reason}`);
   if (m.planKept) lines.push(`${(plan.adopt ? "adopt-skip" : "plan-kept").padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
@@ -1058,7 +1141,7 @@ export function planLines(plan) {
 
 /** What `--diff` shows, as lines: one unified diff (disk → new) per update · replace-edited · keep-edited file and for saf.config.json. */
 export function planDiffs(plan) {
-  const shown = new Set(["update", "replace-edited", "keep-edited"]);
+  const shown = new Set(["update", "replace-edited", "keep-edited", "keep"]);
   const pairs = plan.actions.filter((a) => shown.has(a.action) && a.current !== undefined).map((a) => [a.path, a.current, a.content]);
   if (plan.merges.config.action === "update") pairs.push([CONFIG_FILE, plan.merges.config.current, plan.merges.config.text]);
   const lines = [];

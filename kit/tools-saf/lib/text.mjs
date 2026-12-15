@@ -339,6 +339,12 @@ const en = {
     installHint: "the project installs browsers with its own Playwright command (for example: npx playwright install chromium) — no screenshot of this run was kept",
     noneKept: "no screenshot of this run was kept",
   },
+  adoptRules: {
+    heading: "Project rules from before SAF — binding",
+    setupDecisions: "SAF setup decisions",
+    rulesRowDecision: (path) => `\`${path}\` holds the project's rules from before SAF and is binding at the level of the rows of this file with status decided.`,
+    indexRow: (path) => `| Project rules from before SAF (binding) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
+  },
 };
 
 const th = {
@@ -674,6 +680,12 @@ const th = {
     failed: (reason) => `เบราว์เซอร์ทำงานไม่จบ: ${reason}`,
     installHint: "โปรเจกต์ติดตั้งเบราว์เซอร์ด้วยคำสั่ง Playwright ของตัวเอง (เช่น npx playwright install chromium) — ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
     noneKept: "ไม่เก็บภาพหน้าจอของรอบนี้ไว้",
+  },
+  adoptRules: {
+    heading: "กฎของโปรเจกต์ก่อนใช้ SAF — มีผลบังคับ",
+    setupDecisions: "การตัดสินใจตอนติดตั้ง SAF",
+    rulesRowDecision: (path) => `\`${path}\` เก็บกฎของโปรเจกต์ก่อนใช้ SAF และมีผลบังคับเท่ากับแถวของไฟล์นี้ที่สถานะ decided`,
+    indexRow: (path) => `| กฎของโปรเจกต์ก่อนใช้ SAF (มีผลบังคับ) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
   },
 };
 
