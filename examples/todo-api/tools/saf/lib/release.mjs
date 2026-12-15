@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { CONFIG_FILE, SAF_DIR } from "./config.mjs";
-import { MergeLockHeld, lockPath, lockState, lockedWhy, readLock, takeMergeLock } from "./mergelock.mjs";
+import { MergeLockHeld, RELEASE_HOLDER, lockPath, lockState, lockedWhy, readLock, takeMergeLock } from "./mergelock.mjs";
 import { activeCards, cardStatus, gateResults, isDone, loadPlan } from "./plan.mjs";
 
 /**
@@ -52,7 +52,7 @@ export const RELEASE = {
   // the dependency maps of a package.json that can name another released package
   dependencyKeys: ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"],
   subject: (version, mid) => `chore(release): v${version} (${mid})`,
-  lockHolder: (mid) => `release ${mid}`, // the merge lock's holder while --prepare or --tag runs (multi-milestone rule 20)
+  lockHolder: (mid) => `${RELEASE_HOLDER}${mid}`, // the merge lock's holder while --prepare or --tag runs (multi-milestone rule 20)
   tagPattern: "v[0-9]*.[0-9]*.[0-9]*", // the tags that mark a release
   alsoLabel: "also released", // rule 21: the dry-run line and the release-log suffix
 };
@@ -145,7 +145,7 @@ export function nextVersion(current, changelog) {
 export const releaseLogLine = ({ version, date, mid, head, from, bump, reason, also = [] }) =>
   `- v${version} · ${date} · ${mid} · gate ${String(head).slice(0, RELEASE.shortHead)} · from v${from} · bump ${bump} (${reason})${also.length ? ` · ${RELEASE.alsoLabel} ${also.join(", ")}` : ""}`;
 
-const LOG_LINE = /^- v(\S+) · (\d{4}-\d{2}-\d{2}) · (\S+) · gate (\S+) · from v(\S+) · bump (major|minor|patch) \((.*)\)(?: · also released (\S+(?:, \S+)*))?$/;
+const LOG_LINE = new RegExp(String.raw`^- v(\S+) · (\d{4}-\d{2}-\d{2}) · (\S+) · gate (\S+) · from v(\S+) · bump (major|minor|patch) \((.*)\)(?: · ${RELEASE.alsoLabel} (\S+(?:, \S+)*))?$`);
 /** The entries of the release log text; lines that are not entries are ignored. */
 export function readReleaseLog(text) {
   return noCr(text).split("\n").flatMap((l) => {

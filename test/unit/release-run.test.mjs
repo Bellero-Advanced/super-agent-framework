@@ -409,7 +409,7 @@ test("REL-AC-07 the release engine has no force push, tag deletion, unpublish, d
 
 test("REL-AC-07 imports and writes are confined: fs writes cannot hide behind another import, and every outside call has a known shape", () => {
   const imports = [...CODE.matchAll(/^import (.+?) from "([^"]+)";$/gm)].map((m) => [m[2], m[1]]);
-  const allowed = { "node:child_process": ["spawnSync"], "node:fs": ["existsSync", "lstatSync", "readFileSync", "realpathSync", "rmSync", "writeFileSync"], "node:path": ["dirname", "join", "posix", "relative"], "./config.mjs": null, "./plan.mjs": null, "./mergelock.mjs": null /* the lock of rule 20 writes one file in the git folder */ };
+  const allowed = { "node:child_process": ["spawnSync"], "node:fs": ["existsSync", "lstatSync", "readFileSync", "realpathSync", "rmSync", "writeFileSync"], "node:path": ["dirname", "join", "posix", "relative"], "./config.mjs": null, "./plan.mjs": null, "./mergelock.mjs": ["MergeLockHeld", "RELEASE_HOLDER", "lockPath", "lockState", "lockedWhy", "readLock", "takeMergeLock"] /* the lock of rule 20 writes one file in the git folder */ };
   for (const [mod, what] of imports) {
     assert.ok(Object.hasOwn(allowed, mod), `import from ${mod} is not allowed`);
     if (allowed[mod]) {
