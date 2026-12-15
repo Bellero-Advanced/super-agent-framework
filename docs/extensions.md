@@ -42,7 +42,7 @@ command up and is not a command here.
 
 The split understands `;` `&&` `||` `|` `&` and line ends, `( … )` groups, `$( … )`, backticks, `bash -c "…"` and `sh -c "…"`
 (also `zsh`, `dash`, `ksh`, `ash`), `eval`, the keywords `if` `then` `else` `elif` `do` `while` `until` `!`, and a backslash
-at the end of a line. Comments are not commands. A heredoc body is not a command either, but only when its delimiter is a plain word of letters, digits, `_`, `.` and `-` (quoted or not); with any other delimiter the lines after it are read as commands, so nothing can hide behind one. Inside `(( … ))`, `$(( … ))` and `$[ … ]` a `<<` is a shift, not a heredoc, so the lines after it are commands. It follows `cd`, `pushd` and `popd`: a `cd` inside a
+at the end of a line. Comments are not commands. For your rules a heredoc body is not a command either, but only when its delimiter is a plain word of letters, digits, `_`, `.` and `-` (quoted or not); with any other delimiter the lines after it are read as commands, so nothing can hide behind one. While a merge or release holds the merge lock, every heredoc body is read as commands: `cat <<EOF` with a `git commit` line in it is refused then, because a body that hid a git write would swallow the merge. Inside `(( … ))` (after `if`, `while`, `for`, `!` and the like too), `$(( … ))` and `$[ … ]` a `<<` is a shift, not a heredoc, so the lines after it are commands. It follows `cd`, `pushd` and `popd`: a `cd` inside a
 group, a `$( … )`, a pipeline or a background command does not last after it, and `cd -`, `cd ~`, `cd $VAR`, a bare `cd`
 and `popd` make the folder unknown.
 

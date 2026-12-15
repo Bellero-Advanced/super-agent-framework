@@ -97,11 +97,12 @@ function skipLeading(words, at, only = false) {
  * One command line as a list of `{ words, raw, cwd }` — the simple commands in order of appearance, `words` without the leading keywords, variable
  * assignments and wrappers (`then`, `FOO=1`, `timeout 5`, `exec`), `raw` with the wrappers, and `cwd` the folder it runs in (a path, or null when a
  * `cd -`, `cd ~`, `cd $VAR`, bare `cd` or `popd` made it unknown). A `( … )` group, `$( … )`, backticks and `bash -c "…"` run in a folder of their own:
- * a `cd` inside them does not last after them, and neither does a `cd` that is part of a pipeline or runs in the background. Heredoc bodies and comments are not commands.
+ * a `cd` inside them does not last after them, and neither does a `cd` that is part of a pipeline or runs in the background. Comments are not commands, and with `skipHeredocs` (the default) neither are the bodies of heredocs whose delimiter is certain;
+ * `{ skipHeredocs: false }` reads every line as commands — the merge lock uses it, because a refusal of too much costs a retry and a body that hid a command costs a merge.
  * Anything it cannot read is kept as words: it never throws.
  */
-export function commandsOf(line, cwd = null) {
-  const ctx = { out: [] };
+export function commandsOf(line, cwd = null, { skipHeredocs = true } = {}) {
+  const ctx = { out: [], skipHeredocs };
   if (typeof line === "string") run(line, 0, cwd ?? null, "", 0, ctx);
   return ctx.out;
 }
@@ -281,7 +282,7 @@ function run(text, start, startCwd, closer, depth, ctx, arith = false) {
         has = true;
         i++;
       }
-    } else if ((ch === "<" || ch === ">") && next === "(") {
+    } else if ((ch === "<" || ch === ">") && next === "(" && !arith) {
       word += ch;
       has = true;
       if (!substitution(i + 2, ")", i + 1)) i++;
@@ -295,7 +296,7 @@ function run(text, start, startCwd, closer, depth, ctx, arith = false) {
       has = true;
       braces--;
       i++;
-    } else if (ch === "<" && next === "<" && text[i + 2] !== "<" && braces === 0 && !arith) {
+    } else if (ch === "<" && next === "<" && text[i + 2] !== "<" && braces === 0 && !arith && ctx.skipHeredocs) {
       let j = i + 2;
       const dash = text[j] === "-";
       if (dash) j++;
@@ -303,7 +304,7 @@ function run(text, start, startCwd, closer, depth, ctx, arith = false) {
       const token = heredocWord(text, j);
       if (token.sure) heredocs.push({ delim: token.word, dash });
       i = token.sure ? token.end : j; // a delimiter that is not certain skips no body and hides nothing: its text is read as words
-    } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0 && !arith) {
+    } else if (ch === "<" && next === "<" && text[i + 2] === "<" && braces === 0 && !arith && ctx.skipHeredocs) {
       word += "<<<";
       has = true;
       i += 3;
@@ -344,8 +345,10 @@ function run(text, start, startCwd, closer, depth, ctx, arith = false) {
         i += next === "&" ? 2 : 1;
       }
     } else if (ch === "(") {
+      // `((` wherever it stands (after `if`, `while`, `for`, `!`, `time` …) and every ( inside arithmetic is an arithmetic part: no heredoc inside, `$( )` and backticks still read
+      if ((arith || next === "(") && substitution(i + 1, ")", i, true)) continue;
       if (!has && words.length === 0) {
-        const res = nested(text, cwd, ")", i + 1, arith || next === "(");
+        const res = nested(text, cwd, ")", i + 1, false);
         if (res) {
           i = res.i;
           prevOp = ";";
