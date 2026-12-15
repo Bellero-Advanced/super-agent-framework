@@ -2,8 +2,8 @@
   "id": "M6",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-14T18:02:20.223Z",
-    "head": "f9ac82a1125b102acdb5ae8155dc88b17e82c2c0",
+    "at": "2026-12-15T06:27:44.149Z",
+    "head": "7ac663601e71dbeca15dab9431ee2ecb0ad9855a",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -21,7 +21,8 @@
       "T-M6-10",
       "T-M6-11",
       "T-M6-12",
-      "T-M6-13"
+      "T-M6-13",
+      "T-M6-14"
     ],
     "gates": [
       {
@@ -42,7 +43,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 409,
+            "ms": 405,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -75,7 +76,7 @@
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 203,
+            "ms": 205,
             "tail": [
               "0 cards · 0 errors · 0 warnings"
             ]
@@ -89,7 +90,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 160,
+            "ms": 162,
             "tail": [
               "no approved files"
             ]
@@ -103,7 +104,7 @@
           {
             "cmd": "node scripts/release-check.mjs workflow",
             "exit": 0,
-            "ms": 57,
+            "ms": 56,
             "tail": [
               "✓ runs only when a v* tag is pushed",
               "✓ top-level permissions are contents: read only",
@@ -133,28 +134,28 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 11602,
+            "ms": 12094,
             "tail": [
-              "ok 880 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 882 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 52.291073",
+              "  duration_ms: 57.18547",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 881 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 883 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 118.511169",
+              "  duration_ms: 117.466828",
               "  type: 'test'",
               "  ...",
-              "1..881",
-              "# tests 881",
+              "1..883",
+              "# tests 883",
               "# suites 0",
-              "# pass 880",
+              "# pass 882",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 11399.971816"
+              "# duration_ms 11895.637261"
             ]
           }
         ]
