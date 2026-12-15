@@ -90,8 +90,8 @@ anything.
 - Several sessions on one machine read free memory at different moments and may see different rooms; each one counts
   the cards in progress from tracked evidence, so the worst case is one lane more than the room for a moment. Free
   memory already accounts for the lanes that run, which is why `used` is added back in rule 2.
-- `lanes.code: 0` → every card works in the main folder (unchanged); `"auto"` with no room → the same for that moment,
-  and the reason says why.
+- `lanes.code: 0` → every card works in the main folder (unchanged); `"auto"` with no room → code cards wait for
+  room (they are not moved to the main folder) and the reason says why; main-folder cards still run.
 - A machine with one core: the cores room may be 0 → code cards wait; main-folder cards still run.
 - The tracked size cannot be read (no commit yet) → `CAPACITY.diskPerLaneMin` is used.
 

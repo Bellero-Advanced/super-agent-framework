@@ -298,3 +298,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-204 · 2026-12-15 · T-M7-02 · kit/tools-saf/bin/saf.mjs · - · with several active milestones task:next --json puts owner-waiting side cards under a top-level waiting key; rule 15 shape is { milestones, active, side } — T-M7-03 adopts or moves it; CHANGELOG silent
 - B-205 · 2026-12-15 · T-M7-02 · test/unit/multi-milestone.test.mjs · lintable · MMS-AC-19 covers only an in-progress card holding a lane, not a failed one
 - B-206 · 2026-12-15 · T-M7-02 · kit/tools-saf/lib/friction.mjs · - · copies the activeMilestones sort and CARD_ID pattern from plan.mjs
+- B-207 · 2026-12-15 · T-M7-05 · kit/tools-saf/lib/capacity.mjs · lintable · readMachine and machineRoom untested (a throwing reading → undefined, git ls-tree size parsing, missing worktreeDir fallback, integer cap never calls read); reason reads 'cores 8 cores'
+- B-208 · 2026-12-15 · T-M7-05 · kit/tools-saf/lib/parallel.mjs · - · room above LANE_CEILING: the ceiling stops the card but the reason says 'machine room'; nothing readable (limit null) leaves roomWhy empty so unread resources are not named (rule 3)
+- B-209 · 2026-12-15 · T-M7-05 · kit/tools-saf/schema/saf.config.schema.json · - · an integer lanes.code above the ceiling now says 'does not match any allowed form' instead of 'must be ≤ 32'
