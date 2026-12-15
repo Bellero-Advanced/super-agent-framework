@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M6-14",
   "worktree": ".claude/worktrees/T-M6-14",
   "verified": {
-    "at": "2026-12-15T06:23:13.216Z",
-    "head": "ae13f2fa2304e675c44252327b450a772e40ce69",
+    "at": "2026-12-15T06:26:21.467Z",
+    "head": "546a41720c2247e56b08d96c0783e62d0419c4fc",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/merge-lock-paths.test.mjs",
         "exit": 0,
-        "ms": 327,
+        "ms": 478,
         "tail": [
-          "ok 1 - PAR-AC-07 the lock is the same file for the main folder through any spelling of its path, and for a lane",
+          "ok 1 - PAR-AC-07 the lock path is the same string for the main folder through any spelling of its path, and for a lane",
           "  ---",
-          "  duration_ms: 27.187931",
+          "  duration_ms: 30.149067",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-08 with the lock held, git -C <another spelling of main> exits 2 from the lane, and a commit in the lane exits 0 through either spelling",
           "ok 2 - PAR-AC-08 with the lock held, git -C <another spelling of main> exits 2 from the lane, and a commit in the lane exits 0 through either spelling",
           "  ---",
-          "  duration_ms: 202.262976",
+          "  duration_ms: 347.173321",
           "  type: 'test'",
           "  ...",
           "1..2",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 291.301951"
+          "# duration_ms 441.091877"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 4080,
+        "ms": 4104,
         "tail": [
           "ok 11 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 43.044311",
+          "  duration_ms: 39.140723",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 12 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 15.125108",
+          "  duration_ms: 13.866236",
           "  type: 'test'",
           "  ...",
           "1..12",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4049.0138"
+          "# duration_ms 4072.504816"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 169,
+        "ms": 163,
         "tail": [
           "> super-agent-framework@0.5.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 407,
+        "ms": 400,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 204,
+        "ms": 217,
         "tail": [
           "> super-agent-framework@0.5.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 265,
+        "ms": 269,
         "tail": [
           "> super-agent-framework@0.5.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/merge-lock-paths.test.mjs' 'test/unit/merge-lock.test.mjs'",
         "exit": 0,
-        "ms": 4037,
+        "ms": 4187,
         "tail": [
           "ok 13 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 37.555334",
+          "  duration_ms: 40.31969",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 14 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 14.474728",
+          "  duration_ms: 15.246904",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4005.448475"
+          "# duration_ms 4151.3758"
         ]
       }
     ],
@@ -172,8 +172,8 @@
       "forbidden": [],
       "hashes": {
         "CHANGELOG.md": "3334839437625e90620392bbeb11c3842bc76dfa",
-        "kit/tools-saf/lib/mergelock.mjs": "a8a0304058e44c37c6890e99e817b5284a3f72bb",
-        "test/unit/merge-lock-paths.test.mjs": "02161b995d87325ac96a10eb59ce8c4a85aa4844",
+        "kit/tools-saf/lib/mergelock.mjs": "1a747ba35852b8a6eb09353fe654cd63d5ac542e",
+        "test/unit/merge-lock-paths.test.mjs": "1f24df37142cbacdad14af473b8880ce68a3097d",
         "test/unit/merge-lock.test.mjs": "3209c7db1a741f5727195318495a2d84ab459060"
       }
     },
@@ -187,12 +187,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 6,
+        "lines": 8,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 73,
+        "lines": 72,
         "cap": 600,
         "stop": 1200
       },

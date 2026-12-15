@@ -41,20 +41,19 @@ function project() {
   return { root, lane };
 }
 
-test("PAR-AC-07 the lock is the same file for the main folder through any spelling of its path, and for a lane", () => {
+test("PAR-AC-07 the lock path is the same string for the main folder through any spelling of its path, and for a lane", () => {
   const { root, lane } = project();
   const want = join(real(root), ".git", "MERGE_LOCK");
-  const spellings = [root, linkTo(root)];
+  const spellings = [root, real(root), linkTo(root), lane, linkTo(lane)];
   const short = shortName(root);
   if (short) spellings.push(short);
-  for (const s of spellings) assert.equal(real(lock.lockPath(s)), real(want), s);
-  for (const s of [lane, linkTo(lane)]) assert.equal(real(lock.lockPath(s)), real(want), s);
+  for (const s of spellings) assert.equal(lock.lockPath(s), want, s);
   assert.equal(lock.lockState(linkTo(lane)).state, "held");
 });
 
 test("PAR-AC-08 with the lock held, git -C <another spelling of main> exits 2 from the lane, and a commit in the lane exits 0 through either spelling", () => {
   const { root, lane } = project();
-  const mains = [linkTo(root)];
+  const mains = [root, real(root), linkTo(root)];
   const short = shortName(root);
   if (short) mains.push(short);
   for (const m of mains) {
