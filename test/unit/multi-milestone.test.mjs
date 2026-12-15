@@ -115,3 +115,18 @@ test("MMS-AC-08 a self-fix card of any active milestone is accepted, of a planne
   assert.ok(load(m3).issues.some((i) => i.includes("T-M3-02") && i.includes("belongs to the active milestone")), load(m3).issues.join("\n"));
   assert.match(fr.renderDrafts(load(m3)).find((d) => d.includes("self_fix: F-001")), /milestone: M1\n/, "the entry names a planned milestone: the first active one");
 });
+
+test("B-146 B-151 task next --parallel labels a card in progress by the lane it really holds and names every active milestone", async () => {
+  // a code-role card started in the main folder holds the main-folder lane, whatever its role's lane is
+  const r = await two([c("T-M1-01", "a/**"), c("T-M1-02", "b/**")], [c("T-M2-01", "c/**")]);
+  task.startCard(fakeCtx(r.root, r.config), "T-M1-01");
+  const text = cli(r, "task", "next", "--parallel");
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /^M1, M2 — set that can start together/m);
+  assert.match(text.stdout, /in progress: T-M1-01 .* \[main-folder lane\]/);
+  assert.doesNotMatch(text.stdout, /T-M1-01 [^\n]*\[code lane\]/);
+  const json = JSON.parse(cli(r, "task", "next", "--parallel", "--json").stdout);
+  assert.deepEqual(json.milestones, ["M1", "M2"]);
+  assert.equal(json.milestone, undefined);
+  assert.deepEqual(json.active, ["T-M1-01"]);
+});
