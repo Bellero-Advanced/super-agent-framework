@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-10",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T13:59:08.473Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "item 6 drops E21 skip-notify tag and notes digest; item 5 misstates task:watch (once per call, no schedule) and T-M7-17 days gates",
+      "axis": "spec",
+      "head": "a6ecdb025518b5089802532dc529ab560e403fd5",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-15T13:56:36.124Z"
+    }
+  ]
+}
