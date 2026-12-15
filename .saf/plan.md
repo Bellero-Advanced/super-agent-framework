@@ -78,7 +78,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [ ] T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active
 - [ ] T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room
 - [ ] T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room
-- [ ] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29)
+- [ ] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet · lane 2 · .claude/worktrees/T-M7-08
 - [ ] T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30)
 - [ ] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build
 - [ ] T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
