@@ -1,7 +1,7 @@
 {
   "id": "T-M7-20",
   "milestone": "M7",
-  "status": "failed",
+  "status": "done",
   "started": {
     "at": "2026-12-15T16:20:30.428Z",
     "base": "b5c6afed0f4361aa3fd5dc42173711a168588c39",
@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-20",
   "worktree": ".claude/worktrees/T-M7-20",
   "verified": {
-    "at": "2026-12-15T16:32:02.441Z",
-    "head": "c1b927b6f3898e3754d930d493fb57c0a3b27124",
-    "pass": false,
+    "at": "2026-12-15T16:32:42.981Z",
+    "head": "ecb39452d85706490748350c4f2fd195c305adae",
+    "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/extension-points.test.mjs",
         "exit": 0,
-        "ms": 10165,
+        "ms": 17078,
         "tail": [
           "ok 18 - EXT-AC-04 a project rule file with no rules, and a project with no extension folder, change nothing",
           "  ---",
-          "  duration_ms: 181.656242",
+          "  duration_ms: 480.254594",
           "  type: 'test'",
           "  ...",
           "# Subtest: EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, and each one refuses its command and lets the harmless one through",
           "ok 19 - EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, and each one refuses its command and lets the harmless one through",
           "  ---",
-          "  duration_ms: 925.18271",
+          "  duration_ms: 1927.270851",
           "  type: 'test'",
           "  ...",
           "1..19",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 10132.674464"
+          "# duration_ms 17036.855239"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs test/unit/merge-lock-paths.test.mjs",
         "exit": 0,
-        "ms": 4451,
+        "ms": 7684,
         "tail": [
           "ok 15 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 37.358014",
+          "  duration_ms: 40.157885",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 16 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 12.738768",
+          "  duration_ms: 14.33793",
           "  type: 'test'",
           "  ...",
           "1..16",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4422.136341"
+          "# duration_ms 7627.815283"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 221,
+        "ms": 241,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 456,
+        "ms": 475,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -115,19 +115,18 @@
       },
       {
         "cmd": "npm run docs:check",
-        "exit": 1,
-        "ms": 198,
+        "exit": 0,
+        "ms": 212,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
-          "✗ docs/INDEX.md:48 — path in backticks does not exist: tools/saf-local/",
-          "✗ docs:check failed at 1 place(s) (393 markdown file(s) · 699 local link(s) · 166 command(s) in agent docs · 5 agent(s))"
+          "✓ docs:check passed — 393 markdown file(s) · 699 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 267,
+        "ms": 272,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -137,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/extension-points.test.mjs' 'test/unit/merge-lock.test.mjs'",
         "exit": 0,
-        "ms": 9759,
+        "ms": 10870,
         "tail": [
           "ok 32 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 37.122469",
+          "  duration_ms: 40.89062",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 33 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 13.896012",
+          "  duration_ms: 13.497994",
           "  type: 'test'",
           "  ...",
           "1..33",
@@ -158,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 9727.994025"
+          "# duration_ms 10836.971707"
         ]
       }
     ],
@@ -184,7 +183,7 @@
       "hashes": {
         "CHANGELOG.md": "3f614e764a0b4a9a16f757e71c4291f4d6904a16",
         "README.md": "5406005ee8d8e3e95014f695a6bdd4025f3fc65b",
-        "docs/INDEX.md": "4fa95e9d51eeb8eac88c766d124d3f72c962c080",
+        "docs/INDEX.md": "0a0b2eb8a590554f4b64431bfcc9ad016e84bcc1",
         "docs/extensions.md": "ec52d3aa3bd422bee9996ec2507a5dbb231ad60c",
         "kit/tools-saf/bin/saf.mjs": "b12f74659cfb319675d6423bc0978babe85fba59",
         "kit/tools-saf/lib/bashguard.mjs": "4b7d88a288ac1c207e51326e22cf276a21d1478b",
