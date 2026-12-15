@@ -4,13 +4,13 @@
 
 ## M7 Several active milestones, machine room, packs and live work — cards done 0/25
 
-- In progress: none
-- Next: T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) · T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) · T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build
+- In progress: **T-M7-01** A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — started 2026-12-15 13:54 · not verified yet · lane 1 · .claude/worktrees/T-M7-01
+- Next: T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) · T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M7-01](tasks/M7/T-M7-01.md) | A merge is judged by the engine it brings in, not by the main folder's older engine (E15) | · not started | – |
+| [T-M7-01](tasks/M7/T-M7-01.md) | A merge is judged by the engine it brings in, not by the main folder's older engine (E15) | ▶ in progress | [T-M7-01.json](evidence/T-M7-01.json) · started 2026-12-15 13:54 · not verified yet |
 | [T-M7-02](tasks/M7/T-M7-02.md) | Several milestones can be active at once, and their cards start side by side without colliding | · not started | – |
 | [T-M7-05](tasks/M7/T-M7-05.md) | The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk | · not started | – |
 | [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | · not started | – |
@@ -51,11 +51,11 @@
 
 ## Latest evidence
 
+- T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — started 2026-12-15 13:54 · not verified yet
 - T-M6-14 The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — passed 2026-12-15 06:26 (7 commands) · full suite deferred to gate
 - T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does — passed 2026-12-14 16:52 (10 commands) · full suite deferred to gate
 - T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle — passed 2026-12-13 22:13 (9 commands) · full suite deferred to gate
 - T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway — passed 2026-12-13 21:56 (8 commands) · full suite deferred to gate
-- T-M6-08 task:lint says when a card is not ready: no owner pick yet, an open owner question, no dev-server line on a UI card, or a project rule the card misses — passed 2026-12-13 21:29 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
