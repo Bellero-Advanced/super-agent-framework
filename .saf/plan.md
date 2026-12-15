@@ -75,7 +75,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding — passed 2026-12-15 14:22 (7 commands) · full suite deferred to gate
 - [x] T-M7-05 The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk — passed 2026-12-15 14:26 (7 commands) · full suite deferred to gate
 - [x] T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone — passed 2026-12-15 14:39 (7 commands) · full suite deferred to gate
-- [ ] T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active
+- [ ] T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active — started 2026-12-15 14:40 · not verified yet · lane 1 · .claude/worktrees/T-M7-04
 - [ ] T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room
 - [ ] T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room
 - [x] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
