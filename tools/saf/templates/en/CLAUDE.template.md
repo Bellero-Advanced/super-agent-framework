@@ -76,6 +76,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskOrder}}            # the {{owner}}'s standing orders: allow or forbid an action, with exceptions, in docs/plan/orders.md (add · revoke · no argument lists the active orders) — add and revoke: main folder only
 {{cmd.taskLint}}           # static checks of a card before it starts: touch · files · scripts · pipes · specs (errors refuse task:start; no id = every card without evidence of the active and planned milestones, and every card file no milestone lists yet) — read only
 {{cmd.taskPrerun}}         # before a card starts: which of its "Done when" commands already pass (a proving command must fail first) — read only
+{{cmd.taskDoctor}}          # read only, before a heavy run: CPU load · memory · disk · the measure lock · the lane room from this machine · stale worktrees · leaked temp folders · Docker advice — prints the remove commands, never runs one (exit 1 = free disk below the floor or no lane room)
 {{cmd.taskPage}}           # write a review file as one page next to it: verdict · axes · images side by side · findings (no script, no network)
 {{cmd.taskMocks}}           # check the 2–3 mock options of a card (docs/design/mocks/<card>/) and print the {{owner}}'s pick command; --shots adds full-page PNGs with the project's own Playwright, without it "HTML only"
 {{cmd.docsCheck}}            # links · commands · paths in agent docs · agents · settings

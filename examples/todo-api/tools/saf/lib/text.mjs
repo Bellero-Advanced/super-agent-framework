@@ -99,6 +99,7 @@ const en = {
     startWarn: (cmd) => `  card lint warnings (the card starts; read them — ${cmd} shows them again):`,
     usage: (cmd) => `usage: ${cmd}`,
   },
+  doctor: { dockerAdvice: "prune images and stopped containers (docker image prune · docker container prune) but keep the build cache — the doctor never runs a prune itself" },
   backlog: {
     none: "no open rows",
     group: (file, n) => `${file} (${n})`,
@@ -454,6 +455,7 @@ const th = {
     startWarn: (cmd) => `  คำเตือนจาก card lint (การ์ดเริ่มได้ ควรอ่านก่อน — ดูซ้ำด้วย ${cmd}):`,
     usage: (cmd) => `วิธีใช้: ${cmd}`,
   },
+  doctor: { dockerAdvice: "ล้าง image และ container ที่หยุดแล้วได้ (docker image prune · docker container prune) แต่เก็บ build cache ไว้ — doctor ไม่เคยรันคำสั่งล้างเอง" },
   backlog: {
     none: "ไม่มีแถวที่ค้างอยู่",
     group: (file, n) => `${file} (${n})`,
