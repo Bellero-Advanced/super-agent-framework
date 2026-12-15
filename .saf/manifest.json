@@ -4,15 +4,15 @@
     "CLAUDE.md": "c0f973d04c940e3bf1f61e768fe08246984f8e76",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
     "docs/DECISIONS.md": "077c6723b3c2e6ccc0f29ad25384064481f1edac",
-    "docs/plan/README.md": "95d7728805501f5b91be655526bdc1eeff4c179a",
+    "docs/plan/README.md": "547ea185d727708f1102c061ba642df1fb6a5ecd",
     "docs/plan/milestones/M0.md": "ce8fe98c848aa2eb161219e935578dd02d77e743",
     "docs/plan/tasks/M0/T-M0-01.md": "42c2ea320b8eb041e09c9fecffee4fe941b62611",
     "docs/plan/tasks/_template.md": "1066311ff89d57c3d6dd757bc1aac0976892113d",
     "docs/specs/_template.md": "7bad7fa24e3be7621f77977ba966a3a730f12cfe",
     "docs/plan/milestones/M1.md": "471e958b114a548bd3021f25a6c435b84164fa57",
-    ".claude/commands/saf.md": "32220c0fd54439e5ab8301eaf465a7dfc5d26762",
+    ".claude/commands/saf.md": "826f4ec0934d31d500821c4e560b1c7317624056",
     ".claude/commands/saf-plan.md": "acf59109a9742c4bd5868fd8738baeeef3772109",
-    ".claude/agents/designer.md": "b74b27f24e08d16113ab8a52d13eaadc6f561ae3",
+    ".claude/agents/designer.md": "8e300118200f7a8d4de38c317f0b4ee0401631e6",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",
     ".claude/agents/implementer.md": "fb3ac7992ff522d9f64539349ab267d38b61da7e",
     ".claude/agents/qa-runner.md": "3bba0655980f55bae0a83886e904ea6d0f51a665",
@@ -30,7 +30,7 @@
     ".claude/skills/test-runner/SKILL.md": "445b3fc69ba944b6d8fc45d0c27c392aa3a66e81",
     "docs/plan/evidence/.gitkeep": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
     "docs/plan/STATE.md": "c342caf41cb3a425825ca369291a727ea4ddb4e5",
-    ".claude/agents/designer-medium.md": "b03eb54eb53ba6b7aeef94017500d8858ee7c925",
+    ".claude/agents/designer-medium.md": "5beaf234ff019fed9cf36883ee9f895ed032ed89",
     ".claude/agents/implementer-medium.md": "0824e382e0b60dcbaa487e2ca2b0cacc9a09dcbd"
   }
 }
