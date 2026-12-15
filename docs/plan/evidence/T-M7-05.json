@@ -1,7 +1,7 @@
 {
   "id": "T-M7-05",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T14:23:46.846Z",
     "base": "479e6f6237684d5681911ca858a390e12df007ab",
@@ -13,8 +13,224 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M7-05",
-  "worktree": ".claude/worktrees/T-M7-05"
+  "worktree": ".claude/worktrees/T-M7-05",
+  "verified": {
+    "at": "2026-12-15T14:26:48.404Z",
+    "head": "7f2bbd3c5813b7d78bb41e51742dde97270f4a45",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/machine-capacity.test.mjs",
+        "exit": 0,
+        "ms": 219,
+        "tail": [
+          "ok 7 - CAP-AC-05 an integer cap wins: three picked although the machine has room for one",
+          "  ---",
+          "  duration_ms: 21.289831",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: CAP-AC-06 generate shows the auto words, never machine numbers, and two runs are byte-equal",
+          "ok 8 - CAP-AC-06 generate shows the auto words, never machine numbers, and two runs are byte-equal",
+          "  ---",
+          "  duration_ms: 24.249145",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 188.385982"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/lane-caps.test.mjs test/unit/config.test.mjs",
+        "exit": 0,
+        "ms": 400,
+        "tail": [
+          "ok 10 - LCAP-AC-04 a lane port above MAX_PORT is an error naming the three keys and the file the code cap came from",
+          "  ---",
+          "  duration_ms: 2.608982",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LCAP-AC-05 generated files are byte-equal with and without a local file that sets both caps",
+          "ok 11 - LCAP-AC-05 generated files are byte-equal with and without a local file that sets both caps",
+          "  ---",
+          "  duration_ms: 25.338745",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 371.489458"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 230,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 446,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "433 scenario(s) in 46 spec(s) · with test 330 · gaps 103 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 241,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 391 markdown file(s) · 689 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 277,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 923 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/lane-caps.test.mjs' 'test/unit/machine-capacity.test.mjs'",
+        "exit": 0,
+        "ms": 430,
+        "tail": [
+          "ok 13 - CAP-AC-05 an integer cap wins: three picked although the machine has room for one",
+          "  ---",
+          "  duration_ms: 24.429226",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: CAP-AC-06 generate shows the auto words, never machine numbers, and two runs are byte-equal",
+          "ok 14 - CAP-AC-06 generate shows the auto words, never machine numbers, and two runs are byte-equal",
+          "  ---",
+          "  duration_ms: 29.659602",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 399.903255"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/capacity.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "test/unit/lane-caps.test.mjs",
+        "test/unit/machine-capacity.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "a5a2409dfc0bb7945c090992b2ab30323c42487c",
+        "kit/tools-saf/bin/saf.mjs": "43ef36078f857550d560bb7a40bcdfba22c3a111",
+        "kit/tools-saf/lib/capacity.mjs": "a73b8961dad3f1f0b5d20cce2c6956b6695fef36",
+        "kit/tools-saf/lib/choices.mjs": "7c0a37279e5a71bc0d7413e8c96811d934f7f9d3",
+        "kit/tools-saf/lib/config.mjs": "11c235409acb3ad4d962affc3ffc9f739e5d96b2",
+        "kit/tools-saf/lib/generate.mjs": "3e1c5b6c90f424d10985d43954ff84174c02011e",
+        "kit/tools-saf/lib/parallel.mjs": "0e6220ff5829ba3db6c2faf21d7501a8eb1e1ee6",
+        "kit/tools-saf/lib/task.mjs": "50e194ceb97a2b0cdc6bc7c83054997c9d3a21f8",
+        "kit/tools-saf/lib/text.mjs": "ae3c8ac3508533b36c4762cd43ac9821f9358ec7",
+        "kit/tools-saf/schema/saf.config.schema.json": "e02047b0ae47e7cc9cd31b2c5274271c6b8ca4d4",
+        "test/unit/lane-caps.test.mjs": "79721272750fd54fd23f9c8ff949df3fb3374a5b",
+        "test/unit/machine-capacity.test.mjs": "df5bf601fa00784a31bd681f9e912de6fb6e393f"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "CAP-AC-01",
+        "CAP-AC-02",
+        "CAP-AC-03",
+        "CAP-AC-04",
+        "CAP-AC-05",
+        "CAP-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 144,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 101,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/lane-caps.test.mjs",
+        "test/unit/machine-capacity.test.mjs"
+      ]
+    }
+  }
 }
