@@ -113,7 +113,7 @@ already know, instead of forcing them into options.
    in one line: without a flag `setup` falls back to detection and would archive an existing project's files even after a "no".
    **On a re-run** (`.saf/manifest.json` exists) do the "Before generating on a re-run" steps below first, and add one
    `--keep <path>` per file the person chose to keep to this command.
-3. Read the output: list archived files (they moved to `docs/archive/pre-saf/`, nothing was deleted) and warnings.
+3. Read the output: list archived files (they moved to `docs/archive/pre-saf/`, nothing was deleted) and warnings. When it lists scripts that run another tool, point to `docs/migrate.md` in the SAF repository (the `--repoint-scripts` flag and the checks of the old plan).
 
 **Before generating on a re-run** (only when `.saf/manifest.json` exists; skip for a new setup):
 

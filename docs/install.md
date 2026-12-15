@@ -49,6 +49,8 @@ SAF detects an existing project (package.json, CLAUDE.md, `.claude/`, `docs/INDE
 
 Move what you still need from `docs/archive/pre-saf/` into the new homes listed in `docs/INDEX.md`.
 
+A project on another tool with the same `task:*` script names: follow [migrate.md](migrate.md).
+
 ## Without a package manager
 
 Choose `none`. No package.json is created; every command in the generated docs is `node tools/saf/bin/saf.mjs …`
