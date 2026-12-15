@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 6,
+  "attempts": 7,
   "lane": 1,
   "branch": "card/T-M7-07",
   "worktree": ".claude/worktrees/T-M7-07",
   "verified": {
-    "at": "2026-12-15T16:00:48.891Z",
-    "head": "6081bce8afef07e7dc6599160695a5729a4b3410",
+    "at": "2026-12-15T16:01:34.978Z",
+    "head": "7800fb00d2846a5a22430616efe3d25e9454dbb1",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/multi-milestone-docs.test.mjs",
         "exit": 0,
-        "ms": 520,
+        "ms": 253,
         "tail": [
           "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
           "  ---",
-          "  duration_ms: 1.284549",
+          "  duration_ms: 0.704322",
           "  type: 'test'",
           "  ...",
           "# Subtest: CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
           "ok 10 - CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
           "  ---",
-          "  duration_ms: 37.103609",
+          "  duration_ms: 17.944565",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 452.750981"
+          "# duration_ms 217.942104"
         ]
       },
       {
         "cmd": "node --test test/unit/lane-caps-docs.test.mjs",
         "exit": 0,
-        "ms": 208,
+        "ms": 98,
         "tail": [
           "ok 2 - LCAP-AC-06 the lanes and side-lanes explanations name the worktree, the install step, the per-machine file and why the main lane stays one",
           "  ---",
-          "  duration_ms: 0.615043",
+          "  duration_ms: 0.332298",
           "  type: 'test'",
           "  ...",
           "# Subtest: LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
           "ok 3 - LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
           "  ---",
-          "  duration_ms: 3.204099",
+          "  duration_ms: 1.682252",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 151.49455"
+          "# duration_ms 67.856155"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 503,
+        "ms": 220,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 938,
+        "ms": 467,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 449,
+        "ms": 205,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 578,
+        "ms": 265,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -134,30 +134,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/multi-milestone-docs.test.mjs'",
+        "cmd": "node --test 'test/unit/card-sizes-text.test.mjs' 'test/unit/multi-milestone-docs.test.mjs' 'test/unit/ready-lint.test.mjs'",
         "exit": 0,
-        "ms": 594,
+        "ms": 1062,
         "tail": [
-          "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
+          "ok 42 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
           "  ---",
-          "  duration_ms: 1.386783",
+          "  duration_ms: 54.584404",
           "  type: 'test'",
           "  ...",
-          "# Subtest: CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
-          "ok 10 - CAP-AC-10 a project with lanes.code auto gets the README words auto — from this machine (en, th)",
+          "# Subtest: SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
+          "ok 43 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "  ---",
-          "  duration_ms: 43.463005",
+          "  duration_ms: 34.203032",
           "  type: 'test'",
           "  ...",
-          "1..10",
-          "# tests 10",
+          "1..43",
+          "# tests 43",
           "# suites 0",
-          "# pass 10",
+          "# pass 43",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 527.592677"
+          "# duration_ms 1033.445983"
         ]
       }
     ],
@@ -179,7 +179,9 @@
         "kit/tools-saf/templates/th/commands/saf.md",
         "kit/tools-saf/templates/th/docs/plan/README.md",
         "saf.config.json",
-        "test/unit/multi-milestone-docs.test.mjs"
+        "test/unit/card-sizes-text.test.mjs",
+        "test/unit/multi-milestone-docs.test.mjs",
+        "test/unit/ready-lint.test.mjs"
       ],
       "outside": [],
       "forbidden": [],
@@ -188,7 +190,7 @@
         ".claude/agents/designer.md": "abc8a515d109d6d4bc8923f1d8981830fa57ecd3",
         ".claude/commands/saf.md": "7fdb5b9d5d59eb106ea2394b32826cef563bf489",
         "CHANGELOG.md": "265d1e52188bf74597be9853926ee43436ce9a0e",
-        "docs/card-lifecycle.md": "1056df6ed34d4218d8e49fef1134a27930fada4e",
+        "docs/card-lifecycle.md": "20189e929b406ff46f40cb9f264ce34e3e72b553",
         "docs/config-reference.md": "ccb66eac09994363cb9586f29d93ab44f2c7fb72",
         "docs/plan/README.md": "99e20812ca56117057ae20058f4b7a6c34ad93d6",
         "examples/todo-api/docs/plan/README.md": "0f16118a8f4bbf8dde1470abf658dba883b282eb",
@@ -200,7 +202,9 @@
         "kit/tools-saf/templates/th/commands/saf.md": "37b1a48429f939e2d61c6f0478c539b52252f57e",
         "kit/tools-saf/templates/th/docs/plan/README.md": "e959b61a0e74b560eb151631a8f2cfb99318595f",
         "saf.config.json": "b1b30b903a37c2d12d0cf088fb062dddcadac6da",
-        "test/unit/multi-milestone-docs.test.mjs": "1575667e1ce625968604310f2c0754ecfc985274"
+        "test/unit/card-sizes-text.test.mjs": "e78054218fa61473f2d4344c5b206e682f98fa8b",
+        "test/unit/multi-milestone-docs.test.mjs": "1575667e1ce625968604310f2c0754ecfc985274",
+        "test/unit/ready-lint.test.mjs": "f40ec031bf6f713f8a553568b61ac1a942183607"
       }
     },
     "scenarios": {
@@ -213,12 +217,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 175,
+        "lines": 179,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 130,
+        "lines": 134,
         "cap": 600,
         "stop": 1200
       },
@@ -234,7 +238,9 @@
     ],
     "targeted": {
       "files": [
-        "test/unit/multi-milestone-docs.test.mjs"
+        "test/unit/card-sizes-text.test.mjs",
+        "test/unit/multi-milestone-docs.test.mjs",
+        "test/unit/ready-lint.test.mjs"
       ]
     }
   }
