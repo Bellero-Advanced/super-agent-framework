@@ -310,3 +310,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-215 · 2026-12-15 · T-M7-06 · kit/tools-saf/lib/capacity.mjs · - · stale worktree names are not screened for control characters (low risk, inside project)
 - B-216 · 2026-12-15 · T-M7-07 · kit/tools-saf/templates/en/commands/saf.md · - · the side-card sentence (en and th) is not inside {{#if sideOn}}, so /saf describes side cards when side lanes are off
 - B-217 · 2026-12-15 · T-M7-07 · docs/card-lifecycle.md · - · self-fix line: 'the one its friction entry names' — the entry names a card; the target is that card's milestone
+- B-218 · 2026-12-15 · T-M7-09 · kit/tools-saf/lib/generate.mjs · - · safEvidence is a second, stricter 'SAF shape' check than the loader in plan.mjs (one shared check later); only *.json directly in evidence/ is considered (rule 11 says files of evidence/)
+- B-219 · 2026-12-15 · T-M7-09 · README.th.md · - · no migrate.md row (README.md has one)
