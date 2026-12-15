@@ -1,0 +1,20 @@
+{
+  "id": "T-M7-20",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T16:39:34.562Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test",
+        "docs"
+      ],
+      "note": "new bash splitter lets 4 crafted commands past the merge lock the old one refused (command -v, function {, $(( )), heredoc delims); docs copy RULE_LIMITS",
+      "axis": "spec",
+      "head": "62cbf9a908f955ccad40665e8fe1896a609865f4",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T16:32:42.981Z"
+    }
+  ]
+}
