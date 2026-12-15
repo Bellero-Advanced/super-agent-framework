@@ -1010,7 +1010,7 @@ export function planSetup(root, answers, opts = {}) {
         report.archived.push(archiveLine(f.dest, to));
       }
     }
-    const reason = action === "keep-edited" && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest] ? adoptText.rulesStay : rulesMove && f.dest === "CLAUDE.md" ? adoptText.rulesNewFile(rulesMove.to) : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
+    const reason = action === "keep-edited" && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest] ? (rerun ? adoptText.rulesOwn : adoptText.rulesStay) : rulesMove && f.dest === "CLAUDE.md" ? adoptText.rulesNewFile(rulesMove.to) : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
     const showsCurrent = current !== undefined && action !== "same";
     actions.push({ path: f.dest, action, reason, content: f.content, ...(showsCurrent ? { current } : {}), ...(to ? { to } : {}) });
     if (action === "keep-edited") {
