@@ -4,8 +4,8 @@
 
 ## M7 Several active milestones, machine room, packs and live work — cards done 11/25
 
-- In progress: none
-- Next: T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook · T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured · T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane
+- In progress: **T-M7-20** Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook — started 2026-12-15 16:20 · not verified yet · lane 1 · .claude/worktrees/T-M7-20
+- Next: T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured · T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane · T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
@@ -20,7 +20,7 @@
 | [T-M7-08](tasks/M7/T-M7-08.md) | Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) | ✓ passed | [T-M7-08.json](evidence/T-M7-08.json) · passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate |
 | [T-M7-09](tasks/M7/T-M7-09.md) | A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) | ✓ passed | [T-M7-09.json](evidence/T-M7-09.json) · passed 2026-12-15 16:20 (7 commands) · full suite deferred to gate |
 | [T-M7-10](tasks/M7/T-M7-10.md) | Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build | ✓ passed | [T-M7-10.json](evidence/T-M7-10.json) · passed 2026-12-15 13:59 (3 commands) |
-| [T-M7-20](tasks/M7/T-M7-20.md) | Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook | · not started | – |
+| [T-M7-20](tasks/M7/T-M7-20.md) | Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook | ▶ in progress | [T-M7-20.json](evidence/T-M7-20.json) · started 2026-12-15 16:20 · not verified yet |
 | [T-M7-21](tasks/M7/T-M7-21.md) | Edits outside touch are refused when they happen, and agent files keep their mandatory text | · not started | – |
 | [T-M7-18](tasks/M7/T-M7-18.md) | Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured | · not started | – |
 | [T-M7-19](tasks/M7/T-M7-19.md) | A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env | · not started | – |
@@ -51,11 +51,11 @@
 
 ## Latest evidence
 
+- T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook — started 2026-12-15 16:20 · not verified yet
 - T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) — passed 2026-12-15 16:20 (7 commands) · full suite deferred to gate
 - T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room — passed 2026-12-15 16:01 (7 commands) · full suite deferred to gate
 - T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room — passed 2026-12-15 14:59 (7 commands) · full suite deferred to gate
 - T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active — passed 2026-12-15 14:52 (7 commands) · full suite deferred to gate
-- T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone — passed 2026-12-15 14:39 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
