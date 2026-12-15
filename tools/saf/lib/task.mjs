@@ -846,6 +846,11 @@ export async function verifyMilestone(ctx, mid) {
   if (legacy.length) throw new TaskError(["the plan has problems — fix them first:", ...legacy.map((i) => `  ✗ ${i}`)].join("\n"));
   const m = plan.milestones.find((x) => x.id === mid);
   if (!m) throw new TaskError(`no milestone ${mid} in ${MILESTONE_DIR}/`);
+  // multi-milestone rule 18: the gate commands run in the main folder — another card's unfinished work, or a merge or release in motion, must not be seen by them
+  const open = activeCards(plan).find((c) => !plan.evidence.get(c.id)?.lane);
+  if (open) throw new TaskError(`${cmd(ctx.config, "task:verify", mid)} refused before any gate command — card ${open.id} (${open.milestone}) is in progress in the main folder and the gates would run on its unfinished work: finish it (${cmd(ctx.config, "task:verify", open.id)}) or give it up (${cmd(ctx.config, "task:abandon", open.id)}), then run this again`);
+  const running = lockedWhy(ctx.root);
+  if (running) throw new TaskError(`${cmd(ctx.config, "task:verify", mid)} refused before any gate command — ${running}`);
   const gates = [];
   for (const g of gatesWithFullSuite(ctx.config, m.gates)) {
     const look = g.slice === undefined ? null : (plan.approvals?.targets?.get(m.id) ?? []).filter((r) => r.kind === "slice" && r.gate === g.id).at(-1);

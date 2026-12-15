@@ -83,6 +83,8 @@ const READ_ONLY_GIT = [
   /^show (HEAD|[0-9a-f]{40,64}):saf\.config\.json$/,
   /^diff --name-only --no-renames -z [0-9a-f]{7,64} HEAD --$/,
   /^log -1 --format=%s HEAD$/,
+  /^describe --tags --abbrev=0 --match v\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\* (HEAD|HEAD\^)$/, // rule 21: the previous release tag
+  /^log --format=%s v\d+\.\d+\.\d+\.\.HEAD$/, // … and the subjects since it
   /^tag --list v\d+\.\d+\.\d+$/,
   /^ls-remote --tags origin refs\/tags\/v\d+\.\d+\.\d+$/,
 ];
