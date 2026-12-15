@@ -139,4 +139,14 @@ test("docs-check: a line that is only @<path>.md of an existing file is an impor
   assert.equal(check("# x\n\n@docs/gone.md\n").length, 1, "a missing file is still flagged");
   assert.equal(check("# x\n\nsee @docs/project-rules.md here\n").length, 1, "a bare @ inside a sentence is still flagged");
   assert.equal(check("# x\n\n@someone\n").length, 1, "a name without .md is still flagged");
+  const outside = (claude, extra = {}) => {
+    const files = { ...base, "CLAUDE.md": claude, ...extra };
+    const r = runDocsCheck({ files: Object.keys(files), read: (f) => files[f], exists: () => true, scripts: {}, config });
+    return r.issues.filter((i) => i.file === "CLAUDE.md" && /bare "@/.test(i.message)).length;
+  };
+  assert.equal(outside("# x\n\n@docs/../../outside.md\n"), 1, "a path that escapes the root is flagged even when the file exists");
+  assert.equal(outside("# x\n\n@../outside.md\n"), 1, "a leading ../ is flagged");
+  assert.equal(outside("# x\n\n@/etc/outside.md\n"), 1, "an absolute path is flagged");
+  assert.equal(outside("# x\n\n@docs/untracked.md\n"), 1, "a file the listed files lack is flagged even when it exists on disk");
+  assert.equal(outside("# x\n\n@docs/../docs/project-rules.md\n"), 0, "a path that normalises to a tracked file inside the root is accepted");
 });

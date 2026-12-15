@@ -97,4 +97,22 @@ test("adopt-rules rule 6: adopt off: neither file is moved or imported", () => {
   assert.equal(read(root, "CLAUDE.md"), OLD_CLAUDE);
   assert.equal(read(root, "docs/DECISIONS.md"), OLD_DECISIONS);
   assert.ok(!existsSync(join(root, "docs/archive/pre-saf/CLAUDE.md")));
+  generate(root, ANSWERS, { adopt: false }); // a second run: the project's rules are still not archived
+  assert.equal(read(root, "CLAUDE.md"), OLD_CLAUDE);
+  assert.equal(read(root, "docs/DECISIONS.md"), OLD_DECISIONS);
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/CLAUDE.md")));
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/docs/DECISIONS.md")));
+});
+
+test("adopt-rules: the Thai texts use the Thai DECISIONS status word and the dry-run reasons and warning come from the text table", async () => {
+  const { textFor } = await lib("text.mjs");
+  assert.match(textFor("th").adoptRules.rulesRowDecision("docs/project-rules.md"), /ตัดสินแล้ว/);
+  assert.doesNotMatch(textFor("th").adoptRules.rulesRowDecision("docs/project-rules.md"), /decided/);
+  const th = { ...ANSWERS, people: { docLanguage: "th", chatLanguage: "th" } };
+  const root = project({ "CLAUDE.md": OLD_CLAUDE, "docs/DECISIONS.md": "# x\n" });
+  const plan = planSetup(root, th, { adopt: true });
+  const lines = planLines(plan).join("\n");
+  assert.ok(!/existing CLAUDE\.md SAF did not write/.test(lines), "the reason is in the document language");
+  assert.ok(!plan.report.warnings.some((w) => /no D-<n> ids/.test(w)));
+  assert.ok(plan.report.warnings.some((w) => w === textFor("th").adoptRules.noIds));
 });

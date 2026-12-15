@@ -838,9 +838,6 @@ function resolveKeep(root, keepAsked, files) {
 const RULES_FILE = "docs/project-rules";
 const rulesName = (n) => `${RULES_FILE}${n ? `.${n}` : ""}.md`;
 const RULES_FILES = ["CLAUDE.md", "docs/DECISIONS.md"];
-const RULES_STAY_REASON = "adopt is off — the project's rules stay where they are and are not imported";
-const RULES_REASON = "existing CLAUDE.md SAF did not write — its rules stay binding: moved here and imported by the new CLAUDE.md";
-const DECISIONS_REASON = "existing decisions SAF did not write — kept as they are, SAF's setup rows appended";
 
 /** An existing regular file at `rel` that SAF did not write; a link or a file that cannot be read stops setup before anything is written. */
 function projectFile(root, rel) {
@@ -936,7 +933,7 @@ export function planSetup(root, answers, opts = {}) {
     if (!manifest.files["CLAUDE.md"] && !keptLower.has("claude.md") && projectFile(root, "CLAUDE.md") !== null) {
       let n = 0;
       while (existsSync(join(root, rulesName(n)))) n++;
-      rulesMove = { path: "CLAUDE.md", to: rulesName(n), reason: RULES_REASON };
+      rulesMove = { path: "CLAUDE.md", to: rulesName(n), reason: "" }; // the reason is set once the document language is known
     }
     if (!manifest.files["docs/DECISIONS.md"] && !keptLower.has("docs/decisions.md")) oldDecisions = projectFile(root, "docs/DECISIONS.md");
   }
@@ -969,6 +966,7 @@ export function planSetup(root, answers, opts = {}) {
 
   // 3. rendered files: one action each
   const adoptText = textFor(config.people.docLanguage).adoptRules;
+  if (rulesMove) rulesMove.reason = adoptText.rulesMoved;
   const data = { ...templateData(config, detected, { now: opts.now, scripts, version: SAF_VERSION() }), projectRules: projectRules.map((path) => ({ path })), projectRulesHeading: adoptText.heading };
   const packs = packState(manifest);
   const files = plannedFiles(config, data, detected, root, packs);
@@ -988,9 +986,9 @@ export function planSetup(root, answers, opts = {}) {
     const present = existsSync(abs) && !moved.has(f.dest) && !(rulesMove && f.dest === "CLAUDE.md");
     if (oldDecisions !== null && f.dest === "docs/DECISIONS.md") {
       const kept = appendSetupRows(oldDecisions, f.content, adoptText.setupDecisions);
-      if (!kept.continued) report.warnings.push("docs/DECISIONS.md has no D-<n> ids — SAF's setup rows start at D-001 under their own heading");
+      if (!kept.continued) report.warnings.push(adoptText.noIds);
       // no manifest entry: the file is the project's, so a re-run keeps it as an edited living file
-      actions.push({ path: f.dest, action: "keep", reason: DECISIONS_REASON, content: kept.text, current: oldDecisions });
+      actions.push({ path: f.dest, action: "keep", reason: adoptText.decisionsKept, content: kept.text, current: oldDecisions });
       report.written.push(f.dest);
       continue;
     }
@@ -1005,14 +1003,14 @@ export function planSetup(root, answers, opts = {}) {
       const cur = readText(abs);
       current = cur;
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
-      const stays = !rerun && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
+      const stays = !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
       action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
       }
     }
-    const reason = action === "keep-edited" && !rerun && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest] ? RULES_STAY_REASON : rulesMove && f.dest === "CLAUDE.md" ? `new file — the old one is ${rulesMove.to}, imported here` : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
+    const reason = action === "keep-edited" && !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest] ? adoptText.rulesStay : rulesMove && f.dest === "CLAUDE.md" ? adoptText.rulesNewFile(rulesMove.to) : moved.has(f.dest) ? REASONS.adopt : asked.has(f.dest) ? REASONS["keep-asked"] : REASONS[action];
     const showsCurrent = current !== undefined && action !== "same";
     actions.push({ path: f.dest, action, reason, content: f.content, ...(showsCurrent ? { current } : {}), ...(to ? { to } : {}) });
     if (action === "keep-edited") {

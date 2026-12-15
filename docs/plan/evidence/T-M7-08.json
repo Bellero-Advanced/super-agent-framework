@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 5,
+  "attempts": 6,
   "lane": 2,
   "branch": "card/T-M7-08",
   "worktree": ".claude/worktrees/T-M7-08",
   "verified": {
-    "at": "2026-12-15T14:00:47.107Z",
-    "head": "9e879c6872bf3fc98c54fce843884a46fc617cde",
+    "at": "2026-12-15T14:05:01.221Z",
+    "head": "0f447b608190639475ab74f189329cfccb16dfa7",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/adopt-rules.test.mjs",
         "exit": 0,
-        "ms": 210,
+        "ms": 509,
         "tail": [
-          "ok 6 - ADOPT-AC-05 a re-run keeps an edited docs/project-rules.md, the DECISIONS rows and the import",
-          "  ---",
-          "  duration_ms: 13.975387",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: adopt-rules rule 6: adopt off: neither file is moved or imported",
           "ok 7 - adopt-rules rule 6: adopt off: neither file is moved or imported",
           "  ---",
-          "  duration_ms: 11.367527",
+          "  duration_ms: 38.902647",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "# Subtest: adopt-rules: the Thai texts use the Thai DECISIONS status word and the dry-run reasons and warning come from the text table",
+          "ok 8 - adopt-rules: the Thai texts use the Thai DECISIONS status word and the dry-run reasons and warning come from the text table",
+          "  ---",
+          "  duration_ms: 24.602867",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
           "# suites 0",
-          "# pass 7",
+          "# pass 8",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 179.088446"
+          "# duration_ms 444.635746"
         ]
       },
       {
         "cmd": "node --test test/unit/setup-rerun.test.mjs test/unit/setup-dry-run.test.mjs test/unit/reinstall-plan.test.mjs",
         "exit": 0,
-        "ms": 997,
+        "ms": 2171,
         "tail": [
           "ok 19 - RERUN-AC-02 a re-run leaves package.json byte-identical when no script is missing, and adds only the missing one otherwise",
           "  ---",
-          "  duration_ms: 99.713436",
+          "  duration_ms: 235.631194",
           "  type: 'test'",
           "  ...",
           "# Subtest: RERUN-AC-02 setup still creates a missing package.json, warns on invalid JSON, and upgrade shares the one merge function",
           "ok 20 - RERUN-AC-02 setup still creates a missing package.json, warns on invalid JSON, and upgrade shares the one merge function",
           "  ---",
-          "  duration_ms: 144.18561",
+          "  duration_ms: 312.087731",
           "  type: 'test'",
           "  ...",
           "1..20",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 967.778997"
+          "# duration_ms 2098.952716"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 152,
+        "ms": 351,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 440,
+        "ms": 903,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 202,
+        "ms": 439,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 254,
+        "ms": 522,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/e2e/init.test.mjs' 'test/unit/adopt-rules.test.mjs' 'test/unit/checks.test.mjs' 'test/unit/generate.test.mjs' 'test/unit/setup-dry-run.test.mjs' 'test/unit/setup-reinstall.test.mjs'",
         "exit": 0,
-        "ms": 7619,
+        "ms": 8992,
         "tail": [
-          "ok 43 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
+          "ok 44 - RERUN-AC-21 docs/plan without a milestone is still adopted as before",
           "  ---",
-          "  duration_ms: 4.1899",
+          "  duration_ms: 23.746759",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
-          "ok 44 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
+          "ok 45 - B-117 a hand-edited manifest packs record without a skills list does not stop setup when the pack hash no longer matches",
           "  ---",
-          "  duration_ms: 14.970178",
+          "  duration_ms: 42.700507",
           "  type: 'test'",
           "  ...",
-          "1..44",
-          "# tests 44",
+          "1..45",
+          "# tests 45",
           "# suites 0",
-          "# pass 44",
+          "# pass 45",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7582.911313"
+          "# duration_ms 8929.572783"
         ]
       }
     ],
@@ -179,15 +179,15 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "e84ae47af6ecf7934d11f6eafdc027f3c824a815",
-        "kit/tools-saf/lib/docs.mjs": "59daab0169e48d6f828b01e59ec0f84f42986d4f",
-        "kit/tools-saf/lib/generate.mjs": "c4e345f3dbc8c0ea24a221a48893331beff3fe62",
-        "kit/tools-saf/lib/text.mjs": "133e35cad153cc48e209343762c8c84f613a2327",
+        "CHANGELOG.md": "a906028453fc33d9296b47f3958c6a09acc6cdbf",
+        "kit/tools-saf/lib/docs.mjs": "d6b1cccbd21787a434c53d807b43c753c6ec05da",
+        "kit/tools-saf/lib/generate.mjs": "610e9754ca9ef96e70e80bc60547f88012bde0f3",
+        "kit/tools-saf/lib/text.mjs": "a8e1c912ea11827c10bfce259d241ecfb39924da",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "629c038c203209b0336e7175a03b77592eef7f79",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "31ac2da6aa61f0d39c9188a1dce287c6fe53ae13",
         "test/e2e/init.test.mjs": "cf1abd2ba7030467e506746d20a1605a9ed7407a",
-        "test/unit/adopt-rules.test.mjs": "aa30f17d142f8852265e2fe483e3e4636dd67f1e",
-        "test/unit/checks.test.mjs": "2def03c94594477afa2a0a16f2070c08d4fd109c",
+        "test/unit/adopt-rules.test.mjs": "b2a663eba952482f94c6871b4e33cd55df0f1bdd",
+        "test/unit/checks.test.mjs": "7aaf2f434d4be909d090c2301ddbbdec1cd74d70",
         "test/unit/generate.test.mjs": "64bea626ef2cc0116376d1c27424034a38c243a7",
         "test/unit/setup-dry-run.test.mjs": "6f411f49d6de833adda3b9a1c5416112f052fe59",
         "test/unit/setup-reinstall.test.mjs": "8793fd92f924348930b700cd2721f04d4dab653c"
@@ -206,12 +206,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 132,
+        "lines": 145,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 143,
+        "lines": 171,
         "cap": 600,
         "stop": 1200
       },
