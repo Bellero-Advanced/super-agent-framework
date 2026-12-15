@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:50:13.243Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "lock hint after 'a release M1 is running' still says delete the file if not a task:merge - tells reader to delete a live release lock",
+      "axis": "spec",
+      "head": "9336f27c06b9cd329afa5df13afd83d9d029649c",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T14:46:54.864Z"
+    }
+  ]
+}
