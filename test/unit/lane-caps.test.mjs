@@ -24,7 +24,7 @@ const fails = (root, ...needles) => assert.throws(() => loadConfig(root, {}), (e
 test("LCAP-AC-01 the schema maxima equal LANE_CEILING; ceiling validates, ceiling + 1 names the key; lanes.main stays 1", () => {
   const w = loadSchema().properties.workflow.properties;
   assert.equal(LANE_CEILING, 32);
-  assert.equal(w.lanes.properties.code.maximum, LANE_CEILING);
+  assert.equal(w.lanes.properties.code.oneOf.find((x) => x.type === "integer").maximum, LANE_CEILING);
   assert.equal(w.sideLanes.properties.max.maximum, LANE_CEILING);
   assert.ok(LANE_CEILING > 9);
   assert.deepEqual(validateConfig({ version: 1, ...wf({ lanes: { code: LANE_CEILING }, sideLanes: { max: LANE_CEILING } }) }), []);

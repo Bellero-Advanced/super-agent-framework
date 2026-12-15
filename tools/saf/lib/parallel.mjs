@@ -1,4 +1,4 @@
-import { LOCAL_CONFIG_FILE, roleTable } from "./config.mjs";
+import { LANE_CEILING, LOCAL_CONFIG_FILE, codeCap, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
 import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
 
@@ -14,7 +14,7 @@ export const LANE_NAME = { code: "code lane", main: "main-folder lane" };
 
 /** Lane of a card: its role's lane · with worktree lanes turned off every card works in the main folder. */
 export function laneOf(plan, card) {
-  if (!plan.config.workflow.worktrees || plan.config.workflow.lanes.code < 1) return "main";
+  if (!plan.config.workflow.worktrees || codeCap(plan.config) < 1) return "main";
   const role = roleTable(plan.config).find((r) => r.name === card.role);
   return role?.lane ?? "code";
 }
@@ -92,9 +92,16 @@ export function ownerWaiting(plan, m) {
 
 const pairText = (pairs) => pairs.map(([x, y]) => `${x} ↔ ${y}`).join(", ");
 
-/** The pick: `m` given → that milestone's cards, else every active milestone (rule 4). */
-export function pickParallel(plan, m) {
-  const caps = { code: plan.config.workflow.worktrees ? plan.config.workflow.lanes.code : 0, main: plan.config.workflow.lanes.main };
+/**
+ * The pick: `m` given → that milestone's cards, else every active milestone (rule 4).
+ * `room` (machine-capacity rules 2-4, from `laneRoom`) counts only when `lanes.code` is "auto": the code cap is then min(LANE_CEILING, room);
+ * with no room given the cap is LANE_CEILING. An integer cap ignores it.
+ */
+export function pickParallel(plan, m, room) {
+  const auto = plan.config.workflow.lanes.code === "auto";
+  const roomCap = auto && room ? Math.min(LANE_CEILING, room.room) : undefined;
+  const caps = { code: plan.config.workflow.worktrees ? roomCap ?? codeCap(plan.config) : 0, main: plan.config.workflow.lanes.main };
+  const roomWhy = roomCap !== undefined && room.limit ? ` — machine room: ${room.limit.resource} ${room.limit.value}${room.unread?.length ? `, could not read ${room.unread.join(", ")}` : ""}` : "";
   const active = activeCards(plan);
   const parallel = { code: [], main: [] };
   if (plan.issues.length) {
@@ -149,7 +156,7 @@ export function pickParallel(plan, m) {
       continue;
     }
     if (used[lane] >= caps[lane]) {
-      skipped.push({ id, reason: `${LANE_NAME[lane]} is full (${caps[lane]} card(s), counting cards in progress)${lane === "code" ? here("workflow.lanes.code") : ""}` });
+      skipped.push({ id, reason: `${LANE_NAME[lane]} is full (${caps[lane]} card(s), counting cards in progress${lane === "code" ? roomWhy : ""})${lane === "code" ? here("workflow.lanes.code") : ""}` });
       continue;
     }
     const side = isSideCard(plan, id);

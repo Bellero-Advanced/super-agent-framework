@@ -135,7 +135,7 @@
         "lanes": {
           "type": "object",
           "additionalProperties": false,
-          "properties": { "code": { "type": "integer", "minimum": 0, "maximum": 32 }, "main": { "type": "integer", "minimum": 1, "maximum": 1 } }
+          "properties": { "code": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 32 }, { "enum": ["auto"] }] }, "main": { "type": "integer", "minimum": 1, "maximum": 1 } }
         },
         "sideLanes": {
           "type": "object",

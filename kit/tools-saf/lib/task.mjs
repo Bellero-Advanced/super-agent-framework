@@ -1,7 +1,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
+import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, codeCap, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
@@ -37,6 +37,7 @@ import { globToRegExp, toGlob } from "./glob.mjs";
 import { lintIo, lintLine, lintPlan, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
+import { machineRoom } from "./capacity.mjs";
 import { laneOf, pickParallel } from "./parallel.mjs";
 import {
   EVIDENCE_DIR,
@@ -252,12 +253,12 @@ function freeLane(ctx, plan) {
       // no label = no reserved number
     }
   }
-  for (let n = 1; n <= ctx.config.workflow.lanes.code; n++) if (!used.has(n)) return n;
+  for (let n = 1; n <= codeCap(ctx.config); n++) if (!used.has(n)) return n;
   return null;
 }
 
 /** Parallel-set check for one card: touch overlap · lane caps · solo paths — ok = null. */
-function parallelBlock(plan, id) {
+function parallelBlock(plan, id, root) {
   const card = plan.cards.get(id);
   const m = plan.milestones.find((x) => x.id === card?.milestone);
   if (!card || !m) return null;
@@ -265,7 +266,8 @@ function parallelBlock(plan, id) {
   evidence.delete(id);
   // a side card starts only in capacity the active milestones leave free: walk their startable cards first (rules 6-7: caps count every milestone)
   const walk = isSideCard(plan, id) ? { id: "side", cards: [...activeMilestones(plan).flatMap((x) => x.cards), id] } : { ...m, cards: [id] };
-  const r = pickParallel({ ...plan, evidence }, walk);
+  const held = { ...plan, evidence };
+  const r = pickParallel(held, walk, machineRoom(held, root));
   const all = [...r.parallel.code, ...r.parallel.main];
   return all.includes(id) ? null : (r.skipped[0]?.reason ?? r.blocked ?? "not allowed by the parallel rules");
 }
@@ -330,7 +332,7 @@ function openLane(ctx, plan, card, restart) {
   if (resolveCommit(root, `refs/heads/${branch}`)) throw new TaskError(`branch ${branch} already exists`);
   if (existsSync(join(root, worktree))) throw new TaskError(`folder ${worktree} already exists`);
   const lane = freeLane(ctx, plan);
-  if (!lane) throw new TaskError(`no free lane number (1–${ctx.config.workflow.lanes.code}) — see the folders under ${worktreeDir}/`);
+  if (!lane) throw new TaskError(`no free lane number (1–${codeCap(ctx.config)}) — see the folders under ${worktreeDir}/`);
   const head = resolveCommit(root, "HEAD");
   if (!head) throw new TaskError("the repo has no commit yet");
   try {
@@ -452,7 +454,7 @@ export function startCard(ctx, id, opts = {}) {
     throw new TaskError(`card ${others.map((c) => c.id).join(", ")} started but has not passed — pass it or ${cmd(ctx.config, "task:abandon", "<id>")} first (one folder works one card at a time, otherwise files cannot be attributed)`);
   }
   if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
-  const block = parallelBlock(plan, id);
+  const block = parallelBlock(plan, id, ctx.root);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
   const warn = () => {
     // printed after every refusal, so "the card starts" is true when the warnings show
@@ -1143,7 +1145,7 @@ async function mergeLocked(ctx, id, opts) {
     }
   }
   const after = loadPlan(root, ctx.config);
-  return { commit, checks, skipped, warnings, next: activeMilestones(after).length ? pickParallel(after) : null }; // spec multi-milestone rule 2: the proposal covers every active milestone
+  return { commit, checks, skipped, warnings, next: activeMilestones(after).length ? pickParallel(after, undefined, machineRoom(after, root)) : null }; // spec multi-milestone rule 2: the proposal covers every active milestone
 }
 
 // ── hooks ───────────────────────────────────────────────────────────────────
