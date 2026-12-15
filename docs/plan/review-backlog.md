@@ -306,3 +306,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-211 · 2026-12-15 · T-M7-04 · kit/tools-saf/lib/mergelock.mjs · - · B-184 leftovers: card id ceiling 999 in newcard.mjs is not named data; stale lock take-over race in mergelock.mjs (two takers)
 - B-212 · 2026-12-15 · T-M7-06 · kit/tools-saf/lib/capacity.mjs · - · doctor: other users' saf-* folders in a shared /tmp are listed with an rm -rf that fails (filter by owner uid); Windows quoting does not stop %VAR% or $() and rmdir /s /q is cmd-only; 'lane room: no limit read lane(s)' wording when nothing is readable
 - B-213 · 2026-12-15 · T-M7-06 · docs/specs/card-lint.md · - · B-183 second half: rule 9 still describes the old test-file globs
+- B-214 · 2026-12-15 · T-M7-06 · test/unit/doctor.test.mjs · lintable · 'writes nothing' test never checks writes; CAP-AC-09-labelled test checks a data invariant, not the scenario
+- B-215 · 2026-12-15 · T-M7-06 · kit/tools-saf/lib/capacity.mjs · - · stale worktree names are not screened for control characters (low risk, inside project)
