@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -27,6 +27,8 @@ import { languageName, textFor } from "./text.mjs";
 export const TEMPLATES = join(SAF_DIR, "templates");
 export const MANIFEST = ".saf/manifest.json";
 export const ARCHIVE = "docs/archive/pre-saf";
+const EVIDENCE_ARCHIVE = `${ARCHIVE}/evidence`; // adopt-rules.md rule 11
+const ENGINE_BIN = `${ENGINE_DIR}/bin/saf.mjs`; // a script that runs this is SAF's own
 export const SAF_VERSION = () => readFileSync(join(SAF_DIR, "VERSION"), "utf8").trim();
 
 const sha = (s) => createHash("sha1").update(s).digest("hex");
@@ -529,6 +531,29 @@ const PLAN_KEPT_TEXTS = Object.values(PLAN_KEPT);
 const READ_FAILS = { EACCES: "permission denied", EPERM: "permission denied", EISDIR: "it is a folder", ENOENT: "it is gone", EMFILE: "too many files open" };
 const readFailure = (rel, e) => new ConfigError(`${rel} cannot be read (${READ_FAILS[e?.code] ?? e?.code ?? "unreadable"}) — nothing was changed; fix the file or its permissions, then run setup again`);
 
+/** Text from another tool (a script command, a file name) as one printable line: control characters become spaces. */
+export const plain = (text) => String(text).replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
+
+/**
+ * Evidence in SAF's shape (the plan's loader reads it): a JSON object named by its own `id` that is a milestone's
+ * (`kind: "milestone"`) or a card's (a text `status`). A file that cannot be read stops setup (it is not judged foreign).
+ */
+function safEvidence(abs, rel) {
+  let text;
+  try {
+    text = readFileSync(abs, "utf8");
+  } catch (e) {
+    throw readFailure(rel, e);
+  }
+  try {
+    const data = JSON.parse(text);
+    if (data === null || typeof data !== "object" || Array.isArray(data) || data.id !== basename(abs, ".json")) return false;
+    return data.kind === "milestone" || typeof data.status === "string";
+  } catch {
+    return false;
+  }
+}
+
 /** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
 function archiveDest(root, rel, taken) {
   let dest = `${ARCHIVE}/${rel}`;
@@ -728,9 +753,9 @@ export const PACKAGE_INVALID = {
  * The one package.json script merge — setup and `saf upgrade` both call it. Adds the scripts in `want` that are missing,
  * never changes an existing one, and returns the new text only when something was added (`text: null` otherwise, so the
  * caller leaves the file byte-identical). Keeps the byte-order mark, indentation, line endings and trailing newline.
- * @returns {{text:string|null, added:string[], kept:string[], scripts:object|null, invalid:boolean, reason?:"json"|"root"|"scripts"}} `reason` only when invalid: the key of PACKAGE_INVALID
+ * @returns {{text:string|null, added:string[], kept:string[], replaced?:string[], scripts:object|null, invalid:boolean, reason?:"json"|"root"|"scripts"}} `reason` only when invalid: the key of PACKAGE_INVALID
  */
-export function mergeScriptsText(text, want) {
+export function mergeScriptsText(text, want, replace = []) {
   const bom = text.startsWith("\uFEFF") ? "\uFEFF" : "";
   const body = text.slice(bom.length);
   let pkg;
@@ -745,36 +770,45 @@ export function mergeScriptsText(text, want) {
   else if (!isObject(pkg.scripts)) return invalid("scripts");
   const added = [];
   const kept = [];
+  const replaced = [];
   for (const [name, value] of Object.entries(want)) {
     if (pkg.scripts[name] === undefined) {
       pkg.scripts[name] = value;
       added.push(name);
-    } else if (pkg.scripts[name] !== value) kept.push(name);
+    } else if (pkg.scripts[name] !== value) {
+      if (replace.includes(name)) {
+        pkg.scripts[name] = value; // adopt-rules.md rule 9: only a script the caller named, only with the explicit flag
+        replaced.push(name);
+      } else kept.push(name);
+    }
   }
-  if (!added.length) return { text: null, added, kept, scripts: pkg.scripts, invalid: false };
+  if (!added.length && !replaced.length) return { text: null, added, kept, replaced, scripts: pkg.scripts, invalid: false };
   const indent = body.match(/^([ \t]+)\S/m)?.[1]; // no indented line: a minified file stays minified
   const eol = body.includes("\r\n") ? "\r\n" : "\n";
   const tail = /\r?\n$/.test(body) ? eol : "";
-  return { text: `${bom}${JSON.stringify(pkg, null, indent).replace(/\n/g, eol)}${tail}`, added, kept, scripts: pkg.scripts, invalid: false };
+  return { text: `${bom}${JSON.stringify(pkg, null, indent).replace(/\n/g, eol)}${tail}`, added, kept, replaced, scripts: pkg.scripts, invalid: false };
 }
 
 /** Setup's package.json step as data: create the file when missing, otherwise write only when a script is added. */
-function planPackageJson(root, config, report) {
-  const none = { state: "none", added: [], kept: [], text: null, scripts: null };
+function planPackageJson(root, config, report, repoint = false) {
+  const none = { state: "none", added: [], kept: [], foreign: [], replaced: [], text: null, scripts: null };
   if (config.stack.packageManager === "none") return none;
   const file = join(root, "package.json");
   const name = config.project.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "project";
   const exists = existsSync(file);
   const text = exists ? readFileSync(file, "utf8") : `${JSON.stringify({ name, private: true }, null, 2)}\n`;
   const want = engineScripts(config);
-  const res = mergeScriptsText(text, want);
+  let res = mergeScriptsText(text, want);
   if (res.invalid) {
     report.warnings.push(`${PACKAGE_INVALID[res.reason]} — scripts were not added (see docs/plan/README.md for the commands)`);
     return { ...none, state: "invalid" };
   }
+  // adopt-rules.md rules 8–9: an engine script name whose command does not run SAF's engine belongs to another tool
+  const foreign = res.kept.filter((k) => k in ENGINE_SCRIPTS && !String(res.scripts[k]).includes(ENGINE_BIN)).map((name) => ({ name, command: String(res.scripts[name]) }));
+  if (repoint && foreign.length) res = mergeScriptsText(text, want, foreign.map((f) => f.name));
   for (const k of res.kept) report.warnings.push(`package.json already has a different "${k}" script — kept yours; SAF docs assume "${want[k]}"`);
   if (res.text !== null) report.written.push("package.json (scripts merged)");
-  return { state: !exists ? "create" : res.text !== null ? "update" : "same", added: res.added, kept: res.kept, text: res.text, scripts: res.scripts };
+  return { state: !exists ? "create" : res.text !== null ? "update" : "same", added: res.added, kept: res.kept, foreign: foreign.filter((f) => !res.replaced.includes(f.name)), replaced: foreign.filter((f) => res.replaced.includes(f.name)), text: res.text, scripts: res.scripts };
 }
 
 /**
@@ -892,7 +926,7 @@ function appendSetupRows(old, rendered, heading) {
  * a reason), the `merges` as data, the `report` the real run returns, and the resolved `config`. `applySetup` performs it.
  * @param {string} root project folder
  * @param {object} answers partial or full config
- * @param {{now?:Date, adopt?:boolean, keep?:string[]}} opts `keep`: paths to keep as they are (a planned rendered file, not written, manifest entry unchanged)
+ * @param {{now?:Date, adopt?:boolean, keep?:string[], repointScripts?:boolean}} opts `repointScripts`: replace the engine-named scripts that run another tool (adopt-rules.md rule 9) · `keep`: paths to keep as they are (a planned rendered file, not written, manifest entry unchanged)
  */
 export function planSetup(root, answers, opts = {}) {
   const errors = validateConfig(answers);
@@ -929,6 +963,22 @@ export function planSetup(root, answers, opts = {}) {
       }
     }
   }
+  if (adopt && planKept) {
+    // adopt-rules.md rule 11: another tool's evidence is never converted — what is not in SAF's shape goes to its own archive folder
+    const dir = join(root, "docs/plan/evidence");
+    const real = existsSync(dir) && !lstatSync(dir).isSymbolicLink() && withinOrSame(realOf(dir), realOf(root)); // a linked folder may lead outside the project
+    for (const e of real ? readdirSync(dir, { withFileTypes: true }) : []) {
+      if (!e.isFile()) continue; // links and folders are never followed or moved
+      const abs = join(dir, e.name);
+      const rel = `docs/plan/evidence/${e.name}`;
+      if (!rel.endsWith(".json") || manifest.files[rel] || keptLower.has(rel.toLowerCase()) || safEvidence(abs, rel)) continue;
+      let to = `${EVIDENCE_ARCHIVE}/${basename(rel)}`;
+      for (let n = 1; existsSync(join(root, to)) || taken.has(to); n++) to = `${EVIDENCE_ARCHIVE}/${basename(rel)}.${n}`;
+      taken.add(to);
+      adoptMoves.push({ path: rel, to, reason: textFor(resolveConfig(answers).people.docLanguage).adoptRules.evidenceMoved });
+      report.archived.push(plain(archiveLine(rel, to)));
+    }
+  }
   const moved = new Set(adoptMoves.map((a) => a.path));
   // adopt-rules.md rules 1–2: the project's own CLAUDE.md and docs/DECISIONS.md stay binding instead of going to the archive
   let rulesMove = null;
@@ -951,7 +1001,7 @@ export function planSetup(root, answers, opts = {}) {
   let config = resolveConfig(answers);
   const gitignore = planGitignore(root, config);
   if (gitignore.text !== null) report.written.push(".gitignore (merged)");
-  const packageJson = planPackageJson(root, config, report);
+  const packageJson = planPackageJson(root, config, report, opts.repointScripts === true);
   const scripts = packageJson.scripts;
   if (answers.workflow?.mergeChecks === undefined || answers.workflow?.mergeChecks === null) {
     config.workflow.mergeChecks = config.workflow.mergeChecks.filter((cmd) => {
@@ -1120,7 +1170,8 @@ export function applySetup(root, plan) {
 export function generate(root, answers, opts = {}) {
   const plan = planSetup(root, answers, opts);
   const report = applySetup(root, plan);
-  return { config: plan.config, report, detected: plan.detected };
+  const { foreign, replaced } = plan.merges.packageJson;
+  return { config: plan.config, report, detected: plan.detected, scripts: { foreign, replaced: replaced.map((r) => r.name) } };
 }
 
 const PAD = 15;
@@ -1128,13 +1179,16 @@ const PAD = 15;
 export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
-  for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
+  for (const a of m.adopt) lines.push(plain(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`));
   if (m.rulesMove) lines.push(`${"move".padEnd(PAD)} ${m.rulesMove.path} → ${m.rulesMove.to}  ${m.rulesMove.reason}`);
   if (m.planKept) lines.push(`${(plan.adopt ? "adopt-skip" : "plan-kept").padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
   lines.push(`  .gitignore: ${m.gitignore.add.length ? `add ${m.gitignore.add.join(" ")}` : "nothing to add"}`);
   const p = m.packageJson;
   lines.push(`  package.json: ${p.state}${p.added.length ? ` — add scripts ${p.added.join(", ")}` : ""}${p.kept.length ? ` — keep yours ${p.kept.join(", ")}` : ""}`);
+  const scriptText = textFor(plan.config.people.docLanguage).adoptRules;
+  for (const f of p.foreign) lines.push(`    script ${f.name}: ${scriptText.scriptOther(plain(f.command))}`);
+  for (const f of p.replaced) lines.push(`    script ${f.name}: ${scriptText.scriptRepointed(plain(f.command))}`);
   const s = m.settings;
   lines.push(`  ${SETTINGS}: ${s.action}${s.archivedTo ? ` — ${s.archivedWhy}, archived to ${s.archivedTo}` : ""}${s.hooks.length ? ` — add hooks ${s.hooks.join(", ")}` : ""}${s.envMoved ? ` — env block moves to ${SETTINGS_LOCAL}` : ""}${s.localArchivedTo ? ` — ${SETTINGS_LOCAL} ${s.localArchivedWhy}, archived to ${s.localArchivedTo}` : ""}`);
   lines.push(`  ${CONFIG_FILE}: ${m.config.action}`);

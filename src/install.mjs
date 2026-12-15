@@ -117,6 +117,16 @@ async function mergeUpgradeScripts(root, log) {
   return result;
 }
 
+/** `saf upgrade` in a folder SAF is not in yet (adopt-rules.md rule 7): the three steps of the move and where the guide is. */
+const NO_ENGINE = (dest) =>
+  [
+    `no ${dest}/ here — SAF is not in this folder yet, so there is nothing to upgrade. To move this project onto SAF:`,
+    "  1. saf init",
+    `  2. node ${dest}/bin/saf.mjs setup --answers <file.json> --dry-run --diff   (lists every change; nothing is written)`,
+    `  3. node ${dest}/bin/saf.mjs setup --answers <file.json>`,
+    "The whole path, including a project on another tool with the same task:* scripts: docs/migrate.md in the SAF repository.",
+  ].join("\n");
+
 /**
  * Replace the vendored engine and the setup skill; refresh the `/saf` commands and skills SAF shipped (unless edited) and
  * remove ones it no longer ships; add the engine's missing package.json scripts. Project docs and plan files stay.
@@ -124,7 +134,7 @@ async function mergeUpgradeScripts(root, log) {
 export async function upgrade(root, opts = {}) {
   const log = opts.log ?? (() => {});
   const before = readVersion(root);
-  if (!before) throw new Error(`no ${ENGINE_DEST}/ here — run init first`);
+  if (!before) throw new Error(NO_ENGINE(ENGINE_DEST));
   const { CONFIG_FILE, validateConfig } = await import(pathToFileURL(join(KIT, "tools-saf", "lib", "config.mjs")).href);
   let config = null;
   if (existsSync(join(root, CONFIG_FILE))) {

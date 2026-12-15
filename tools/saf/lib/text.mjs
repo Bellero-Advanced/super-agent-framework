@@ -354,6 +354,10 @@ const en = {
     rulesNewFile: (to) => `new file — the old one is ${to}, imported here`,
     decisionsKept: "existing decisions SAF did not write — kept as they are, SAF's setup rows appended",
     noIds: "docs/DECISIONS.md has no D-<n> ids — SAF's setup rows start at D-001 under their own heading",
+    evidenceMoved: "evidence written by another tool, not in SAF's shape — moved here, never converted (record the old done work as done_before_cards)",
+    scriptOther: (command) => `kept — runs another tool: ${command}`,
+    scriptRepointed: (command) => `repointed to SAF's command — was: ${command}`,
+    scriptsLast: (names) => `these scripts still run another tool: ${names.join(", ")} — run setup again with --repoint-scripts to point them at SAF (docs/migrate.md)`,
     indexRow: (path) => `| Project rules from before SAF (binding) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
   },
 };
@@ -707,6 +711,10 @@ const th = {
     rulesNewFile: (to) => `ไฟล์ใหม่ — ไฟล์เดิมอยู่ที่ ${to} และถูกนำเข้าที่นี่`,
     decisionsKept: "การตัดสินใจเดิมที่ SAF ไม่ได้เขียน — เก็บไว้ตามเดิม แล้วต่อท้ายด้วยแถวตั้งค่าของ SAF",
     noIds: "docs/DECISIONS.md ไม่มี id แบบ D-<n> — แถวตั้งค่าของ SAF เริ่มที่ D-001 ใต้หัวข้อของตัวเอง",
+    evidenceMoved: "หลักฐานที่เครื่องมืออื่นเขียน ไม่ใช่รูปแบบของ SAF — ย้ายมาที่นี่และไม่แปลงให้ (บันทึกงานที่เสร็จแล้วด้วย done_before_cards)",
+    scriptOther: (command) => `เก็บไว้ — สคริปต์นี้รันเครื่องมืออื่น: ${command}`,
+    scriptRepointed: (command) => `เปลี่ยนไปใช้คำสั่งของ SAF — เดิมคือ: ${command}`,
+    scriptsLast: (names) => `สคริปต์เหล่านี้ยังรันเครื่องมืออื่น: ${names.join(", ")} — รัน setup อีกครั้งพร้อม --repoint-scripts เพื่อให้ชี้มาที่ SAF (docs/migrate.md)`,
     indexRow: (path) => `| กฎของโปรเจกต์ก่อนใช้ SAF (มีผลบังคับ) | [${path.replace(/^docs\//, "")}](${path.replace(/^docs\//, "")}) |`,
   },
 };
