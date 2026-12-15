@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 8/25
+## M7 Several active milestones, machine room, packs and live work — cards done 9/25
 
-- In progress: **T-M7-06** saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room — started 2026-12-15 14:52 · not verified yet · lane 1 · .claude/worktrees/T-M7-06
-- Next: T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook · T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
+- In progress: none
+- Next: T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room · T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
@@ -15,7 +15,7 @@
 | [T-M7-05](tasks/M7/T-M7-05.md) | The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk | ✓ passed | [T-M7-05.json](evidence/T-M7-05.json) · passed 2026-12-15 14:26 (7 commands) · full suite deferred to gate |
 | [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | ✓ passed | [T-M7-03.json](evidence/T-M7-03.json) · passed 2026-12-15 14:39 (7 commands) · full suite deferred to gate |
 | [T-M7-04](tasks/M7/T-M7-04.md) | Exit gates, task:culprit and task:release work per milestone while other milestones stay active | ✓ passed | [T-M7-04.json](evidence/T-M7-04.json) · passed 2026-12-15 14:52 (7 commands) · full suite deferred to gate |
-| [T-M7-06](tasks/M7/T-M7-06.md) | saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room | ▶ in progress | [T-M7-06.json](evidence/T-M7-06.json) · started 2026-12-15 14:52 · not verified yet |
+| [T-M7-06](tasks/M7/T-M7-06.md) | saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room | ✓ passed | [T-M7-06.json](evidence/T-M7-06.json) · passed 2026-12-15 14:59 (7 commands) · full suite deferred to gate |
 | [T-M7-07](tasks/M7/T-M7-07.md) | Docs, templates and the designer agent explain several active milestones and machine lane room | · not started | – |
 | [T-M7-08](tasks/M7/T-M7-08.md) | Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) | ✓ passed | [T-M7-08.json](evidence/T-M7-08.json) · passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate |
 | [T-M7-09](tasks/M7/T-M7-09.md) | A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) | · not started | – |
@@ -51,7 +51,7 @@
 
 ## Latest evidence
 
-- T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room — started 2026-12-15 14:52 · not verified yet
+- T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room — passed 2026-12-15 14:59 (7 commands) · full suite deferred to gate
 - T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active — passed 2026-12-15 14:52 (7 commands) · full suite deferred to gate
 - T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone — passed 2026-12-15 14:39 (7 commands) · full suite deferred to gate
 - T-M7-05 The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk — passed 2026-12-15 14:26 (7 commands) · full suite deferred to gate
