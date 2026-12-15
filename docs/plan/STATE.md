@@ -4,8 +4,8 @@
 
 ## M7 Several active milestones, machine room, packs and live work — cards done 6/25
 
-- In progress: none
-- Next: T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone · T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active · T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room
+- In progress: **T-M7-03** STATE.md, the plan mirror, the session summary and the probe show every active milestone — started 2026-12-15 14:32 · not verified yet · lane 1 · .claude/worktrees/T-M7-03
+- Next: T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active · T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room · T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30)
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
@@ -13,7 +13,7 @@
 | [T-M7-01](tasks/M7/T-M7-01.md) | A merge is judged by the engine it brings in, not by the main folder's older engine (E15) | ✓ passed | [T-M7-01.json](evidence/T-M7-01.json) · passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate |
 | [T-M7-02](tasks/M7/T-M7-02.md) | Several milestones can be active at once, and their cards start side by side without colliding | ✓ passed | [T-M7-02.json](evidence/T-M7-02.json) · passed 2026-12-15 14:22 (7 commands) · full suite deferred to gate |
 | [T-M7-05](tasks/M7/T-M7-05.md) | The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk | ✓ passed | [T-M7-05.json](evidence/T-M7-05.json) · passed 2026-12-15 14:26 (7 commands) · full suite deferred to gate |
-| [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | · not started | – |
+| [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | ▶ in progress | [T-M7-03.json](evidence/T-M7-03.json) · started 2026-12-15 14:32 · not verified yet |
 | [T-M7-04](tasks/M7/T-M7-04.md) | Exit gates, task:culprit and task:release work per milestone while other milestones stay active | · not started | – |
 | [T-M7-06](tasks/M7/T-M7-06.md) | saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room | · not started | – |
 | [T-M7-07](tasks/M7/T-M7-07.md) | Docs, templates and the designer agent explain several active milestones and machine lane room | · not started | – |
@@ -51,11 +51,11 @@
 
 ## Latest evidence
 
+- T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone — started 2026-12-15 14:32 · not verified yet
 - T-M7-05 The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk — passed 2026-12-15 14:26 (7 commands) · full suite deferred to gate
 - T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding — passed 2026-12-15 14:22 (7 commands) · full suite deferred to gate
 - T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
 - T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate
-- T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate
 
 ## Other milestones
 
