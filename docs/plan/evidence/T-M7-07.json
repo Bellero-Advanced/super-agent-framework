@@ -1,7 +1,7 @@
 {
   "id": "T-M7-07",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T15:50:22.295Z",
     "base": "c55323db3c85cfaa81a9c231bcc5873c35462e15",
@@ -13,8 +13,227 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-07",
-  "worktree": ".claude/worktrees/T-M7-07"
+  "worktree": ".claude/worktrees/T-M7-07",
+  "verified": {
+    "at": "2026-12-15T15:55:13.380Z",
+    "head": "6eecef279794917d0158ad6a9c1889313a4e64ba",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/multi-milestone-docs.test.mjs",
+        "exit": 0,
+        "ms": 261,
+        "tail": [
+          "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
+          "  ---",
+          "  duration_ms: 0.761441",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "ok 10 - CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "  ---",
+          "  duration_ms: 19.457385",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 225.131649"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/lane-caps-docs.test.mjs",
+        "exit": 0,
+        "ms": 106,
+        "tail": [
+          "ok 2 - LCAP-AC-06 the lanes and side-lanes explanations name the worktree, the install step, the per-machine file and why the main lane stays one",
+          "  ---",
+          "  duration_ms: 0.339263",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
+          "ok 3 - LCAP-AC-06 rule 12 file by file: every LOCAL_KEYS key, LANE_CEILING, no environment variable for caps and why the main lane stays one",
+          "  ---",
+          "  duration_ms: 1.587343",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 74.453002"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 232,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 476,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "433 scenario(s) in 46 spec(s) · with test 344 · gaps 89 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 216,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 391 markdown file(s) · 693 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 273,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 936 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/multi-milestone-docs.test.mjs'",
+        "exit": 0,
+        "ms": 262,
+        "tail": [
+          "ok 9 - CAP-AC-10 the setup skill recommends auto and this repository's saf.config.json uses it",
+          "  ---",
+          "  duration_ms: 0.696909",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "ok 10 - CAP-AC-10 a project with lanes.code auto gets README words, never a machine number, in the caps line",
+          "  ---",
+          "  duration_ms: 18.944284",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 230.684723"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "docs/plan/README.md",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/claude/skills/saf-setup/questions.md",
+        "kit/tools-saf/templates/agents/designer.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "saf.config.json",
+        "test/unit/multi-milestone-docs.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "5beaf234ff019fed9cf36883ee9f895ed032ed89",
+        ".claude/agents/designer.md": "8e300118200f7a8d4de38c317f0b4ee0401631e6",
+        ".claude/commands/saf.md": "826f4ec0934d31d500821c4e560b1c7317624056",
+        "CHANGELOG.md": "265d1e52188bf74597be9853926ee43436ce9a0e",
+        "docs/card-lifecycle.md": "39d5b340388a3431a0c1b35b404d530c65a6231c",
+        "docs/config-reference.md": "a9fc32e161f5327589b6524b739b88bed8aa2778",
+        "docs/plan/README.md": "547ea185d727708f1102c061ba642df1fb6a5ecd",
+        "kit/claude/skills/saf-setup/SKILL.md": "331b7bce5cf7475ba6b78b1161793a578a70a99b",
+        "kit/claude/skills/saf-setup/questions.md": "ec2395e6ec378ce2a0dbe539a28ce6820737d60b",
+        "kit/tools-saf/templates/agents/designer.md": "5c7072d087b047923b0dd0d2fe74aadce2e0402c",
+        "kit/tools-saf/templates/en/commands/saf.md": "93abc468ee4401271c3e7460c7346c7a9f4cfb12",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "ed71bac369c0ab424ae64da6b7c62014cd8c199c",
+        "kit/tools-saf/templates/th/commands/saf.md": "8608b55e43918618538879a980e19da0a87895d2",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "764e7243a7d8f08da4b29a90ac0400df3c1a4f89",
+        "saf.config.json": "b1b30b903a37c2d12d0cf088fb062dddcadac6da",
+        "test/unit/multi-milestone-docs.test.mjs": "c4fc3b73dc33b3d3d905fa462f13d10ced2b9212"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "MMS-AC-18",
+        "CAP-AC-10"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 148,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 128,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/multi-milestone-docs.test.mjs"
+      ]
+    }
+  }
 }

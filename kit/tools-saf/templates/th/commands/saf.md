@@ -25,7 +25,7 @@ argument-hint: <สิ่งที่คุณต้องการ เป็น
 
 ## 2. รอบการ์ด (สร้างหรือแก้)
 
-1. จับคู่คำขอกับการ์ดใน `docs/plan/tasks/` ของ milestone ที่ active · ยังไม่มีการ์ดแต่อยู่ใน milestone ที่ active →
+1. จับคู่คำขอกับการ์ดใน `docs/plan/tasks/` ของ milestone ที่ active อันใดอันหนึ่ง · "Go M<n>" ของ{{owner}}ทำให้ milestone นั้น active และอาจปล่อย milestone อื่นไว้ที่ active: active ได้หลายอันพร้อมกัน โดยการ์ดของแต่ละอันถูกแยกด้วย `touch` และ `dont_touch` และประตูออกของ milestone (`task:verify <M>`) รอให้โฟลเดอร์หลักว่างก่อน · ยังไม่มีการ์ดแต่อยู่ใน milestone ที่ active →
    ให้ `designer` เขียนการ์ดก่อนแล้วทำต่อ · `depends` ที่ยังไม่ผ่านต้องทำก่อน
 2. ทำการ์ด:
 
@@ -53,7 +53,7 @@ commit ไฟล์รอบรีวิว `docs/plan/evidence/reviews/<id>.jso
 เมื่อเจ้าของงานอนุมัติสิ่งที่จับต้องได้ในแชท (ไฟล์ ตัวอย่าง หน้าจอ) ให้บันทึกทันทีด้วย `{{cmd.taskApprove}}` โดยยกคำพูดของเจ้าของงานมา · ห้ามบันทึกการอนุมัติที่เจ้าของงานไม่ได้ให้ · commit ไฟล์บันทึกลำพังตามที่คำสั่งพิมพ์ · การ์ดที่แก้ไฟล์ที่อนุมัติแล้วภายหลังจะไม่ผ่าน `task:verify` จนกว่าเจ้าของงานจะอนุมัติใหม่
 
 {{#if lanesOn}}
-การ์ดสายที่การเทียบสเปกไม่ผ่าน (`{{cmd.taskReview}}` แบบ `fail`) ยังคงอยู่ในสายของมัน: ผู้ลงมือทำการแก้ไขในโฟลเดอร์ worktree รัน `{{cmd.taskVerify}}` ที่นั่น แล้ว commit การแก้ไขและ evidence บน branch ของการ์ดก่อน `{{cmd.taskMerge}}` ถ้าใช้ `--kind framework` คำสั่งจะเขียนไฟล์ friction ด้วย: session หลัก commit ไฟล์นั้น (`friction.md` ในโฟลเดอร์แผน) ลำพังในโฟลเดอร์หลัก
+การ์ดสายที่การเทียบสเปกไม่ผ่าน (`task:review … fail`) ยังคงอยู่ในสายของมัน: ผู้ลงมือทำการแก้ไขในโฟลเดอร์ worktree รัน `{{cmd.taskVerify}}` ที่นั่น แล้ว commit การแก้ไขและ evidence บน branch ของการ์ดก่อน `{{cmd.taskMerge}}` ถ้าใช้ `--kind framework` คำสั่งจะเขียนไฟล์ friction ด้วย: session หลัก commit ไฟล์นั้น (`friction.md` ในโฟลเดอร์แผน) ลำพังในโฟลเดอร์หลัก
 
 ระหว่างที่ `{{cmd.taskMerge}}` ทำงาน ห้ามใครสั่ง commit · stash · สลับ branch ในโฟลเดอร์หลัก — commit ตรงนั้นจะกลืน merge ที่ทำไปครึ่งทาง `{{cmd.taskMerge}}` ถือ `MERGE_LOCK` ในโฟลเดอร์ git ไว้ `{{cmd.taskStart}}` · `{{cmd.taskAbandon}}` และ `{{cmd.taskRelease}}` แบบ `--prepare` หรือ `--tag` ปฏิเสธขณะที่ล็อกยังอยู่ และ hook (`PreToolUse` บน Bash) บล็อก `git commit` · `merge` · `rebase` · `stash` · `reset` · `checkout` · `switch` · `cherry-pick` · `revert` · `pull` · `am` ในโฟลเดอร์หลัก รอให้ merge จบก่อนแล้วจึงทำต่อ
 {{/if}}
@@ -118,7 +118,7 @@ session หลักรอรายงานของ agent และห้า�
 
 1. `{{cmd.taskFrictionDraft}}` พิมพ์ร่างที่มี `self_fix: <F-id>` และ `added: self-fix` (เก็บไว้ทั้งสองบรรทัด) แทน `T-M<n>-??` ด้วยรหัสการ์ดถัดไปที่ว่าง เติม `touch`
    (มีไฟล์ test) และ "Done when" (คำสั่งที่รันไฟล์ test นั้น) แล้วบันทึกเป็นไฟล์การ์ด
-2. เพิ่มรหัสการ์ดต่อท้าย `cards:` ของ milestone ที่ active — แก้แค่บรรทัดเดียวนั้นในไฟล์ milestone
+2. เพิ่มรหัสการ์ดต่อท้าย `cards:` ของ milestone ที่การ์ดนั้นอยู่ (อันที่ active) — แก้แค่บรรทัดเดียวนั้นในไฟล์ milestone
 3. รัน `{{cmd.taskFrictionCarded}}`
 4. ทำตาม card loop ปกติ โดยเขียน test ก่อนและต้องล้มก่อนแก้ (skill `tdd`) `spec-reviewer` ตรวจว่า test ครอบหลักฐานของ friction
    เมื่อการ์ดผ่าน `{{cmd.taskVerify}}`{{#if lanesOn}} (การ์ด lane: `{{cmd.taskMerge}}`){{/if}} engine ปิดรายการเป็น fixed ให้ใน

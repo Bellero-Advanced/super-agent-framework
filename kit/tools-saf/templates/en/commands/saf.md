@@ -25,7 +25,8 @@ Unclear between two routes → ask one short question with a recommendation.
 
 ## 2. Card loop (build or change)
 
-1. Match the request to a card in `docs/plan/tasks/` of the active milestone. No card yet but it belongs to the active
+1. Match the request to a card in `docs/plan/tasks/` of an active milestone. The {{owner}}'s "Go M<n>" activates that milestone and may leave other
+   milestones active: several can be active at once, with their cards kept apart by `touch` and `dont_touch`, and a milestone's gate (`task:verify <M>`) waiting for the main folder to be free. No card yet but it belongs to an active
    milestone → `designer` writes the card first, then continue. Unmet `depends` come first.
 2. Run it:
 
@@ -53,7 +54,7 @@ A card that reached the review-stop limit of failed rounds is held: report it to
 When the owner approves a concrete thing in chat (a file, a sample, a screen), record it at once with `{{cmd.taskApprove}}`, quoting the owner's words; never record an approval the owner did not give. Commit the record alone, as the command prints. A card that later changes an approved file fails `task:verify` until the owner approves again.
 
 {{#if lanesOn}}
-A lane card whose spec review failed (`{{cmd.taskReview}}` with `fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes the friction file: the main session commits that file (`friction.md` in the plan folder) alone in the main folder.
+A lane card whose spec review failed (`task:review … fail`) stays in its lane: the builder fixes it in the worktree, runs `{{cmd.taskVerify}}` there and commits the fix and the evidence on the card branch before `{{cmd.taskMerge}}`. With `--kind framework` the command also writes the friction file: the main session commits that file (`friction.md` in the plan folder) alone in the main folder.
 
 While `{{cmd.taskMerge}}` runs, nobody commits, stashes or switches branches in the main folder — a commit there swallows the half-done merge. `{{cmd.taskMerge}}` holds `MERGE_LOCK` in the git folder; `{{cmd.taskStart}}`, `{{cmd.taskAbandon}}` and `{{cmd.taskRelease}}` with `--prepare` or `--tag` refuse while it is held, and a hook (`PreToolUse` on Bash) blocks `git commit`, `merge`, `rebase`, `stash`, `reset`, `checkout`, `switch`, `cherry-pick`, `revert`, `pull` and `am` in the main folder. Wait for the merge to finish, then go on.
 {{/if}}
@@ -113,12 +114,12 @@ Never force a push, move or delete a tag, or publish by hand — a refused guard
 ## 6. Self-fix (SAF fixes its own proven bugs)
 
 `workflow.selfFix` is `on`: a friction entry of kind {{selfFixKinds}} that one size M card with a test can fix becomes a card
-in the **active** milestone without waiting for the {{owner}}'s Go — at most {{selfFixCap}} such cards per milestone
+in an **active** milestone without waiting for the {{owner}}'s Go — at most {{selfFixCap}} such cards per milestone
 (`SELF_FIX_LIMITS.perMilestone` in `tools/saf/lib/friction.mjs`). The engine checks every condition (`{{cmd.taskStateCheck}}`).
 
 1. `{{cmd.taskFrictionDraft}}` prints a draft with `self_fix: <F-id>` and `added: self-fix` (keep both lines). Replace `T-M<n>-??` with the next free card id, fill
    `touch` (a test file included) and "Done when" (a command that runs that test file), and save it as the card file.
-2. Append the card id to `cards:` of the active milestone — only that one line of the milestone file.
+2. Append the card id to `cards:` of the milestone the card belongs to (an active one) — only that one line of the milestone file.
 3. Run `{{cmd.taskFrictionCarded}}`.
 4. Run the normal card loop with the test written first and failing before the fix (the `tdd` skill); the `spec-reviewer`
    checks that the test exercises the friction's evidence. When the card passes `{{cmd.taskVerify}}`{{#if lanesOn}} (a lane card: `{{cmd.taskMerge}}`){{/if}},

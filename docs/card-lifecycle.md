@@ -14,8 +14,8 @@ Status is never typed by hand — it is computed from three kinds of files:
 
 ## The loop
 
-1. The owner says **Go** on a milestone (`status: active`; one at a time). The designer has written its cards (`/saf-plan`).
-2. `task:start <id>` — refuses when the milestone is not active (and the card is not a [side card](#side-lanes)), a dependency has not passed, or another main-folder card is
+1. The owner says **Go** on a milestone (`status: active`). Several milestones may be active at once and a Go on one leaves the others as they are ([several active milestones](#several-active-milestones)). The designer has written its cards (`/saf-plan`).
+2. `task:start <id>` — refuses when the milestone is not active (any of the active milestones will do) and the card is not a [side card](#side-lanes), a dependency has not passed, or another main-folder card is
    open. Records the start commit and a hash of every already-dirty file (so pre-existing changes are not blamed on the card).
    It prints `agent <name> · effort <effort> · size <M|L> · models.effort <mode> (<source>)` and records the agent, effort, mode and source in the
    evidence (`started.effort`; the size is printed, not stored); a card that says `S` (legacy) or has no size is counted as M and the line says so. The agent is the card's role, or — with `models.effort: by-size` — that role's variant file
@@ -25,7 +25,7 @@ Status is never typed by hand — it is computed from three kinds of files:
 3. The agent `task:start` named does the work, touching only files matched by `touch` and never `dont_touch`.
 4. `task:verify <id>` — runs every "Done when" command, then compares changed files with `touch`/`dont_touch`, then checks
    every id in `scenarios` has a test with the id in its name. Pass → `done`; otherwise `failed` with the reasons.
-   Flaky passes (failed before, passed now) are reported.
+   Flaky passes (failed before, passed now) are reported. Some failures come before any command runs (fail fast): a file outside `touch`, in `dont_touch` or overlapping another card's `touch` that already counts, an approved file whose bytes differ, a size above twice the cap.
    It also counts changed lines (added + removed, from the start commit) — test files apart from code (test-file names and
    `test/`, `tests/`, `__tests__/` folders) — and compares them with the caps of the card's size (`workflow.sizes`,
    `workflow.testCaps`; `SIZE_CAPS` in `lib/config.mjs`, the same for every rigor). Over a cap = a warning in the output and in the
@@ -150,6 +150,8 @@ By default the roles of the main-folder lane (designer, spec-reviewer, art-produ
 folder, one at a time, and so do submodule cards, which cannot move; `roles.lanes` can move a library role other than designer, spec-reviewer and release-operator to the code lane ([roles.md](roles.md#moving-a-role-to-the-other-lane)). With lanes off, every card runs in the main folder, one at a time. The main lane is fixed at one card
 (`workflow.lanes.main` stays 1) because it works in one folder and `task:verify` counts every file changed in the folder since a card's start commit as that card's, so two cards in one folder could not be told apart; `task:start` also refuses a second main-folder card.
 
+`workflow.lanes.code` is a number or `"auto"`. With `"auto"` the cap is counted again every time SAF decides (`task:next`, `task:start`, the next proposal of `task:merge`), from this machine: CPU cores, free memory and the free disk of the file system that holds `workflow.worktreeDir`. Each gives a room in lanes, the smallest is the cap and it never passes `LANE_CEILING`; the code-lane cards in progress, of every milestone, count as already used. The figures are in the `CAPACITY` table of `lib/capacity.mjs` and the reading is `readMachine` there. A number turns the reading off, so two runs an hour apart can allow different counts only with `"auto"`. A card the machine room stops waits with the reason `code lane is full (… machine room: <resource> <value>)`. `npm run task:doctor` (`saf doctor`) prints the same figures and the room they give; it only reads: it also lists stale worktrees, leaked temp folders and Docker advice, each with the command for you to run, and never deletes anything. It exits 1 when free disk is below its floor (`DOCTOR` in `lib/capacity.mjs`) or when `"auto"` leaves no room.
+
 Each code lane costs a worktree (a full checkout) plus the lane install step, and uses CPU, memory and disk while it builds and
 tests. The code cap is at most `LANE_CEILING` (`lib/config.mjs`); a machine may set its own in `saf.config.local.json`
 (`workflow.lanes.code`, 0 = every card in the main folder on that machine; no environment variable — all sessions must count
@@ -158,10 +160,22 @@ elsewhere toward its own cap and skips their lane numbers (`task:start` also ski
 machine with a lower cap can see "code lane is full" because of cards another machine started. Ports matter only per machine
 ([config-reference.md](config-reference.md#safconfiglocaljson)).
 
+## Several active milestones
+
+The owner may say Go on more than one milestone: any number may be `active`, no setting limits it, and only collisions and the machine do. Every command that read "the active milestone" now reads all of them (`task:start`, `task:next`, `STATE.md`, the session summary, `task:probe`). With exactly one active milestone every output is the same as before.
+
+- **No collisions.** Two cards never run at the same time when the comparable `touch` of one (`comparableTouch` in `lib/parallel.mjs`: the always-allowed files and `workflow.sharedAppend` entries are left out) overlaps the comparable `touch` **or the `dont_touch`** of the other, in either direction, inside a milestone and across milestones. The skip reason is `touch overlaps dont_touch of <id>`. A milestone meant to run beside another therefore lists the other one's files in `dont_touch` of its cards; the designer checks every card's `touch` against the other active milestones' `touch` and `dont_touch`.
+- **One set of caps.** The code-lane cap and the one-card main-folder lane count every card in progress, of any milestone; a milestone has no slots of its own. `task:start` checks both before it writes anything.
+- **Pick order.** `task:next --parallel` goes round robin over the active milestones in milestone order (by the number: `M2` before `M10`), so every active milestone gets a lane before any gets a second; the side cards come last. `task:start` itself checks only the caps — the order is advice for whoever chooses.
+- **Per milestone.** Budget asks, slice gates, owner waits and held reviews stop only the cards of their own milestone. `task:new <M>` on any active milestone needs `--added <reason>`; the self-fix limit counts per milestone.
+- **A gate waits for the main folder.** `task:verify <M>` runs only `<M>`'s gates and counts only its cards, and refuses before any gate command while a main-folder card of any milestone is in progress or `MERGE_LOCK` is held, naming the card or the lock's holder and saying to wait or abandon. Cards in a lane worktree do not stop it. `task:culprit <M>` can name a card of another milestone and says which. When a card of another milestone merges after `<M>`'s gate, the guard asks for `task:verify <M>` again.
+- **Release.** `task:release` counts only main-folder cards in progress and fails while the merge lock is held; `--prepare` and `--tag` hold the lock until they end. Its dry run and the release-log entry list "also released": the cards of other milestones whose id is in a commit subject since the previous release tag.
+- **Second active milestone or side card.** Make a second milestone active to run a whole milestone beside another. A [side card](#side-lanes) lends one card of a milestone the owner has not said Go on; side cards are walked after every active milestone's cards.
+
 ## Side lanes
 
-Work that does not wait on the active milestone — a landing page, community setup, a docs site — can run beside it
-without breaking milestone order. The designer lists those cards in `side_cards:` of their **planned** milestone:
+Work that does not wait on the active milestones — a landing page, community setup, a docs site — can run beside them
+without breaking milestone order. A side card lends one card of a planned milestone; to run a whole milestone beside another, make it active too ([several active milestones](#several-active-milestones)). The designer lists those cards in `side_cards:` of their **planned** milestone:
 
 ```yaml
 id: M3
@@ -172,17 +186,17 @@ side_cards: [T-M3-01]          # must also be in cards
 
 - **Same standards.** Side cards start, verify, merge and get reviewed exactly like other cards: spec, `touch`, `depends`,
   size caps, scenario tests, evidence. Lane rules (touch overlap, caps, solo paths, `--worktree`) apply unchanged.
-- **The active milestone comes first.** `task:next` (all forms) walks the active milestone's cards first, then side cards
+- **The active milestones come first.** `task:next` (all forms) walks every active milestone's cards first, then side cards
   in `cards` order, tagged `[side lane M3]`; `--json` adds `side: [...]`. `task:start` of a side card succeeds only in
-  capacity the active milestone leaves free — with lanes off (one folder), a side card starts only when no active card can.
+  capacity the active milestones leave free — with lanes off (one folder), a side card starts only when no active card can.
 - **A cap.** At most `workflow.sideLanes.max` side cards in progress (default 1; a machine may set its own in
-  `saf.config.local.json`). It never adds slots: side cards only use lane slots the active milestone leaves free.
+  `saf.config.local.json`). It never adds slots: side cards only use lane slots the active milestones leave free.
   `workflow.sideLanes.enabled: false` turns the feature off (`side_cards` is then ignored).
 - **Plan checks.** `task:state --check` fails when `side_cards` lists a card that is not in `cards`, or when a side card
-  depends on a card that can never start (not done, not in the active milestone, not a side card).
-- **Status.** `STATE.md` shows a "Side lane M3" block after the active milestone (only side cards, counted separately);
+  depends on a card that can never start (not done, not in an active milestone, not a side card).
+- **Status.** `STATE.md` shows a "Side lane M3" block after the active milestones (only side cards, counted separately);
   `.saf/plan.md` adds a side-lane task list; the SessionStart hook prints one line per side lane plus its card in
-  progress. Side cards never count toward the active milestone's done count or exit gates — they count again when their own
+  progress. Side cards never count toward an active milestone's done count or exit gates — they count again when their own
   milestone becomes active.
 - **Heavy runs** of a side lane (e2e, perf) go through the same measure lock as everything else.
 
@@ -421,7 +435,7 @@ and the commit at the time. Records are only appended, and the newest approval o
   `changed` or `missing` and exits 1 when any is not `ok`, so a gate can run it
 - the command runs in the main folder only (a lane worktree refuses it), writes only the approvals file and never commits: commit it
   alone with `git commit -m "chore(plan): approval <target> <n>" -- docs/plan/evidence/approvals/<target>.json`
-- `task:verify <id>` fails a card, before any command runs, when a file the card changed has an approval and its bytes now differ
+- `task:verify <id>` fails a card, before any command runs (fail fast, like the file and size checks of the verify step), when a file the card changed has an approval and its bytes now differ
   (a deleted file counts as changed); it checks again after the commands, so a command that rewrites an approved file fails the card too. The owner sees the change and approves again, or the change is undone. `task:merge` checks
   the lane's files again against the approvals in the main folder
 - line endings count: a checkout that converts them changes the hash, so approve files on the machine that keeps them

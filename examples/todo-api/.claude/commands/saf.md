@@ -25,7 +25,8 @@ Unclear between two routes → ask one short question with a recommendation.
 
 ## 2. Card loop (build or change)
 
-1. Match the request to a card in `docs/plan/tasks/` of the active milestone. No card yet but it belongs to the active
+1. Match the request to a card in `docs/plan/tasks/` of an active milestone. The owner's "Go M<n>" activates that milestone and may leave other
+   milestones active: several can be active at once, with their cards kept apart by `touch` and `dont_touch`, and a milestone's gate (`task:verify <M>`) waiting for the main folder to be free. No card yet but it belongs to an active
    milestone → `designer` writes the card first, then continue. Unmet `depends` come first.
 2. Run it:
 
