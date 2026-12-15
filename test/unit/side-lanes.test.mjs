@@ -123,6 +123,8 @@ test("side lanes: hook, probe and the milestone gate", async () => {
   assert.match(text, /T-M2-01 landing page \(docs\/plan\/tasks\/M2\/T-M2-01\.md\)/);
   assert.deepEqual(task.probeTarget(load(r)).cards, [{ id: A, title: "landing page" }]);
   assert.equal(task.probeTarget(load(r)).total, 2);
+  await assert.rejects(task.verifyMilestone(ctx, "M1"), /T-M2-01 \(M2\) is in progress in the main folder/, "multi-milestone rule 18: a main-folder side card stops the gate too");
+  task.abandonCard(ctx, A);
   const gate = await task.verifyMilestone(ctx, "M1");
   assert.deepEqual(gate.openCards, before.openCards, "side cards never count toward the active milestone's gate");
 });

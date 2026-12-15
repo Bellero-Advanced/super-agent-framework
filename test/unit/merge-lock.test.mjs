@@ -66,7 +66,9 @@ test("PAR-AC-07 a held lock refuses task:merge, task:start, task:abandon and the
     assert.match(r.stderr, /merge of T-M9-09 is running.*process \d+; lock file .*MERGE_LOCK.*nothing was changed/);
     assert.equal(r.stdout, "", "the refusal goes to stderr");
   }
-  assert.doesNotMatch((await saf(root, "task", "release", "M1")).stdout, /merge of T-M9-09/, "the dry run writes nothing, so the lock does not hold it");
+  const dry = (await saf(root, "task", "release", "M1")).stdout;
+  assert.match(dry, /✗ G-branch — .*merge of T-M9-09 is running/, "the dry run writes nothing, but G-branch reports the held lock (multi-milestone rule 20)");
+  assert.match(dry, /nothing was changed/);
   assert.equal(git(root, "rev-parse", "HEAD"), before);
   assert.ok(existsSync(path), "the lock of the other merge is not touched");
   assert.equal(JSON.parse(readFileSync(path, "utf8")).token, "other");
@@ -123,6 +125,24 @@ test("PAR-AC-10 a merge refused after the lock was taken, and one that throws, l
   const boom = fakeCtx(root, config, { log: () => { throw new Error("log broke"); } });
   await assert.rejects(task.mergeCard(boom, A, { checks: [] }), /log broke/);
   assert.ok(!existsSync(lock.lockPath(root)), "lock removed after an error");
+});
+
+test("PAR-AC-10 a merge that ends in a conflict (exit 4) leaves no lock (backlog B-184)", async () => {
+  // src/a.js is always-allowed: both lanes may write it without a touch overlap, and the second merge really conflicts
+  const { root, config } = await planRepo({
+    config: { workflow: { lanes: { code: 3, main: 1 }, alwaysAllowed: ["src/a.js"] } },
+    cards: [{ id: A, title: "alpha", touch: ["src/alpha.js"] }, { id: B, title: "beta", touch: ["src/beta.js"] }],
+  });
+  for (const [id, file] of [[A, "src/alpha.js"], [B, "src/beta.js"]]) {
+    const dir = join(root, task.startCard(fakeCtx(root, config), id, { worktree: true }).worktree);
+    write(dir, "src/a.js", `from ${id}\n`);
+    write(dir, file, `${id}\n`);
+    assert.equal((await task.verifyCard(fakeCtx(dir, loadConfig(dir)), id)).status, "done");
+    commitAll(dir, `${id} work`);
+  }
+  await task.mergeCard(fakeCtx(root, config), A, { checks: [] });
+  await assert.rejects(task.mergeCard(fakeCtx(root, config), B, { checks: [] }), (e) => e.exitCode === 4);
+  assert.ok(!existsSync(lock.lockPath(root)), "lock removed after a conflict");
 });
 
 // ── the hook (rules 10-11) ──────────────────────────────────────────────────

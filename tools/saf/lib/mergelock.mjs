@@ -15,10 +15,18 @@ export const MERGE_LOCK_GIT = ["commit", "merge", "rebase", "stash", "reset", "c
 /** git options that come before the sub-command and take the next word as their value (the others are single words). */
 const GIT_VALUE_OPTIONS = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix", "--config-env"];
 
-/** Raised when another `task:merge` holds the lock. */
+/** Data, not logic: how many times a take-over of a stale lock is tried before the lock counts as held. */
+export const TAKE_ATTEMPTS = 3;
+/** Data, not logic: a lock holder that starts with this is a release (`release <M>`, multi-milestone rule 20), not the merge of a card. */
+export const RELEASE_HOLDER = "release ";
+const byRelease = (card) => String(card).startsWith(RELEASE_HOLDER);
+/** The holder as a sentence part and the command that runs: `a merge of T-M1-01` · `task:merge`, or `a release M1` · `task:release`. */
+const holderOf = (card) => (byRelease(card) ? { what: `a ${card}`, command: "task:release" } : { what: `a merge of ${card}`, command: "task:merge" });
+
+/** Raised when another `task:merge` (or a release) holds the lock. */
 export class MergeLockHeld extends Error {
   constructor(lock, path) {
-    super(`a merge of ${lock.card} has been running since ${lock.at} (process ${lock.pid}; lock file ${path})`);
+    super(`${holderOf(lock.card).what} has been running since ${lock.at} (process ${lock.pid}; lock file ${path})`);
     this.lock = lock;
   }
 }
@@ -104,7 +112,7 @@ export function lockState(root, alive = pidAlive) {
 /** The refusal line of a command that moves the main folder's branch, or null when no merge is running. */
 export function lockedWhy(root, alive = pidAlive) {
   const s = lockState(root, alive);
-  return s.state === "held" ? `a merge of ${s.card} is running (task:merge, started ${s.at}, process ${s.pid}; lock file ${lockPath(root)} — if that process is not a task:merge any more, delete the file) — wait for it to finish, then run this again` : null;
+  return s.state === "held" ? `${holderOf(s.card).what} is running (${holderOf(s.card).command}, started ${s.at}, process ${s.pid}; lock file ${lockPath(root)} — if that process is not a task:merge any more, delete the file) — wait for it to finish, then run this again` : null;
 }
 
 function link(path, info) {
@@ -127,15 +135,15 @@ function link(path, info) {
 }
 
 /**
- * Take the lock for `card` (exclusive create). Returns `{ release(), tookOver }` — `tookOver` is the stale lock that was removed, or null.
+ * Take the lock for `card` (exclusive create). Returns `{ release(), tookOver, token }` — `tookOver` is the stale lock that was removed, or null.
  * Throws MergeLockHeld when a live process holds it. `alive` and `now` are for tests.
  */
 export function takeMergeLock(root, card, { now = () => new Date().toISOString(), alive = pidAlive } = {}) {
   const path = lockPath(root);
   const info = { card, pid: process.pid, at: now(), token: randomBytes(8).toString("hex") };
   let tookOver = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (link(path, info)) return { tookOver, release: () => releaseMergeLock(path, info.token) };
+  for (let attempt = 0; attempt < TAKE_ATTEMPTS; attempt++) {
+    if (link(path, info)) return { tookOver, token: info.token, release: () => releaseMergeLock(path, info.token) };
     const held = readLock(path);
     if (!held) continue; // released between the two calls
     if (!held.broken && alive(held.pid)) throw new MergeLockHeld(held, path);
@@ -269,5 +277,5 @@ export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   if (typeof command !== "string") return { code: 0, line: "saf hook pre-bash: the hook input has no tool_input.command — nothing was checked" };
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : root;
   const hit = mainFolderGit(command, cwd, commonDirOf(root));
-  return hit ? { code: 2, line: `a merge of ${lock.card} is running (task:merge, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the merge to finish (if that process is not a task:merge any more, delete the lock file)` } : { code: 0 };
+  return hit ? { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the merge to finish (if that process is not a task:merge any more, delete the lock file)` } : { code: 0 };
 }

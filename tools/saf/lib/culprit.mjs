@@ -31,16 +31,18 @@ function oldestBase(ctx, m, plan) {
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * Card of the milestone that owns a commit: id in the subject (matched as literal text; several → the first in
- * milestone order), else the most overlap with evidence `files.changed` (equal → the earlier card), else null.
+ * Card that owns a commit (multi-milestone rule 19): id in the subject (matched as literal text; several → the first, the
+ * cards of `m` before the cards of the other milestones), else the most overlap with evidence `files.changed` (equal →
+ * the earlier card), else null.
  */
 export function cardOf(ctx, m, plan, sha) {
   const subject = commitSubject(ctx.root, sha) ?? "";
-  const named = m.cards.find((id) => new RegExp(`(^|[^\\w-])${escapeRegExp(id)}(?![\\w-])`).test(subject));
+  const ids = [...m.cards, ...[...plan.cards.keys()].filter((id) => !m.cards.includes(id))];
+  const named = ids.find((id) => new RegExp(`(^|[^\\w-])${escapeRegExp(id)}(?![\\w-])`).test(subject));
   if (named) return { id: named, by: "subject" };
   const files = diffNames(ctx.root, `${sha}^`, sha); // a commit of the range always has a parent (the range starts after the base)
   let best = null;
-  for (const id of m.cards) {
+  for (const id of ids) {
     const changed = new Set(plan.evidence.get(id)?.verified?.files?.changed ?? []);
     const overlap = files.filter((f) => changed.has(f)).length;
     if (overlap > (best?.overlap ?? 0)) best = { id, by: "files", overlap };
@@ -131,7 +133,7 @@ export async function findCulprit(ctx, mid, opts = {}) {
     }
     const sha = commits[bad];
     const owner = cardOf(ctx, m, plan, sha);
-    return result("found", { sha, subject: commitSubject(ctx.root, sha) ?? "", card: owner?.id ?? null, cardTitle: plan.cards.get(owner?.id)?.title ?? "", by: owner?.by ?? null, tail });
+    return result("found", { sha, subject: commitSubject(ctx.root, sha) ?? "", card: owner?.id ?? null, cardMilestone: plan.cards.get(owner?.id)?.milestone ?? null, cardTitle: plan.cards.get(owner?.id)?.title ?? "", by: owner?.by ?? null, tail });
   } catch (e) {
     await settle(); // Ctrl-C during install also kills it: the install error must not hide the signal
     if (e instanceof Interrupted || interrupted) return result("interrupted", { exit: INTERRUPT_EXIT[interrupted], signal: interrupted });
@@ -150,7 +152,7 @@ export function culpritLines(r) {
   if (r.kind === "base-fails") return [`✗ ${r.milestone}: the suite is already failing before the first card — not caused by a card (${used})`];
   return [
     `✗ ${r.milestone}: the suite first fails at commit ${r.sha.slice(0, 7)} ${r.subject}`,
-    r.card ? `  card: ${r.card} ${r.cardTitle} (found by ${r.by === "subject" ? "the commit subject" : "the files it changed"})` : "  card: no card of this milestone matches this commit",
+    r.card ? `  card: ${r.card} ${r.cardTitle}${r.cardMilestone && r.cardMilestone !== r.milestone ? ` — belongs to ${r.cardMilestone}` : ""} (found by ${r.by === "subject" ? "the commit subject" : "the files it changed"})` : "  card: no card of this milestone matches this commit",
     ...(r.tail.length ? ["  last lines of the failing run:", ...r.tail.map((l) => `    │ ${l}`)] : []),
     `  ${used}`,
   ];
