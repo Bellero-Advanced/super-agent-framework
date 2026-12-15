@@ -40,7 +40,7 @@ SAF detects an existing project (package.json, CLAUDE.md, `.claude/`, `docs/INDE
 - files in `.claude/agents`, `.claude/commands`, `.claude/rules` and `docs/plan` that SAF did not write are **moved** to
   `docs/archive/pre-saf/` (same relative path) — nothing is deleted. The exception is `docs/plan` when it already holds a
   plan (at least one milestone file): it stays where it is, edited milestone and card files are kept, and setup says so
-- `CLAUDE.md`, `docs/INDEX.md`, `docs/DECISIONS.md` are archived the same way before SAF writes its own
+- `CLAUDE.md` that SAF did not write moves to `docs/project-rules.md` (`docs/project-rules.<n>.md` when that name exists) and the new `CLAUDE.md` imports it, so the rules stay binding; `docs/DECISIONS.md` stays where it is and SAF's setup rows are appended; `docs/INDEX.md` is archived the same way as the files above before SAF writes its own. With `--no-adopt` the first two are left untouched
 - `.claude/settings.json` is merged: SAF adds the hooks `SessionStart` (the session summary), `Stop` (the stop check) and `PreToolUse` on `Bash` (the pre-bash guard), and `saf upgrade` adds only the `PreToolUse` (`Bash`) hook to this file when it is missing; an `env` block moves to `.claude/settings.local.json` (untracked)
 - `package.json` scripts are merged: SAF adds `task:*`, `docs:check`, `spec:matrix`, `check-secrets`, `measure`; an existing
   script with the same name is kept and reported
@@ -48,6 +48,8 @@ SAF detects an existing project (package.json, CLAUDE.md, `.claude/`, `docs/INDE
   as "not set up yet" instead of being used
 
 Move what you still need from `docs/archive/pre-saf/` into the new homes listed in `docs/INDEX.md`.
+
+A project on another tool with the same `task:*` script names: follow [migrate.md](migrate.md).
 
 ## Without a package manager
 

@@ -95,7 +95,7 @@ import {
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
  *   doctor [--json]   read only: CPU load · memory · disk · measure lock · lane room · stale worktrees · leaked temp folders · Docker advice (exit 0 within limits · 1 free disk below the floor or no lane room with "auto" · 2 usage) — prints remove commands, never runs one
- *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] · detect · companions [--json] · config --check · version
+ *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] [--repoint-scripts] · detect · companions [--json] · config --check · version
  *   choices --group <1-8|flow> [--lang en|th]   what each option of an interview group means (exit 2 usage)
  *   choices --not-asked [--lang en|th]          settings the setup interview does not ask, and where to change them (exit 2 usage)
  *   pack show <path>   read-only: everything the skill pack in that folder would install, the tools its skills ask for, the files it refuses and the content hash (exit 0 valid · 1 invalid, problems listed · 2 usage)
@@ -1021,7 +1021,7 @@ async function main() {
         else keep.push(...paths);
       });
       if (!file || keepUsage || (rawArgv.includes("--diff") && !rawArgv.includes("--dry-run"))) {
-        err("usage: setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]]  (--diff needs --dry-run)");
+        err("usage: setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] [--repoint-scripts]  (--diff needs --dry-run)");
         return 2;
       }
       let root = process.cwd();
@@ -1032,23 +1032,27 @@ async function main() {
           root = process.cwd();
         }
       }
-      const { generate, planSetup, planLines, planDiffs } = await import("../lib/generate.mjs");
+      const { generate, planSetup, planLines, planDiffs, plain } = await import("../lib/generate.mjs");
       const answers = JSON.parse(readFileSync(resolve(file), "utf8"));
+      const repointScripts = rawArgv.includes("--repoint-scripts");
       const adopt = rawArgv.includes("--adopt") ? true : rawArgv.includes("--no-adopt") ? false : undefined;
       try {
         if (rawArgv.includes("--dry-run")) {
-          const plan = planSetup(root, answers, { adopt, keep });
+          const plan = planSetup(root, answers, { adopt, keep, repointScripts });
           const lines = planLines(plan);
           if (rawArgv.includes("--diff")) lines.push("", ...planDiffs(plan));
           out("setup --dry-run: nothing was written");
           for (const line of lines) out(line);
           return 0;
         }
-        const { report } = generate(root, answers, { adopt, keep });
+        const { report, config, scripts } = generate(root, answers, { adopt, keep, repointScripts });
         out(`✓ SAF setup generated ${report.written.length} file(s)`);
         for (const a of report.archived) out(`  archived: ${a}`);
         for (const r of report.removed) out(`  removed (no longer shipped): ${r}`);
         for (const w of report.warnings) err(`  ⚠ ${w}`);
+        const { textFor } = await import("../lib/text.mjs");
+        for (const f of scripts.foreign) out(`  ${f.name}: ${textFor(config.people.docLanguage).adoptRules.scriptOther(plain(f.command))}`);
+        if (scripts.foreign.length) out(textFor(config.people.docLanguage).adoptRules.scriptsLast(scripts.foreign.map((f) => f.name)));
         return 0;
       } catch (e) {
         if (e?.code !== "SETUP_KEEP") throw e;

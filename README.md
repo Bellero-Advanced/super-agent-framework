@@ -94,6 +94,7 @@ See a real project taken through two milestones: [examples/todo-api](examples/to
 | Skills and skill packs | [docs/skills.md](docs/skills.md) |
 | Model presets | [docs/model-presets.md](docs/model-presets.md) |
 | `saf.config.json` reference | [docs/config-reference.md](docs/config-reference.md) |
+| Moving a project from another workflow tool onto SAF | [docs/migrate.md](docs/migrate.md) |
 | Upgrading | [docs/upgrade.md](docs/upgrade.md) |
 | FAQ | [docs/faq.md](docs/faq.md) |
 | Contributing · security · roadmap · changes | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) |
