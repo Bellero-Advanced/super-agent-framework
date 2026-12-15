@@ -71,3 +71,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-014 → fixed · 2026-12-15 · T-M7-24
 - F-029 → fixed · 2026-12-15 · T-M7-24
 - F-032 → fixed · 2026-12-15 · T-M7-24
+- F-028 → fixed · 2026-12-15 · T-M7-24
