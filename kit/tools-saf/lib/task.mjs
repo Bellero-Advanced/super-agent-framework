@@ -1141,8 +1141,7 @@ async function mergeLocked(ctx, id, opts) {
     }
   }
   const after = loadPlan(root, ctx.config);
-  const m = activeMilestone(after);
-  return { commit, checks, skipped, warnings, next: m ? pickParallel(after, m) : null };
+  return { commit, checks, skipped, warnings, next: activeMilestones(after).length ? pickParallel(after) : null }; // spec multi-milestone rule 2: the proposal covers every active milestone
 }
 
 // ── hooks ───────────────────────────────────────────────────────────────────
