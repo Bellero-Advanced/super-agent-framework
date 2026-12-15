@@ -19,26 +19,26 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "before": {
     "starts": 1,
     "attempts": 2
   },
   "verified": {
-    "at": "2026-12-15T13:56:36.124Z",
-    "head": "f09e17207c6e54ef37fd71b06ec76a90d4592882",
+    "at": "2026-12-15T13:59:57.516Z",
+    "head": "6878dc22ff1c4b1e6ab18dfc88cf77784de8043b",
     "pass": true,
     "commands": [
       {
         "cmd": "node -e \"const o = require('fs').readFileSync('docs/plan/tasks/M7/T-M7-10.md', 'utf8').split('\\n## Outcome')[1].split('\\n## Out of scope')[0].trim(); process.exit(o === '' || o.startsWith('(the first line') ? 1 : 0)\"",
         "exit": 0,
-        "ms": 167,
+        "ms": 30,
         "tail": []
       },
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 853,
+        "ms": 213,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -48,7 +48,7 @@
       {
         "cmd": "npm run task:state -- --check",
         "exit": 0,
-        "ms": 660,
+        "ms": 243,
         "tail": [
           "> super-agent-framework@0.5.1 task:state",
           "> node tools/saf/bin/saf.mjs task state --check",
@@ -57,11 +57,33 @@
       }
     ],
     "files": {
-      "changed": [],
+      "changed": [
+        "docs/plan/notes/M7-discovery.md"
+      ],
       "outside": [],
       "forbidden": [],
-      "hashes": {}
+      "hashes": {
+        "docs/plan/notes/M7-discovery.md": "8e52542b8fc2c734bd1660c9e6d8b0d2ed0279ff"
+      }
     },
+    "ignored": [
+      {
+        "file": "docs/plan/tasks/M7/T-M7-08.md",
+        "reason": "plan-only",
+        "commits": [
+          "a6ecdb025518b5089802532dc529ab560e403fd5"
+        ],
+        "hash": "4493cb6b5e4dbebbbfa12a65304ada2edf45dc21"
+      },
+      {
+        "file": "docs/plan/tasks/M7/T-M7-24.md",
+        "reason": "plan-only",
+        "commits": [
+          "917b9e0b9676457fcc0522402542dcb20b7adcbb"
+        ],
+        "hash": "af5e613c78f155bf2f1775748fedc42297d1d3ab"
+      }
+    ],
     "scenarios": {
       "required": [],
       "missing": []
@@ -69,7 +91,7 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 0,
+        "lines": 153,
         "cap": 800,
         "stop": 1600
       },

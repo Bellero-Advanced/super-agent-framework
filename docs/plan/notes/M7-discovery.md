@@ -4,8 +4,9 @@ Output of the discovery card [T-M7-10](../tasks/M7/T-M7-10.md) (brief [M7](../br
 Viability). Sources: the [M5 owner brief](../../archive/M5-owner-brief.md) ("Other AEGIZOR mechanisms worth comparing",
 idea 15), the [December 2026 field feedback](../feedback/field-2026-12.md) row E21, and a read-only look at the two
 projects' own tools (AEGIZOR `tools/workflow/src/verify-scope.ts`, `e2e-scope.json`, `measure-core.ts`; jinkin-erp
-`tools/workflow/src/ship.ts`, `ship-smoke.ts`). SAF's side is read from `kit/tools-saf/lib/` at the card's start and
-from the specs of the M7 cards that are not merged yet (T-M7-05, T-M7-06, T-M7-17, T-M7-18 — they count once merged).
+`tools/workflow/src/ship.ts`, `ship-smoke.ts`, `git-write.ts`, `scripts/line-digest.mjs`, PD-56). SAF's side is read
+from `kit/tools-saf/lib/` at the card's start and from the specs of the M7 cards that are not merged yet (T-M7-05,
+T-M7-06, T-M7-14, T-M7-17, T-M7-18, T-M7-20 — they count once merged).
 
 ## Verdicts
 
@@ -16,9 +17,12 @@ from the specs of the M7 cards that are not merged yet (T-M7-05, T-M7-06, T-M7-1
 | 3. Heavy-run queue gated by load | do not build |
 | 4. Deploy gate | do not build |
 | 5. Drift probe (brief idea 15) | do not build |
-| 6. `ship` step (field E21) | do not build in M7 |
+| 6. `ship` step (field E21): push, CI and deploy wait, smoke, revert | do not build in M7 |
+| 6a. E21 skip-notify tag | do not build |
+| 6b. E21 notes digest | do not build |
 
-No item adds a card. The budget of M7 is untouched by this card.
+No item adds a card. The budget of M7 is untouched by this card. Items 4–6 lean on M7 cards that are not merged yet:
+if the budget answer cuts T-M7-14, T-M7-17 or T-M7-20, those items are looked at again.
 
 ## 1. e2e scope by touched files
 
@@ -69,8 +73,9 @@ No item adds a card. The budget of M7 is untouched by this card.
 
 - **AEGIZOR:** full e2e before a deploy, a retry on known transient cloud errors, and a staging-only rule.
 - **SAF:** `task:release` guards (`releaseGuards` in `kit/tools-saf/lib/release.mjs`): `guardCi` demands a completed,
-  successful CI run with every job green for the exact HEAD, and `policies.release.checks` runs the project's own
-  commands (this repository: `npm test`) on the bumped files before the release commit, undoing everything on a
+  successful CI run with every job green for the exact HEAD (it checks, it does not wait), and
+  `policies.release.checks` runs the project's own commands (this repository: `npm run saf:refresh -- --check` and
+  `npm test`) on the bumped files before the release commit, undoing everything on a
   failure. A live action needs a card with `live: true` and an active `allow` order
   ([standing-orders.md](../../specs/standing-orders.md) rules 6–8) — a "staging only" rule is an `allow` order whose
   exception names production; T-M7-14 adds the live-action row with dry run and rollback
@@ -85,14 +90,17 @@ No item adds a card. The budget of M7 is untouched by this card.
 - **GPS:** compare documented rules with the live system — GD-92 (a server cron job deleted data against a CLAUDE.md
   rule), GD-64 (a feature dropped out of production and nobody noticed).
 - **SAF:** after T-M7-17 ([time-gates.md](../../specs/time-gates.md) rules 1–5) a milestone gate may set
-  `after: release` with `days: <n>` and `run:` commands that `task:watch` runs once a day and records; `expect:` catches
-  a scheduled run that never fired; a card's "Done when" item may be marked `— after release: <who>`. T-M7-20
-  ([extension-points.md](../../specs/extension-points.md)) gives the project a place for its own checks that
-  `saf upgrade` never touches.
-- **Gap:** SAF has no command that reads a live system — it cannot know what "the live system" is for a given project.
+  `after: release` with `days: <n>` and `run:` commands; each call of `task:watch` runs them **once** and records a
+  dated result (rule 2). Running `task:watch` on a schedule is out of scope (§6: the project's CI or a person runs it —
+  SAF runs no background process), and a `days:` gate is finished once it has passed `n` clean days in a row.
+  `expect:` catches a scheduled run that never fired.
+- **Gap:** SAF has no standing check that keeps comparing documented rules with the live system after the first `n`
+  days, and no command that reads a live system — it cannot know what "the live system" is for a given project.
 - **Verdict: do not build.** The probe itself (is the feature still served, is the cron job still the documented one)
-  is a project command; T-M7-17 already runs such a command every day after a release and keeps the result as
-  evidence. An engine probe would need per-provider access and would itself be a live action.
+  is a project command, and so is its schedule: the project runs it from its own CI on a timer, or a person starts
+  `task:watch` by hand. T-M7-17 covers only the first `n` days after a release; a probe that runs for ever is a
+  scheduler, which SAF deliberately does not have, and an engine probe would need per-provider access and would itself
+  be a live action.
 
 ## 6. `ship` step (field E21)
 
@@ -102,19 +110,42 @@ No item adds a card. The budget of M7 is untouched by this card.
   old `origin/main`, waits for that deploy and smoke-tests it; exit 5 = "a person must look", with the provider's
   rollback steps. About 870 lines of code and 1570 lines of tests, all tied to one host, one URL and two workflow
   names.
-- **SAF:** `task:release` covers the npm and GitHub release path (guards, `--prepare`, CI wait through `guardCi`,
-  `--tag`); live actions need an allow order and a `live: true` card; T-M7-14 logs each live action with its rollback;
-  T-M7-17 holds the gates that need time after a release (clean days, a missed scheduled run, post-ship evidence — E12,
-  E31); T-M7-20 lets a project keep its own `ship` script and guards through `saf upgrade`.
+- **SAF:** `task:release` covers the npm and GitHub release path (guards, `--prepare`, a CI check through `guardCi`
+  — it checks that the run for HEAD succeeded, it does not wait for one — then `--tag`); live actions need an allow
+  order and a `live: true` card; T-M7-14 logs each live action with its rollback; T-M7-17 holds the gates that need
+  time after a release (clean days, a missed scheduled run, post-ship evidence — E12, E31). A project's own `ship`
+  script is a project file that `saf upgrade` never owns; T-M7-20's `tools/saf-local/` adds only `bash-rules.json`
+  (Bash rules in the hook) and `docs-rules.json` (text `docs:check` demands) — it runs no project checks.
 - **Gap:** SAF has no generic "push, wait for deploy, smoke the live site, revert on failure" command.
 - **Verdict: do not build in M7.** One project asked; its working version is almost all provider-specific (deploy
   workflow names, the smoke checks and URL, the propagation retry, the rollback text), so a generic engine command
   would still need every project to write that part, and its size (an L card at least, likely two) is the budget risk
   the M7 brief names. The parts that are not provider-specific are already in M7: the allow order before the push, the
-  live-action row with rollback, time gates and post-ship evidence, and a place for the project's own script. Revisit
-  when a second project asks for the same flow — then a `deploy` domain pack (a runbook skill and a smoke-check
-  checklist under [domain-packs.md](../../specs/domain-packs.md), text only, D-013) is the cheaper first step, before
-  any engine command.
+  live-action row with rollback, and time gates and post-ship evidence. Revisit when a second project asks for the
+  same flow — then text in the domain packs T-M7-25 already plans ([domain-packs.md](../../specs/domain-packs.md):
+  `submodule-deploy` for a push that deploys production, `ops-runbooks` for runbooks) is the cheaper first step: a
+  smoke-check and revert checklist there, text only (D-013), before any engine command.
+
+### 6a. Skip-notify tag (E21)
+
+- **jinkin-erp:** every push carries `[skip line]` in the commit message (PD-56, `SKIP_LINE` in `git-write.ts`; `ship`
+  refuses a release commit without it), so their deploy workflow does not post a LINE chat message per push.
+- **SAF:** no notification step at all — the release workflow publishes to npm and creates the GitHub release; nothing
+  posts to a chat. A message to real users is a live action ([standing-orders.md](../../specs/standing-orders.md) rule
+  6).
+- **Gap:** SAF has no notifier, so nothing to skip.
+- **Verdict: do not build.** The tag is a convention between the project's commits and its own deploy workflow; a
+  project can make its Bash rules demand it with a `tools/saf-local/bash-rules.json` rule once T-M7-20 lands.
+
+### 6b. Notes digest (E21)
+
+- **jinkin-erp:** `scripts/line-digest.mjs` (PD-56, PD-84) gathers every user-visible release since the last digest
+  into one LINE message, sent twice a week by a scheduled workflow, and marks what it sent with a `line-digest/v*` tag.
+- **SAF:** release notes per release — the GitHub release text is the version's CHANGELOG section (`changelogSection`
+  in `kit/tools-saf/lib/release.mjs`); no digest across releases and no channel to send one.
+- **Gap:** no digest of several releases and no delivery.
+- **Verdict: do not build.** It needs a schedule (SAF runs no background process), a message channel and a live
+  action to real users — all project-side; the CHANGELOG is the input a project's own digest script reads.
 
 ## Not asked, noted
 
