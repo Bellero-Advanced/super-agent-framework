@@ -29,6 +29,20 @@
       "head": "1f58d36bd49df49898c9cd865237f4e036adf0ed",
       "verifyAttempts": 3,
       "verifyAt": "2026-12-15T16:45:36.275Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-15T17:11:44.162Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "heredocWord still ends early at \\r/unicode space, spaces in ${} or backticks, quoted ) in parens; switch to an allow-list",
+      "axis": "spec",
+      "head": "241a398a0b970cdd5e4aab4736b5ddf1faee3df4",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-15T17:10:09.052Z"
     }
   ]
 }
