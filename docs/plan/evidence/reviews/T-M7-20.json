@@ -57,6 +57,20 @@
       "head": "703ccd68f3b3584e70392197b144d6aaab5e6f96",
       "verifyAttempts": 5,
       "verifyAt": "2026-12-15T17:17:07.149Z"
+    },
+    {
+      "round": 5,
+      "at": "2026-12-15T17:35:21.390Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "(( after if/while/until/!/for is not arithmetic, so << there still hides a git commit",
+      "axis": "spec",
+      "head": "d015bc97c5b5d2f342ea0c6d3101ee7b783abff1",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-15T17:33:42.704Z"
     }
   ]
 }
