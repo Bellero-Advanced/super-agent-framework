@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig } from "../kit/tools-saf/lib/config.mjs";
+import { EXTENSION_DIR, loadConfig } from "../kit/tools-saf/lib/config.mjs";
 import { LIVING_FILES, planSetup } from "../kit/tools-saf/lib/generate.mjs";
 import { globToRegExp, toGlob } from "../kit/tools-saf/lib/glob.mjs";
 import { activeCards, loadPlan } from "../kit/tools-saf/lib/plan.mjs";
@@ -17,6 +17,8 @@ export const TABLE = {
   // example files SAF owns (rule 12): never restored, and every entry is in saf.config.json workflow.alwaysAllowed
   ownedGlobs: ["examples/todo-api/tools/saf/**", "examples/todo-api/.claude/commands/**", "examples/todo-api/.claude/skills/**", "examples/todo-api/.claude/agents/**", "examples/todo-api/CLAUDE.md", "examples/todo-api/.saf/manifest.json"],
   rerender: { config: "saf.config.json", manifest: ".saf/manifest.json", only: (p) => p === "CLAUDE.md" || p.startsWith(".claude/agents/"), write: "update", kept: ["keep-edited", "replace-edited"] },
+  // extension-points rule 1: the project's own folder in the example — the refresh neither restores nor removes anything there
+  neverTouch: [`examples/todo-api/${EXTENSION_DIR}/`],
   skipDirs: ["node_modules"],
   pairs: [["kit/tools-saf", "tools/saf"], ["kit/claude/skills/saf-setup", ".claude/skills/saf-setup"], ["kit/tools-saf", "examples/todo-api/tools/saf"]],
   listMax: 20,
@@ -187,7 +189,7 @@ export async function refresh({ root = REPO, argv = [], spawn = defaultSpawn, ou
   for (const f of [...new Set([...before.keys(), ...listFiles(ex, TABLE.skipDirs)])].sort()) {
     const [abs, rel, was] = [join(ex, f), `${TABLE.example}/${f}`, before.get(f) ?? null];
     const now = existsSync(abs) ? readFileSync(abs) : null;
-    if (keep.some((re) => re.test(rel)) || (was && now ? was.equals(now) : !was && !now)) continue;
+    if (TABLE.neverTouch.some((p) => rel.startsWith(p)) || keep.some((re) => re.test(rel)) || (was && now ? was.equals(now) : !was && !now)) continue;
     if (was) {
       mkdirSync(dirname(abs), { recursive: true });
       writeFileSync(abs, was);
