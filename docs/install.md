@@ -41,7 +41,7 @@ SAF detects an existing project (package.json, CLAUDE.md, `.claude/`, `docs/INDE
   `docs/archive/pre-saf/` (same relative path) — nothing is deleted. The exception is `docs/plan` when it already holds a
   plan (at least one milestone file): it stays where it is, edited milestone and card files are kept, and setup says so
 - `CLAUDE.md`, `docs/INDEX.md`, `docs/DECISIONS.md` are archived the same way before SAF writes its own
-- `.claude/settings.json` is merged: SAF adds its two hooks; an `env` block moves to `.claude/settings.local.json` (untracked)
+- `.claude/settings.json` is merged: SAF adds the hooks `SessionStart` (the session summary), `Stop` (the stop check) and `PreToolUse` on `Bash` (the pre-bash guard), and `saf upgrade` adds only the `PreToolUse` (`Bash`) hook to this file when it is missing; an `env` block moves to `.claude/settings.local.json` (untracked)
 - `package.json` scripts are merged: SAF adds `task:*`, `docs:check`, `spec:matrix`, `check-secrets`, `measure`; an existing
   script with the same name is kept and reported
 - the detected test/lint/typecheck/build commands become the project checks; commands whose scripts do not exist are listed

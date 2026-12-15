@@ -503,7 +503,7 @@ export function sliceOf(plan, mid) {
   const gate = m?.gates.find((g) => g.slice !== undefined);
   if (!gate) return null;
   const approval = (plan.approvals?.targets?.get(mid) ?? []).filter((r) => r.kind === "slice" && r.gate === gate.id).at(-1) ?? null;
-  const done = doneCount(plan, m);
+  const done = m.cards.filter((id) => plan.cards.get(id)?.added !== "self-fix" && isDone(cardStatus(plan, id))).length; // rule 10: a self-fix card is not part of what the owner looks at
   return { gate, done, approval, due: m.status !== "done" && done >= gate.slice && !approval };
 }
 

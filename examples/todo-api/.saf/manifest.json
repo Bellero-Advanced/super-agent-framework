@@ -1,10 +1,10 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "files": {
     "CLAUDE.md": "8a2220a4c31be036fafeee996a5bd9dd4c347b85",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
     "docs/DECISIONS.md": "bed90d01e714d7b17ff810607bc810450f636cfd",
-    "docs/plan/README.md": "6b862843ca04e792eaa623c88e580bc48f85ee42",
+    "docs/plan/README.md": "077d8708cc628502ad58179c59191cbb274a1f1f",
     "docs/plan/milestones/M0.md": "ce8fe98c848aa2eb161219e935578dd02d77e743",
     "docs/plan/tasks/M0/T-M0-01.md": "42c2ea320b8eb041e09c9fecffee4fe941b62611",
     "docs/plan/tasks/_template.md": "6f8f475126a9dd8cf695192df073777f8a83f6ce",

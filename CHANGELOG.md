@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- `saf:refresh` re-renders this repository's own agents, rules, commands, skills and generated files from `kit/` even when the manifest counts them as edited (it names them under `re-rendered:` and `--check` fails naming a stale one); a slice gate no longer counts cards with `added: self-fix`; `docs/install.md` lists the hooks SAF adds, and the plan README says what the evidence of a deferred or targeted run holds
+
 ## 0.5.1 — 2026-12-15
 
 ### Fixed
