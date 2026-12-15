@@ -304,3 +304,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-204 → dropped · 2026-12-15 · spec rule 15 now names the top-level waiting key the code already writes
 - B-210 · 2026-12-15 · T-M7-03 · kit/tools-saf/lib/plan.mjs · - · sessionContext: a milestone shown as one line (past MULTI_LIMITS.summaryFull) hides its budget and slice asks from the summary; mirror puts side-lane task lists inside the last milestone section before its Risks
 - B-211 · 2026-12-15 · T-M7-04 · kit/tools-saf/lib/mergelock.mjs · - · B-184 leftovers: card id ceiling 999 in newcard.mjs is not named data; stale lock take-over race in mergelock.mjs (two takers)
+- B-212 · 2026-12-15 · T-M7-06 · kit/tools-saf/lib/capacity.mjs · - · doctor: other users' saf-* folders in a shared /tmp are listed with an rm -rf that fails (filter by owner uid); Windows quoting does not stop %VAR% or $() and rmdir /s /q is cmd-only; 'lane room: no limit read lane(s)' wording when nothing is readable
+- B-213 · 2026-12-15 · T-M7-06 · docs/specs/card-lint.md · - · B-183 second half: rule 9 still describes the old test-file globs
