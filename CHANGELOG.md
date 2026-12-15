@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Added
+
+- Several milestones can be `status: active` at once (D-037, field feedback E24): the plan check no longer refuses a second one, `activeMilestones` reads them in milestone order (`M2` before `M10`), `task:next` walks all of them (one section per milestone when several are active), the picker is a round robin over them (every milestone gets a lane before any gets a second: a card ranks by the lanes its milestone already holds plus the startable cards before it, ties in milestone order; side cards last), and with several active `task:next --json` has a `milestones` list in place of the `milestone` key (`task:next --parallel --json` too; with one active milestone the keys are unchanged), `task:start` checks the touch overlap and the lane caps against every card in progress of any milestone, the refusal for a card of a planned milestone names the active milestones when none or several are active (with exactly one the words are unchanged), a self-fix draft goes to the milestone of the card its friction entry names, and the proposal after `task:merge` covers every active milestone. Two cards also never run together when the `touch` of one overlaps the `dont_touch` of the other, in both directions (`touch overlaps dont_touch of <id> at …`, field feedback G22). `task:next --parallel` labels a card in progress by the lane it really holds (backlog B-146, B-151)
+
 ### Fixed
 
 - `saf:refresh` re-renders this repository's own agents, rules, commands, skills and generated files from `kit/` even when the manifest counts them as edited (it names them under `re-rendered:` and `--check` fails naming a stale one); a slice gate no longer counts cards with `added: self-fix`; `docs/install.md` lists the hooks SAF adds, and the plan README says what the evidence of a deferred or targeted run holds

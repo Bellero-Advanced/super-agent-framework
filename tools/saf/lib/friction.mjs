@@ -242,8 +242,17 @@ export function groupFriction(entries) {
   return [...groups.values()].sort((a, b) => Number(b.recurring) - Number(a.recurring) || b.count - a.count);
 }
 
-/** The milestone a draft belongs to: the active one, else the first planned one. */
-const targetMilestone = (plan) => plan.milestones.find((m) => m.status === "active") ?? plan.milestones.find((m) => m.status === "planned");
+const CARD_IN_TEXT = /\bT-M\d+-\d{2,3}\b/g;
+
+/**
+ * The milestone a draft belongs to (spec multi-milestone rule 8): the milestone of a card the entries name when that
+ * milestone is active, else the first active one (milestone order), else the first planned one.
+ */
+const targetMilestone = (plan, entries = []) => {
+  const active = plan.milestones.filter((m) => m.status === "active").sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  const named = entries.flatMap((e) => `${e.area} ${e.summary} ${e.evidence}`.match(CARD_IN_TEXT) ?? []).map((id) => plan.cards.get(id)?.milestone);
+  return active.find((m) => named.includes(m.id)) ?? active[0] ?? plan.milestones.find((m) => m.status === "planned");
+};
 
 /**
  * Card drafts (rule 16): one per recurring group and one per open entry whose kind is in SELF_FIX_KINDS while workflow.selfFix is "on".
@@ -252,10 +261,10 @@ const targetMilestone = (plan) => plan.milestones.find((m) => m.status === "acti
 export function renderDrafts(plan) {
   const t = textFor(plan.config?.people?.docLanguage).friction;
   const entries = plan.friction.entries.filter((e) => e.status === "open");
-  const mid = targetMilestone(plan)?.id ?? "M?";
-  const id = `T-${mid}-??`;
-  const draft = ({ title, why, fix }) =>
-    [
+  const draft = ({ title, why, fix }) => {
+    const mid = targetMilestone(plan, why)?.id ?? "M?";
+    const id = `T-${mid}-??`;
+    return [
       "---",
       `id: ${id}`,
       `milestone: ${mid}`,
@@ -286,6 +295,7 @@ export function renderDrafts(plan) {
       `- ${t.todoDone}`,
       "",
     ].join("\n");
+  };
   const out = [];
   for (const g of groupFriction(entries).filter((x) => x.recurring)) {
     const why = entries.filter((e) => g.ids.includes(e.id));
