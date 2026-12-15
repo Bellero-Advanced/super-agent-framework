@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:00:29.833Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "engine edited after verification can widen the changed-after-verification check: incoming engine asked before any hash check of engine files",
+      "axis": "spec",
+      "head": "9e46cf0b9ad4b04316f23d8fd70fc255dc72124c",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-15T13:57:17.537Z"
+    }
+  ]
+}
