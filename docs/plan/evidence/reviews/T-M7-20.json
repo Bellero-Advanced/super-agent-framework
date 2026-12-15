@@ -15,6 +15,20 @@
       "head": "7040ce2c3960078f74c34cfd9f11ed61ccc575b9",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-15T16:32:42.981Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T16:47:33.780Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "heredocWord: backslash in double quotes and ( in delimiter still let a crafted git commit past the merge lock",
+      "axis": "spec",
+      "head": "1f58d36bd49df49898c9cd865237f4e036adf0ed",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-15T16:45:36.275Z"
     }
   ]
 }
