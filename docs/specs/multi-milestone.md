@@ -29,12 +29,17 @@ count every card in progress whatever its milestone, and the number of code lane
    session summary, the Stop hook, `task:probe`, `task:friction` (self-fix target), `task:new`.
 3. A card can start when its milestone is active, or when it is a side card (rule 23). `task:start` of a card whose
    milestone is planned and not a side card refuses with a reason that names every active milestone (or says none is).
+   With exactly one active milestone the refusal stays today's words (rule 11); the list is added only when no milestone
+   or more than one is active, and then the words say "an active milestone", not "the active milestone".
 
 ### No collisions
 
-4. Pick order (`task:next --parallel` and the lane check of `task:start`): round robin over the active milestones in
-   milestone order — the k-th startable card of every active milestone comes before the (k+1)-th card of any — then the
-   side cards as today. With one active milestone the order is exactly today's.
+4. Pick order (`task:next --parallel`): round robin over the active milestones in milestone order, so every active
+   milestone gets a lane before any gets a second (D-038). A card's rank is the number of cards of its milestone that
+   already hold a lane (in progress, or failed and waiting for a re-verify) plus the startable cards before it in that
+   milestone; lower ranks come first, ties in milestone order; then the side cards as today. With one active milestone
+   the order is exactly today's. `task:start` of a milestone card checks only the lane caps, as today (the pick order
+   is advice to the person or session choosing; a side card still starts only in capacity the active milestones leave).
 5. Two cards never run at the same time when the comparable `touch` of one (`comparableTouch` in `parallel.mjs`: the
    always-allowed and `workflow.sharedAppend` entries left out) overlaps the comparable `touch` (today) **or** the
    `dont_touch` of the other (new; both directions; field feedback G22). The skip reason is
@@ -139,6 +144,7 @@ count every card in progress whatever its milestone, and the number of code lane
 |---|---|---|---|---|
 | MMS-AC-01 | a plan with M1 and M2 both `status: active`, each with two todo cards | `task:state --check`; `task:start` of a card of each | no plan issue; both cards start (different files, lane room left) | unit |
 | MMS-AC-02 | M1 active with cards A1, A2, A3; M2 active with B1, B2; nothing overlaps; code cap 3 | `task:next --parallel` | picked in the order A1, B1, A2 (round robin, milestone order); A3 and B2 skipped with "code lane is full" | unit |
+| MMS-AC-19 | M1 active with A1 in progress and A2 todo; M2 active with B1 todo; nothing overlaps; code cap 2 | `task:next --parallel` | B1 picked; A2 skipped with "code lane is full" (M1 already holds a lane) | unit |
 | MMS-AC-03 | M10 and M2 active | `activeMilestones` and `task:next` | M2 comes before M10 | unit |
 | MMS-AC-04 | A1 (M1) in progress with `dont_touch: [src/b/**]`; B1 (M2) todo with `touch: [src/b/x.js]` (no touch overlap); then the same with the lists swapped | `task:next --parallel`; `task:start` of B1 | B1 skipped / refused with `touch overlaps dont_touch of A1 (in progress) at …` in both directions | unit |
 | MMS-AC-05 | A1 (M1, main-folder role) in progress; B1 (M2, main-folder role) todo | `task:start` of B1 | refused: the main-folder lane is full, naming A1 | unit |
