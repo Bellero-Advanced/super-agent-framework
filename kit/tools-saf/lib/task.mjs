@@ -48,6 +48,7 @@ import {
   TASK_DIR,
   activeCards,
   activeMilestone,
+  activeMilestones,
   activeSideCards,
   budgetAsk,
   sliceAsk,
@@ -425,7 +426,8 @@ export function startCard(ctx, id, opts = {}) {
   if (slice) throw new TaskError(`✗ ${slice}`);
   if (m?.status !== "active" && !side) {
     const hint = m?.status === "planned" ? ` and ${id} is not in its side_cards` : "";
-    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start`);
+    const now = activeMilestones(plan).map((x) => x.id);
+    throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — only cards of the active milestone or side cards can start (${now.length ? `active milestones now: ${now.join(", ")}` : "no milestone is active now"})`);
   }
   if (side && !opts.restart) {
     const running = activeSideCards(plan).filter((c) => c.id !== id);
