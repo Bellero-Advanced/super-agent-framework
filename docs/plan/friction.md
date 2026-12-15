@@ -72,3 +72,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-029 → fixed · 2026-12-15 · T-M7-24
 - F-032 → fixed · 2026-12-15 · T-M7-24
 - F-028 → fixed · 2026-12-15 · T-M7-24
+- F-035 · 2026-12-15 · workaround · - · tests · test/unit/pack-install-safety.test.mjs leaves its temp folders in /tmp after a run · evidence: saf doctor in a demo listed 25 leaked /tmp/saf-safety-* folders (proj, src, out, fifo), 1 day old
