@@ -301,3 +301,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-207 · 2026-12-15 · T-M7-05 · kit/tools-saf/lib/capacity.mjs · lintable · readMachine and machineRoom untested (a throwing reading → undefined, git ls-tree size parsing, missing worktreeDir fallback, integer cap never calls read); reason reads 'cores 8 cores'
 - B-208 · 2026-12-15 · T-M7-05 · kit/tools-saf/lib/parallel.mjs · - · room above LANE_CEILING: the ceiling stops the card but the reason says 'machine room'; nothing readable (limit null) leaves roomWhy empty so unread resources are not named (rule 3)
 - B-209 · 2026-12-15 · T-M7-05 · kit/tools-saf/schema/saf.config.schema.json · - · an integer lanes.code above the ceiling now says 'does not match any allowed form' instead of 'must be ≤ 32'
+- B-204 → dropped · 2026-12-15 · spec rule 15 now names the top-level waiting key the code already writes
