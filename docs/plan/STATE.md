@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 13/14
+## M6 AI-SDLC: the UX/UI loop and field fixes — cards done 14/14
 
-- In progress: **T-M6-14** The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — started 2026-12-15 06:22 · not verified yet · lane 1 · .claude/worktrees/T-M6-14
-- Next: none — only cards in progress remain
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M6
 - budget 12 · planned 12 · added 2 (self-fix 2)
 
 | Card | Work | Status | Evidence |
@@ -23,7 +23,7 @@
 | [T-M6-11](tasks/M6/T-M6-11.md) | The release workflow waits long enough for npm to show a just-published package, and a release check is never reported as timed out by mistake | ✓ passed | [T-M6-11.json](evidence/T-M6-11.json) · passed 2026-12-13 21:13 (8 commands) · full suite deferred to gate |
 | [T-M6-12](tasks/M6/T-M6-12.md) | The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does | ✓ passed | [T-M6-12.json](evidence/T-M6-12.json) · passed 2026-12-14 16:52 (10 commands) · full suite deferred to gate |
 | [T-M6-13](tasks/M6/T-M6-13.md) | check-secrets does not report sk- inside a word (a URL slug) as an OpenAI key | ✓ passed | [T-M6-13.json](evidence/T-M6-13.json) · passed 2026-12-12 04:24 (5 commands) · full suite deferred to gate |
-| [T-M6-14](tasks/M6/T-M6-14.md) | The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) | ▶ in progress | [T-M6-14.json](evidence/T-M6-14.json) · started 2026-12-15 06:22 · not verified yet |
+| [T-M6-14](tasks/M6/T-M6-14.md) | The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) | ✓ passed | [T-M6-14.json](evidence/T-M6-14.json) · passed 2026-12-15 06:26 (7 commands) · full suite deferred to gate |
 
 ### Exit gates of M6 (checked with `npm run task:verify -- M6`)
 
@@ -40,7 +40,7 @@
 
 ## Latest evidence
 
-- T-M6-14 The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — started 2026-12-15 06:22 · not verified yet
+- T-M6-14 The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — passed 2026-12-15 06:26 (7 commands) · full suite deferred to gate
 - T-M6-12 The M4 review findings are closed: broken evidence never crashes STATE.md, packs never replace a hand-written skill, a reinstall never touches the plan, and the setup docs say what setup does — passed 2026-12-14 16:52 (10 commands) · full suite deferred to gate
 - T-M6-10 task:report shows flow numbers measured from evidence, task:retro writes a retro note with three lines for the owner, and docs/ai-sdlc.md maps the life cycle — passed 2026-12-13 22:13 (9 commands) · full suite deferred to gate
 - T-M6-09 task:new hands out card ids no two sessions can share, and a running task:merge cannot be committed into halfway — passed 2026-12-13 21:56 (8 commands) · full suite deferred to gate
