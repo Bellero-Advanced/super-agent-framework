@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -148,8 +148,11 @@ export function templateData(config, detected, opts = {}) {
   const m1Title = (firstLine.length > 80 ? `${firstLine.slice(0, 80).replace(/\s+\S*$/, "")}…` : firstLine) || "First milestone";
   const today = (opts.now ?? new Date()).toISOString().slice(0, 10);
   const presetName = { max: "Max", balanced: "Balanced", economy: "Economy", custom: "Custom" }[config.models.preset];
+  // rule 8: "auto" shows as words, never as the numbers of the machine that generated the file
+  const workflow = config.workflow.lanes.code === "auto" ? { ...config.workflow, lanes: { ...config.workflow.lanes, code: textFor(dl).lanesAuto } } : config.workflow;
   return {
     ...config,
+    workflow,
     saf: { version: opts.version ?? "" },
     owner: config.people.ownerTitle,
     today,
@@ -183,7 +186,7 @@ export function templateData(config, detected, opts = {}) {
     selfFixOn: config.workflow.selfFix === "on",
     selfFixCap: SELF_FIX_LIMITS.perMilestone,
     selfFixKinds: SELF_FIX_KINDS.map((k) => `\`${k}\``).join(` ${OR_WORD[dl] ?? OR_WORD.en} `),
-    lanesOn: config.workflow.worktrees && config.workflow.lanes.code > 0,
+    lanesOn: config.workflow.worktrees && codeCap(config) > 0,
     sideOn: config.workflow.sideLanes.enabled,
     measureOn: config.workflow.measure.enabled,
     deployOwner: config.policies.deploy.mode === "owner-order",

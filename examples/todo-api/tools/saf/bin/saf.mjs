@@ -18,6 +18,7 @@ import { lockedWhy, preBash } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
+import { machineRoom } from "../lib/capacity.mjs";
 import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
 import { CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
@@ -321,7 +322,7 @@ async function task(sub, rest) {
         out(`in progress: ${active.length ? active.map(label).join(" · ") : "none"}`);
         return 0;
       }
-      const r = pickParallel(plan);
+      const r = pickParallel(plan, undefined, machineRoom(plan, root));
       const names = actives.map((x) => x.id);
       if (flag("--json")) {
         out(JSON.stringify(several ? { milestones: names, ...r } : { milestone: names[0], ...r }, null, 2));
