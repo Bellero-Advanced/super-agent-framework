@@ -25,7 +25,7 @@ argument-hint: <สิ่งที่คุณต้องการ เป็น
 
 ## 2. รอบการ์ด (สร้างหรือแก้)
 
-1. จับคู่คำขอกับการ์ดใน `docs/plan/tasks/` ของ milestone ที่ active อันใดอันหนึ่ง · "Go M<n>" ของ{{owner}}ทำให้ milestone นั้น active และอาจปล่อย milestone อื่นไว้ที่ active: active ได้หลายอันพร้อมกัน โดยการ์ดของแต่ละอันถูกแยกด้วย `touch` และ `dont_touch` และประตูออกของ milestone (`task:verify <M>`) รอให้โฟลเดอร์หลักว่างก่อน · ยังไม่มีการ์ดแต่อยู่ใน milestone ที่ active →
+1. จับคู่คำขอกับการ์ดใน `docs/plan/tasks/` ของ milestone ที่ active อันใดอันหนึ่ง · "Go M<n>" ของ{{owner}}ทำให้ milestone นั้น active และอาจปล่อย milestone อื่นไว้ที่ active: active ได้หลายอันพร้อมกัน โดยการ์ดของแต่ละอันถูกแยกด้วย `touch` และ `dont_touch` เพดานสายใช้ร่วมกันทุก milestone ที่ active (สายโค้ดและการ์ดหนึ่งใบของโฟลเดอร์หลักนับการ์ดที่กำลังทำทุกใบ) ลำดับเลือกของ `task:next --parallel` วนเป็นรอบตาม milestone ที่ active เพื่อให้ทุกอันได้สายก่อนที่ใครจะได้สายที่สอง และประตูออกของ milestone (`task:verify <M>`) รอให้โฟลเดอร์หลักว่างก่อน · milestone ที่ active ตัวที่สองใช้เมื่ออยากทำทั้ง milestone คู่ไปกับอีกอัน ส่วนการ์ดสายข้างแค่ยืมการ์ดใบเดียวจาก milestone ที่{{owner}}ยังไม่กด Go · ยังไม่มีการ์ดแต่อยู่ใน milestone ที่ active →
    ให้ `designer` เขียนการ์ดก่อนแล้วทำต่อ · `depends` ที่ยังไม่ผ่านต้องทำก่อน
 2. ทำการ์ด:
 

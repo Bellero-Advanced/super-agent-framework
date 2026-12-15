@@ -15,7 +15,7 @@ Status is never typed by hand — it is computed from three kinds of files:
 ## The loop
 
 1. The owner says **Go** on a milestone (`status: active`). Several milestones may be active at once and a Go on one leaves the others as they are ([several active milestones](#several-active-milestones)). The designer has written its cards (`/saf-plan`).
-2. `task:start <id>` — refuses when the milestone is not active (any of the active milestones will do) and the card is not a [side card](#side-lanes), a dependency has not passed, or another main-folder card is
+2. `task:start <id>` — refuses when the milestone is not active (any active milestone will do) and the card is not a [side card](#side-lanes), a dependency has not passed, or another main-folder card is
    open. Records the start commit and a hash of every already-dirty file (so pre-existing changes are not blamed on the card).
    It prints `agent <name> · effort <effort> · size <M|L> · models.effort <mode> (<source>)` and records the agent, effort, mode and source in the
    evidence (`started.effort`; the size is printed, not stored); a card that says `S` (legacy) or has no size is counted as M and the line says so. The agent is the card's role, or — with `models.effort: by-size` — that role's variant file
@@ -162,20 +162,20 @@ machine with a lower cap can see "code lane is full" because of cards another ma
 
 ## Several active milestones
 
-The owner may say Go on more than one milestone: any number may be `active`, no setting limits it, and only collisions and the machine do. Every command that read "the active milestone" now reads all of them (`task:start`, `task:next`, `STATE.md`, the session summary, `task:probe`). With exactly one active milestone every output is the same as before.
+The owner may say Go on more than one milestone: any number may be `active`, no setting limits it, and only collisions and the machine do. Every command that read "the active milestone" now reads all of them (`task:start`, `task:next`, `STATE.md`, the session summary, `task:probe`). With exactly one active milestone `STATE.md`, `.saf/plan.md`, the session summary, `task:next` and the probe question are the same as before (the `dont_touch` pairing and the gate's wait below apply with one milestone too).
 
 - **No collisions.** Two cards never run at the same time when the comparable `touch` of one (`comparableTouch` in `lib/parallel.mjs`: the always-allowed files and `workflow.sharedAppend` entries are left out) overlaps the comparable `touch` **or the `dont_touch`** of the other, in either direction, inside a milestone and across milestones. The skip reason is `touch overlaps dont_touch of <id>`. A milestone meant to run beside another therefore lists the other one's files in `dont_touch` of its cards; the designer checks every card's `touch` against the other active milestones' `touch` and `dont_touch`.
 - **One set of caps.** The code-lane cap and the one-card main-folder lane count every card in progress, of any milestone; a milestone has no slots of its own. `task:start` checks both before it writes anything.
 - **Pick order.** `task:next --parallel` goes round robin over the active milestones in milestone order (by the number: `M2` before `M10`), so every active milestone gets a lane before any gets a second; the side cards come last. `task:start` itself checks only the caps — the order is advice for whoever chooses.
 - **Per milestone.** Budget asks, slice gates, owner waits and held reviews stop only the cards of their own milestone. `task:new <M>` on any active milestone needs `--added <reason>`; the self-fix limit counts per milestone.
-- **A gate waits for the main folder.** `task:verify <M>` runs only `<M>`'s gates and counts only its cards, and refuses before any gate command while a main-folder card of any milestone is in progress or `MERGE_LOCK` is held, naming the card or the lock's holder and saying to wait or abandon. Cards in a lane worktree do not stop it. `task:culprit <M>` can name a card of another milestone and says which. The release guard G-milestone of `task:release <M>` fails when any file other than release files changed since `<M>`'s gate (a card of another milestone merged after it, for example) and asks for `task:verify <M>` again.
+- **A gate waits for the main folder.** `task:verify <M>` runs only `<M>`'s gates and counts only its cards, and refuses before any gate command while a main-folder card of any milestone is in progress or `MERGE_LOCK` is held, naming the card or the lock's holder and saying to wait or abandon. Cards in a lane worktree do not stop it. `task:culprit <M>` can name a card of another milestone and says which. The release guard G-milestone of `task:release <M>` fails when any file other than release files and files under `docs/plan/` changed since `<M>`'s gate (a card of another milestone merged after it, for example) and asks for `task:verify <M>` again.
 - **Release.** `task:release` counts only main-folder cards in progress and fails while the merge lock is held; `--prepare` and `--tag` hold the lock until they end. Its dry run and the release-log entry list "also released": the cards of other milestones whose id is in a commit subject since the previous release tag.
 - **Second active milestone or side card.** Make a second milestone active to run a whole milestone beside another. A [side card](#side-lanes) lends one card of a milestone the owner has not said Go on; side cards are walked after every active milestone's cards.
 
 ## Side lanes
 
 Work that does not wait on the active milestones — a landing page, community setup, a docs site — can run beside them
-without breaking milestone order. A side card lends one card of a planned milestone; to run a whole milestone beside another, make it active too ([several active milestones](#several-active-milestones)). The designer lists those cards in `side_cards:` of their **planned** milestone:
+without breaking milestone order. A side card lends one card of a planned milestone; to run a whole milestone beside another, the owner says Go on it too ([several active milestones](#several-active-milestones)). The designer lists those cards in `side_cards:` of their **planned** milestone:
 
 ```yaml
 id: M3
@@ -497,7 +497,7 @@ The counts come from evidence only; token use is not shown because the engine ca
 ## Self-fix cards
 
 With `workflow.selfFix: "on"` ([config-reference.md](config-reference.md#workflow)) a small, proven framework bug becomes a card
-in the active milestone without waiting for the owner's Go. The card carries `self_fix: F-<nnn>` in its frontmatter, and the
+in an active milestone (the one its friction entry names when that one is active, otherwise the first active one) without waiting for the owner's Go. The card carries `self_fix: F-<nnn>` in its frontmatter, and the
 engine reports the card as a plan problem (`task:state --check` fails, and `task:start` or `task:verify` refuse) unless all of
 these hold:
 
@@ -508,7 +508,7 @@ these hold:
 A card that has already passed keeps its history: its entry may be fixed by it (also while the card is reopened after a
 failed review) and its milestone may be closed, without the card becoming a plan problem.
 
-The steps: `task:friction draft` → write the card file → append its id to `cards:` of the active milestone (only that line) →
+The steps: `task:friction draft` → write the card file → append its id to `cards:` of the milestone the card belongs to (an active one; only that line) →
 `task:friction close <F-id> carded <card id>` → the normal loop, with the test written first and failing before the fix; the
 spec review checks that the test exercises the friction's evidence. When the card passes `task:verify` in the main folder,
 or `task:merge` merges a lane card, the engine appends `F-<nnn> → fixed · <date> · <card id>` to the main folder's log (not

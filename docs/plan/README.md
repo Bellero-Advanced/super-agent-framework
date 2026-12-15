@@ -78,7 +78,7 @@ Only the owner moves a milestone to `active` ("Go") or `done`.
 - two cards never run together when the `touch` of one overlaps the `touch` **or the `dont_touch`** of the other — inside a milestone and across milestones (the always-allowed files and `workflow.sharedAppend` are left out of that comparison). A milestone planned to run beside another therefore lists the other one's files in `dont_touch` of its cards, and the other way round
 - the lane caps are shared: the code-lane cap and the one card of the main-folder lane count every card in progress, of any milestone — a milestone has no lanes of its own; `npm run task:next -- --parallel` picks round robin over the active milestones in milestone order (`M2` before `M10`), so every active milestone gets a lane before any gets a second, then the side cards
 - a budget ask, a slice gate, an owner wait and a held review stop only the cards of their own milestone; the other active milestones go on
-- `npm run task:verify -- <M>` runs only that milestone's gates and counts only its cards, and it waits for the main folder: it refuses before any gate command while a main-folder card of any milestone is in progress or a merge is running, names the card and says to wait or abandon (cards in a lane worktree do not stop it)
+- `npm run task:verify -- <M>` runs only that milestone's gates and counts only its cards, and it waits for the main folder: it refuses before any gate command while a main-folder card of any milestone is in progress or a merge or release holds the merge lock; for a card it names the card and says to finish or abandon it, for the lock it names what is running and says to wait (cards in a lane worktree do not stop it)
 - `task:release` counts only main-folder cards in progress and its dry run and release log list as "also released" the cards of other milestones whose id is in a commit subject since the previous release tag
 
 A milestone may set `budget: <n>` — the number of cards the owner agreed to at Go — and every card added after Go sets `added: <reason>` (see `ADDED_REASONS` in `tools/saf/lib/budget.mjs`). The plan check refuses more cards without `added` than the budget. Once the added cards reach the step in `BUDGET_LIMITS` (same file), `npm run task:start -- <id>` refuses a further added card until the owner answers and the answer is recorded with `task:approve <M> --budget <continue|cut|split>`; `STATE.md`, the session summary and the report show the numbers.
@@ -88,7 +88,7 @@ A gate may set `slice: <k>` (no `run:`; one per milestone): the owner has seen w
 ### Side lanes
 
 Work that does not depend on the active milestones (a landing page, community setup, docs site) can run beside them.
-A side card lends one card of a milestone the owner has not said Go on; to run a whole milestone beside another, make it active too (section 3).
+A side card lends one card of a milestone the owner has not said Go on; to run a whole milestone beside another, the owner says Go on it too.
 The designer lists those cards in `side_cards:` of their **planned** milestone (each must also be in `cards:`):
 
 ```yaml
