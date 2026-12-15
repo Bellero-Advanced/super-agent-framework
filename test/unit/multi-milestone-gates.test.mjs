@@ -31,7 +31,7 @@ test("MMS-AC-13 task:verify <M> is refused before any gate command by a main-fol
     assert.match(e.message, /T-M2-01/);
     assert.match(e.message, /M2/);
     assert.match(e.message, /main folder/);
-    assert.match(e.message, /task:abandon/);
+    assert.match(e.message, /task abandon T-M2-01/);
     return true;
   });
   assert.deepEqual(first.ran, [], "no gate command ran");

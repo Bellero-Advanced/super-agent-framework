@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { CONFIG_FILE, SAF_DIR } from "./config.mjs";
+import { MergeLockHeld, lockPath, lockState, lockedWhy, readLock, takeMergeLock } from "./mergelock.mjs";
 import { activeCards, cardStatus, gateResults, isDone, loadPlan } from "./plan.mjs";
 
 /**
@@ -39,7 +40,7 @@ export const RELEASE = {
   interruptExits: { 130: "SIGINT", 143: "SIGTERM or SIGHUP" }, // the exit codes checkrun.mjs exits with after it was interrupted and stopped the check's group
   secretEnvName: /TOKEN|SECRET|PASSWORD|PASSWD|KEY|WEBHOOK|CREDENTIAL|^DATABASE_URL|_DSN$/i, // env vars whose values never reach the screen
   minSecret: 8,
-  // shapes hidden in a check's output (same idea as run.mjs `redactSecrets`, kept here: this module may import only config.mjs and plan.mjs)
+  // shapes hidden in a check's output (same idea as run.mjs `redactSecrets`, kept here: this module may import only config.mjs, plan.mjs and mergelock.mjs)
   secretShapes: [[/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@]*:[^\s/?#@]*@/gi, "$1<userinfo>@"], [/\b(Bearer\s+)[^\s'"<>]+/gi, "$1<token>"], [/(?<![\w-])([\w-]*(?:TOKEN|SECRET|PASSWORD|API_KEY|APIKEY)[\w-]*\s*[=:]\s*)(?!<)("[^"]*"|'[^']*'|\S+)/gi, "$1<redacted>"]],
   maxBuffer: 64 * 1024 * 1024,
   registryMissing: /E404/,
@@ -51,6 +52,9 @@ export const RELEASE = {
   // the dependency maps of a package.json that can name another released package
   dependencyKeys: ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"],
   subject: (version, mid) => `chore(release): v${version} (${mid})`,
+  lockHolder: (mid) => `release ${mid}`, // the merge lock's holder while --prepare or --tag runs (multi-milestone rule 20)
+  tagPattern: "v[0-9]*.[0-9]*.[0-9]*", // the tags that mark a release
+  alsoLabel: "also released", // rule 21: the dry-run line and the release-log suffix
 };
 
 const num = (v) => (typeof v === "string" ? v.match(RELEASE.version)?.slice(1).map(Number) : null) ?? null;
@@ -138,14 +142,15 @@ export function nextVersion(current, changelog) {
 }
 
 /** One release-log entry (rule 10): `- v<next> · <date> · <M> · gate <short head> · from v<previous> · bump <kind> (<reason>)`. */
-export const releaseLogLine = ({ version, date, mid, head, from, bump, reason }) => `- v${version} · ${date} · ${mid} · gate ${String(head).slice(0, RELEASE.shortHead)} · from v${from} · bump ${bump} (${reason})`;
+export const releaseLogLine = ({ version, date, mid, head, from, bump, reason, also = [] }) =>
+  `- v${version} · ${date} · ${mid} · gate ${String(head).slice(0, RELEASE.shortHead)} · from v${from} · bump ${bump} (${reason})${also.length ? ` · ${RELEASE.alsoLabel} ${also.join(", ")}` : ""}`;
 
-const LOG_LINE = /^- v(\S+) · (\d{4}-\d{2}-\d{2}) · (\S+) · gate (\S+) · from v(\S+) · bump (major|minor|patch) \((.*)\)$/;
+const LOG_LINE = /^- v(\S+) · (\d{4}-\d{2}-\d{2}) · (\S+) · gate (\S+) · from v(\S+) · bump (major|minor|patch) \((.*)\)(?: · also released (\S+(?:, \S+)*))?$/;
 /** The entries of the release log text; lines that are not entries are ignored. */
 export function readReleaseLog(text) {
   return noCr(text).split("\n").flatMap((l) => {
     const m = l.trimEnd().match(LOG_LINE);
-    return m ? [{ version: m[1], date: m[2], mid: m[3], head: m[4], from: m[5], bump: m[6], reason: m[7] }] : [];
+    return m ? [{ version: m[1], date: m[2], mid: m[3], head: m[4], from: m[5], bump: m[6], reason: m[7], ...(m[8] ? { also: m[8].split(", ") } : {}) }] : [];
   });
 }
 
@@ -241,6 +246,13 @@ function guardSwitch(ctx, s, fetched) {
   return verdict("G-switch", problems, `policies.release.auto is on at HEAD and on ${RELEASE.remote}/${s.branch}`);
 }
 
+/** The refusal line while a merge or another release holds the merge lock; null when it is free or is the one this run took. */
+function foreignLock(ctx) {
+  if (lockState(ctx.root).state !== "held") return null;
+  if (ctx.lockToken && readLock(lockPath(ctx.root))?.token === ctx.lockToken) return null;
+  return lockedWhy(ctx.root);
+}
+
 function guardBranch(ctx, s, fetched, plan, step, d, mid) {
   const problems = [];
   const branch = git(ctx, "rev-parse", "--abbrev-ref", "HEAD");
@@ -250,7 +262,9 @@ function guardBranch(ctx, s, fetched, plan, step, d, mid) {
   if (status.code !== 0) problems.push(`git status failed (${why(status)})`);
   else if (status.out.trim()) problems.push("the worktree is not clean");
   if (plan.error) problems.push(`the plan cannot be read (${plan.error})`);
-  else for (const c of activeCards(plan.plan)) problems.push(`card ${oneLine(c.id)} is in progress`);
+  else for (const c of activeCards(plan.plan).filter((x) => !plan.plan.evidence.get(x.id)?.lane)) problems.push(`card ${oneLine(c.id)} is in progress`); // a lane card works in its own worktree
+  const running = foreignLock(ctx);
+  if (running) problems.push(oneLine(running));
   if (fetched.error) problems.push(`fetch failed (${fetched.error})`);
   else if (!s.errors.branch) {
     const head = git(ctx, "rev-parse", "HEAD");
@@ -408,6 +422,26 @@ const PUSH_SAFE = "--no-follow-tags"; // a push of a branch must never carry a t
 /** Every printed line: no control character from a CHANGELOG heading, a config path or a log field reaches the terminal (the indent stays). */
 const printer = (write) => (line) => write(clean(line));
 
+/**
+ * Rule 21: the ids of cards of milestones other than `mid` whose id appears in a commit subject between the previous release tag and HEAD
+ * (at the tag step the release commit is left out). No previous tag, an unreadable plan or no such card → an empty list.
+ */
+export function alsoReleased(ctx, mid, step = "prepare") {
+  let cards;
+  try {
+    cards = [...loadPlan(ctx.root, ctx.config).cards.values()].filter((c) => c.milestone !== mid).map((c) => c.id);
+  } catch {
+    return [];
+  }
+  if (!cards.length) return [];
+  const tag = git(ctx, "describe", "--tags", "--abbrev=0", "--match", RELEASE.tagPattern, step === "tag" ? "HEAD^" : "HEAD");
+  if (tag.code !== 0 || !tag.out.trim()) return [];
+  const log = git(ctx, "log", "--format=%s", `${tag.out.trim()}..HEAD`);
+  if (log.code !== 0) return [];
+  const subjects = noCr(log.out).split("\n");
+  return cards.filter((id) => subjects.some((l) => new RegExp(`(^|[^\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(l))).sort();
+}
+
 // ── the plan ─────────────────────────────────────────────────────────────────
 
 /** The version and what each step would do, as text; `null` when there is no version to plan. At the tag step `prepare` is empty and `done` says what --prepare already did. */
@@ -418,7 +452,8 @@ export function planRelease(ctx, mid, { step = "prepare" } = {}) {
   const names = d.packages.map((p) => p.name);
   const gate = readJson(ctx, `${RELEASE.evidenceDir}${mid}.json`)?.verified?.head;
   const bump = d.bump ?? { bump: "none", reason: "the version in package.json" };
-  const line = releaseLogLine({ version: d.next, date, mid, head: typeof gate === "string" ? gate : "", from: d.current, bump: bump.bump, reason: bump.reason });
+  const also = alsoReleased(ctx, mid, step);
+  const line = releaseLogLine({ version: d.next, date, mid, head: typeof gate === "string" ? gate : "", from: d.current, bump: bump.bump, reason: bump.reason, also });
   const entry = readReleaseLog(readText(ctx, RELEASE_LOG) ?? "").find((e) => e.version === d.next && e.mid === mid);
   const done = step === "tag" ? (entry ? releaseLogLine(entry) : `${RELEASE.subject(d.next, mid)} (no entry in ${RELEASE_LOG})`) : null;
   const prepare = step === "tag" ? [] : [
@@ -432,7 +467,7 @@ export function planRelease(ctx, mid, { step = "prepare" } = {}) {
     `git push ${PUSH_SAFE} ${RELEASE.remote} <the release commit>:refs/heads/${d.s.branch}`,
   ];
   const tag = [`git tag -a v${d.next} on HEAD (message: the ${RELEASE.changelog} section of ${d.next})`, `git push ${PUSH_SAFE} ${RELEASE.remote} refs/tags/v${d.next}`];
-  return { version: d.next, previous: d.current, bump: bump.bump, reason: bump.reason, step, prepare, done, tag };
+  return { version: d.next, previous: d.current, bump: bump.bump, reason: bump.reason, also, step, prepare, done, tag };
 }
 
 /** `task:release <M>` without a step flag: print every guard of the next step and the plan, change nothing. Returns the exit code (0 all hold · 1 one failed). */
@@ -445,6 +480,7 @@ export function runRelease(ctx, mid, { step, out: write }) {
   const plan = planRelease(ctx, mid, { step: at });
   if (plan) {
     out(at === "tag" ? `version: v${plan.version} (the release commit)` : `version: v${plan.previous} → v${plan.version} (${plan.bump}: ${plan.reason})`);
+    if (plan.also.length) out(`${RELEASE.alsoLabel}: ${plan.also.join(", ")} (cards of other milestones in the commits since the last release tag)`);
     if (at === "tag") out(`--prepare already done: ${plan.done}`);
     else {
       out("--prepare would:");
@@ -532,7 +568,7 @@ function releaseFiles(ctx, mid, d, date) {
     files.set(RELEASE.changelog, { before: d.changelog, after: lines.join("") });
   }
   const gate = readJson(ctx, `${RELEASE.evidenceDir}${mid}.json`)?.verified?.head;
-  const entry = releaseLogLine({ version: d.next, date, mid, head: oneLine(gate), from: d.current, bump: d.bump.bump, reason: oneLine(d.bump.reason) });
+  const entry = releaseLogLine({ version: d.next, date, mid, head: oneLine(gate), from: d.current, bump: d.bump.bump, reason: oneLine(d.bump.reason), also: alsoReleased(ctx, mid, "prepare") });
   if (readReleaseLog(entry).length !== 1) problems.push("the release-log line could not be built from this milestone");
   const log = readText(ctx, RELEASE_LOG);
   const eol = log === null ? "\n" : eolOf(log);
@@ -591,10 +627,31 @@ function runChecks(ctx, out, checks) {
 /** What a person does after a rejected push or a release commit that never reached origin (pulling alone does not help: the version is then already bumped). */
 const NEXT_AFTER_REJECTED = "reset the local commit, pull, then run --prepare again — or rebase it onto origin and push it yourself, then run --tag";
 
+/** Multi-milestone rule 20: run `fn(ctx)` while this release holds the merge lock (`release <M>`); every way out, a throw too, releases it. A held lock → exit 1, nothing changed. */
+function withReleaseLock(ctx, mid, out, fn) {
+  let held;
+  try {
+    held = takeMergeLock(ctx.root, RELEASE.lockHolder(mid));
+  } catch (e) {
+    if (!(e instanceof MergeLockHeld)) throw e;
+    return out(`✗ ${e.message} — nothing was changed: wait for it to finish, then run this again`), 1;
+  }
+  try {
+    if (held.tookOver) out(`stale merge lock of ${oneLine(held.tookOver.card)} (started ${oneLine(held.tookOver.at)}, process ${held.tookOver.pid} is not running) — taken over`);
+    return fn({ ...ctx, lockToken: held.token });
+  } finally {
+    held.release();
+  }
+}
+
 /** `task:release <M> --prepare` (rule 10). Returns the exit code: 0 pushed · 1 a guard failed, a step failed (and was undone) or the push did not go through · 2 not a milestone id. */
 export function prepareRelease(ctx, mid, { out: write }) {
   const out = printer(write);
   if (!RELEASE.milestoneId.test(String(mid))) return out(`✗ "${oneLine(mid)}" is not a milestone id`), 2;
+  return withReleaseLock(ctx, mid, out, (held) => prepareLocked(held, mid, out));
+}
+
+function prepareLocked(ctx, mid, out) {
   const before = git(ctx, "rev-parse", "HEAD");
   const guards = showGuards(ctx, out, mid, "prepare");
   if (chooseStep(ctx, mid) === "tag") {
@@ -672,6 +729,10 @@ const tagMessage = (section) => noCr(section).replace(/[\u0000-\u0008\u000b-\u00
 export function tagRelease(ctx, mid, { out: write }) {
   const out = printer(write);
   if (!RELEASE.milestoneId.test(String(mid))) return out(`✗ "${oneLine(mid)}" is not a milestone id`), 2;
+  return withReleaseLock(ctx, mid, out, (held) => tagLocked(held, mid, out));
+}
+
+function tagLocked(ctx, mid, out) {
   const before = git(ctx, "rev-parse", "HEAD");
   const guards = showGuards(ctx, out, mid, "tag"); // includes G-ci: the CI run of this exact commit, read just now
   if (guards.some((g) => !g.ok)) return out(stopLine(guards)), 1;
