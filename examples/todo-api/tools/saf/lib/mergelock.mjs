@@ -208,7 +208,7 @@ export function simpleCommands(line) {
 
 const realOf = (p) => {
   try {
-    return realpathSync(p);
+    return realpathSync.native(p);
   } catch {
     return p;
   }
