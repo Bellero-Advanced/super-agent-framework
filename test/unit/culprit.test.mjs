@@ -94,7 +94,7 @@ test("TMODE-AC-11 a failing commit that no card owns is reported as 'no card'", 
   const r = await culprit.findCulprit(ctx, "M1");
   assert.equal(r.kind, "found");
   assert.equal(r.card, null);
-  assert.match(culprit.culpritLines(r).join("\n"), /no card of this milestone matches/);
+  assert.match(culprit.culpritLines(r).join("\n"), /no card matches this commit/);
 });
 
 test("TMODE-AC-11 uncommitted changes in the main folder are reported and not tested; --cmd overrides the command", async () => {

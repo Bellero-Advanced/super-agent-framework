@@ -145,6 +145,21 @@ test("PAR-AC-10 a merge that ends in a conflict (exit 4) leaves no lock (backlog
   assert.ok(!existsSync(lock.lockPath(root)), "lock removed after a conflict");
 });
 
+test("MMS-AC-16 a lock held by a release never tells the reader to delete the file because it is not a task:merge", async () => {
+  const { root } = await twoCards();
+  const path = holdLock(root, { card: "release M1" });
+  const why = lock.lockedWhy(root);
+  assert.match(why, /a release M1 is running \(task:release,/);
+  assert.match(why, /not a task:release any more/);
+  assert.doesNotMatch(why, /task:merge/);
+  const hook = lock.preBashDecision(root, JSON.stringify({ tool_input: { command: "git commit -m x" }, cwd: root }));
+  assert.equal(hook.code, 2);
+  assert.match(hook.line, /wait for the release to finish/);
+  assert.match(hook.line, /not a task:release any more/);
+  assert.doesNotMatch(hook.line, /task:merge|the merge/);
+  assert.ok(existsSync(path));
+});
+
 // ── the hook (rules 10-11) ──────────────────────────────────────────────────
 
 /** Data, not logic: how much slower than `node -e 0` one `hook pre-bash` call without a lock may be (the module load of the engine, not a git call). */

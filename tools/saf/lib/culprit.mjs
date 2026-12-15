@@ -152,7 +152,7 @@ export function culpritLines(r) {
   if (r.kind === "base-fails") return [`✗ ${r.milestone}: the suite is already failing before the first card — not caused by a card (${used})`];
   return [
     `✗ ${r.milestone}: the suite first fails at commit ${r.sha.slice(0, 7)} ${r.subject}`,
-    r.card ? `  card: ${r.card} ${r.cardTitle}${r.cardMilestone && r.cardMilestone !== r.milestone ? ` — belongs to ${r.cardMilestone}` : ""} (found by ${r.by === "subject" ? "the commit subject" : "the files it changed"})` : "  card: no card of this milestone matches this commit",
+    r.card ? `  card: ${r.card} ${r.cardTitle}${r.cardMilestone && r.cardMilestone !== r.milestone ? ` — belongs to ${r.cardMilestone}` : ""} (found by ${r.by === "subject" ? "the commit subject" : "the files it changed"})` : "  card: no card matches this commit",
     ...(r.tail.length ? ["  last lines of the failing run:", ...r.tail.map((l) => `    │ ${l}`)] : []),
     `  ${used}`,
   ];

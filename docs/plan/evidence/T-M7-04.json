@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-04",
   "worktree": ".claude/worktrees/T-M7-04",
   "verified": {
-    "at": "2026-12-15T14:46:54.864Z",
-    "head": "fc6c562a80730c5e355f5b2b3d5b1a70315ecbe0",
+    "at": "2026-12-15T14:51:04.773Z",
+    "head": "9336f27c06b9cd329afa5df13afd83d9d029649c",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/multi-milestone-gates.test.mjs",
         "exit": 0,
-        "ms": 1722,
+        "ms": 1619,
         "tail": [
           "ok 6 - MMS-AC-17 the dry run and the release-log entry list the cards of other milestones released with M1 and not M1's own",
           "  ---",
-          "  duration_ms: 247.025953",
+          "  duration_ms: 224.62739",
           "  type: 'test'",
           "  ...",
           "# Subtest: MMS-AC-17 with no card of another milestone in the range the line is left out",
           "ok 7 - MMS-AC-17 with no card of another milestone in the range the line is left out",
           "  ---",
-          "  duration_ms: 135.7982",
+          "  duration_ms: 120.167699",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -46,40 +46,40 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1687.107471"
+          "# duration_ms 1584.741663"
         ]
       },
       {
         "cmd": "node --test test/unit/release-guards.test.mjs test/unit/culprit.test.mjs test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 4636,
+        "ms": 4356,
         "tail": [
-          "ok 43 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
+          "ok 44 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
           "  ---",
-          "  duration_ms: 0.221199",
+          "  duration_ms: 0.196362",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
-          "ok 44 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "ok 45 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
           "  ---",
-          "  duration_ms: 386.91505",
+          "  duration_ms: 356.38017",
           "  type: 'test'",
           "  ...",
-          "1..44",
-          "# tests 44",
+          "1..45",
+          "# tests 45",
           "# suites 0",
-          "# pass 44",
+          "# pass 45",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4601.039916"
+          "# duration_ms 4324.745312"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 244,
+        "ms": 229,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 502,
+        "ms": 446,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 220,
+        "ms": 198,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 279,
+        "ms": 258,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -134,30 +134,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/release-guards.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/side-lanes.test.mjs'",
+        "cmd": "node --test 'test/unit/culprit.test.mjs' 'test/unit/merge-lock.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/release-guards.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/side-lanes.test.mjs'",
         "exit": 0,
-        "ms": 7121,
+        "ms": 6919,
         "tail": [
-          "ok 73 - side lanes: hook, probe and the milestone gate",
+          "ok 86 - side lanes: hook, probe and the milestone gate",
           "  ---",
-          "  duration_ms: 70.370709",
+          "  duration_ms: 133.944611",
           "  type: 'test'",
           "  ...",
           "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
-          "ok 74 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "ok 87 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
           "  ---",
-          "  duration_ms: 202.441454",
+          "  duration_ms: 201.250432",
           "  type: 'test'",
           "  ...",
-          "1..74",
-          "# tests 74",
+          "1..87",
+          "# tests 87",
           "# suites 0",
-          "# pass 74",
+          "# pass 87",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7088.932613"
+          "# duration_ms 6885.626124"
         ]
       }
     ],
@@ -168,6 +168,7 @@
         "kit/tools-saf/lib/mergelock.mjs",
         "kit/tools-saf/lib/release.mjs",
         "kit/tools-saf/lib/task.mjs",
+        "test/unit/culprit.test.mjs",
         "test/unit/merge-lock.test.mjs",
         "test/unit/multi-milestone-gates.test.mjs",
         "test/unit/release-guards.test.mjs",
@@ -178,15 +179,16 @@
       "forbidden": [],
       "hashes": {
         "CHANGELOG.md": "4343d00c5002f5330e4234baa90d9b6fd16da485",
-        "kit/tools-saf/lib/culprit.mjs": "309e1ff17a9fbe122655b0cffee8284567b621f9",
-        "kit/tools-saf/lib/mergelock.mjs": "55ad901958b6344dfb75a1a27785b7da642c3a78",
-        "kit/tools-saf/lib/release.mjs": "24345b80215d4804506f5d6c005bc6929fea3f42",
+        "kit/tools-saf/lib/culprit.mjs": "8e579a81c52f99ad4f68e3c4977348ef505f14c3",
+        "kit/tools-saf/lib/mergelock.mjs": "253d00f0c9c6c670be5bcd825cd8293db4138c93",
+        "kit/tools-saf/lib/release.mjs": "c5c599d1ee0667a56c6fec2f2e24ef268388e113",
         "kit/tools-saf/lib/task.mjs": "27f9e661937bda624138b99b2cb4b4f159ee7c61",
-        "test/unit/merge-lock.test.mjs": "a0763e6bfbcf3364047abc6055ad225e9de08118",
+        "test/unit/culprit.test.mjs": "ff7b90d8f0cb84f5908d2f4c565d491f67c6add6",
+        "test/unit/merge-lock.test.mjs": "7be063671575ced7f5ddbff005b734e95791b4db",
         "test/unit/multi-milestone-gates.test.mjs": "4fc30c550d928dd7ce7c4cf8dca609be83f9821f",
         "test/unit/release-guards.test.mjs": "c6914bdf0e20673f48fedae9738a8e4185e01e90",
-        "test/unit/release-run.test.mjs": "940bc1c964ae7ffbd47916a99837337bf7beda13",
-        "test/unit/side-lanes.test.mjs": "323e742217666c9a830d8fc48f2b628dd3652ad6"
+        "test/unit/release-run.test.mjs": "109a76fe5f495b56bc1af87e07e00d096eec05e3",
+        "test/unit/side-lanes.test.mjs": "31769bdf2a1956fbd8783b156751c008c9217235"
       }
     },
     "scenarios": {
@@ -207,7 +209,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 264,
+        "lines": 283,
         "cap": 600,
         "stop": 1200
       },
@@ -223,6 +225,7 @@
     ],
     "targeted": {
       "files": [
+        "test/unit/culprit.test.mjs",
         "test/unit/merge-lock.test.mjs",
         "test/unit/multi-milestone-gates.test.mjs",
         "test/unit/release-guards.test.mjs",
