@@ -312,3 +312,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-217 · 2026-12-15 · T-M7-07 · docs/card-lifecycle.md · - · self-fix line: 'the one its friction entry names' — the entry names a card; the target is that card's milestone
 - B-218 · 2026-12-15 · T-M7-09 · kit/tools-saf/lib/generate.mjs · - · safEvidence is a second, stricter 'SAF shape' check than the loader in plan.mjs (one shared check later); only *.json directly in evidence/ is considered (rule 11 says files of evidence/)
 - B-219 · 2026-12-15 · T-M7-09 · README.th.md · - · no migrate.md row (README.md has one)
+- B-220 · 2026-12-15 · T-M7-09 · kit/tools-saf/lib/generate.mjs · - · setup writeAt follows a symlinked folder (e.g. .gitkeep into a linked docs/plan/evidence); moveAside moves into a linked docs/archive/pre-saf folder — one card for every write into linked folders
