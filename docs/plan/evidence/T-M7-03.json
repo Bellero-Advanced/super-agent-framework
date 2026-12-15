@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-03",
   "worktree": ".claude/worktrees/T-M7-03",
   "verified": {
-    "at": "2026-12-15T14:36:14.584Z",
-    "head": "9e2471637977f3357565fbcd2cdde46a933f10e7",
+    "at": "2026-12-15T14:39:21.154Z",
+    "head": "b5d987b5a02652050c7e24ffbf3418a0b739514c",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/multi-milestone-views.test.mjs",
         "exit": 0,
-        "ms": 1276,
+        "ms": 1299,
         "tail": [
           "ok 7 - B-090 the session summary says why a held line is missing when a reviews file cannot be read",
           "  ---",
-          "  duration_ms: 31.493751",
+          "  duration_ms: 30.552402",
           "  type: 'test'",
           "  ...",
-          "# Subtest: B-188 an uncommitted retro file does not count against a card in progress",
-          "ok 8 - B-188 an uncommitted retro file does not count against a card in progress",
+          "# Subtest: B-188 an untracked retro file in the main folder does not count against a card in progress",
+          "ok 8 - B-188 an untracked retro file in the main folder does not count against a card in progress",
           "  ---",
-          "  duration_ms: 0.347997",
+          "  duration_ms: 36.463796",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1243.216729"
+          "# duration_ms 1266.004454"
         ]
       },
       {
         "cmd": "node --test test/unit/plan.test.mjs test/unit/side-lanes.test.mjs test/unit/budget.test.mjs test/unit/slice-gate.test.mjs",
         "exit": 0,
-        "ms": 935,
+        "ms": 961,
         "tail": [
           "ok 23 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
           "  ---",
-          "  duration_ms: 278.800806",
+          "  duration_ms: 295.717245",
           "  type: 'test'",
           "  ...",
           "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
           "ok 24 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
           "  ---",
-          "  duration_ms: 39.409564",
+          "  duration_ms: 38.045534",
           "  type: 'test'",
           "  ...",
           "1..24",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 900.996756"
+          "# duration_ms 927.213119"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 246,
+        "ms": 239,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 483,
+        "ms": 496,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 207,
+        "ms": 229,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 266,
+        "ms": 271,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/multi-milestone-views.test.mjs'",
         "exit": 0,
-        "ms": 1259,
+        "ms": 1332,
         "tail": [
           "ok 7 - B-090 the session summary says why a held line is missing when a reviews file cannot be read",
           "  ---",
-          "  duration_ms: 28.482978",
+          "  duration_ms: 30.427616",
           "  type: 'test'",
           "  ...",
-          "# Subtest: B-188 an uncommitted retro file does not count against a card in progress",
-          "ok 8 - B-188 an uncommitted retro file does not count against a card in progress",
+          "# Subtest: B-188 an untracked retro file in the main folder does not count against a card in progress",
+          "ok 8 - B-188 an untracked retro file in the main folder does not count against a card in progress",
           "  ---",
-          "  duration_ms: 0.327821",
+          "  duration_ms: 37.400094",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1230.772076"
+          "# duration_ms 1298.249356"
         ]
       }
     ],
@@ -172,11 +172,11 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "1d09356c7e585f39056fa928a1f0727c03f51004",
-        "kit/tools-saf/lib/plan.mjs": "70d8e227bc13ff9db2b73b4cb96d30743f0da11c",
+        "CHANGELOG.md": "fe9bad873f2255c0dbac542fbf1240c3944b89af",
+        "kit/tools-saf/lib/plan.mjs": "dbaad37a3941deccba708cc1056c7bdca9548d92",
         "kit/tools-saf/lib/task.mjs": "d1fcaa88c674fe74109db1ba95a7f12022b69ebd",
         "kit/tools-saf/lib/text.mjs": "4b3639eb0da12e86bbf0e3a2660a3debbd949847",
-        "test/unit/multi-milestone-views.test.mjs": "c478c40a9794d3937068b70cb9b383c7fd6d9c0d"
+        "test/unit/multi-milestone-views.test.mjs": "8f5a7ed30f8b93a1b7194a7c024c541cf5db7367"
       }
     },
     "scenarios": {
@@ -196,7 +196,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 166,
+        "lines": 174,
         "cap": 600,
         "stop": 1200
       },
