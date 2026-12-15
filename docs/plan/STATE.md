@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 3/25
+## M7 Several active milestones, machine room, packs and live work — cards done 4/25
 
-- In progress: **T-M7-08** Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet · lane 2 · .claude/worktrees/T-M7-08
-- Next: T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook · T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
+- In progress: none
+- Next: T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding · T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
@@ -17,7 +17,7 @@
 | [T-M7-04](tasks/M7/T-M7-04.md) | Exit gates, task:culprit and task:release work per milestone while other milestones stay active | · not started | – |
 | [T-M7-06](tasks/M7/T-M7-06.md) | saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room | · not started | – |
 | [T-M7-07](tasks/M7/T-M7-07.md) | Docs, templates and the designer agent explain several active milestones and machine lane room | · not started | – |
-| [T-M7-08](tasks/M7/T-M7-08.md) | Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) | ▶ in progress | [T-M7-08.json](evidence/T-M7-08.json) · started 2026-12-15 13:54 · not verified yet |
+| [T-M7-08](tasks/M7/T-M7-08.md) | Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) | ✓ passed | [T-M7-08.json](evidence/T-M7-08.json) · passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate |
 | [T-M7-09](tasks/M7/T-M7-09.md) | A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) | · not started | – |
 | [T-M7-10](tasks/M7/T-M7-10.md) | Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build | ✓ passed | [T-M7-10.json](evidence/T-M7-10.json) · passed 2026-12-15 13:59 (3 commands) |
 | [T-M7-20](tasks/M7/T-M7-20.md) | Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook | · not started | – |
@@ -51,10 +51,10 @@
 
 ## Latest evidence
 
+- T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
 - T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate
 - T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate
 - T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build — passed 2026-12-15 13:59 (3 commands)
-- T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — started 2026-12-15 13:54 · not verified yet
 - T-M6-14 The merge lock knows a folder by any spelling of its path (the v0.5.0 release commit is red on macOS and Windows) — passed 2026-12-15 06:26 (7 commands) · full suite deferred to gate
 
 ## Other milestones

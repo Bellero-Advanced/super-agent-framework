@@ -14,6 +14,14 @@
 3. ข้อมูลขัดกัน → ลำดับใน `docs/DECISIONS.md` §0: คำสั่งล่าสุดของ {{owner}} → DECISIONS → บ้านของเรื่อง · `docs/archive/` เป็นประวัติ ไม่ใช่ที่ตัดสิน
 4. กฎตาม path อยู่ใน `.claude/rules/` โหลดเองเมื่อแตะไฟล์ที่ตรง
 
+{{#if projectRules}}
+## {{projectRulesHeading}}
+
+{{#each projectRules}}
+@{{.path}}
+{{/each}}
+
+{{/if}}
 ## เปิด session ตามบทบาท
 
 agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize}}effort ตามขนาดการ์ด{{else}}effort ตายตัวต่อบทบาท{{/if}} — `{{cmd.docsCheck}}` ตรวจ) · `/saf <อะไรก็ได้เป็นภาษาคน>` ส่งงานให้ถูกทาง (รอบการ์ด · วางแผน · บั๊ก · ทดสอบ · ความปลอดภัย · วิธีใช้) · skill ใน `.claude/skills/` โหลดเอง
