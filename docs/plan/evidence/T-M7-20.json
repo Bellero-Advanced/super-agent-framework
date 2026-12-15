@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 6,
+  "attempts": 7,
   "lane": 1,
   "branch": "card/T-M7-20",
   "worktree": ".claude/worktrees/T-M7-20",
   "verified": {
-    "at": "2026-12-15T17:33:42.704Z",
-    "head": "7fbb83a502612504fcfe9ceee25370fa4155e74d",
+    "at": "2026-12-15T18:55:34.032Z",
+    "head": "8115e906d2f2c9ca60cd4d27f11a77f3a742f882",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/extension-points.test.mjs",
         "exit": 0,
-        "ms": 13915,
+        "ms": 18520,
         "tail": [
           "ok 19 - EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, and each one refuses its command and lets the harmless one through",
           "  ---",
-          "  duration_ms: 949.151642",
+          "  duration_ms: 954.533198",
           "  type: 'test'",
           "  ...",
           "# Subtest: EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
           "ok 20 - EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
           "  ---",
-          "  duration_ms: 31.876567",
+          "  duration_ms: 32.264186",
           "  type: 'test'",
           "  ...",
           "1..20",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 13879.930988"
+          "# duration_ms 18486.932005"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs test/unit/merge-lock-paths.test.mjs",
         "exit": 0,
-        "ms": 4751,
+        "ms": 4733,
         "tail": [
           "ok 15 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 42.4878",
+          "  duration_ms: 43.093714",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 16 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 15.098525",
+          "  duration_ms: 14.023131",
           "  type: 'test'",
           "  ...",
           "1..16",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4715.894284"
+          "# duration_ms 4701.855152"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 240,
+        "ms": 230,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 498,
+        "ms": 478,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 225,
+        "ms": 218,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 289,
+        "ms": 278,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,17 +136,17 @@
       {
         "cmd": "node --test 'test/unit/extension-points.test.mjs' 'test/unit/merge-lock.test.mjs'",
         "exit": 0,
-        "ms": 14716,
+        "ms": 18476,
         "tail": [
           "ok 33 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 40.057458",
+          "  duration_ms: 39.153672",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 34 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 14.203196",
+          "  duration_ms: 14.243145",
           "  type: 'test'",
           "  ...",
           "1..34",
@@ -157,7 +157,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 14679.87705"
+          "# duration_ms 18444.812981"
         ]
       }
     ],
@@ -181,19 +181,19 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "07e8b8a3c226b5dea91afb54dc712576f8b2efd3",
+        "CHANGELOG.md": "2f8c2d8f75c81bebee6a0f38b4c296033c4bb2db",
         "README.md": "5406005ee8d8e3e95014f695a6bdd4025f3fc65b",
         "docs/INDEX.md": "0a0b2eb8a590554f4b64431bfcc9ad016e84bcc1",
-        "docs/extensions.md": "49c15f091d7073b685d350034926125f68200ac7",
+        "docs/extensions.md": "69f6b4f4ef50ee2622b78b485727bfba53c53390",
         "kit/tools-saf/bin/saf.mjs": "b12f74659cfb319675d6423bc0978babe85fba59",
-        "kit/tools-saf/lib/bashguard.mjs": "bd5a709e86f3bbc0ed957187a27dafb84ab40a05",
+        "kit/tools-saf/lib/bashguard.mjs": "a13dc946af6563b6de7709d23f43f69f203b49a7",
         "kit/tools-saf/lib/config.mjs": "fb75ac914d46696df8829d907f7a360be1390b9e",
         "kit/tools-saf/lib/generate.mjs": "45cb9f747c4f40c5cb0a7eb9ebc6fd945f460ea4",
-        "kit/tools-saf/lib/mergelock.mjs": "01558032f05a9d47640476f734c730dd5d1dc5ed",
+        "kit/tools-saf/lib/mergelock.mjs": "856b88001f1182dbe1cb7396d6dcde41adbe72db",
         "kit/tools-saf/schema/bash-rules.schema.json": "a0bc7dffcc1d770204a5628fbbfc88cfb701de9d",
         "scripts/refresh-copies.mjs": "94f59fb174edbef0d33d6f056f12e6fe918932af",
         "src/install.mjs": "4df4a893a0d41e2bd286c3fdcdc999812bcc6123",
-        "test/unit/extension-points.test.mjs": "6e9f2162859fdf2913e40b380fce0ec274fed687",
+        "test/unit/extension-points.test.mjs": "52eaa04ccc6d1673c72563b93422d5da9269c72b",
         "test/unit/merge-lock.test.mjs": "86be06eb3571b6e945f471878bf525f2c19ee776"
       }
     },
@@ -209,12 +209,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 785,
+        "lines": 788,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 548,
+        "lines": 567,
         "cap": 1200,
         "stop": 2400
       },
