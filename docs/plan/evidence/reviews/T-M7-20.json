@@ -43,6 +43,20 @@
       "head": "29b6cab78ae4671021ff0323622e7f0d74e9614c",
       "verifyAttempts": 4,
       "verifyAt": "2026-12-15T17:10:09.052Z"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-15T17:18:52.914Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "<< inside (( )) or $(( )) spanning a newline is taken as a heredoc and hides a git commit",
+      "axis": "spec",
+      "head": "514022d5261cd363bbe42985edf2120a0c8c7301",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-15T17:17:07.149Z"
     }
   ]
 }
