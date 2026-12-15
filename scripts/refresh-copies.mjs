@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync,
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig } from "../kit/tools-saf/lib/config.mjs";
-import { planSetup } from "../kit/tools-saf/lib/generate.mjs";
+import { LIVING_FILES, planSetup } from "../kit/tools-saf/lib/generate.mjs";
 import { globToRegExp, toGlob } from "../kit/tools-saf/lib/glob.mjs";
 import { activeCards, loadPlan } from "../kit/tools-saf/lib/plan.mjs";
 import { laneFolder, stateCheck } from "../kit/tools-saf/lib/task.mjs";
@@ -21,6 +21,14 @@ export const TABLE = {
   pairs: [["kit/tools-saf", "tools/saf"], ["kit/claude/skills/saf-setup", ".claude/skills/saf-setup"], ["kit/tools-saf", "examples/todo-api/tools/saf"]],
   listMax: 20,
   fix: "npm run saf:refresh",
+};
+
+/** Rules 19-21: this repository's own generated files are re-rendered from kit/ even when edited; `keep` lists what never is (CLAUDE.md only has its Commands block synced, rule 16; the living files are the team's own). */
+export const REFRESH_OWN = {
+  config: "saf.config.json",
+  manifest: ".saf/manifest.json",
+  keep: ["CLAUDE.md", ...LIVING_FILES],
+  actions: ["update", "replace-edited", "keep-edited"],
 };
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -58,8 +66,44 @@ export function checkCopies(root) {
   return bad;
 }
 
+const isKept = (rel) => REFRESH_OWN.keep.some((k) => (k.endsWith("/") ? rel.startsWith(k) && !rel.split("/").at(-1).startsWith("_") : rel === k));
+
+/** Rules 19-21: the root files the manifest records that differ from their rendering → [{ path, content }]. Empty when the root has no config or manifest. */
+function staleOwn(root) {
+  const [cfg, man] = [join(root, REFRESH_OWN.config), join(root, REFRESH_OWN.manifest)];
+  if (!existsSync(cfg) || !existsSync(man)) return [];
+  const recorded = JSON.parse(readFileSync(man, "utf8")).files ?? {};
+  return planSetup(root, JSON.parse(readFileSync(cfg, "utf8"))).actions.filter((a) => REFRESH_OWN.actions.includes(a.action) && a.content !== undefined && recorded[a.path] && !isKept(a.path)).map((a) => ({ path: a.path, content: a.content }));
+}
+
+/** Rule 19: write the stale root files and record their hashes. Returns the lines to print (rule 20). */
+function rerenderOwn(root) {
+  let stale = [];
+  try {
+    stale = staleOwn(root);
+  } catch (e) {
+    return [`re-render of this repository's files failed: ${e.message}`];
+  }
+  if (stale.length) {
+    const man = join(root, REFRESH_OWN.manifest);
+    const manifest = JSON.parse(readFileSync(man, "utf8"));
+    for (const s of stale) {
+      mkdirSync(dirname(join(root, s.path)), { recursive: true });
+      writeFileSync(join(root, s.path), s.content);
+      manifest.files[s.path] = createHash("sha1").update(s.content).digest("hex");
+    }
+    writeFileSync(man, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+  return [`re-rendered: ${stale.length}`, ...stale.map((s) => `  ${s.path}`)];
+}
+
 function reportCheck(root, out, err) {
   const bad = checkCopies(root);
+  try {
+    for (const s of staleOwn(root)) bad.push(`stale: ${s.path} differs from its rendering`);
+  } catch (e) {
+    bad.push(`stale: cannot render this repository's files — ${e.message}`);
+  }
   if (!bad.length) return out(`check: ${TABLE.pairs.length} copies equal kit/`), 0;
   err([`check: copies differ from kit/ (${bad.length})`, ...bad.slice(0, TABLE.listMax).map((l) => `  ${l}`), ...(bad.length > TABLE.listMax ? [`  … and ${bad.length - TABLE.listMax} more`] : []), `fix: ${TABLE.fix}`].join("\n"));
   return 1;
@@ -117,6 +161,7 @@ export async function refresh({ root = REPO, argv = [], spawn = defaultSpawn, ou
     return err(e.message), 2;
   }
   out(`card: ${card.id}`);
+  for (const l of rerenderOwn(root)) out(l);
   const ex = join(root, TABLE.example);
   const keep = [...card.touch, ...TABLE.ownedGlobs].map((g) => globToRegExp(toGlob(g)));
   const before = new Map(listFiles(ex, TABLE.skipDirs).map((f) => [f, readFileSync(join(ex, f))]));

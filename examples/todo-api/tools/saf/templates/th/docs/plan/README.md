@@ -39,7 +39,7 @@
 - `path-requires` (คำเตือนหรือข้อผิดพลาด) — กฎของ `workflow.lintRequires` ต้องการคำสั่งใน "เกณฑ์ผ่าน" หรือไฟล์ใน `touch` ที่การ์ดไม่มี
 
 ความถี่ที่ test **ทั้งชุด** รันคือ `workflow.testMode` (`every-card` · `targeted` · `milestone` · ค่าเริ่มต้น
-`milestone`) · ในโหมดที่เลื่อน การ์ดพิสูจน์ตัวเองด้วย test ของมันเอง หลักฐานจะมีคำว่า "full suite deferred to gate"
+`milestone`) · ในโหมดที่เลื่อน การ์ดพิสูจน์ตัวเองด้วย test ของมันเอง หลักฐานบอกว่าคำสั่งไหนถูกเลื่อน (`verified.deferred`) และ test ที่รันเฉพาะส่วนแทนคืออะไร (`verified.targeted`: ไฟล์ที่รัน หรือเหตุผลที่ถอยกลับไปรันทั้งชุด) และ `task:verify` พิมพ์ "full suite deferred to gate"
 (เลื่อนไปที่ประตู) · ในโหมด `milestone` ประตูออกรัน test ทั้งชุดเสมอ ส่วนในโหมด `targeted` test ทั้งชุดรันตอนรวมการ์ดสาย
 (ถ้าประตูล้ม `{{cmd.taskCulprit}}` หาการ์ดที่ทำให้ล้ม) · แต่ละคนเปลี่ยนโหมดในเครื่องตัวเองได้ด้วย `SAF_TEST_MODE`
 หรือไฟล์ `saf.config.local.json` ที่ git ไม่ track (ใส่ได้ `workflow.testMode` · `workflow.lanes.code` ·

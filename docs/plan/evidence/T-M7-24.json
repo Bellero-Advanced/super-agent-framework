@@ -1,7 +1,7 @@
 {
   "id": "T-M7-24",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T13:54:21.625Z",
     "base": "62854e9a43c0d449840854d9e966425d11b351fe",
@@ -13,8 +13,268 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 4,
   "lane": 3,
+  "merges": 1,
   "branch": "card/T-M7-24",
-  "worktree": ".claude/worktrees/T-M7-24"
+  "worktree": ".claude/worktrees/T-M7-24",
+  "verified": {
+    "at": "2026-12-15T14:01:28.629Z",
+    "head": "92d18bddbc0bb22fdbb74f493f13062c8f0fb546",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/refresh-own.test.mjs",
+        "exit": 0,
+        "ms": 294,
+        "tail": [
+          "ok 1 - COPIES-AC-16 saf:refresh re-renders the agent and the rule even when the manifest counts one as edited, names them, and a second run re-renders nothing",
+          "  ---",
+          "  duration_ms: 111.123193",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: COPIES-AC-17 docs/INDEX.md keeps its hand edit; --check passes for it and names the stale agent file before the refresh",
+          "ok 2 - COPIES-AC-17 docs/INDEX.md keeps its hand edit; --check passes for it and names the stale agent file before the refresh",
+          "  ---",
+          "  duration_ms: 67.666368",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 261.996747"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/slice-self-fix.test.mjs",
+        "exit": 0,
+        "ms": 315,
+        "tail": [
+          "TAP version 13",
+          "# Subtest: PROG-AC-09 slice 2 with one self-fix and one other card done: the third card starts; with two counted cards done a start is refused",
+          "ok 1 - PROG-AC-09 slice 2 with one self-fix and one other card done: the third card starts; with two counted cards done a start is refused",
+          "  ---",
+          "  duration_ms: 212.324412",
+          "  type: 'test'",
+          "  ...",
+          "1..1",
+          "# tests 1",
+          "# suites 0",
+          "# pass 1",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 284.82101"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/slice-gate.test.mjs",
+        "exit": 0,
+        "ms": 700,
+        "tail": [
+          "ok 3 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
+          "  ---",
+          "  duration_ms: 258.091846",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "ok 4 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "  ---",
+          "  duration_ms: 32.656119",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 670.79954"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/refresh-copies.test.mjs",
+        "exit": 0,
+        "ms": 1150,
+        "tail": [
+          "ok 14 - COPIES-AC-10 an example whose saf.config.json is invalid stops at the re-render, restores, exits 1 naming the step",
+          "  ---",
+          "  duration_ms: 77.769487",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: COPIES-AC-12 every example file SAF owns, and the root manifest, is in workflow.alwaysAllowed",
+          "ok 15 - COPIES-AC-12 every example file SAF owns, and the root manifest, is in workflow.alwaysAllowed",
+          "  ---",
+          "  duration_ms: 0.254902",
+          "  type: 'test'",
+          "  ...",
+          "1..15",
+          "# tests 15",
+          "# suites 0",
+          "# pass 15",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1121.750203"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 213,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 439,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "431 scenario(s) in 46 spec(s) · with test 305 · gaps 126 · gaps of started cards 0 · started in another folder 9"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 204,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 390 markdown file(s) · 670 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 251,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 906 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/refresh-own.test.mjs' 'test/unit/slice-self-fix.test.mjs'",
+        "exit": 0,
+        "ms": 303,
+        "tail": [
+          "ok 2 - COPIES-AC-17 docs/INDEX.md keeps its hand edit; --check passes for it and names the stale agent file before the refresh",
+          "  ---",
+          "  duration_ms: 71.437197",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-09 slice 2 with one self-fix and one other card done: the third card starts; with two counted cards done a start is refused",
+          "ok 3 - PROG-AC-09 slice 2 with one self-fix and one other card done: the third card starts; with two counted cards done a start is refused",
+          "  ---",
+          "  duration_ms: 199.479061",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 274.797074"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/install.md",
+        "docs/plan/README.md",
+        "examples/todo-api/docs/plan/README.md",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "scripts/refresh-copies.mjs",
+        "test/unit/refresh-own.test.mjs",
+        "test/unit/slice-self-fix.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "1529053dc3324760f17780acd45607b34ba8e354",
+        "docs/install.md": "369b34d3662a8295515b1cb62bce8bdaf6382c08",
+        "docs/plan/README.md": "95d7728805501f5b91be655526bdc1eeff4c179a",
+        "examples/todo-api/docs/plan/README.md": "077d8708cc628502ad58179c59191cbb274a1f1f",
+        "kit/tools-saf/lib/plan.mjs": "8940baeba177c1ff858ec48f8328328602941aec",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "c5c604db9d6ffd26493f9dacb03d985d74366d5d",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "2a09bceba07296355c9d2d719be2120ddfeb34f3",
+        "scripts/refresh-copies.mjs": "c957c6692fdd1a3d91e554ff9409f4fab5b19087",
+        "test/unit/refresh-own.test.mjs": "bf57bcbe96de4511778793640855972a80372009",
+        "test/unit/slice-self-fix.test.mjs": "94afa9d24cb666d589d4dd9c3dc98e807626db8b"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "COPIES-AC-16",
+        "COPIES-AC-17",
+        "PROG-AC-09"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 66,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 119,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/refresh-own.test.mjs",
+        "test/unit/slice-self-fix.test.mjs"
+      ]
+    }
+  }
 }
