@@ -1,7 +1,7 @@
 {
   "id": "T-M6-14",
   "milestone": "M6",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T06:22:31.560Z",
     "base": "609df773e4a4df2dc9e7d3d3846f1d733b1206d5",
@@ -13,8 +13,205 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M6-14",
-  "worktree": ".claude/worktrees/T-M6-14"
+  "worktree": ".claude/worktrees/T-M6-14",
+  "verified": {
+    "at": "2026-12-15T06:26:21.467Z",
+    "head": "41c90f5ed10e2a61864bfc9ab85f98c4f408551d",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/merge-lock-paths.test.mjs",
+        "exit": 0,
+        "ms": 478,
+        "tail": [
+          "ok 1 - PAR-AC-07 the lock path is the same string for the main folder through any spelling of its path, and for a lane",
+          "  ---",
+          "  duration_ms: 30.149067",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-08 with the lock held, git -C <another spelling of main> exits 2 from the lane, and a commit in the lane exits 0 through either spelling",
+          "ok 2 - PAR-AC-08 with the lock held, git -C <another spelling of main> exits 2 from the lane, and a commit in the lane exits 0 through either spelling",
+          "  ---",
+          "  duration_ms: 347.173321",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 441.091877"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/merge-lock.test.mjs",
+        "exit": 0,
+        "ms": 4104,
+        "tail": [
+          "ok 11 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 39.140723",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 12 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 13.866236",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4072.504816"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 163,
+        "tail": [
+          "> super-agent-framework@0.5.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 400,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "303 scenario(s) in 31 spec(s) · with test 302 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 217,
+        "tail": [
+          "> super-agent-framework@0.5.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 349 markdown file(s) · 486 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 269,
+        "tail": [
+          "> super-agent-framework@0.5.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 859 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/merge-lock-paths.test.mjs' 'test/unit/merge-lock.test.mjs'",
+        "exit": 0,
+        "ms": 4187,
+        "tail": [
+          "ok 13 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 40.31969",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 14 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 15.246904",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4151.3758"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/mergelock.mjs",
+        "test/unit/merge-lock-paths.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "3334839437625e90620392bbeb11c3842bc76dfa",
+        "kit/tools-saf/lib/mergelock.mjs": "1a747ba35852b8a6eb09353fe654cd63d5ac542e",
+        "test/unit/merge-lock-paths.test.mjs": "1f24df37142cbacdad14af473b8880ce68a3097d",
+        "test/unit/merge-lock.test.mjs": "3209c7db1a741f5727195318495a2d84ab459060"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PAR-AC-07",
+        "PAR-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 8,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 72,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/merge-lock-paths.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ]
+    }
+  }
 }

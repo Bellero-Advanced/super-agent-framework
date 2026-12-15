@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { after, test } from "node:test";
@@ -102,7 +102,7 @@ test("PAR-AC-07 the lock lives in the git common folder, the same file for the m
   const ev = task.startCard(fakeCtx(root, config), A, { worktree: true });
   const lane = join(root, ev.worktree);
   assert.equal(lock.lockPath(lane), lock.lockPath(root));
-  assert.equal(lock.lockPath(root), join(root, ".git", "MERGE_LOCK"));
+  assert.equal(lock.lockPath(root), join(realpathSync.native(root), ".git", "MERGE_LOCK"), "the same file, spelled by its real path");
   holdLock(root);
   assert.equal(lock.lockState(lane).state, "held", "a lane sees the lock the main folder holds");
 });
