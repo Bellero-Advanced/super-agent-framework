@@ -119,3 +119,24 @@ test("probe: passes when hooks answer and the hook-less control does not", async
   const r = await runProbe(fakeCtx(root, config), { bin, timeoutMs: 10_000 });
   assert.equal(r.pass, true, JSON.stringify(r));
 });
+
+test("docs-check: a line that is only @<path>.md of an existing file is an import; any other bare @ is still flagged", () => {
+  const config = resolveConfig({ stack: { packageManager: "pnpm" } });
+  const base = {
+    "docs/INDEX.md": "# i\n",
+    "docs/DECISIONS.md": "# d\n",
+    "docs/plan/README.md": "# p\n",
+    "saf.config.json": "{}",
+    "docs/project-rules.md": "# rules\n",
+  };
+  const check = (claude) => {
+    const files = { ...base, "CLAUDE.md": claude };
+    const r = runDocsCheck({ files: Object.keys(files), read: (f) => files[f], exists: () => false, scripts: {}, config });
+    return r.issues.filter((i) => i.file === "CLAUDE.md" && /bare "@/.test(i.message)).map((i) => i.message);
+  };
+  assert.deepEqual(check("# x\n\n@docs/project-rules.md\n"), [], "an import line of an existing file is accepted");
+  assert.deepEqual(check("# x\n\n@docs/project-rules.md\r\n"), [], "CRLF is tolerated");
+  assert.equal(check("# x\n\n@docs/gone.md\n").length, 1, "a missing file is still flagged");
+  assert.equal(check("# x\n\nsee @docs/project-rules.md here\n").length, 1, "a bare @ inside a sentence is still flagged");
+  assert.equal(check("# x\n\n@someone\n").length, 1, "a name without .md is still flagged");
+});

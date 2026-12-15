@@ -120,6 +120,8 @@ export function runDocsCheck(input) {
       }
     });
     for (const { n, text } of proseLines(src)) {
+      const imp = text.trim().match(/^@([\w./-]+\.md)$/); // a line that is only `@<path>.md` of an existing file is a deliberate import (docs/specs/adopt-rules.md rule 2)
+      if (imp && has(imp[1])) continue;
       const m = text.match(/(^|[\s(])@[A-Za-z][\w./-]*/);
       if (m && !/[\w.-]@/.test(text.slice(Math.max(0, (m.index ?? 0) - 1), (m.index ?? 0) + 2))) issues.push({ file, line: n, message: `bare "${m[0].trim()}" outside backticks — Claude Code would import it as a file` });
     }
