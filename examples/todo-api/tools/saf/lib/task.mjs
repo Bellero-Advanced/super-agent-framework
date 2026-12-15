@@ -48,7 +48,6 @@ import {
   STATE_FILE,
   TASK_DIR,
   activeCards,
-  activeMilestone,
   activeMilestones,
   activeSideCards,
   budgetAsk,
@@ -1207,28 +1206,49 @@ export function laneEnvLines(config, lane, env = process.env, platform = process
 export const PROBE_QUESTION =
   "Answer only from information already in this session's context; do not guess or open files. Which milestone is active (its id), how many cards are done out of the total, and the ids of every card in progress? Reply on one line as: <milestone id> done <n>/<total> · <card id> <title> · … (if no card is in progress write the word none instead). If the context does not contain this information, reply with the single word unknown.";
 
+/** Spec multi-milestone rule 16: the question for several active milestones asks for every one of them with its count and every card in progress. */
+export const PROBE_QUESTION_MULTI =
+  "Answer only from information already in this session's context; do not guess or open files. Which milestones are active (every id), how many cards are done out of the total in each, and the ids of every card in progress? Reply on one line as: <milestone id> done <n>/<total> · … for every active milestone, then · <card id> <title> · … (if no card is in progress write the word none instead). If the context does not contain this information, reply with the single word unknown.";
+
+/** One active milestone → `{ milestone, done, total, cards }` (today's shape); several → the same for the first plus `milestones` (every one with its count). */
 export function probeTarget(plan) {
-  const m = activeMilestone(plan);
-  if (!m) return null;
-  return { milestone: m.id, done: doneCount(plan, m), total: m.cards.length, cards: activeCards(plan).filter((x) => x.milestone === m.id || isSideCard(plan, x.id)).map((c) => ({ id: c.id, title: c.title })) };
+  const actives = activeMilestones(plan);
+  if (!actives.length) return null;
+  const ids = new Set(actives.map((m) => m.id));
+  const [m] = actives;
+  const target = { milestone: m.id, done: doneCount(plan, m), total: m.cards.length, cards: activeCards(plan).filter((x) => ids.has(x.milestone) || isSideCard(plan, x.id)).map((c) => ({ id: c.id, title: c.title })) };
+  return actives.length > 1 ? { ...target, milestones: actives.map((x) => ({ milestone: x.id, done: doneCount(plan, x), total: x.cards.length })) } : target;
 }
 
-export const describeProbeTarget = (t) => `${t.milestone} done ${t.done}/${t.total} · ${t.cards.length ? t.cards.map((c) => `${c.id} ${c.title}`).join(" · ") : "no card in progress"}`;
+export const probeQuestion = (t) => (t?.milestones ? PROBE_QUESTION_MULTI : PROBE_QUESTION);
+
+const countedIn = (text, done, total) => new RegExp(`(?<!\\d)${done}\\s*(?:/|of|จาก)\\s*${total}(?!\\d)`).test(text);
+
+export const describeProbeTarget = (t) => {
+  const cards = t.cards.length ? t.cards.map((c) => `${c.id} ${c.title}`).join(" · ") : "no card in progress";
+  return t.milestones ? `${t.milestones.map((x) => `${x.milestone} done ${x.done}/${x.total}`).join(" · ")} · ${cards}` : `${t.milestone} done ${t.done}/${t.total} · ${cards}`;
+};
 
 export function judgeProbe(t, answer) {
   const a = answer.toLowerCase();
-  if (/\bunknown\b/.test(a) || !answer.includes(t.milestone)) return false;
-  if (!new RegExp(`(?<!\\d)${t.done}\\s*(?:/|of|จาก)\\s*${t.total}(?!\\d)`).test(answer)) return false;
+  if (/\bunknown\b/.test(a)) return false;
+  if (t.milestones) {
+    // each milestone id must be followed (before the next milestone id) by its own done/total
+    const idRe = new RegExp(`(?<![\\w-])(?:${t.milestones.map((x) => x.milestone).join("|")})(?!\\d)`, "g");
+    const marks = [...answer.matchAll(idRe)];
+    const ok = t.milestones.every((x) => marks.some((mk, i) => mk[0] === x.milestone && countedIn(answer.slice(mk.index, marks[i + 1]?.index ?? answer.length), x.done, x.total)));
+    if (!ok) return false;
+  } else if (!answer.includes(t.milestone) || !countedIn(answer, t.done, t.total)) return false;
   return t.cards.length ? t.cards.every((c) => answer.includes(c.id)) : /\bnone\b|ไม่มี/.test(a);
 }
 
 export const NO_HOOKS = ["--settings", JSON.stringify({ disableAllHooks: true })];
 
-function askClaude(root, bin, extra, timeoutMs) {
+function askClaude(root, bin, extra, timeoutMs, question) {
   const env = { ...process.env, [STOP_HOOK_ENV]: "off" };
   delete env.CLAUDECODE;
   delete env.CLAUDE_CODE_ENTRYPOINT;
-  const args = ["-p", PROBE_QUESTION, "--tools", "", "--no-session-persistence", "--output-format", "text", ...extra];
+  const args = ["-p", question, "--tools", "", "--no-session-persistence", "--output-format", "text", ...extra];
   return new Promise((resolve) => {
     const done = (err, stdout, stderr) => {
       const exit = err ? (typeof err.code === "number" ? err.code : 1) : 0;
@@ -1253,8 +1273,8 @@ export async function runProbe(ctx, opts = {}) {
   const timeout = opts.timeoutMs ?? 180_000;
   const started = Date.now();
   // one after the other: accounts and gateways with a concurrency limit reject two parallel calls
-  const main = await askClaude(ctx.root, bin, [], timeout);
-  const control = await askClaude(ctx.root, bin, NO_HOOKS, timeout);
+  const main = await askClaude(ctx.root, bin, [], timeout, probeQuestion(target));
+  const control = await askClaude(ctx.root, bin, NO_HOOKS, timeout, probeQuestion(target));
   const knows = main.exit === 0 && judgeProbe(target, main.out);
   const blind = control.exit === 0 && !judgeProbe(target, control.out);
   return { expected: describeProbeTarget(target), main: { ...main, knows }, control: { ...control, blind }, pass: knows && blind, ms: Date.now() - started };
