@@ -262,3 +262,25 @@ Small review findings that do not justify another review round: a stale comment,
 - B-190 · 2026-12-13 · T-M6-12 · kit/tools-saf/lib/report.mjs · lintable · formatTime(gates.at, tz) at report.mjs:77 is not wrapped, so gate evidence with a bad verified.at still crashes task:report (B-045 rest)
 - B-191 · 2026-12-13 · T-M6-12 · kit/tools-saf/lib/generate.mjs · - · an unreadable docs/plan folder (walk readdirSync/lstatSync) throws raw EACCES with an absolute path; rule 37 names files only. REVIEW_FAILED table in plan.mjs:664 belongs in text.mjs; task.mjs:769 'see the plan problems' with no started gives no plan problem
 - B-192 · 2026-12-14 · T-M6-12 · kit/tools-saf/lib/generate.mjs · - · ACCEPTED BY OWNER (T-M6-12 round 4): unreadable-record carry excludes a folder another entry only lists (elsewhere/listBefore); when that entry also fails with no record the folder is in no record and its unedited files are retired against rule 10/11 (needs broken record + mismatch + another failing entry). Fix: exclude only on write (out), keep (packs.record) or valid record (others); run unreadable carries after the loop; drop listBefore; tests over setup x2 + upgrade. Designer: define 'owns' in skill-packs rule 11. Also PACK_TEXT.rebuilt prints folder names without safe()
+- B-037 → folded · 2026-12-15 · T-M7-01
+- B-110 → folded · 2026-12-15 · T-M7-01
+- B-146 → folded · 2026-12-15 · T-M7-02
+- B-151 → folded · 2026-12-15 · T-M7-02
+- B-083 → folded · 2026-12-15 · T-M7-03
+- B-090 → folded · 2026-12-15 · T-M7-03
+- B-188 → folded · 2026-12-15 · T-M7-03
+- B-184 → folded · 2026-12-15 · T-M7-04
+- B-170 → folded · 2026-12-15 · T-M7-05
+- B-183 → folded · 2026-12-15 · T-M7-06
+- B-043 → folded · 2026-12-15 · T-M7-07
+- B-148 → folded · 2026-12-15 · T-M7-07
+- B-154 → folded · 2026-12-15 · T-M7-07
+- B-158 → folded · 2026-12-15 · T-M7-07
+- B-009 → folded · 2026-12-15 · T-M7-13
+- B-182 → folded · 2026-12-15 · T-M7-13
+- B-002 → folded · 2026-12-15 · T-M7-14
+- B-185 → folded · 2026-12-15 · T-M7-20
+- B-187 → folded · 2026-12-15 · T-M7-20
+- B-192 → folded · 2026-12-15 · T-M7-22
+- B-163 → folded · 2026-12-15 · T-M7-23
+- B-186 → folded · 2026-12-15 · T-M7-24
