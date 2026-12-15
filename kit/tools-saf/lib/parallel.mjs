@@ -22,16 +22,31 @@ export function laneOf(plan, card) {
 /** Lane a card in progress really holds: a lane worktree (evidence lane number) or the main folder. */
 const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
 
-/** Touch patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
-export function comparableTouch(plan, card) {
+/** Patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
+function comparable(plan, card, patterns) {
   const ignored = [...alwaysAllowed(plan.config), ...(plan.config.workflow.sharedAppend ?? []), card.file].map((g) => globToRegExp(g));
-  return card.touch.filter((p) => {
+  return patterns.filter((p) => {
     const xs = preparePattern(p);
     return !xs || !xs.every((x) => ignored.some((re) => re.test(x)));
   });
 }
 
-export const cardOverlaps = (plan, a, b) => touchOverlaps(comparableTouch(plan, a), comparableTouch(plan, b));
+/** Touch patterns that count for overlap. */
+export const comparableTouch = (plan, card) => comparable(plan, card, card.touch);
+
+/**
+ * Spec multi-milestone rule 5: how two cards collide — `touch` pairs (touch against touch) and `dont` pairs (the touch of
+ * one against the dont_touch of the other, both directions), all with the same comparable filter.
+ */
+export function cardClash(plan, a, b) {
+  const dont = (x, y) => touchOverlaps(comparableTouch(plan, x), comparable(plan, y, y.dontTouch ?? []));
+  return { touch: touchOverlaps(comparableTouch(plan, a), comparableTouch(plan, b)), dont: [...dont(a, b), ...dont(b, a)] };
+}
+
+export const cardOverlaps = (plan, a, b) => {
+  const clash = cardClash(plan, a, b);
+  return [...clash.touch, ...clash.dont];
+};
 
 const isSolo = (plan, card) => {
   const solo = plan.config.workflow.solo ?? [];
@@ -110,9 +125,10 @@ export function pickParallel(plan, m) {
       skipped.push({ id, reason: `waits for the owner: ${owner}` });
       continue;
     }
-    const clash = holders.map((h) => ({ h, pairs: cardOverlaps(plan, card, h) })).find((x) => x.pairs.length);
+    const clash = holders.map((h) => ({ h, ...cardClash(plan, card, h) })).find((x) => x.touch.length || x.dont.length);
     if (clash) {
-      skipped.push({ id, reason: `touch overlaps ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.pairs)}` });
+      const what = clash.touch.length ? "touch overlaps" : "touch overlaps dont_touch of";
+      skipped.push({ id, reason: `${what} ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.touch.length ? clash.touch : clash.dont)}` });
       continue;
     }
     if (card.repo && card.repo !== ".") {
