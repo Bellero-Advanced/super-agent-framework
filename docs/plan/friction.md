@@ -65,3 +65,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-029 → carded · 2026-12-15 · T-M7-24
 - F-032 → carded · 2026-12-15 · T-M7-24
 - F-004 → carded · 2026-12-15 · T-M7-24
+- F-033 · 2026-12-15 · workaround · - · task:verify · re-verifying after a card-file fix needs a restart, and a restart drops the card's own changes from its evidence and review diff · evidence: T-M7-10: verify passed on a half-way Done-when command; the designer restarted the card to re-verify, and after the restart the base includes the already-changed files, so evidence says 0 files changed and task:diff is empty
