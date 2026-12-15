@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M7-09",
   "worktree": ".claude/worktrees/T-M7-09",
   "verified": {
-    "at": "2026-12-15T16:10:59.988Z",
-    "head": "4c0be3c1311e7bf96819c1fd0292d271b6af4dc0",
+    "at": "2026-12-15T16:20:10.887Z",
+    "head": "5414c5d6c4ddaa6074071bd58ce0a2517b88537f",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/migrate.test.mjs",
         "exit": 0,
-        "ms": 519,
+        "ms": 505,
         "tail": [
           "ok 8 - ADOPT-AC-08 a symlinked file inside the evidence folder is skipped",
           "  ---",
-          "  duration_ms: 8.957728",
+          "  duration_ms: 9.105767",
           "  type: 'test'",
           "  ...",
           "# Subtest: ADOPT-AC-07 control characters in another tool's command are not printed",
           "ok 9 - ADOPT-AC-07 control characters in another tool's command are not printed",
           "  ---",
-          "  duration_ms: 7.195966",
+          "  duration_ms: 7.028298",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 483.535812"
+          "# duration_ms 471.608199"
         ]
       },
       {
         "cmd": "node --test test/unit/upgrade-scripts.test.mjs",
         "exit": 0,
-        "ms": 1321,
+        "ms": 1267,
         "tail": [
           "ok 7 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
           "  ---",
-          "  duration_ms: 237.649157",
+          "  duration_ms: 230.512513",
           "  type: 'test'",
           "  ...",
           "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "ok 8 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "  ---",
-          "  duration_ms: 0.711987",
+          "  duration_ms: 0.717948",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -73,23 +73,21 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1290.509004"
+          "# duration_ms 1239.79796"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 232,
+        "ms": 221,
         "tail": [
-          "> super-agent-framework@0.5.1 saf:refresh",
-          "> node scripts/refresh-copies.mjs --check",
           "check: 3 copies equal kit/"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 471,
+        "ms": 455,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,37 +114,33 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 213,
+        "ms": 205,
         "tail": [
-          "> super-agent-framework@0.5.1 docs:check",
-          "> node tools/saf/bin/saf.mjs docs-check",
           "✓ docs:check passed — 392 markdown file(s) · 697 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 263,
+        "ms": 264,
         "tail": [
-          "> super-agent-framework@0.5.1 check-secrets",
-          "> node tools/saf/bin/saf.mjs check-secrets",
           "✓ check-secrets: <redacted> findings in 940 scanned file(s)"
         ]
       },
       {
         "cmd": "node --test 'test/unit/migrate.test.mjs'",
         "exit": 0,
-        "ms": 512,
+        "ms": 508,
         "tail": [
           "ok 8 - ADOPT-AC-08 a symlinked file inside the evidence folder is skipped",
           "  ---",
-          "  duration_ms: 9.048308",
+          "  duration_ms: 9.493169",
           "  type: 'test'",
           "  ...",
           "# Subtest: ADOPT-AC-07 control characters in another tool's command are not printed",
           "ok 9 - ADOPT-AC-07 control characters in another tool's command are not printed",
           "  ---",
-          "  duration_ms: 7.677355",
+          "  duration_ms: 7.946715",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -157,7 +151,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 484.072487"
+          "# duration_ms 479.547759"
         ]
       }
     ],
@@ -180,7 +174,7 @@
         "CHANGELOG.md": "3446adf97c62eed260745f8212ece7125fd454b8",
         "README.md": "39389bfff89e8fe05f961ce9fade1f2e41235fdb",
         "docs/install.md": "89e541ab8d10dff2029b53bc8a4d57f6a065caa5",
-        "docs/migrate.md": "ac44879b46c129fbb6b2c7a3dbb1fca3ad24ceba",
+        "docs/migrate.md": "220b65a60471074c5ed0a20f9595d1cfc87e7b7b",
         "kit/claude/skills/saf-setup/SKILL.md": "1e04cbc35fc6824e6cde401f696cde9a03f6dc47",
         "kit/tools-saf/bin/saf.mjs": "12b002adc85e066b2ee16bc8739e6becde04023e",
         "kit/tools-saf/lib/generate.mjs": "6d8e492ab3984435420f26ec1498258ae02f49d4",
