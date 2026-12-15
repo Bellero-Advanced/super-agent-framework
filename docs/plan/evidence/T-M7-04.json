@@ -1,7 +1,7 @@
 {
   "id": "T-M7-04",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T14:40:43.086Z",
     "base": "5f1cb0dc4ae34dbc36794d7a99160234928a077a",
@@ -13,8 +13,220 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 4,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-04",
-  "worktree": ".claude/worktrees/T-M7-04"
+  "worktree": ".claude/worktrees/T-M7-04",
+  "verified": {
+    "at": "2026-12-15T14:52:11.459Z",
+    "head": "4e0ca9a7214e998959348c032696906b06be39ff",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/multi-milestone-gates.test.mjs",
+        "exit": 0,
+        "ms": 1697,
+        "tail": [
+          "ok 6 - MMS-AC-17 the dry run and the release-log entry list the cards of other milestones released with M1 and not M1's own",
+          "  ---",
+          "  duration_ms: 226.386181",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: MMS-AC-17 with no card of another milestone in the range the line is left out",
+          "ok 7 - MMS-AC-17 with no card of another milestone in the range the line is left out",
+          "  ---",
+          "  duration_ms: 131.182528",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1662.170924"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/release-guards.test.mjs test/unit/culprit.test.mjs test/unit/merge-lock.test.mjs",
+        "exit": 0,
+        "ms": 4376,
+        "tail": [
+          "ok 44 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
+          "  ---",
+          "  duration_ms: 0.19009",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "ok 45 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "  ---",
+          "  duration_ms: 368.25182",
+          "  type: 'test'",
+          "  ...",
+          "1..45",
+          "# tests 45",
+          "# suites 0",
+          "# pass 45",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4344.843296"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 220,
+        "tail": [
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 448,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "433 scenario(s) in 46 spec(s) · with test 339 · gaps 94 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 204,
+        "tail": [
+          "✓ docs:check passed — 391 markdown file(s) · 691 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 254,
+        "tail": [
+          "✓ check-secrets: <redacted> findings in 929 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/culprit.test.mjs' 'test/unit/merge-lock.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/release-guards.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/side-lanes.test.mjs'",
+        "exit": 0,
+        "ms": 7125,
+        "tail": [
+          "ok 86 - side lanes: hook, probe and the milestone gate",
+          "  ---",
+          "  duration_ms: 130.108693",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "ok 87 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "  ---",
+          "  duration_ms: 198.262415",
+          "  type: 'test'",
+          "  ...",
+          "1..87",
+          "# tests 87",
+          "# suites 0",
+          "# pass 87",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 7093.307941"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/culprit.mjs",
+        "kit/tools-saf/lib/mergelock.mjs",
+        "kit/tools-saf/lib/release.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "test/unit/culprit.test.mjs",
+        "test/unit/merge-lock.test.mjs",
+        "test/unit/multi-milestone-gates.test.mjs",
+        "test/unit/release-guards.test.mjs",
+        "test/unit/release-run.test.mjs",
+        "test/unit/side-lanes.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "4343d00c5002f5330e4234baa90d9b6fd16da485",
+        "kit/tools-saf/lib/culprit.mjs": "8e579a81c52f99ad4f68e3c4977348ef505f14c3",
+        "kit/tools-saf/lib/mergelock.mjs": "253d00f0c9c6c670be5bcd825cd8293db4138c93",
+        "kit/tools-saf/lib/release.mjs": "c5c599d1ee0667a56c6fec2f2e24ef268388e113",
+        "kit/tools-saf/lib/task.mjs": "27f9e661937bda624138b99b2cb4b4f159ee7c61",
+        "test/unit/culprit.test.mjs": "ff7b90d8f0cb84f5908d2f4c565d491f67c6add6",
+        "test/unit/merge-lock.test.mjs": "7be063671575ced7f5ddbff005b734e95791b4db",
+        "test/unit/multi-milestone-gates.test.mjs": "4fc30c550d928dd7ce7c4cf8dca609be83f9821f",
+        "test/unit/release-guards.test.mjs": "c6914bdf0e20673f48fedae9738a8e4185e01e90",
+        "test/unit/release-run.test.mjs": "109a76fe5f495b56bc1af87e07e00d096eec05e3",
+        "test/unit/side-lanes.test.mjs": "31769bdf2a1956fbd8783b156751c008c9217235"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "MMS-AC-13",
+        "MMS-AC-14",
+        "MMS-AC-15",
+        "MMS-AC-16",
+        "MMS-AC-17"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 119,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 283,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/culprit.test.mjs",
+        "test/unit/merge-lock.test.mjs",
+        "test/unit/multi-milestone-gates.test.mjs",
+        "test/unit/release-guards.test.mjs",
+        "test/unit/release-run.test.mjs",
+        "test/unit/side-lanes.test.mjs"
+      ]
+    }
+  }
 }

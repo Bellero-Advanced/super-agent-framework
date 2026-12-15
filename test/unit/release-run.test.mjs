@@ -79,6 +79,7 @@ const ALLOWED = [
   new RegExp(`^fetch --quiet origin refs/heads/${BRANCH}$`), /^rev-parse FETCH_HEAD\^\{commit\}$/, /^--no-optional-locks status --porcelain$/,
   /^rev-parse (--abbrev-ref HEAD|HEAD|HEAD\^)$/, new RegExp(`^show (HEAD|${SHA}):saf\\.config\\.json$`),
   /^diff --name-only --no-renames -z [0-9a-f]{7,64} HEAD --$/, /^log -1 --format=%s HEAD$/,
+  /^describe --tags --abbrev=0 --match v\[0-9\]\*\.\[0-9\]\*\.\[0-9\]\* (HEAD|HEAD\^)$/, /^log --format=%s v\d+\.\d+\.\d+\.\.HEAD$/,
   /^tag --list v\d+\.\d+\.\d+$/, /^ls-remote --tags origin refs\/tags\/v\d+\.\d+\.\d+$/, new RegExp(`^ls-remote origin refs/heads/${BRANCH}$`),
   new RegExp(`^--literal-pathspecs add -- (${FILES})( (${FILES}))*$`),
   new RegExp(`^--literal-pathspecs commit -q -m chore\\(release\\): v\\d+\\.\\d+\\.\\d+ \\(M\\d+\\) -- (${FILES})( (${FILES}))*$`),
@@ -408,7 +409,7 @@ test("REL-AC-07 the release engine has no force push, tag deletion, unpublish, d
 
 test("REL-AC-07 imports and writes are confined: fs writes cannot hide behind another import, and every outside call has a known shape", () => {
   const imports = [...CODE.matchAll(/^import (.+?) from "([^"]+)";$/gm)].map((m) => [m[2], m[1]]);
-  const allowed = { "node:child_process": ["spawnSync"], "node:fs": ["existsSync", "lstatSync", "readFileSync", "realpathSync", "rmSync", "writeFileSync"], "node:path": ["dirname", "join", "posix", "relative"], "./config.mjs": null, "./plan.mjs": null };
+  const allowed = { "node:child_process": ["spawnSync"], "node:fs": ["existsSync", "lstatSync", "readFileSync", "realpathSync", "rmSync", "writeFileSync"], "node:path": ["dirname", "join", "posix", "relative"], "./config.mjs": null, "./plan.mjs": null, "./mergelock.mjs": ["MergeLockHeld", "RELEASE_HOLDER", "lockPath", "lockState", "lockedWhy", "readLock", "takeMergeLock"] /* the lock of rule 20 writes one file in the git folder */ };
   for (const [mod, what] of imports) {
     assert.ok(Object.hasOwn(allowed, mod), `import from ${mod} is not allowed`);
     if (allowed[mod]) {
@@ -429,7 +430,7 @@ test("REL-AC-07 imports and writes are confined: fs writes cannot hide behind an
   for (const c of calls) assert.ok(/^"git", args\)/.test(c) || /^"npm", \["view", name, "versions", "--json"\]\)/.test(c) || /^"gh", \["run", "(list|view)"/.test(c), `unknown outside call: ctx.run(${c}`);
   // the git verbs the source can name
   const verbs = new Set([...CODE.matchAll(/\bgitw?\(ctx,(?:\s*out,)?((?:\s*"-[^"]*",)*)\s*"([a-z-]+)"/g)].map((m) => m[2]));
-  const known = ["add", "cat-file", "commit", "diff", "fetch", "log", "ls-remote", "push", "reset", "rev-parse", "show", "status", "tag"];
+  const known = ["add", "cat-file", "commit", "describe", "diff", "fetch", "log", "ls-remote", "push", "reset", "rev-parse", "show", "status", "tag"];
   assert.match(CODE, /"fetch", "--quiet", RELEASE\.remote, `refs\/heads\/\$\{s\.branch\}`/, "the fetch names the full ref: a tag called like the branch cannot win");
   for (const v of verbs) assert.ok(known.includes(v), `git ${v} is not a known verb`);
   for (const v of ["push", "tag", "commit", "add"]) assert.ok(verbs.has(v), `git ${v} is among the verbs`);
