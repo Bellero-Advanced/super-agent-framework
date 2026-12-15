@@ -1,0 +1,20 @@
+{
+  "id": "T-M7-24",
+  "milestone": "M7",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-15T13:54:21.625Z",
+    "base": "ba096f166fd2dbd93e38e63b07292c742fee752a",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 3,
+  "branch": "card/T-M7-24",
+  "worktree": ".claude/worktrees/T-M7-24"
+}
