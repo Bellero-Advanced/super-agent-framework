@@ -50,7 +50,8 @@ machine. The main-folder lane stays one card at a time, and the docs say why.
 
 ### Side lanes
 
-9. Side cards still take only lane slots the active milestone leaves free; `workflow.sideLanes.max` limits how many side
+9. Side cards still take only lane slots the active milestones leave free ([multi-milestone.md](multi-milestone.md)
+   rule 23); `workflow.sideLanes.max` limits how many side
    cards are in progress, it never adds slots. A `sideLanes.max` above what the lane caps leave has no further effect.
 
 ### Explanations and docs
@@ -107,6 +108,7 @@ machine. The main-folder lane stays one card at a time, and the docs say why.
 
 - Side lanes with their own slots beside the active milestone's caps — M3 candidate, see
   [M2-review-notes.md](../plan/notes/M2-review-notes.md#triage-for-the-m2-exit-gate)
-- Detecting the machine's CPU, memory or disk and suggesting a cap ("setup suggestions" is a separate roadmap item)
+- Detecting the machine's CPU, memory or disk — now [machine-capacity.md](machine-capacity.md) (`lanes.code: "auto"`,
+  T-M7-05)
 - More than one card in the main folder (rule 2)
 - An environment variable for lane caps (rule 5)

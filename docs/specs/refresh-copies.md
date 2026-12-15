@@ -1,6 +1,6 @@
 # Spec — one command refreshes this repository's engine copies
 
-Decision: [D-020](../DECISIONS.md). Cards: T-M3-27 (rules 1–11) · T-M3-33 (rules 12–18). Friction: F-001 · F-009. **This repository only** — `scripts/`
+Decision: [D-020](../DECISIONS.md). Cards: T-M3-27 (rules 1–11) · T-M3-33 (rules 12–18) · T-M7-24 (rules 19–21). Friction: F-001 · F-009 · F-014 · F-028. **This repository only** — `scripts/`
 is not in the `files` list of `package.json`, so nothing here ships to users.
 
 ## 1. Purpose
@@ -89,6 +89,17 @@ project"; in the example the restore of rule 4 put back every `.claude/**` file 
 18. Rule 7 still holds: a second run right after the first re-renders nothing (`example re-rendered: 0`) and restores
     nothing.
 
+### This repository's own generated files (T-M7-24, F-014, F-028)
+
+19. Step (a) re-renders every file of this repository that the root manifest records as written by SAF from a kit
+    template — agents (and their `-<effort>` variants), rules, commands, skills, `docs/plan/README.md`, the card
+    template — whenever it differs from its rendering, **even when the manifest counts it as edited**; this repository
+    edits those files only through `kit/` (CLAUDE.md "Change the engine in kit/"). `REFRESH_OWN.keep` (in
+    `scripts/refresh-copies.mjs`) lists what is never re-rendered: `CLAUDE.md` (only its Commands block is synced, rule
+    16), `docs/INDEX.md`, `docs/DECISIONS.md` and the living files.
+20. The output names every re-rendered root file (`re-rendered: <n>` with the paths); a second run re-renders nothing.
+21. `--check` fails when such a root file differs from its rendering, naming it.
+
 ## 3. Data
 
 - The example folder, the excluded globs and the compared folder pairs are one table at the top of
@@ -133,6 +144,8 @@ temporary folders.
 | COPIES-AC-13 | this repository | `planSetup` dry plan | every `.claude/commands/*` and `.claude/skills/*` action is `same`, and `.saf/manifest.json` holds the hash of each of those files as it is now | unit |
 | COPIES-AC-14 | this repository's `CLAUDE.md`, and the same file with one line of its Commands block removed | compare the Commands block with `planSetup`'s rendering (rule 16) | the real file is equal; the copy with the removed line is not, and the message prints the rendered block | unit |
 | COPIES-AC-15 | `examples/todo-api` | `planSetup` dry plan | no `update` action for `CLAUDE.md`, `.claude/commands/*`, `.claude/skills/*`, `.claude/agents/*` | unit |
+| COPIES-AC-16 | a temp copy of this repository's layout where `.claude/agents/implementer.md` and `.claude/rules/tests.md` differ from their rendering and the root manifest marks one as edited | `saf:refresh` | both re-rendered and named under `re-rendered:`; a second run re-renders nothing | integration |
+| COPIES-AC-17 | the same with a hand edit in `docs/INDEX.md` | `saf:refresh`; `saf:refresh --check` | `docs/INDEX.md` byte-equal (kept); `--check` passes for it and fails naming the agent file of AC-16 before the refresh | integration |
 
 COPIES-AC-01 and AC-02 were reworded by T-M3-33 (rule 12 now keeps `.claude/commands/**` and `.claude/skills/**`):
 they still pass on the restore code — the behaviour for files SAF does not own is unchanged. AC-09 … AC-15 fail on

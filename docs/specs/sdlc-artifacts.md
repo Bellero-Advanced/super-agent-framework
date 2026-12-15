@@ -143,7 +143,7 @@ the entry, which today's message does not).
 
 ## 6. Out of scope
 
-- An idea bank and promoting ideas into a brief — M8
-- Outcome checks after release (time gates) — M8
+- An idea bank and promoting ideas into a brief — M7 ([idea-bank.md](idea-bank.md); M8 merged into M7, D-036)
+- Outcome checks after release (time gates) — M7 ([time-gates.md](time-gates.md))
 - DORA deployment metrics, story points, sprints, velocity
 - Blocking `task:start` on a warning (warnings never block, as in [card-lint.md](card-lint.md))

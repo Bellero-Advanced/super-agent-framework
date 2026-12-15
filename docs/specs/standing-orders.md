@@ -88,6 +88,6 @@ Every row fails on the code before T-M5-10: `task:order`, `orders.mjs`, `live` a
 
 ## 6. Out of scope
 
-- The live-action log (one row per live action with dry run, result, rollback — GPS gate ⑨): M8 (moved from M6 by D-031), brief idea 13
+- The live-action log (one row per live action with dry run, result, rollback — GPS gate ⑨): M7 (moved from M6 by D-031, M8 merged into M7 by D-036): [audit-logs.md](audit-logs.md), brief idea 13
 - Judging whether an action is covered by an order's text — agents read it literally; the engine checks ids only
 - Hooks that block a command at run time (the owner question 14/N4 of M2 stays open)

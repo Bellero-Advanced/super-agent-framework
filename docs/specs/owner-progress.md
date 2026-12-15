@@ -2,7 +2,7 @@
 
 Decision: [D-023](../DECISIONS.md) (proposed — brief ideas 1, 2 and 4; its recommended defaults are what the cards
 build unless the owner says otherwise). Cards: T-M5-04 (budget) · T-M5-05 (slice gate and report lead) · T-M5-06
-(effort view). Owner answers are recorded with [owner-approvals.md](owner-approvals.md).
+(effort view) · T-M7-24 (rule 10: self-fix cards, friction F-029). Owner answers are recorded with [owner-approvals.md](owner-approvals.md).
 
 ## 1. Purpose
 
@@ -50,7 +50,8 @@ see** and shows where the effort went, instead of card counts.
 9. A gate may set `slice: <k>`: the owner has seen what the gate's text describes before more than `k` cards of the
    milestone are done. `k` is a positive whole number not above the number of cards in `cards:`; at most one gate per
    milestone has `slice`; a gate with `slice` has no `run:`. Any miss → plan issue naming the gate.
-10. When at least `k` cards of the milestone (side cards of other milestones not counted) are done and the milestone
+10. When at least `k` cards of the milestone (side cards of other milestones and cards with `added: self-fix` not
+    counted — friction F-029: a self-fix card is not part of what the owner looks at) are done and the milestone
     has no `slice` approval for that gate, `task:start` refuses every card of the milestone:
     `✗ <M> slice gate <gate id>: <done> cards are done and the owner has not seen "<gate text>" — show it to the owner, then record it with <task:approve <M> --slice <gate id> --said "…">`
     (exit 1, nothing written), and the session summary shows the same line with `⚠`.
@@ -112,6 +113,7 @@ see** and shows where the effort went, instead of card counts.
 | PROG-AC-06 | `slice: 1`, one card done, no slice approval | `task:start` of the next card; session summary; then `task:approve M1 --slice look --said "seen"` and start again | refused with the rule-10 line; the `⚠` line shows; after the approval the card starts | integration |
 | PROG-AC-07 | a milestone with an `## Owner can see` section, a recorded slice approval and a `files` approval of one of its cards | `task:report M1`; `task:verify M1` | the report's first section after the title is "What the owner can see" with the section text, `seen <date>` and the approval; the gate evidence shows the slice gate passed `by: "approval 1"` | integration |
 | PROG-AC-08 | a card started, verified twice, restarted, verified three times, merged once with failing checks and once passing, with one failed and one passed review round | `task:report M1` | the effort row shows starts 2 · verify runs 5 · review rounds 2 (1) · merge runs 2, a totals row, the top-three list and the token line | integration |
+| PROG-AC-09 | `slice: 2`; two done cards, one of them `added: self-fix` | `task:start` of a third card | starts (one counted done card); with both counted cards done it is refused | unit |
 
 Every row fails on the code before its card: `budget`, `added`, `slice` and the counters are not read today (the
 frontmatter keys are ignored), and the report has none of these sections.

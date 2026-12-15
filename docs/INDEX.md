@@ -41,6 +41,11 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | AI-SDLC map (phase → SAF artifact and gate → sources · flow metrics · what SAF leaves out) | [ai-sdlc.md](ai-sdlc.md) · rules [specs/sdlc-artifacts.md](specs/sdlc-artifacts.md) |
 | Retro notes (one per milestone: generated part and the owner's Start · Stop · Continue lines) | `docs/plan/retros/<M>.md` (created by the first `npm run task:retro -- <M>`) · [card-lifecycle.md](card-lifecycle.md#milestone-close-report-and-retro) · rules [specs/sdlc-artifacts.md](specs/sdlc-artifacts.md) |
 | Standing orders (the owner's allow and forbid orders, append-only) | docs/plan/orders.md (created by the first order) · commands `npm run task:order` · rules [specs/standing-orders.md](specs/standing-orders.md) · [card-lifecycle.md](card-lifecycle.md) section "Standing orders" |
+| Several active milestones at once and the machine's room (planned in M7, not built yet) | rules [specs/multi-milestone.md](specs/multi-milestone.md) · [specs/machine-capacity.md](specs/machine-capacity.md) · [D-036](DECISIONS.md) · [D-037](DECISIONS.md) · [D-038](DECISIONS.md) |
+| Moving a project onto SAF: its rules stay binding, look-alike tools (planned in M7) | rules [specs/adopt-rules.md](specs/adopt-rules.md) · [D-039](DECISIONS.md) |
+| Ideas, pause and resume, builder and reviewer pairing, live and decision logs, privacy lint (planned in M7) | rules [specs/idea-bank.md](specs/idea-bank.md) · [specs/pause-resume.md](specs/pause-resume.md) · [specs/model-pairing.md](specs/model-pairing.md) · [specs/audit-logs.md](specs/audit-logs.md) · [specs/privacy-lint.md](specs/privacy-lint.md) |
+| Live work: the self-driving loop, gates that need time, fix rounds, lane sync (planned in M7) | rules [specs/self-driving.md](specs/self-driving.md) · [specs/time-gates.md](specs/time-gates.md) · [specs/fix-rounds.md](specs/fix-rounds.md) · [specs/lane-sync.md](specs/lane-sync.md) |
+| Project guards that upgrade keeps, packs SAF ships (planned in M7) | rules [specs/extension-points.md](specs/extension-points.md) · [specs/creative-pack.md](specs/creative-pack.md) · [specs/domain-packs.md](specs/domain-packs.md) · [D-040](DECISIONS.md) |
 
 ## 4. Code is the truth
 
