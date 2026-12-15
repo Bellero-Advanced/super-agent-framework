@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, gitRepo, lib, tmp } from "../helpers.mjs";
@@ -110,8 +110,54 @@ test("ADOPT-AC-08 evidence not in SAF's shape moves to docs/archive/pre-saf/evid
 
 test("ADOPT-AC-09 the guide names the flag and the checks; README, install.md and the setup skill link it", () => {
   const guide = readFileSync(join(REPO, "docs", "migrate.md"), "utf8");
-  for (const word of ["--repoint-scripts", "task:state -- --check", "task:lint", "done_before_cards", "docs/archive/pre-saf/evidence/", "--dry-run --diff"]) assert.ok(guide.includes(word), word);
+  for (const word of ["--repoint-scripts", "task:state -- --check", "task:lint", "done_before_cards", "docs/archive/pre-saf/evidence/", "--dry-run --diff", "saf.config.json", ".gitignore", "ENGINE_SCRIPTS"]) assert.ok(guide.includes(word), word);
   for (const file of ["README.md", "docs/install.md", "kit/claude/skills/saf-setup/SKILL.md"]) {
     assert.match(readFileSync(join(REPO, file), "utf8"), /migrate\.md/, file);
   }
+});
+
+const withPlan = (root) => put(root, "docs/plan/milestones/M1.md", "---\nid: M1\ntitle: One\nstatus: active\ncards:\n  - T-M1-01\n---\n\n## Goal\n\nGo.\n");
+
+test("ADOPT-AC-08 a symlinked evidence folder, and a symlinked file in it, are never followed: nothing outside the project moves", () => {
+  const root = gitRepo();
+  put(root, "package.json", '{"name":"old-app"}\n');
+  withPlan(root);
+  const outside = tmp("saf-outside-");
+  put(outside, "T-M1-02.json", { taskId: "T-M1-02" });
+  try {
+    symlinkSync(outside, join(root, "docs/plan/evidence"), "junction");
+  } catch {
+    return; // the machine cannot make links: nothing to prove here
+  }
+  const plan = planSetup(root, ANSWERS, { adopt: true });
+  assert.ok(!planLines(plan).some((l) => l.includes("T-M1-02.json") && l.startsWith("adopt")));
+  generate(root, ANSWERS, { adopt: true });
+  assert.ok(existsSync(join(outside, "T-M1-02.json")), "the file outside the project stays");
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/evidence/T-M1-02.json")));
+  assert.deepEqual(readdirSync(outside).filter((n) => n !== ".gitkeep"), ["T-M1-02.json"]); // setup's own .gitkeep is not a move
+});
+
+test("ADOPT-AC-08 a symlinked file inside the evidence folder is skipped", () => {
+  const root = gitRepo();
+  put(root, "package.json", '{"name":"old-app"}\n');
+  withPlan(root);
+  const outside = tmp("saf-outside-");
+  put(outside, "other.json", { taskId: "x" });
+  mkdirSync(join(root, "docs/plan/evidence"), { recursive: true });
+  try {
+    symlinkSync(join(outside, "other.json"), join(root, "docs/plan/evidence/T-M1-03.json"), "file");
+  } catch {
+    return;
+  }
+  generate(root, ANSWERS, { adopt: true });
+  assert.ok(existsSync(join(outside, "other.json")));
+  assert.ok(!existsSync(join(root, "docs/archive/pre-saf/evidence/T-M1-03.json")));
+});
+
+test("ADOPT-AC-07 control characters in another tool's command are not printed", () => {
+  const root = gitRepo();
+  put(root, "package.json", JSON.stringify({ name: "x", scripts: { "task:verify": "run\u001b[31m this\nnow" } }));
+  const lines = planLines(planSetup(root, ANSWERS, { adopt: true }));
+  const line = lines.find((l) => l.includes("task:verify") && l.includes("runs another tool"));
+  assert.ok(line && !/[\u0000-\u001f]/.test(line), line);
 });
