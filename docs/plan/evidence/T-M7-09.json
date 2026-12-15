@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-09",
   "worktree": ".claude/worktrees/T-M7-09",
   "verified": {
-    "at": "2026-12-15T16:05:29.570Z",
-    "head": "ea192e996d6a73a9d93c1b2ff24589f7717b1064",
+    "at": "2026-12-15T16:10:59.988Z",
+    "head": "4c0be3c1311e7bf96819c1fd0292d271b6af4dc0",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/migrate.test.mjs",
         "exit": 0,
-        "ms": 480,
+        "ms": 519,
         "tail": [
-          "ok 5 - ADOPT-AC-08 evidence not in SAF's shape moves to docs/archive/pre-saf/evidence/ and is listed; SAF-shaped evidence stays",
+          "ok 8 - ADOPT-AC-08 a symlinked file inside the evidence folder is skipped",
           "  ---",
-          "  duration_ms: 24.90801",
+          "  duration_ms: 8.957728",
           "  type: 'test'",
           "  ...",
-          "# Subtest: ADOPT-AC-09 the guide names the flag and the checks; README, install.md and the setup skill link it",
-          "ok 6 - ADOPT-AC-09 the guide names the flag and the checks; README, install.md and the setup skill link it",
+          "# Subtest: ADOPT-AC-07 control characters in another tool's command are not printed",
+          "ok 9 - ADOPT-AC-07 control characters in another tool's command are not printed",
           "  ---",
-          "  duration_ms: 0.329003",
+          "  duration_ms: 7.195966",
           "  type: 'test'",
           "  ...",
-          "1..6",
-          "# tests 6",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 6",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 445.117763"
+          "# duration_ms 483.535812"
         ]
       },
       {
         "cmd": "node --test test/unit/upgrade-scripts.test.mjs",
         "exit": 0,
-        "ms": 1368,
+        "ms": 1321,
         "tail": [
           "ok 7 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
           "  ---",
-          "  duration_ms: 249.480098",
+          "  duration_ms: 237.649157",
           "  type: 'test'",
           "  ...",
           "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "ok 8 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "  ---",
-          "  duration_ms: 0.822425",
+          "  duration_ms: 0.711987",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1335.206712"
+          "# duration_ms 1290.509004"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 246,
+        "ms": 232,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 489,
+        "ms": 471,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 215,
+        "ms": 213,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 275,
+        "ms": 263,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/migrate.test.mjs'",
         "exit": 0,
-        "ms": 475,
+        "ms": 512,
         "tail": [
-          "ok 5 - ADOPT-AC-08 evidence not in SAF's shape moves to docs/archive/pre-saf/evidence/ and is listed; SAF-shaped evidence stays",
+          "ok 8 - ADOPT-AC-08 a symlinked file inside the evidence folder is skipped",
           "  ---",
-          "  duration_ms: 25.097378",
+          "  duration_ms: 9.048308",
           "  type: 'test'",
           "  ...",
-          "# Subtest: ADOPT-AC-09 the guide names the flag and the checks; README, install.md and the setup skill link it",
-          "ok 6 - ADOPT-AC-09 the guide names the flag and the checks; README, install.md and the setup skill link it",
+          "# Subtest: ADOPT-AC-07 control characters in another tool's command are not printed",
+          "ok 9 - ADOPT-AC-07 control characters in another tool's command are not printed",
           "  ---",
-          "  duration_ms: 0.320535",
+          "  duration_ms: 7.677355",
           "  type: 'test'",
           "  ...",
-          "1..6",
-          "# tests 6",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 6",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 443.910951"
+          "# duration_ms 484.072487"
         ]
       }
     ],
@@ -177,16 +177,16 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "4b4412d64c0c6e9e092c92c011ba7272a638f33c",
+        "CHANGELOG.md": "3446adf97c62eed260745f8212ece7125fd454b8",
         "README.md": "39389bfff89e8fe05f961ce9fade1f2e41235fdb",
-        "docs/install.md": "ea7a8e90be9dd4ccd727a491aea9f37f6e6bb1cf",
-        "docs/migrate.md": "336bc14eafba3fa8712444a4c67d330209fe939b",
+        "docs/install.md": "89e541ab8d10dff2029b53bc8a4d57f6a065caa5",
+        "docs/migrate.md": "ac44879b46c129fbb6b2c7a3dbb1fca3ad24ceba",
         "kit/claude/skills/saf-setup/SKILL.md": "1e04cbc35fc6824e6cde401f696cde9a03f6dc47",
-        "kit/tools-saf/bin/saf.mjs": "263e3b88a3a94e56dfd815a0a242b7656f9ad52e",
-        "kit/tools-saf/lib/generate.mjs": "f98a0b02ed214aac9b43d36296403c5ddda19e17",
+        "kit/tools-saf/bin/saf.mjs": "12b002adc85e066b2ee16bc8739e6becde04023e",
+        "kit/tools-saf/lib/generate.mjs": "6d8e492ab3984435420f26ec1498258ae02f49d4",
         "kit/tools-saf/lib/text.mjs": "80b9602a8cdf51e74660a625936fa52166d97df3",
         "src/install.mjs": "d092ec2a59974b8540318d3ba56d5f062c6e20ae",
-        "test/unit/migrate.test.mjs": "ec0176675f37a92c642eeb69b9ee02799897c67c"
+        "test/unit/migrate.test.mjs": "a16373ca38b9c6b2f3ac22d09c7be0fa54993e56"
       }
     },
     "scenarios": {
@@ -201,12 +201,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 164,
+        "lines": 193,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 117,
+        "lines": 163,
         "cap": 600,
         "stop": 1200
       },

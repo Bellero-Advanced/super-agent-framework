@@ -1032,7 +1032,7 @@ async function main() {
           root = process.cwd();
         }
       }
-      const { generate, planSetup, planLines, planDiffs } = await import("../lib/generate.mjs");
+      const { generate, planSetup, planLines, planDiffs, plain } = await import("../lib/generate.mjs");
       const answers = JSON.parse(readFileSync(resolve(file), "utf8"));
       const repointScripts = rawArgv.includes("--repoint-scripts");
       const adopt = rawArgv.includes("--adopt") ? true : rawArgv.includes("--no-adopt") ? false : undefined;
@@ -1051,7 +1051,7 @@ async function main() {
         for (const r of report.removed) out(`  removed (no longer shipped): ${r}`);
         for (const w of report.warnings) err(`  ⚠ ${w}`);
         const { textFor } = await import("../lib/text.mjs");
-        for (const f of scripts.foreign) out(`  ${f.name}: ${textFor(config.people.docLanguage).adoptRules.scriptOther(f.command)}`);
+        for (const f of scripts.foreign) out(`  ${f.name}: ${textFor(config.people.docLanguage).adoptRules.scriptOther(plain(f.command))}`);
         if (scripts.foreign.length) out(textFor(config.people.docLanguage).adoptRules.scriptsLast(scripts.foreign.map((f) => f.name)));
         return 0;
       } catch (e) {

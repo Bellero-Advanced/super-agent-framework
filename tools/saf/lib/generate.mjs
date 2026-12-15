@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -28,7 +28,7 @@ export const TEMPLATES = join(SAF_DIR, "templates");
 export const MANIFEST = ".saf/manifest.json";
 export const ARCHIVE = "docs/archive/pre-saf";
 const EVIDENCE_ARCHIVE = `${ARCHIVE}/evidence`; // adopt-rules.md rule 11
-const ENGINE_BIN = "tools/saf/bin/saf.mjs"; // a script that runs this is SAF's own
+const ENGINE_BIN = `${ENGINE_DIR}/bin/saf.mjs`; // a script that runs this is SAF's own
 export const SAF_VERSION = () => readFileSync(join(SAF_DIR, "VERSION"), "utf8").trim();
 
 const sha = (s) => createHash("sha1").update(s).digest("hex");
@@ -531,11 +531,22 @@ const PLAN_KEPT_TEXTS = Object.values(PLAN_KEPT);
 const READ_FAILS = { EACCES: "permission denied", EPERM: "permission denied", EISDIR: "it is a folder", ENOENT: "it is gone", EMFILE: "too many files open" };
 const readFailure = (rel, e) => new ConfigError(`${rel} cannot be read (${READ_FAILS[e?.code] ?? e?.code ?? "unreadable"}) — nothing was changed; fix the file or its permissions, then run setup again`);
 
-/** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
-/** Evidence in SAF's shape (the plan's loader reads it): a JSON object named by its own `id`, a milestone's or a card's with a `status`. */
-function safEvidence(abs) {
+/** Text from another tool (a script command, a file name) as one printable line: control characters become spaces. */
+export const plain = (text) => String(text).replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
+
+/**
+ * Evidence in SAF's shape (the plan's loader reads it): a JSON object named by its own `id` that is a milestone's
+ * (`kind: "milestone"`) or a card's (a text `status`). A file that cannot be read stops setup (it is not judged foreign).
+ */
+function safEvidence(abs, rel) {
+  let text;
   try {
-    const data = JSON.parse(readFileSync(abs, "utf8"));
+    text = readFileSync(abs, "utf8");
+  } catch (e) {
+    throw readFailure(rel, e);
+  }
+  try {
+    const data = JSON.parse(text);
     if (data === null || typeof data !== "object" || Array.isArray(data) || data.id !== basename(abs, ".json")) return false;
     return data.kind === "milestone" || typeof data.status === "string";
   } catch {
@@ -543,6 +554,7 @@ function safEvidence(abs) {
   }
 }
 
+/** Where a file would be archived: the first free name, counting the moves already planned in this plan. */
 function archiveDest(root, rel, taken) {
   let dest = `${ARCHIVE}/${rel}`;
   for (let n = 1; existsSync(join(root, dest)) || taken.has(dest); n++) dest = `${ARCHIVE}/${rel}.${n}`;
@@ -953,14 +965,18 @@ export function planSetup(root, answers, opts = {}) {
   }
   if (adopt && planKept) {
     // adopt-rules.md rule 11: another tool's evidence is never converted — what is not in SAF's shape goes to its own archive folder
-    for (const abs of walk(join(root, "docs/plan/evidence"))) {
-      const rel = relative(root, abs).split("\\").join("/");
-      if (!rel.endsWith(".json") || dirname(rel) !== "docs/plan/evidence" || manifest.files[rel] || keptLower.has(rel.toLowerCase()) || safEvidence(abs)) continue;
+    const dir = join(root, "docs/plan/evidence");
+    const real = existsSync(dir) && !lstatSync(dir).isSymbolicLink() && withinOrSame(realOf(dir), realOf(root)); // a linked folder may lead outside the project
+    for (const e of real ? readdirSync(dir, { withFileTypes: true }) : []) {
+      if (!e.isFile()) continue; // links and folders are never followed or moved
+      const abs = join(dir, e.name);
+      const rel = `docs/plan/evidence/${e.name}`;
+      if (!rel.endsWith(".json") || manifest.files[rel] || keptLower.has(rel.toLowerCase()) || safEvidence(abs, rel)) continue;
       let to = `${EVIDENCE_ARCHIVE}/${basename(rel)}`;
       for (let n = 1; existsSync(join(root, to)) || taken.has(to); n++) to = `${EVIDENCE_ARCHIVE}/${basename(rel)}.${n}`;
       taken.add(to);
       adoptMoves.push({ path: rel, to, reason: textFor(resolveConfig(answers).people.docLanguage).adoptRules.evidenceMoved });
-      report.archived.push(archiveLine(rel, to));
+      report.archived.push(plain(archiveLine(rel, to)));
     }
   }
   const moved = new Set(adoptMoves.map((a) => a.path));
@@ -1163,7 +1179,7 @@ const PAD = 15;
 export function planLines(plan) {
   const m = plan.merges;
   const lines = plan.actions.map((a) => `${a.action.padEnd(PAD)} ${a.path}  ${a.reason}${a.action === "replace-edited" && a.to ? ` → ${a.to}` : ""}`);
-  for (const a of m.adopt) lines.push(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`);
+  for (const a of m.adopt) lines.push(plain(`${"adopt".padEnd(PAD)} ${a.path}  ${a.reason} → ${a.to}`));
   if (m.rulesMove) lines.push(`${"move".padEnd(PAD)} ${m.rulesMove.path} → ${m.rulesMove.to}  ${m.rulesMove.reason}`);
   if (m.planKept) lines.push(`${(plan.adopt ? "adopt-skip" : "plan-kept").padEnd(PAD)} docs/plan  ${plan.adopt ? PLAN_KEPT.adopt : PLAN_KEPT.plain}`);
   lines.push("", "merges:");
@@ -1171,8 +1187,8 @@ export function planLines(plan) {
   const p = m.packageJson;
   lines.push(`  package.json: ${p.state}${p.added.length ? ` — add scripts ${p.added.join(", ")}` : ""}${p.kept.length ? ` — keep yours ${p.kept.join(", ")}` : ""}`);
   const scriptText = textFor(plan.config.people.docLanguage).adoptRules;
-  for (const f of p.foreign) lines.push(`    script ${f.name}: ${scriptText.scriptOther(f.command)}`);
-  for (const f of p.replaced) lines.push(`    script ${f.name}: ${scriptText.scriptRepointed(f.command)}`);
+  for (const f of p.foreign) lines.push(`    script ${f.name}: ${scriptText.scriptOther(plain(f.command))}`);
+  for (const f of p.replaced) lines.push(`    script ${f.name}: ${scriptText.scriptRepointed(plain(f.command))}`);
   const s = m.settings;
   lines.push(`  ${SETTINGS}: ${s.action}${s.archivedTo ? ` — ${s.archivedWhy}, archived to ${s.archivedTo}` : ""}${s.hooks.length ? ` — add hooks ${s.hooks.join(", ")}` : ""}${s.envMoved ? ` — env block moves to ${SETTINGS_LOCAL}` : ""}${s.localArchivedTo ? ` — ${SETTINGS_LOCAL} ${s.localArchivedWhy}, archived to ${s.localArchivedTo}` : ""}`);
   lines.push(`  ${CONFIG_FILE}: ${m.config.action}`);
