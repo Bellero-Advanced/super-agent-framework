@@ -1,0 +1,20 @@
+{
+  "id": "T-M7-08",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-15T14:03:49.265Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test",
+        "docs"
+      ],
+      "note": "adopt off re-run archives CLAUDE.md; @import exemption accepts ../ paths; th row says decided not ตัดสินแล้ว; CHANGELOG hides the adopt-off change",
+      "axis": "spec",
+      "head": "0f447b608190639475ab74f189329cfccb16dfa7",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-15T14:00:47.107Z"
+    }
+  ]
+}
