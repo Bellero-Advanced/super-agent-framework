@@ -62,12 +62,12 @@ test("MALLOW-AC-04 a path only the branch's engine always allows merges in one s
   assert.ok(git(root, "ls-files").split("\n").includes("docs/plan/extra.md"));
 });
 
-// the smallest real plan rule to relax: "at most one milestone may be status: active" (plan.mjs validatePlan), as the raised side-milestone cap of E15
+// a real plan rule only the branch engine relaxes: the list of milestone statuses (plan.mjs MILESTONE_STATUS, checked by parseMilestone) — a new status only the new engine knows
 test("MALLOW-AC-05 a plan rule only the branch's engine relaxes is checked by the merged engine", async () => {
   const { root, ctx, lane } = await engineLane({ touch: ["tools/saf/**", "docs/plan/milestones/**"], extra: [{ id: "M2", status: "planned", cards: [] }] });
-  edit(lane, "tools/saf/lib/plan.mjs", "if (active.length > 1)", "if (active.length > 2)");
-  edit(lane, "docs/plan/milestones/M2.md", "status: planned", "status: active");
-  // the lane verifies with its own engine: the main engine would already refuse two active milestones
+  edit(lane, "tools/saf/lib/plan.mjs", '["planned", "active", "paused", "done"]', '["planned", "active", "paused", "done", "parked"]');
+  edit(lane, "docs/plan/milestones/M2.md", "status: planned", "status: parked");
+  // the lane verifies with its own engine: the main engine would already refuse the status "parked"
   const laneTask = await import(pathToFileURL(join(lane, "tools", "saf", "lib", "task.mjs")).href);
   const laneConfig = await import(pathToFileURL(join(lane, "tools", "saf", "lib", "config.mjs")).href);
   const v = await laneTask.verifyCard(fakeCtx(lane, laneConfig.loadConfig(lane)), "T-M1-01");
@@ -75,7 +75,7 @@ test("MALLOW-AC-05 a plan rule only the branch's engine relaxes is checked by th
   commitAll(lane, "T-M1-01 work");
   await task.mergeCard(ctx, "T-M1-01", { checks: [] });
   assert.match(git(root, "log", "-1", "--format=%s"), /merge\(M1\): T-M1-01/);
-  assert.match(read(root, "docs/plan/milestones/M2.md"), /status: active/);
+  assert.match(read(root, "docs/plan/milestones/M2.md"), /status: parked/);
 });
 
 test("MALLOW-AC-06 an engine that cannot list its allowed paths adds none and the merge says why", async () => {

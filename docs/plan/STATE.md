@@ -2,16 +2,16 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 4/25
+## M7 Several active milestones, machine room, packs and live work — cards done 5/25
 
-- In progress: **T-M7-02** Several milestones can be active at once, and their cards start side by side without colliding — started 2026-12-15 14:12 · not verified yet · lane 1 · .claude/worktrees/T-M7-02
-- Next: T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30) · T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook · T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured
+- In progress: none
+- Next: T-M7-05 The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk · T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone · T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active
 - budget 25 · planned 25 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M7-01](tasks/M7/T-M7-01.md) | A merge is judged by the engine it brings in, not by the main folder's older engine (E15) | ✓ passed | [T-M7-01.json](evidence/T-M7-01.json) · passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate |
-| [T-M7-02](tasks/M7/T-M7-02.md) | Several milestones can be active at once, and their cards start side by side without colliding | ▶ in progress | [T-M7-02.json](evidence/T-M7-02.json) · started 2026-12-15 14:12 · not verified yet |
+| [T-M7-02](tasks/M7/T-M7-02.md) | Several milestones can be active at once, and their cards start side by side without colliding | ✓ passed | [T-M7-02.json](evidence/T-M7-02.json) · passed 2026-12-15 14:22 (7 commands) · full suite deferred to gate |
 | [T-M7-05](tasks/M7/T-M7-05.md) | The code-lane cap comes from the machine: lanes.code auto counts cores, free memory and free disk | · not started | – |
 | [T-M7-03](tasks/M7/T-M7-03.md) | STATE.md, the plan mirror, the session summary and the probe show every active milestone | · not started | – |
 | [T-M7-04](tasks/M7/T-M7-04.md) | Exit gates, task:culprit and task:release work per milestone while other milestones stay active | · not started | – |
@@ -51,7 +51,7 @@
 
 ## Latest evidence
 
-- T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding — started 2026-12-15 14:12 · not verified yet
+- T-M7-02 Several milestones can be active at once, and their cards start side by side without colliding — passed 2026-12-15 14:22 (7 commands) · full suite deferred to gate
 - T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
 - T-M7-01 A merge is judged by the engine it brings in, not by the main folder's older engine (E15) — passed 2026-12-15 14:02 (7 commands) · full suite deferred to gate
 - T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate

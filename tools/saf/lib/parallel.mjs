@@ -1,13 +1,13 @@
 import { LOCAL_CONFIG_FILE, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
-import { activeCards, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
+import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
 
 /**
  * Which cards may run at the same time. Pure functions — no disk access.
  * Rules: no touch overlap with a card already picked or in progress · per-lane caps · "solo" paths
  * (e.g. migrations) run alone in the code lane. When unsure → overlap (the safe mistake).
- * Side lanes: cards of the active milestone are walked first, then side cards — so side cards only get capacity the
- * active milestone leaves free, and at most workflow.sideLanes.max of them run at once.
+ * Side lanes: cards of the active milestones are walked first, then side cards — so side cards only get capacity the
+ * active milestones leave free, and at most workflow.sideLanes.max of them run at once.
  */
 
 export const LANE_NAME = { code: "code lane", main: "main-folder lane" };
@@ -20,26 +20,59 @@ export function laneOf(plan, card) {
 }
 
 /** Lane a card in progress really holds: a lane worktree (evidence lane number) or the main folder. */
-const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
+export const heldLane = (plan, card) => (plan.evidence.get(card.id)?.lane ? "code" : "main");
 
-/** Touch patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
-export function comparableTouch(plan, card) {
+/** Patterns that count for overlap: drop the files that never count as touched and the shared append-only ones. */
+function comparable(plan, card, patterns) {
   const ignored = [...alwaysAllowed(plan.config), ...(plan.config.workflow.sharedAppend ?? []), card.file].map((g) => globToRegExp(g));
-  return card.touch.filter((p) => {
+  return patterns.filter((p) => {
     const xs = preparePattern(p);
     return !xs || !xs.every((x) => ignored.some((re) => re.test(x)));
   });
 }
 
-export const cardOverlaps = (plan, a, b) => touchOverlaps(comparableTouch(plan, a), comparableTouch(plan, b));
+/** Touch patterns that count for overlap. */
+export const comparableTouch = (plan, card) => comparable(plan, card, card.touch);
+
+/**
+ * Spec multi-milestone rule 5: how two cards collide — `touch` pairs (touch against touch) and `dont` pairs (the touch of
+ * one against the dont_touch of the other, both directions), all with the same comparable filter.
+ */
+export function cardClash(plan, a, b) {
+  const dont = (x, y) => touchOverlaps(comparableTouch(plan, x), comparable(plan, y, y.dontTouch ?? []));
+  return { touch: touchOverlaps(comparableTouch(plan, a), comparableTouch(plan, b)), dont: [...dont(a, b), ...dont(b, a)] };
+}
 
 const isSolo = (plan, card) => {
   const solo = plan.config.workflow.solo ?? [];
   return solo.length > 0 && touchOverlaps(comparableTouch(plan, card), solo).length > 0;
 };
 
-/** Walk order: the active milestone's cards first, then side cards of planned milestones (each in `cards` order). */
-export const walkOrder = (plan, m) => [...new Set([...(m?.cards ?? []), ...sideTracks(plan).flatMap((t) => t.cards)])];
+/**
+ * Spec multi-milestone rule 4: the cards of every active milestone as a round robin, so every milestone gets a lane
+ * before any gets a second. A card's rank is the number of cards of its milestone that already hold a lane (in
+ * progress, or failed) plus the startable cards before it in that milestone; lower ranks first, ties in milestone
+ * order. A card that cannot start yet takes the rank of the next startable one. With one active milestone the order is
+ * that milestone's own.
+ */
+export function roundRobin(plan, milestones) {
+  const held = activeCards(plan);
+  const rows = milestones.flatMap((m, mi) => {
+    let rank = held.filter((c) => c.milestone === m.id).length;
+    return m.cards.map((id, pos) => {
+      const row = { id, rank, mi, pos };
+      if (nextCards(plan, { cards: [id] }).length) rank++;
+      return row;
+    });
+  });
+  return rows.sort((a, b) => a.rank - b.rank || a.mi - b.mi || a.pos - b.pos).map((r) => r.id);
+}
+
+/**
+ * Walk order: with a milestone given, its cards; without one, every active milestone as a round robin (rule 4).
+ * Then side cards of planned milestones (each in `cards` order).
+ */
+export const walkOrder = (plan, m) => [...new Set([...(m ? m.cards : roundRobin(plan, activeMilestones(plan))), ...sideTracks(plan).flatMap((t) => t.cards)])];
 
 /** Ids in a result that are side cards (in order, no repeats). */
 export const sideIds = (plan, ids) => [...new Set(ids.filter((id) => isSideCard(plan, id)))];
@@ -47,6 +80,7 @@ export const sideIds = (plan, ids) => [...new Set(ids.filter((id) => isSideCard(
 export const startableCards = (plan, m) => nextCards(plan, { ...m, cards: walkOrder(plan, m) }, Infinity);
 
 /** Rules 9-10: the cards of the walk that could start but wait for the owner — `[{ id, reason }]`, reason `waits for the owner: <rule>`. */
+/** `m` given → that milestone's walk, else every active milestone's (rule 4). */
 export function ownerWaiting(plan, m) {
   return walkOrder(plan, m)
     .filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length && plan.cards.has(id))
@@ -58,6 +92,7 @@ export function ownerWaiting(plan, m) {
 
 const pairText = (pairs) => pairs.map(([x, y]) => `${x} ↔ ${y}`).join(", ");
 
+/** The pick: `m` given → that milestone's cards, else every active milestone (rule 4). */
 export function pickParallel(plan, m) {
   const caps = { code: plan.config.workflow.worktrees ? plan.config.workflow.lanes.code : 0, main: plan.config.workflow.lanes.main };
   const active = activeCards(plan);
@@ -89,9 +124,10 @@ export function pickParallel(plan, m) {
       skipped.push({ id, reason: `waits for the owner: ${owner}` });
       continue;
     }
-    const clash = holders.map((h) => ({ h, pairs: cardOverlaps(plan, card, h) })).find((x) => x.pairs.length);
+    const clash = holders.map((h) => ({ h, ...cardClash(plan, card, h) })).find((x) => x.touch.length || x.dont.length);
     if (clash) {
-      skipped.push({ id, reason: `touch overlaps ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.pairs)}` });
+      const what = clash.touch.length ? "touch overlaps" : "touch overlaps dont_touch of";
+      skipped.push({ id, reason: `${what} ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.touch.length ? clash.touch : clash.dont)}` });
       continue;
     }
     if (card.repo && card.repo !== ".") {
