@@ -1,0 +1,438 @@
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, isAbsolute, join, resolve, sep } from "node:path";
+import vm from "node:vm";
+import { SAF_DIR, EXTENSION_DIR } from "./config.mjs";
+import { validate } from "./schema.mjs";
+
+/**
+ * The Bash hook's two halves (docs/specs/extension-points.md rules 4-8): the split of a command line into simple commands, each with the folder it runs in,
+ * and the project's own rules from `tools/saf-local/bash-rules.json`. Nothing here runs a command, a file of the project or anything from the network:
+ * the rules are data (a text pattern and a sentence), matched against the text of each simple command.
+ */
+
+/** Data, not logic: the rules file inside EXTENSION_DIR and the schema it is checked with. */
+export const RULES_FILE = "bash-rules.json";
+export const RULES_SCHEMA = join(SAF_DIR, "schema", "bash-rules.schema.json");
+
+/** Data, not logic: what one rules file and one match may cost (a rule is the project's text, so it is limited like any other input). */
+export const RULE_LIMITS = {
+  rules: 200, // rules in the file
+  pattern: 500, // characters of one pattern
+  reason: 300, // characters of one reason
+  file: 65536, // bytes of the file
+  matchMs: 100, // one pattern on one command
+  totalMs: 3000, // all patterns on all commands of one hook call
+  depth: 24, // nested ( ), $( ), backticks and bash -c
+};
+
+/** Data, not logic: the words that start a command line without being the command (`then git commit`), and the lines that are only syntax. */
+const KEYWORDS = ["!", "{", "}", "if", "then", "else", "elif", "do", "while", "until"];
+const SYNTAX_ONLY = ["fi", "done", "esac", "for", "select", "case", "function", "in", "[["];
+/** Data, not logic: commands that run the next command (rule 6): the options that take a value, whether `VAR=x` words follow, how many plain words (the `5` of `timeout 5`). */
+const WRAPPERS = {
+  env: { assign: true, value: ["-u", "-C", "-S"] },
+  command: { query: ["-v", "-V"] },
+  sudo: { value: ["-u", "-g", "-h", "-p", "-C", "-D", "-R", "-T", "-U", "-r", "-t"] },
+  time: {},
+  nice: { value: ["-n"] },
+  ionice: { value: ["-c", "-n", "-p"] },
+  nohup: {},
+  exec: { value: ["-a"] },
+  timeout: { value: ["-s", "-k"], plain: 1 },
+  setsid: {},
+  stdbuf: { value: ["-i", "-o", "-e"] },
+  builtin: {},
+};
+/** Data, not logic: shells that run the word after `-c` as a command line. */
+const SHELLS = ["bash", "sh", "zsh", "dash", "ksh", "ash"];
+/** Data, not logic: words that change the folder the next command runs in. */
+const CD = ["cd", "pushd", "popd"];
+const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
+/** A word that makes the target of a `cd` unknown: `~`, a variable, a substitution, a pattern. */
+const UNKNOWN_TARGET = /^~|[$`*?[\]]/;
+
+const base = (word) => basename(String(word).replace(/\\/g, "/")).toLowerCase().replace(/\.exe$/, "");
+
+/** The folder after `cd`/`pushd`/`popd` words, or null when it is not known (`cd -`, `cd ~`, `cd $VAR`, a bare `cd`, `popd`, a relative path from an unknown folder). */
+function cdTarget(words, cwd) {
+  if (base(words[0]) === "popd") return null;
+  const args = words.slice(1);
+  let k = 0;
+  while (k < args.length && args[k].startsWith("-") && args[k] !== "-") if (args[k++] === "--") break;
+  const target = args[k];
+  if (target === undefined || target === "-" || UNKNOWN_TARGET.test(target)) return null;
+  if (isAbsolute(target)) return resolve(target);
+  return cwd === null ? null : resolve(cwd, target);
+}
+
+/** Take a wrapper (`timeout 5`, `env A=1`, `sudo -u x`) off the front of `words`: what is left. */
+function unwrap(words, spec) {
+  let i = 1;
+  for (; i < words.length; i++) {
+    const w = words[i];
+    if (spec.assign && ASSIGN.test(w)) continue;
+    if (w === "--") {
+      i++;
+      break;
+    }
+    if (!w.startsWith("-") || w === "-") break;
+    if (spec.value?.includes(w)) i++;
+  }
+  return words.slice(i + (spec.plain ?? 0));
+}
+
+/**
+ * One command line as a list of `{ words, raw, cwd }` — the simple commands in order of appearance, `words` without the leading keywords, variable
+ * assignments and wrappers (`then`, `FOO=1`, `timeout 5`, `exec`), `raw` with the wrappers, and `cwd` the folder it runs in (a path, or null when a
+ * `cd -`, `cd ~`, `cd $VAR`, bare `cd` or `popd` made it unknown). A `( … )` group, `$( … )`, backticks and `bash -c "…"` run in a folder of their own:
+ * a `cd` inside them does not last after them, and neither does a `cd` that is part of a pipeline or runs in the background. Heredoc bodies and comments are not commands.
+ * Anything it cannot read is kept as words: it never throws.
+ */
+export function commandsOf(line, cwd = null) {
+  const ctx = { out: [] };
+  if (typeof line === "string") run(line, 0, cwd ?? null, "", 0, ctx);
+  return ctx.out;
+}
+
+function run(text, start, startCwd, closer, depth, ctx) {
+  let cwd = startCwd;
+  let words = [];
+  let word = "";
+  let has = false;
+  let prevOp = "";
+  const heredocs = [];
+  let i = start;
+
+  const endWord = () => {
+    if (has) words.push(word);
+    word = "";
+    has = false;
+  };
+  /** Run `src` as a command line of its own from the folder `at`; the folder it ends in is returned. */
+  const nested = (src, at, close, from = 0) => (depth < RULE_LIMITS.depth ? run(src, from, at, close, depth + 1, ctx) : null);
+
+  const emit = (op) => {
+    const persists = prevOp !== "|" && op !== "|" && op !== "&";
+    let raw = words;
+    while (raw.length && (KEYWORDS.includes(raw[0]) || ASSIGN.test(raw[0]))) raw = raw.slice(1);
+    let w = raw;
+    for (;;) {
+      const spec = w.length ? WRAPPERS[base(w[0])] : undefined;
+      if (!spec) break;
+      if (spec.query && w.slice(1).some((x) => spec.query.includes(x))) {
+        w = [];
+        break;
+      }
+      w = unwrap(w, spec);
+      while (w.length && ASSIGN.test(w[0])) w = w.slice(1);
+    }
+    if (!w.length || SYNTAX_ONLY.includes(w[0])) return;
+    ctx.out.push({ words: w, raw, cwd });
+    const head = base(w[0]);
+    if (CD.includes(w[0])) {
+      const next = cdTarget(w, cwd);
+      if (persists) cwd = next;
+    } else if (SHELLS.includes(head)) {
+      const flag = w.findIndex((x, k) => k > 0 && /^-[A-Za-z]*c[A-Za-z]*$/.test(x));
+      const script = flag > 0 ? w.slice(flag + 1).find((x) => !x.startsWith("-")) : undefined;
+      if (script !== undefined) nested(script, cwd, "");
+    } else if (head === "eval" && w.length > 1) {
+      const res = nested(w.slice(1).join(" "), cwd, "");
+      if (res && persists) cwd = res.cwd;
+    }
+  };
+  const endCommand = (op) => {
+    endWord();
+    if (words.length) emit(op);
+    words = [];
+    prevOp = op;
+  };
+  /** A `$( … )`, backtick or `<( … )` that starts at `from` (the first character after its opener): the text through its end is part of the word. */
+  const substitution = (from, close, wordFrom) => {
+    const res = nested(text, cwd, close, from);
+    if (!res) return false;
+    word += text.slice(wordFrom, res.i);
+    has = true;
+    i = res.i;
+    return true;
+  };
+
+  while (i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === closer && (closer === ")" || closer === "`")) {
+      endCommand("");
+      return { i: i + 1, cwd };
+    }
+    if (ch === "\\") {
+      if (next === "\n") i += 2;
+      else if (next !== undefined) {
+        word += next;
+        has = true;
+        i += 2;
+      } else i++;
+    } else if (ch === "'") {
+      const end = text.indexOf("'", i + 1);
+      word += text.slice(i + 1, end < 0 ? text.length : end);
+      has = true;
+      i = end < 0 ? text.length : end + 1;
+    } else if (ch === "$" && next === "'") {
+      i += 2;
+      while (i < text.length && text[i] !== "'") {
+        word += text[i] === "\\" && i + 1 < text.length ? text[++i] : text[i];
+        i++;
+      }
+      has = true;
+      i++;
+    } else if (ch === '"') {
+      has = true;
+      i++;
+      while (i < text.length && text[i] !== '"') {
+        const c = text[i];
+        if (c === "\\" && i + 1 < text.length) {
+          if (text[i + 1] !== "\n") word += text[i + 1];
+          i += 2;
+        } else if (c === "$" && text[i + 1] === "(" && text[i + 2] !== "(" && substitution(i + 2, ")", i)) continue;
+        else if (c === "`" && substitution(i + 1, "`", i)) continue;
+        else word += text[i++];
+      }
+      i++;
+    } else if (ch === "`") {
+      if (!substitution(i + 1, "`", i)) {
+        word += ch;
+        has = true;
+        i++;
+      }
+    } else if (ch === "$" && next === "(" && text[i + 2] === "(") {
+      const end = text.indexOf("))", i + 3);
+      word += text.slice(i, end < 0 ? text.length : end + 2);
+      has = true;
+      i = end < 0 ? text.length : end + 2;
+    } else if (ch === "$" && next === "(") {
+      if (!substitution(i + 2, ")", i)) {
+        word += ch;
+        has = true;
+        i++;
+      }
+    } else if ((ch === "<" || ch === ">") && next === "(") {
+      word += ch;
+      has = true;
+      if (!substitution(i + 2, ")", i + 1)) i++;
+    } else if (ch === "<" && next === "<" && text[i + 2] !== "<") {
+      let j = i + 2;
+      const dash = text[j] === "-";
+      if (dash) j++;
+      while (text[j] === " " || text[j] === "\t") j++;
+      const q = text[j] === "'" || text[j] === '"' ? text[j] : "";
+      let delim;
+      if (q) {
+        const end = text.indexOf(q, j + 1);
+        delim = text.slice(j + 1, end < 0 ? text.length : end);
+        i = end < 0 ? text.length : end + 1;
+      } else {
+        const token = /^[^\s;&|()<>]*/.exec(text.slice(j, j + RULE_LIMITS.pattern))[0];
+        delim = token.replace(/\\/g, "");
+        i = j + token.length;
+      }
+      if (delim) heredocs.push({ delim, dash });
+    } else if (ch === "<" && next === "<") {
+      word += "<<<";
+      has = true;
+      i += 3;
+    } else if (ch === "#" && !has && word === "") {
+      while (i < text.length && text[i] !== "\n") i++;
+    } else if (ch === "\n") {
+      endCommand("\n");
+      i++;
+      for (const { delim, dash } of heredocs.splice(0)) {
+        for (;;) {
+          if (i >= text.length) break;
+          let lineEnd = text.indexOf("\n", i);
+          if (lineEnd < 0) lineEnd = text.length;
+          const lineText = text.slice(i, lineEnd);
+          i = Math.min(lineEnd + 1, text.length);
+          if ((dash ? lineText.replace(/^\t+/, "") : lineText) === delim) break;
+        }
+      }
+    } else if (ch === " " || ch === "\t" || ch === "\r") {
+      endWord();
+      i++;
+    } else if (ch === ";") {
+      endCommand(";");
+      i++;
+    } else if (ch === "&") {
+      if (next === "&") {
+        endCommand("&&");
+        i += 2;
+      } else if (text[i - 1] === ">" || text[i - 1] === "<" || next === ">") {
+        word += ch;
+        has = true;
+        i++;
+      } else {
+        endCommand("&");
+        i++;
+      }
+    } else if (ch === "|") {
+      if (next === "|") {
+        endCommand("||");
+        i += 2;
+      } else if (text[i - 1] === ">") {
+        word += ch;
+        has = true;
+        i++;
+      } else {
+        endCommand("|");
+        i += next === "&" ? 2 : 1;
+      }
+    } else if (ch === "(") {
+      if (!has && words.length === 0) {
+        const res = nested(text, cwd, ")", i + 1);
+        if (res) {
+          i = res.i;
+          prevOp = ";";
+          continue;
+        }
+      }
+      endCommand(";");
+      i++;
+    } else if (ch === ")") {
+      endCommand(";");
+      i++;
+    } else {
+      word += ch;
+      has = true;
+      i++;
+    }
+  }
+  endCommand("");
+  return { i, cwd };
+}
+
+// ── the project's rules (docs/specs/extension-points.md rules 4-5) ───────────
+
+const MSG = {
+  prefix: "saf hook pre-bash:",
+  invalid: (file, why) => `${file} (${why}) — project rules were not applied`,
+  skipped: (file, id, why) => `${file}: rule "${id}" skipped — ${why}`,
+  badPattern: (why) => `the pattern is not a valid regular expression (${why})`,
+  slow: (ms) => `it took longer than ${ms} ms`,
+  stopped: (file, ms) => `${file}: project rules stopped after ${ms} ms — the rest of the command was not checked by them`,
+};
+
+/** The rules file of the project at `root`. */
+export const rulesPath = (root) => join(root, ...EXTENSION_DIR.split("/"), RULES_FILE);
+/** The same, as the project-relative path the messages name. */
+export const RULES_REL = `${EXTENSION_DIR}/${RULES_FILE}`;
+/** Does the project have a rules file? (one stat: the hook asks it on every Bash call) */
+export const hasRules = (root) => existsSync(rulesPath(root));
+
+/** A line of the hook's stderr: one plain line (control characters become spaces). */
+const oneLine = (text) => String(text).replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
+
+/** Why the rules file is not to be read, or null: it must be a plain file inside the project, not larger than the limit. */
+function unreadable(root, abs) {
+  let real;
+  let realRoot;
+  try {
+    real = realpathSync(abs);
+    realRoot = realpathSync(root);
+  } catch (e) {
+    return `cannot be read: ${e?.code ?? "unknown error"}`;
+  }
+  if (real !== realRoot && !real.startsWith(realRoot + sep)) return "it is outside the project";
+  try {
+    const st = statSync(real);
+    if (!st.isFile()) return "it is not a file";
+    if (st.size > RULE_LIMITS.file) return `larger than ${RULE_LIMITS.file} bytes`;
+  } catch (e) {
+    return `cannot be read: ${e?.code ?? "unknown error"}`;
+  }
+  return null;
+}
+
+/**
+ * Read and check `tools/saf-local/bash-rules.json` of the project at `root` (never throws).
+ * → `{ present, rules: [{ id, pattern, reason, where }], problems: [line…] }` — a file that is not valid gives no rules and one problem line naming the file and the field;
+ * a rule whose pattern is not a regular expression is left out with one problem line of its own.
+ */
+export function loadRules(root) {
+  const abs = rulesPath(root);
+  const out = { present: false, rules: [], problems: [] };
+  try {
+    lstatSync(abs);
+  } catch {
+    return out;
+  }
+  out.present = true;
+  const bad = (why) => ((out.rules = []), out.problems.push(`${MSG.prefix} ${MSG.invalid(RULES_REL, why)}`), out);
+  const why = unreadable(root, abs);
+  if (why) return bad(why);
+  let data;
+  try {
+    data = JSON.parse(readFileSync(abs, "utf8"));
+  } catch (e) {
+    return bad(`not valid JSON: ${oneLine(e?.message ?? "unreadable")}`);
+  }
+  let errors;
+  try {
+    errors = validate(JSON.parse(readFileSync(RULES_SCHEMA, "utf8")), data);
+  } catch {
+    return bad("the schema of this file could not be read");
+  }
+  if (errors.length) return bad(oneLine(errors[0]));
+  if (data.length > RULE_LIMITS.rules) return bad(`$: more than ${RULE_LIMITS.rules} rules`);
+  const seen = new Set();
+  for (const [n, r] of data.entries()) {
+    if (r.pattern.length > RULE_LIMITS.pattern) return bad(`$[${n}].pattern: longer than ${RULE_LIMITS.pattern} characters`);
+    if (r.reason.length > RULE_LIMITS.reason) return bad(`$[${n}].reason: longer than ${RULE_LIMITS.reason} characters`);
+    if (seen.has(r.id)) return bad(`$[${n}].id: "${r.id}" is used twice`);
+    seen.add(r.id);
+  }
+  for (const r of data) {
+    try {
+      new RegExp(r.pattern);
+    } catch (e) {
+      out.problems.push(`${MSG.prefix} ${MSG.skipped(RULES_REL, r.id, MSG.badPattern(oneLine(e?.message ?? "")))}`);
+      continue;
+    }
+    out.rules.push({ id: r.id, pattern: r.pattern, reason: oneLine(r.reason), where: r.where ?? "any" });
+  }
+  return out;
+}
+
+/**
+ * Match the rules against the simple commands of one Bash call: the first rule (in file order) whose pattern matches the text of a command wins.
+ * A rule with `where: "main-folder"` looks only at commands whose folder `inMain(cwd)` says is the main folder (an unknown folder, null, counts).
+ * Each match runs in its own context with a time limit, so a pattern that backtracks for ever is cut off, named and skipped instead of hanging the hook.
+ * → `{ hit: { rule, text } | null, problems: [line…] }`. A rule can only refuse: there is no way to allow a command from here.
+ */
+export function matchRules(rules, commands, { inMain = () => true, now = Date.now } = {}) {
+  const problems = [];
+  const sandbox = vm.createContext(Object.create(null));
+  const script = new vm.Script("new RegExp(pattern).test(text)");
+  const started = now();
+  const dead = new Set();
+  for (const command of commands) {
+    const texts = [...new Set([command.words.join(" "), command.raw.join(" ")])];
+    for (const rule of rules) {
+      if (dead.has(rule.id) || (rule.where === "main-folder" && !inMain(command.cwd))) continue;
+      const left = RULE_LIMITS.totalMs - (now() - started);
+      if (left <= 0) {
+        problems.push(`${MSG.prefix} ${MSG.stopped(RULES_REL, RULE_LIMITS.totalMs)}`);
+        return { hit: null, problems };
+      }
+      for (const text of texts) {
+        sandbox.pattern = rule.pattern;
+        sandbox.text = text;
+        try {
+          if (script.runInContext(sandbox, { timeout: Math.min(RULE_LIMITS.matchMs, left) })) return { hit: { rule, text }, problems };
+        } catch {
+          dead.add(rule.id);
+          problems.push(`${MSG.prefix} ${MSG.skipped(RULES_REL, rule.id, MSG.slow(RULE_LIMITS.matchMs))}`);
+          break;
+        }
+      }
+    }
+  }
+  return { hit: null, problems };
+}
