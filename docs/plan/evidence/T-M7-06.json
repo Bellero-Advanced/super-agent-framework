@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-06",
   "worktree": ".claude/worktrees/T-M7-06",
   "verified": {
-    "at": "2026-12-15T14:55:19.283Z",
-    "head": "eecc7259045cd9adc1487d7652d37e87fa420c4b",
+    "at": "2026-12-15T14:58:54.561Z",
+    "head": "e617f35d0052e417544db999d74b3ddc15a32da1",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/doctor.test.mjs",
         "exit": 0,
-        "ms": 346,
+        "ms": 752,
         "tail": [
-          "ok 7 - CAP-AC-07 saf doctor refuses an argument it does not define with exit 2 and writes nothing",
+          "ok 9 - CAP-AC-07 saf doctor refuses an argument it does not define with exit 2 and writes nothing",
           "  ---",
-          "  duration_ms: 63.920049",
+          "  duration_ms: 130.848175",
           "  type: 'test'",
           "  ...",
           "# Subtest: CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
-          "ok 8 - CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
+          "ok 10 - CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
           "  ---",
-          "  duration_ms: 0.200991",
+          "  duration_ms: 0.536584",
           "  type: 'test'",
           "  ...",
-          "1..8",
-          "# tests 8",
+          "1..10",
+          "# tests 10",
           "# suites 0",
-          "# pass 8",
+          "# pass 10",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 312.401043"
+          "# duration_ms 676.527905"
         ]
       },
       {
         "cmd": "node --test test/unit/upgrade-scripts.test.mjs",
         "exit": 0,
-        "ms": 1345,
+        "ms": 2617,
         "tail": [
           "ok 7 - UPG-AC-05 packageManager none, no package.json and invalid JSON leave package.json alone",
           "  ---",
-          "  duration_ms: 243.732838",
+          "  duration_ms: 479.409125",
           "  type: 'test'",
           "  ...",
           "# Subtest: UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "ok 8 - UPG-AC-06 examples/todo-api/package.json has every script the engine wants",
           "  ---",
-          "  duration_ms: 0.673634",
+          "  duration_ms: 1.48068",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1314.038587"
+          "# duration_ms 2562.648436"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 259,
+        "ms": 540,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 607,
+        "ms": 963,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 210,
+        "ms": 412,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 277,
+        "ms": 530,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/doctor.test.mjs'",
         "exit": 0,
-        "ms": 344,
+        "ms": 505,
         "tail": [
-          "ok 7 - CAP-AC-07 saf doctor refuses an argument it does not define with exit 2 and writes nothing",
+          "ok 9 - CAP-AC-07 saf doctor refuses an argument it does not define with exit 2 and writes nothing",
           "  ---",
-          "  duration_ms: 64.53329",
+          "  duration_ms: 74.555324",
           "  type: 'test'",
           "  ...",
           "# Subtest: CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
-          "ok 8 - CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
+          "ok 10 - CAP-AC-09 CAPACITY and DOCTOR keep the floor below the lane disk reserve",
           "  ---",
-          "  duration_ms: 0.123444",
+          "  duration_ms: 0.447656",
           "  type: 'test'",
           "  ...",
-          "1..8",
-          "# tests 8",
+          "1..10",
+          "# tests 10",
           "# suites 0",
-          "# pass 8",
+          "# pass 10",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 315.180598"
+          "# duration_ms 451.184473"
         ]
       }
     ],
@@ -179,18 +179,18 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "100b62998b22d72cb1f00e29e6b3f2680b6e9225",
-        "CLAUDE.md": "889fb3e93138d06855055dc2e63f3c60de4900e7",
+        "CHANGELOG.md": "560822c623fa20a8cf132e7fe60bdd511ea8b6d1",
+        "CLAUDE.md": "60ad712a5024bd334ed2a5052c32b9b65979e0d1",
         "examples/todo-api/package.json": "442822da7c48d752ccaae7a0e23fadd5b5521dc9",
         "kit/tools-saf/bin/saf.mjs": "7ca81567ea2703114d0c4447c491ee1be51e13c4",
-        "kit/tools-saf/lib/capacity.mjs": "9f831a8e4a387a4db5ce6c32bc2b5a96a69817c9",
+        "kit/tools-saf/lib/capacity.mjs": "f085883fc867c593a3516410ee473f01aac758f5",
         "kit/tools-saf/lib/config.mjs": "5fb9a46f92ec52832b78865f9c969c256f9663c3",
         "kit/tools-saf/lib/generate.mjs": "3a97f4baeceee0bc0ddbf71341df104a9a693cf5",
         "kit/tools-saf/lib/text.mjs": "fc66b7186b36a6ec34a9ea9c29d02622ee354df4",
-        "kit/tools-saf/templates/en/CLAUDE.template.md": "30b026702ee56465204520d89dec157488716016",
-        "kit/tools-saf/templates/th/CLAUDE.template.md": "d9d68812560a36f75cd400cd0111e543276e4999",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "f72543b4d4c6e7b88d1aa418f7a8048f8149b286",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "e20e6ccca1bcef7522cb2f9dd72861e79dcfd66f",
         "package.json": "6ee42c0ccd63a11ab85e170c5e377fadeb1d1ac7",
-        "test/unit/doctor.test.mjs": "03c372310e47f016888ea6b1a454d5bd53649203"
+        "test/unit/doctor.test.mjs": "4df467ae891c257be03637cc893aa0a0a6d6d2c0"
       }
     },
     "scenarios": {
@@ -204,12 +204,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 226,
+        "lines": 232,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 200,
+        "lines": 214,
         "cap": 600,
         "stop": 1200
       },
