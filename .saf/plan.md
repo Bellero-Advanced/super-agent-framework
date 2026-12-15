@@ -77,7 +77,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-03 STATE.md, the plan mirror, the session summary and the probe show every active milestone — passed 2026-12-15 14:39 (7 commands) · full suite deferred to gate
 - [x] T-M7-04 Exit gates, task:culprit and task:release work per milestone while other milestones stay active — passed 2026-12-15 14:52 (7 commands) · full suite deferred to gate
 - [x] T-M7-06 saf doctor shows free disk, memory, load, leaked temp folders, stale worktrees and lane room — passed 2026-12-15 14:59 (7 commands) · full suite deferred to gate
-- [ ] T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room
+- [ ] T-M7-07 Docs, templates and the designer agent explain several active milestones and machine lane room — started 2026-12-15 15:50 · not verified yet · lane 1 · .claude/worktrees/T-M7-07
 - [x] T-M7-08 Adopting SAF keeps the project's CLAUDE.md rules and DECISIONS rows binding (E29) — passed 2026-12-15 14:10 (7 commands) · full suite deferred to gate
 - [ ] T-M7-09 A project on a look-alike tool moves to SAF along one documented, checked path (E14, E30)
 - [x] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build — passed 2026-12-15 13:59 (3 commands)
