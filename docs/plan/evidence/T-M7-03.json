@@ -1,7 +1,7 @@
 {
   "id": "T-M7-03",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T14:32:47.044Z",
     "base": "4ab0428e859f647d8de85075b0bd2ecd80e8f152",
@@ -13,8 +13,207 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-03",
-  "worktree": ".claude/worktrees/T-M7-03"
+  "worktree": ".claude/worktrees/T-M7-03",
+  "verified": {
+    "at": "2026-12-15T14:36:14.584Z",
+    "head": "6c83b0930eb856376d2af8dbd85a86bf0b56b99b",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/multi-milestone-views.test.mjs",
+        "exit": 0,
+        "ms": 1276,
+        "tail": [
+          "ok 7 - B-090 the session summary says why a held line is missing when a reviews file cannot be read",
+          "  ---",
+          "  duration_ms: 31.493751",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-188 an uncommitted retro file does not count against a card in progress",
+          "ok 8 - B-188 an uncommitted retro file does not count against a card in progress",
+          "  ---",
+          "  duration_ms: 0.347997",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1243.216729"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/plan.test.mjs test/unit/side-lanes.test.mjs test/unit/budget.test.mjs test/unit/slice-gate.test.mjs",
+        "exit": 0,
+        "ms": 935,
+        "tail": [
+          "ok 23 - PROG-AC-07 the report opens with What the owner can see; verify records the slice gate as passed by approval 1; every view shows it as passed",
+          "  ---",
+          "  duration_ms: 278.800806",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "ok 24 - PROG-AC-07 without the section the report says so; without the verify run the slice gate is a manual check",
+          "  ---",
+          "  duration_ms: 39.409564",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 900.996756"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 246,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 483,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "433 scenario(s) in 46 spec(s) · with test 334 · gaps 99 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 207,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 391 markdown file(s) · 690 local link(s) · 165 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 266,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 926 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/multi-milestone-views.test.mjs'",
+        "exit": 0,
+        "ms": 1259,
+        "tail": [
+          "ok 7 - B-090 the session summary says why a held line is missing when a reviews file cannot be read",
+          "  ---",
+          "  duration_ms: 28.482978",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-188 an uncommitted retro file does not count against a card in progress",
+          "ok 8 - B-188 an uncommitted retro file does not count against a card in progress",
+          "  ---",
+          "  duration_ms: 0.327821",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1230.772076"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "test/unit/multi-milestone-views.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "1d09356c7e585f39056fa928a1f0727c03f51004",
+        "kit/tools-saf/lib/plan.mjs": "70d8e227bc13ff9db2b73b4cb96d30743f0da11c",
+        "kit/tools-saf/lib/task.mjs": "d1fcaa88c674fe74109db1ba95a7f12022b69ebd",
+        "kit/tools-saf/lib/text.mjs": "4b3639eb0da12e86bbf0e3a2660a3debbd949847",
+        "test/unit/multi-milestone-views.test.mjs": "c478c40a9794d3937068b70cb9b383c7fd6d9c0d"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "MMS-AC-09",
+        "MMS-AC-10",
+        "MMS-AC-11",
+        "MMS-AC-12"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 116,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 166,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/multi-milestone-views.test.mjs"
+      ]
+    }
+  }
 }
