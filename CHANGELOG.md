@@ -7,7 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- `task:merge` judges a lane card that changes the engine (`tools/saf/`) with the engine it brings in: the paths the branch's engine always allows are skipped by the "changed after verification" check, and the merged engine rebuilds the status files and checks the plan as child processes, so a card that adds an always-allowed path or relaxes a plan rule merges in one step (field feedback E15); a refusal for a broken plan now lists the first five problems
+- `task:merge` judges a lane card that changes the engine (`tools/saf/`) with the engine it brings in: the paths the branch's engine always allows are skipped by the "changed after verification" check (only when every engine file the branch changed is one the lane verified, and never for `saf.config.json`, the engine or an owner-approved file), and the merged engine rebuilds the status files and checks the plan as child processes, so a card that adds an always-allowed path or relaxes a plan rule merges in one step (field feedback E15); a refusal for a broken plan now lists the first five problems
 
 ## 0.5.1 — 2026-12-15
 
