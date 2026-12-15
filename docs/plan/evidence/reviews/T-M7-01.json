@@ -14,6 +14,17 @@
       "head": "9e46cf0b9ad4b04316f23d8fd70fc255dc72124c",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-15T13:57:17.537Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-15T14:04:20.878Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "",
+      "axis": "spec",
+      "head": "ce7bc0b89ac07461cf8e400ab57929026fccbce1",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-15T14:02:30.630Z"
     }
   ]
 }
