@@ -16,7 +16,7 @@ lane as a plan-only commit, and a project can name a tracked, secret-free env te
 ### `task:sync-plan`
 
 1. `task:sync-plan <id>` runs in the main folder for a lane card in progress. It copies from the main folder into the
-   lane worktree: the card file, every spec the card names, its milestone file and brief.
+   lane worktree: the card file, every spec the card names, its milestone file (the brief is not copied: `docs/plan/briefs/` is not a plan path, so verify would count it; a later card may add it).
 2. It refuses, naming the files, when the lane has uncommitted changes in any of them, and does nothing when they are
    already equal.
 3. It commits the copied files alone on the card branch, subject `chore(plan): <id> sync plan from main`, so the
