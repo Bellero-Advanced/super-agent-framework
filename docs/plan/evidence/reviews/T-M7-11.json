@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-11",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-16T04:52:11.751Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "promote writes to an unchecked milestone brief path (outside project / non-brief file); IDEA-AC-01 test matches usage line, not the signal refusal",
+      "axis": "spec",
+      "head": "fba63b2e2f44fd57f7ed5f7e72d6823fbfe01e02",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-16T04:47:37.127Z"
+    }
+  ]
+}
