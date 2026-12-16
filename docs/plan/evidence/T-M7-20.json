@@ -1,7 +1,7 @@
 {
   "id": "T-M7-20",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-15T16:20:30.428Z",
     "base": "b5c6afed0f4361aa3fd5dc42173711a168588c39",
@@ -13,8 +13,247 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 8,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-20",
-  "worktree": ".claude/worktrees/T-M7-20"
+  "worktree": ".claude/worktrees/T-M7-20",
+  "verified": {
+    "at": "2026-12-16T03:29:22.754Z",
+    "head": "5589beac05f8e3b461f07c3783b833f27015780c",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/extension-points.test.mjs",
+        "exit": 0,
+        "ms": 18965,
+        "tail": [
+          "ok 19 - EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, and each one refuses its command and lets the harmless one through",
+          "  ---",
+          "  duration_ms: 896.912184",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
+          "ok 20 - EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
+          "  ---",
+          "  duration_ms: 29.065862",
+          "  type: 'test'",
+          "  ...",
+          "1..20",
+          "# tests 20",
+          "# suites 0",
+          "# pass 20",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 18928.423577"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/merge-lock.test.mjs test/unit/merge-lock-paths.test.mjs",
+        "exit": 0,
+        "ms": 4715,
+        "tail": [
+          "ok 15 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 45.215028",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 16 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 15.81238",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4685.769084"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 230,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 457,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "433 scenario(s) in 46 spec(s) · with test 352 · gaps 81 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 199,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 699 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 264,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 951 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/extension-points.test.mjs' 'test/unit/merge-lock.test.mjs'",
+        "exit": 0,
+        "ms": 19722,
+        "tail": [
+          "ok 33 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 40.19405",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 34 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 14.845842",
+          "  type: 'test'",
+          "  ...",
+          "1..34",
+          "# tests 34",
+          "# suites 0",
+          "# pass 34",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 19691.713877"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "README.md",
+        "docs/INDEX.md",
+        "docs/extensions.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/bashguard.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/mergelock.mjs",
+        "kit/tools-saf/schema/bash-rules.schema.json",
+        "scripts/refresh-copies.mjs",
+        "src/install.mjs",
+        "test/unit/extension-points.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "b9c1bad92649ab3b38b33a401dbd51fd763b0b8e",
+        "README.md": "5406005ee8d8e3e95014f695a6bdd4025f3fc65b",
+        "docs/INDEX.md": "0a0b2eb8a590554f4b64431bfcc9ad016e84bcc1",
+        "docs/extensions.md": "8ea98a170ebccb34ab4263d54b7628b173ccc059",
+        "kit/tools-saf/bin/saf.mjs": "b12f74659cfb319675d6423bc0978babe85fba59",
+        "kit/tools-saf/lib/bashguard.mjs": "8dd9bbbb51d190ca57dc99746d5bdcafdb7d5b10",
+        "kit/tools-saf/lib/config.mjs": "fb75ac914d46696df8829d907f7a360be1390b9e",
+        "kit/tools-saf/lib/generate.mjs": "45cb9f747c4f40c5cb0a7eb9ebc6fd945f460ea4",
+        "kit/tools-saf/lib/mergelock.mjs": "70052f1cfd5b556804452706bb02ddc611f93e87",
+        "kit/tools-saf/schema/bash-rules.schema.json": "a0bc7dffcc1d770204a5628fbbfc88cfb701de9d",
+        "scripts/refresh-copies.mjs": "94f59fb174edbef0d33d6f056f12e6fe918932af",
+        "src/install.mjs": "4df4a893a0d41e2bd286c3fdcdc999812bcc6123",
+        "test/unit/extension-points.test.mjs": "1f045d36220d52e9fb15218875fdbdb650a1995c",
+        "test/unit/merge-lock.test.mjs": "86be06eb3571b6e945f471878bf525f2c19ee776"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "EXT-AC-01",
+        "EXT-AC-02",
+        "EXT-AC-03",
+        "EXT-AC-04"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 788,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 573,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/extension-points.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-15T16:32:02.441Z",
+      "head": "c1b927b6f3898e3754d930d493fb57c0a3b27124",
+      "attempts": 1,
+      "commands": [
+        {
+          "cmd": "npm run docs:check",
+          "exit": 1,
+          "ms": 198,
+          "tail": [
+            "> super-agent-framework@0.5.1 docs:check",
+            "> node tools/saf/bin/saf.mjs docs-check",
+            "✗ docs/INDEX.md:48 — path in backticks does not exist: tools/saf-local/",
+            "✗ docs:check failed at 1 place(s) (393 markdown file(s) · 699 local link(s) · 166 command(s) in agent docs · 5 agent(s))"
+          ]
+        }
+      ]
+    }
+  ]
 }
