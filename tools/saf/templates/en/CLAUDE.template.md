@@ -59,6 +59,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.taskReview}}          # record a review round: pass, or fail with --kind (a fail reopens the card for verify) · --axis <spec|ux> (default spec) · --page <file> (the UX review page of task:page) · with no pass|fail it lists the rounds — main folder only
 {{cmd.taskApprove}}  # record what the owner approved in chat (words, pick, sha256 of each file) — `task:verify` then fails a card that changes an approved file · `task:approve --check` compares them all · main folder only
 {{cmd.taskDiff}}            # write the reviewer's diff of a started card (exactly the files task:verify counts) and print its path
+{{cmd.taskSyncPlan}}        # copy the card, its specs, milestone and brief from the main folder into a lane card as one plan-only commit — after you amended them during a fix round (main folder only)
 {{#if lanesOn}}
 {{cmd.taskStartLane}}        # open a lane in its own worktree (code-lane cards)
 {{cmd.taskMerge}}            # merge one lane card back (exit 3 refused · 4 conflict · 5 merge checks failed)

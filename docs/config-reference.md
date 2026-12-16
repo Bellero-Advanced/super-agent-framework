@@ -73,6 +73,7 @@ See [roles.md](roles.md).
 | `worktreeDir` · `branchPrefix` | `.claude/worktrees` · `card/` | |
 | `solo` | [] | globs whose cards run alone in the code lane (e.g. migrations) |
 | `laneInstall` | from the package manager | run in a new lane (`npm ci`, `pnpm install --frozen-lockfile`, …) |
+| `laneEnv` | unset | `{ "from": <tracked file>, "to": <file name> }` — `task:start --worktree` copies `from` to `to` in a new lane before the install step; `from` must be tracked in git and hold dummy values only (`check-secrets` must pass on it), `to` must be ignored by git, otherwise the config or the start is refused; never copied back |
 | `lanePorts`: `base` · `step` · `env` | 3000 · 10 · `["PORT"]` | `task:env` exports each variable named in `env` as `base+step×lane` (`PORT=base+step×lane` by default); with worktrees on, `env` not empty and `lanes.code` ≥ 1, loading the config fails when `base+step×lanes.code` is above 65535 |
 | `laneDb` | "" | test database pattern, `{n}` = lane, `{name}` = project name |
 | `mergeChecks` | from rigor + check-secrets + docs:check | commands `task:merge` runs before committing |

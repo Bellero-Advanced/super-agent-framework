@@ -237,6 +237,7 @@ export function templateData(config, detected, opts = {}) {
       taskPage: c("task:page", "<file>"),
       taskMocks: c("task:mocks", "<card> --shots"),
       taskDiff: c("task:diff", "<id>"),
+      taskSyncPlan: c("task:sync-plan", "<id>"),
       taskDoctor: c("task:doctor"),
       taskFriction: c("task:friction"),
       taskFrictionAdd: c("task:friction", "add --kind <kind> --area <area> --evidence <text> <summary>"),

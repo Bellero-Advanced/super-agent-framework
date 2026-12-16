@@ -147,6 +147,12 @@
         "branchPrefix": { "type": "string", "pattern": "^[\\w.-]+/$" },
         "solo": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "laneInstall": { "type": ["string", "null"] },
+        "laneEnv": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": { "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 } }
+        },
         "lanePorts": {
           "type": "object",
           "additionalProperties": false,

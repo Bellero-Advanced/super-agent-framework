@@ -1,8 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KEEP_LIMITS } from "./run.mjs";
 import { validate } from "./schema.mjs";
+import { git } from "./git.mjs";
+import { scanSecrets } from "./secrets.mjs";
 
 /**
  * saf.config.json — every project-specific value the engine and the generator use.
@@ -168,6 +170,7 @@ const DEFAULTS = {
     branchPrefix: "card/",
     solo: [],
     laneInstall: null,
+    laneEnv: null,
     lanePorts: { base: 3000, step: 10, env: ["PORT"] },
     laneDb: "",
     mergeChecks: null,
@@ -253,6 +256,7 @@ export const ENGINE_SCRIPTS = {
   "task:page": "task page",
   "task:mocks": "task mocks",
   "task:diff": "task diff",
+  "task:sync-plan": "task sync-plan",
   "task:release": "task release",
   "task:doctor": "doctor",
   "docs:check": "docs-check",
@@ -431,6 +435,32 @@ function disallowedPaths(obj, allowed, prefix = "") {
   return out;
 }
 
+/**
+ * docs/specs/lane-sync.md rule 6: `workflow.laneEnv.from` must be a tracked, secret-free file inside the project and `to` a plain file name
+ * (a lane never picks another path). → the refusal text or null. Names the file and the rule, never a value.
+ */
+export function laneEnvProblem(root, laneEnv, config) {
+  if (!laneEnv) return null;
+  const { from, to } = laneEnv;
+  const at = "workflow.laneEnv";
+  const rel = normalize(from);
+  if (isAbsolute(from) || rel === ".." || rel.startsWith(`..${sep}`)) return `${at}.from ${from} must be a file inside the project`;
+  if (to.includes("/") || to.includes("\\") || to === "." || to === "..") return `${at}.to ${to} must be a file name (no folder)`;
+  try {
+    git(root, ["ls-files", "--error-unmatch", "--", from]);
+  } catch {
+    return `${at}.from ${from} is not tracked in git — commit it (a lane copies only a committed, secret-free template)`;
+  }
+  try {
+    if (lstatSync(join(root, from)).isSymbolicLink() || !statSync(join(root, from)).isFile()) return `${at}.from ${from} must be a regular file, not a link or folder`;
+  } catch {
+    return `${at}.from ${from} cannot be read`;
+  }
+  const hits = scanSecrets(root, [from.split(sep).join("/")], config).findings;
+  if (hits.length) return `${at}.from ${from} looks like it holds a secret (${[...new Set(hits.map((h) => `${h.kind}${h.line ? ` at line ${h.line}` : ""}`))].join(", ")}) — use dummy values only`;
+  return null;
+}
+
 /** Engine runs only: the config plus the per-machine test mode (env > saf.config.local.json > saf.config.json > default). */
 export function loadConfig(root, env = process.env) {
   const raw = readJsonFile(root, CONFIG_FILE);
@@ -470,6 +500,8 @@ export function loadConfig(root, env = process.env) {
   const top = w.lanePorts.base + w.lanePorts.step * cap;
   if (w.worktrees && cap >= 1 && w.lanePorts.env.length && top > MAX_PORT)
     throw new ConfigError(`workflow.lanes.code (${w.lanes.code}, from ${codeCapFile}) with workflow.lanePorts.base (${w.lanePorts.base}) and workflow.lanePorts.step (${w.lanePorts.step}) needs port ${top}, above ${MAX_PORT} — lower the cap or the base/step`);
+  const envProblem = laneEnvProblem(root, w.laneEnv, config);
+  if (envProblem) throw new ConfigError(envProblem);
   config.workflow.localKeys = localKeys;
   config.workflow.testMode = mode;
   config.workflow.testModeSource = source;

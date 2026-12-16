@@ -45,6 +45,7 @@ npm run task:abandon -- <id>           # give up an unfinished card
 npm run task:review -- <id> pass|fail [--kind <k>[,<k>…]] [--note <text>] [--area <area>]  # record a review round: pass, or fail with --kind (a fail reopens the card for verify) · --axis <spec|ux> (default spec) · --page <file> (the UX review page of task:page) · with no pass|fail it lists the rounds — main folder only
 npm run task:approve -- <target> --said "<owner words>" --files <path>[,<path>…] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>  # record what the owner approved in chat (words, pick, sha256 of each file) — `task:verify` then fails a card that changes an approved file · `task:approve --check` compares them all · main folder only
 npm run task:diff -- <id>              # write the reviewer's diff of a started card (exactly the files task:verify counts) and print its path
+npm run task:sync-plan -- <id>         # copy the card, its specs, milestone and brief from the main folder into a lane card as one plan-only commit — after you amended them during a fix round (main folder only)
 npm run task:start -- <id> --worktree  # open a lane in its own worktree (code-lane cards)
 npm run task:merge -- <id>             # merge one lane card back (exit 3 refused · 4 conflict · 5 merge checks failed)
 npm run task:next -- --parallel        # read only: cards that can start together

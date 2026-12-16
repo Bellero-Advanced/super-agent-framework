@@ -1,9 +1,9 @@
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { dirname, join, sep } from "node:path";
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { latestPick } from "./approvals.mjs";
 import { scriptCommand } from "./config.mjs";
 import { FRICTION_MARKER, FrictionError, appendEntry } from "./friction.mjs";
-import { EVIDENCE_DIR, formatTime, loadPlan } from "./plan.mjs";
+import { EVIDENCE_DIR, SPEC_DIR, formatTime, isPlanPath, loadPlan } from "./plan.mjs";
 import { resolveCommit } from "./git.mjs";
 import { TaskError, branchEvidence, laneFolder, reopenCard, writeJson } from "./task.mjs";
 import { textFor } from "./text.mjs";
@@ -110,6 +110,74 @@ export function stopRefusal(plan, id) {
   return null;
 }
 
+/**
+ * docs/specs/lane-sync.md rule 1: the plan files of a card, as project-relative paths — its card file, every spec it names (each must be a file under
+ * docs/specs/), its milestone file and brief. A brief is synced only when verify counts it as a plan path (isPlanPath); otherwise it is listed in
+ * `skipped`. A lane never picks a path: nothing outside the card's own entries is read.
+ * @returns {{files:string[], skipped:string[], problems:string[]}}
+ */
+export function cardPlanFiles(plan, card) {
+  const problems = [];
+  const skipped = [];
+  const files = [card.file];
+  for (const spec of card.spec ?? []) {
+    const rel = normalize(spec).split(sep).join("/");
+    if (isAbsolute(spec) || !rel.startsWith(SPEC_DIR) || rel.split("/").includes("..")) problems.push(`${spec}: a spec must be a file under ${SPEC_DIR}`);
+    else files.push(rel);
+  }
+  const m = plan.milestones.find((x) => x.id === card.milestone);
+  if (m) {
+    files.push(m.file);
+    if (m.brief) (isPlanPath(m.brief) ? files : skipped).push(m.brief);
+  }
+  return { files: [...new Set(files)], skipped, problems };
+}
+
+/** Bytes of `rel` inside `base`, or null when missing; refuses a link and a path that resolves outside `base` (no escape through a symlink). */
+export function readInside(base, rel) {
+  const abs = join(base, rel);
+  let st;
+  try {
+    st = lstatSync(abs);
+  } catch {
+    return null;
+  }
+  if (st.isSymbolicLink()) throw new TaskError(`${rel} is a symlink — not copied`);
+  if (!st.isFile()) throw new TaskError(`${rel} is not a file — not copied`);
+  const real = realpathSync(abs);
+  const top = realpathSync(base);
+  if (real !== join(top, rel) && !real.startsWith(`${top}${sep}`)) throw new TaskError(`${rel} resolves outside ${base} — not copied`);
+  return readFileSync(abs);
+}
+
+/**
+ * The plan files of `card` in the main folder against the lane worktree: `{ rows: [{ rel, main, lane }], missing, problems, skipped }`,
+ * `lane` null when the lane has no such file. A file the main folder does not have is in `missing`, not in `rows`.
+ */
+export function planDrift(root, laneDir, plan, card) {
+  const { files, skipped, problems } = cardPlanFiles(plan, card);
+  const rows = [];
+  const missing = [];
+  for (const rel of files) {
+    const main = readInside(root, rel);
+    if (main === null) missing.push(rel);
+    else rows.push({ rel, main, lane: readInside(laneDir, rel) });
+  }
+  return { rows, missing, problems, skipped };
+}
+
+/** The plan files of an unmerged lane card that differ between the main folder and its worktree (rule 4); [] when none or when it cannot tell. */
+function driftedPlanFiles(root, plan, id, worktree) {
+  try {
+    const card = plan.cards.get(id);
+    const dir = join(root, worktree);
+    if (!card || !existsSync(dir)) return [];
+    return planDrift(root, dir, plan, card).rows.filter((r) => !r.lane || !r.main.equals(r.lane)).map((r) => r.rel);
+  } catch {
+    return [];
+  }
+}
+
 /** The plan, after the checks every form of the command shares: main folder only, the card exists. */
 function mainFolderCard(ctx, id, usage) {
   const plan = loadPlan(ctx.root, ctx.config);
@@ -167,7 +235,7 @@ function checkPage(ctx, plan, id, result, rel) {
 
 /**
  * Record one round. `opts`: { kinds: string[], note?: string, area?: string, axis?: string, page?: string }. Refuses with a TaskError (nothing written)
- * per rules 1-3 and 7 of the spec. Returns { round, friction, worktree } — `friction` is the new friction id or null, `worktree` the lane worktree of an unmerged lane card or null.
+ * per rules 1-3 and 7 of the spec. Returns { round, friction, worktree } — `friction` is the new friction id or null, `worktree` the lane worktree of an unmerged lane card or null — plus `syncPlan` (the plan files that differ between the main folder and the lane, lane-sync rule 4) only on a fail with such files.
  */
 export function recordReview(ctx, id, result, opts = {}) {
   const { root, config } = ctx;
@@ -229,5 +297,6 @@ export function recordReview(ctx, id, result, opts = {}) {
   writeJson(root, reviewsPath(id), { id, rounds: all });
   if (result === "fail" && !ev.lane) reopenCard(ctx, id, row.round);
   if (result === "fail" && isHeld(all, plan.approvals, id)) ctx.log?.(heldText(config, id, all));
-  return { round: row.round, friction, worktree: branch ? (ev.worktree ?? null) : null };
+  const drifted = result === "fail" && branch && ev.worktree ? driftedPlanFiles(root, plan, id, ev.worktree) : [];
+  return { round: row.round, friction, worktree: branch ? (ev.worktree ?? null) : null, ...(drifted.length ? { syncPlan: drifted } : {}) };
 }
