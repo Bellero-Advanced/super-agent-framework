@@ -83,7 +83,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-10 Discovery: which AEGIZOR mechanisms, the drift probe and a ship step SAF should build — passed 2026-12-15 13:59 (3 commands)
 - [x] T-M7-20 Project guards that saf upgrade never touches: an extension folder and project rules for the Bash hook — passed 2026-12-16 03:29 (7 commands) · full suite deferred to gate
 - [x] T-M7-21 Edits outside touch are refused when they happen, and agent files keep their mandatory text — passed 2026-12-16 03:47 (7 commands) · full suite deferred to gate
-- [ ] T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured — started 2026-12-16 03:51 · not verified yet · lane 1 · .claude/worktrees/T-M7-18
+- [x] T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured — passed 2026-12-16 04:10 (7 commands) · full suite deferred to gate
 - [ ] T-M7-19 A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env
 - [ ] T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane
 - [ ] T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one

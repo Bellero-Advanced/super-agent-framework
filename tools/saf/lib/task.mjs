@@ -6,6 +6,7 @@ import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
+  commonGitDir,
   commitSubject,
   commitsTouching,
   conflictedFiles,
@@ -34,7 +35,7 @@ import {
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
-import { lintIo, lintLine, lintPlan, unlistedFinding } from "./lint.mjs";
+import { lintIo, lintLine, lintPlan, touchTests, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
 import { machineRoom } from "./capacity.mjs";
@@ -68,7 +69,8 @@ import {
   stopGuidance,
   verifySummary,
 } from "./plan.mjs";
-import { IS_WINDOWS, RUN_LIMITS, quoteWindowsArg } from "./run.mjs";
+import { EXIT_BUSY } from "./measure.mjs";
+import { FIX_ROUNDS, IS_WINDOWS, RUN_LIMITS, quoteWindowsArg, stopRunning, taskRunner } from "./run.mjs";
 import { findScenarioTests, isTestFile } from "./scenarios.mjs";
 import { FILES_PLACEHOLDER, defersAtVerify, gatesWithFullSuite, isFullSuite, mergeChecksFor, targetedCommand, targetedFiles } from "./testmode.mjs";
 import { textFor } from "./text.mjs";
@@ -663,9 +665,11 @@ export function cardScenarios(root, ids) {
 
 async function runAll(ctx, cmds, keep = []) {
   const out = [];
+  const keepDefault = ctx.config.workflow.keepDefault ?? []; // rule 4 of fix-rounds: added to every command's keep patterns
+  const infra = ctx.config.workflow.infraErrors ?? []; // rule 6: matched against every line of a command's output
   for (const c of cmds) {
     ctx.log?.(`▶ ${c}`);
-    const r = await ctx.run(c, keep.length ? { keep } : undefined);
+    const r = await ctx.run(c, keep.length || keepDefault.length || infra.length ? { keep, keepDefault, infra } : undefined);
     if (r.exit === 0) ctx.log?.(`  ✓ passed (${seconds(r.ms)})`);
     else ctx.log?.([`  ✗ exit ${r.exit} (${seconds(r.ms)})`, ...r.tail.map((l) => `    │ ${l}`)].join("\n"));
     out.push(r);
@@ -725,7 +729,10 @@ function closeSelfFix(ctx, plan, card) {
 
 /** Records a failed attempt before any command ran; `extra` is added to `verified` (the size stop and the approvals check use it). */
 function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) {
-  const { reviewFailed: _reopened, ...kept } = ev;
+  const { quick, ...more } = extra;
+  if (quick) return writeRound(ctx, lane, ev, { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), size, ...more }, { quick: true });
+  extra = more;
+  const { reviewFailed: _reopened, ...kept } = withoutRound(ev);
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
   const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...extra } };
@@ -735,15 +742,15 @@ function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) 
 }
 
 /** Rule 7: the size is above a hard stop before any command — no command runs, the attempt is recorded as failed. */
-function stopCard(ctx, lane, ev, card, size, files, head) {
+function stopCard(ctx, lane, ev, card, size, files, head, extra) {
   ctx.log?.(sizeStopLine(ev.id, size));
-  return failBeforeCommands(ctx, lane, ev, card, size, files, head);
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head, extra);
 }
 
 /** Rule 2 of verify-evidence (fail fast): a file already counted against the card before any command ran — no command runs, the attempt is recorded as failed. */
-function filesStop(ctx, lane, ev, card, size, files, head) {
+function filesStop(ctx, lane, ev, card, size, files, head, extra) {
   ctx.log?.(textFor(ctx.config.people.docLanguage).filesStop(ev.id, new Set([...files.outside, ...files.forbidden, ...files.overlap.map((x) => x.file)]).size));
-  return failBeforeCommands(ctx, lane, ev, card, size, files, head);
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head, extra);
 }
 
 /** The approval lines of a changed approved file, one per file (docs/specs/owner-approvals.md rule 9). */
@@ -753,12 +760,162 @@ export function approvalLines(ctx, hits) {
 }
 
 /** Rule 9 of owner-approvals: a changed file the owner approved fails the card before any command runs. */
-function approvalStop(ctx, lane, ev, card, size, files, hits, head) {
+function approvalStop(ctx, lane, ev, card, size, files, hits, head, extra) {
   for (const l of approvalLines(ctx, hits)) ctx.log?.(l);
-  return failBeforeCommands(ctx, lane, ev, card, size, files, head, { approvals: hits.map((h) => ({ path: h.path, target: h.target, n: h.n })) });
+  return failBeforeCommands(ctx, lane, ev, card, size, files, head, { ...extra, approvals: hits.map((h) => ({ path: h.path, target: h.target, n: h.n })) });
 }
 
-export async function verifyCard(ctx, id) {
+// ── fix rounds (docs/specs/fix-rounds.md) ───────────────────────────────────
+
+/** The evidence without the marks of a quick or not-measured run: a verify that counts starts from this. */
+const withoutRound = (ev) => {
+  const { quick: _quick, infra: _infra, round: _round, ...rest } = ev;
+  return rest;
+};
+
+/**
+ * Records a run that is not an attempt of the card (a quick round, or a run the machine broke): `marks` (`quick: true`, `infra: <pattern>`)
+ * and `round` (what ran) are added to the evidence; `status`, `attempts`, `failures` and `verified` stay as they were, so STATE.md still
+ * shows the last real verify. A card that already passed (a lane verifying again) is not written.
+ */
+function writeRound(ctx, lane, ev, round, marks) {
+  const next = { ...withoutRound(ev), ...marks, round };
+  if (ev.status !== "done") writeJson(ctx.root, evidencePath(ev.id), next);
+  return next;
+}
+
+/**
+ * Rule 6: the first `workflow.infraErrors` pattern that the output of a failed command matches, or null. The runner matches every
+ * line of the whole output as it arrives (`infra` in the command's record); a runner that does not (a test double) is matched
+ * against the tail and the kept lines it returns. A pattern that does not compile matches nothing.
+ */
+function infraMatch(config, commands) {
+  const failed = commands.filter((c) => c.exit !== 0);
+  const seen = failed.find((c) => c.infra)?.infra;
+  if (seen) return seen;
+  const text = failed.map((c) => [...c.tail, ...(c.kept ?? [])].join("\n")).join("\n");
+  return (config.workflow.infraErrors ?? []).find((p) => {
+    try {
+      return new RegExp(p).test(text);
+    } catch {
+      return false;
+    }
+  }) ?? null;
+}
+
+/** Rule 1: the quick round's run — the criteria with each full-suite command replaced by one targeted run over the card's changed tests, its scenario tests and the tests that read a file in its touch. */
+function planQuickRun(ctx, plan, card, first) {
+  const full = card.criteria.filter((c) => isFullSuite(ctx.config, c));
+  if (!full.length) return { run: card.criteria, deferred: [], targeted: null };
+  const files = [...new Set([...targetedFiles(ctx.root, card, first.changed), ...touchTests(plan, card, lintIo(ctx.root))])].sort();
+  const command = targetedCommand(ctx.config, files);
+  if (!command) throw new TaskError(textFor(ctx.config.people.docLanguage).fixRounds.quickRefused(fallbackReason(ctx.config, files)));
+  return { run: [...card.criteria.filter((c) => !full.includes(c)), command], deferred: full, targeted: { files } };
+}
+
+/** Rule 5: where the marker of an interrupted verify lives — under the git common folder, so every worktree of this machine's repo sees it. */
+export const interruptMarkerPath = (root) => join(commonGitDir(root), "saf", FIX_ROUNDS.marker);
+
+/** Runs `workflow.cleanup` (never stopped by an interrupt) with `FIX_ROUNDS.cleanupTimeoutMs`; one warning line when it fails or times out. → true when it worked. */
+async function runCleanup(ctx) {
+  const command = String(ctx.config.workflow.cleanup ?? "").trim();
+  const r = await taskRunner(ctx.root, { timeoutMs: FIX_ROUNDS.cleanupTimeoutMs, exempt: true })(command);
+  if (r.exit === 0) return true;
+  ctx.log?.(textFor(ctx.config.people.docLanguage).fixRounds.cleanupFailed(r.exit === 124 ? `timed out after ${FIX_ROUNDS.cleanupTimeoutMs / 1000}s` : `exit ${r.exit}`));
+  return false;
+}
+
+/** The marker's content, `{ tries }` at least: `tries` counts the cleanups that ran for this interrupted run (an unreadable marker counts none). */
+function readMarker(marker) {
+  try {
+    const m = JSON.parse(readFileSync(marker, "utf8"));
+    return m !== null && typeof m === "object" ? m : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Writes the marker with the number of cleanups that ran for it. */
+function writeMarker(ctx, marker, signal, id, tries) {
+  mkdirSync(dirname(marker), { recursive: true });
+  writeFileSync(marker, `${JSON.stringify({ at: nowIso(ctx), signal, card: id, tries })}\n`);
+}
+
+/**
+ * Rule 5: the previous verify of any card on this machine was interrupted (the marker exists) → run the cleanup once before the first
+ * command. The marker is removed after a cleanup that worked, or after the `FIX_ROUNDS.cleanupTries`-th try; a cleanup that failed
+ * before that leaves the marker (with the tries so far), so the next verify tries again.
+ */
+async function runPendingCleanup(ctx) {
+  const marker = interruptMarkerPath(ctx.root);
+  if (!existsSync(marker)) return;
+  const old = readMarker(marker);
+  let worked = true;
+  if (String(ctx.config.workflow.cleanup ?? "").trim()) {
+    ctx.log?.(textFor(ctx.config.people.docLanguage).fixRounds.cleanupBefore);
+    worked = await runCleanup(ctx);
+  }
+  const tries = (Number.isInteger(old.tries) ? old.tries : 0) + 1;
+  if (worked || tries >= FIX_ROUNDS.cleanupTries) rmSync(marker, { force: true });
+  else writeMarker(ctx, marker, old.signal, old.card, tries);
+}
+
+/**
+ * Rule 5: from now on SIGINT · SIGTERM · SIGHUP stop what this verify started (its own process groups only), run `workflow.cleanup`
+ * and exit with the signal's code. The marker is written first and removed only after a cleanup that worked, so a verify killed
+ * for good (SIGKILL) or a cleanup that failed makes the next verify run it. Returns the function that takes the handlers away.
+ */
+export function armInterrupt(ctx, id, exit = process.exit) {
+  const cleanup = String(ctx.config.workflow.cleanup ?? "").trim();
+  let handling = false;
+  const handlers = Object.entries(FIX_ROUNDS.signals).map(([signal, code]) => {
+    const handler = async () => {
+      if (handling) return;
+      handling = true;
+      ctx.log?.(textFor(ctx.config.people.docLanguage).fixRounds.interrupted(signal));
+      const marker = interruptMarkerPath(ctx.root);
+      try {
+        if (cleanup) writeMarker(ctx, marker, signal, id, 0);
+        await stopRunning();
+        if (cleanup) {
+          if (await runCleanup(ctx)) rmSync(marker, { force: true });
+          else writeMarker(ctx, marker, signal, id, 1);
+        }
+      } catch (e) {
+        ctx.log?.(`  ! ${errText(e)}`);
+      }
+      exit(code);
+    };
+    process.on(signal, handler);
+    return [signal, handler];
+  });
+  return () => handlers.forEach(([signal, handler]) => process.off(signal, handler));
+}
+
+/** The lines `task:verify` prints for a quick round or a run the machine broke, and the exit code (0 · 1 · 75); null for a verify that counted. */
+export function fixRoundReport(ctx, ev) {
+  if (!ev.quick && !ev.infra) return null;
+  const t = textFor(ctx.config.people.docLanguage).fixRounds;
+  const verify = cmd(ctx.config, "task:verify", ev.id);
+  const r = ev.round ?? { commands: [] };
+  const failed = r.commands.filter((c) => c.exit !== 0);
+  const lines = [ev.infra ? t.infra(ev.id, ev.infra, verify) : r.pass ? t.quickPassed(ev.id, r.commands.length) : t.quickFailed(ev.id)];
+  if (failed.length) lines.push(`  failed commands: ${failed.map((c) => `${c.cmd} (exit ${c.exit})`).join(" · ")}`);
+  if (r.files?.outside?.length) lines.push(`  files outside touch: ${r.files.outside.join(" · ")}`);
+  if (r.files?.forbidden?.length) lines.push(`  files in dont_touch: ${r.files.forbidden.join(" · ")}`);
+  lines.push(`  evidence: ${evidencePath(ev.id)}`);
+  if (ev.quick) lines.push(t.quickEnd(verify));
+  return { lines, code: ev.infra ? EXIT_BUSY : r.pass ? 0 : 1 };
+}
+
+/**
+ * `opts.quick` (rules 1-3 of fix-rounds): the card's commands with the full suite replaced by a targeted run; recorded as
+ * `quick: true`, never an attempt, never done. A run whose failure matches `workflow.infraErrors` is recorded as `infra: <pattern>`
+ * — also not an attempt (rule 6).
+ */
+export async function verifyCard(ctx, id, opts = {}) {
+  const quick = opts.quick === true;
+  const fix = textFor(ctx.config.people.docLanguage).fixRounds;
   const plan = loadPlan(ctx.root, ctx.config);
   const lane = laneFolder(ctx.root, plan);
   if (lane && id !== lane.card) throw new TaskError(`${laneLabel(lane)} — verify ${id} in the main folder · here only ${cmd(ctx.config, "task:verify", lane.card)} works`);
@@ -769,6 +926,8 @@ export async function verifyCard(ctx, id) {
   if (!ev) throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
   if (!lane && ev.lane && ev.status !== "done") throw new TaskError(`${id} is a lane ${ev.lane} card — verify it in its worktree: cd ${ev.worktree ?? "-"} && ${cmd(ctx.config, "task:verify", id)}`);
   if (ev.status === "done" && !lane) throw new TaskError(`${id} already passed (${verifySummary(plan, ev)}) — to check again start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
+  if (quick && ev.status === "done") throw new TaskError(fix.quickDone(id));
+  if (quick && !targetedCommand(ctx.config, ["x"])) throw new TaskError(fix.quickRefused(fallbackReason(ctx.config, ["x"]))); // rule 2: nothing runs, nothing is written
   const heldWhy = lane ? null : stopRefusal(plan, id); // a lane cannot see the rounds: task:merge refuses there
   if (heldWhy) throw new TaskError(heldWhy);
   if (ev.started === undefined) throw new TaskError(`${id} has evidence whose "started" cannot be read (see the plan problems: ${cmd(ctx.config, "task:state", "--check")}) — fix ${evidencePath(id)} or start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
@@ -779,15 +938,20 @@ export async function verifyCard(ctx, id) {
   const first = cardFiles(ctx, card, ev, filesBase, { plan });
   logFileNotes(ctx, first);
   const before = cardSize(ctx, card, first, filesBase);
-  if (before.stopped.length) return stopCard(ctx, lane, stored, card, before, first, head);
+  const stop = quick ? { quick: true } : undefined;
+  if (before.stopped.length) return stopCard(ctx, lane, stored, card, before, first, head, stop);
   const approved = changedApproved(ctx.root, first.changed);
-  if (approved.length) return approvalStop(ctx, lane, stored, card, before, first, approved, head);
-  if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, stored, card, before, first, head);
-  const { run, deferred, targeted } = planVerifyRun(ctx, card, ev, filesBase, !!lane, first);
+  if (approved.length) return approvalStop(ctx, lane, stored, card, before, first, approved, head, stop);
+  if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, stored, card, before, first, head, stop);
+  const { run, deferred, targeted } = quick ? planQuickRun(ctx, plan, card, first) : planVerifyRun(ctx, card, ev, filesBase, !!lane, first);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
-  if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
+  if (quick && deferred.length) ctx.log?.(fix.quickReplaced(deferred, targeted.files.length));
+  else if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
   else if (targeted?.fallback) ctx.log?.(`  ! full suite runs at verify (test mode ${mode.mode} from ${mode.source}): ${targeted.fallback}`);
+  await runPendingCleanup(ctx); // rule 5: the previous verify was interrupted
   const commands = await runAll(ctx, run, card.keep);
+  const infra = infraMatch(ctx.config, commands);
+  if (infra) return writeRound(ctx, lane, stored, { at: nowIso(ctx), head, pass: false, commands }, { ...(quick ? { quick: true } : {}), infra }); // rule 6: not measured
   // compare files after running the commands — junk files left outside .gitignore are caught too
   const files = cardFiles(ctx, card, ev, filesBase, { plan, first: first.raw });
   logFileNotes(ctx, files, first.ignored);
@@ -803,13 +967,14 @@ export async function verifyCard(ctx, id) {
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
-  const { reviewFailed: _reopened, ...kept } = stored; // the marker only lasts until this verify
+  const { reviewFailed: _reopened, ...kept } = withoutRound(stored); // the marker only lasts until this verify; a counted verify drops the marks of a quick or not-measured run
   const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
   if (size.stopped.length) ctx.log?.(sizeStopLine(id, size, true));
   else if (size.over.length) ctx.log?.(sizeWarning(id, size));
+  if (quick) return writeRound(ctx, lane, stored, { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, { quick: true });
   writeJson(ctx.root, evidencePath(id), next);
   if (pass && !lane) closeSelfFix(ctx, plan, card);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));

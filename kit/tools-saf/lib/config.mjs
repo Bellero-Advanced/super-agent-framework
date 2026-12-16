@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { KEEP_LIMITS } from "./run.mjs";
 import { validate } from "./schema.mjs";
 
 /**
@@ -179,6 +180,9 @@ const DEFAULTS = {
     selfFix: "off",
     editGuard: "warn",
     lintRequires: [],
+    keepDefault: ["^not ok ", "✖ ", "FAIL "],
+    cleanup: "",
+    infraErrors: [],
   },
   policies: {
     push: "owner-order",
@@ -341,7 +345,26 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw)];
+}
+
+/** Rules 4 and 6 of docs/specs/fix-rounds.md: every `workflow.keepDefault` and `workflow.infraErrors` entry compiles and is at most `KEEP_LIMITS.patternChars` long; `keepDefault` holds at most `KEEP_LIMITS.patterns` (the limits of a card's `keep:`). */
+function patternErrors(raw) {
+  return ["keepDefault", "infraErrors"].flatMap((key) => {
+    const list = raw?.workflow?.[key];
+    if (!Array.isArray(list)) return [];
+    const out = key === "keepDefault" && list.length > KEEP_LIMITS.patterns ? [`$.workflow.keepDefault: has ${list.length} patterns — at most ${KEEP_LIMITS.patterns}`] : [];
+    list.forEach((p, i) => {
+      if (typeof p !== "string") return;
+      if (p.length > KEEP_LIMITS.patternChars) out.push(`$.workflow.${key}[${i}]: "${p.slice(0, 20)}…" is longer than ${KEEP_LIMITS.patternChars} characters`);
+      try {
+        new RegExp(p);
+      } catch (e) {
+        out.push(`$.workflow.${key}[${i}]: "${p.slice(0, 40)}" is not a regular expression (${e.message})`);
+      }
+    });
+    return out;
+  });
 }
 
 /** Rule 14 of docs/specs/sdlc-artifacts.md: one error per `workflow.lintRequires` entry that sets neither `command` nor `file` — it names the entry (the other fields are checked by the schema). */
