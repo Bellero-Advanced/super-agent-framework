@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-18",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-16T04:07:36.286Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "infraErrors matched on output tail only; docs cleanup example uses unset PORT and down -v (wrong lane, data loss); config-reference copies KEEP_LIMITS values",
+      "axis": "spec",
+      "head": "65974f443fe44dff86fa6c2fd7c462c0474c764f",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-16T04:01:08.069Z"
+    }
+  ]
+}
