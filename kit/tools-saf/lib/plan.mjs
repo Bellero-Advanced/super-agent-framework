@@ -4,6 +4,7 @@ import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
+import { IDEAS_FILE, countByStatus as ideaCounts, parseIdeas } from "./ideas.mjs";
 import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./orders.mjs";
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
@@ -75,7 +76,7 @@ export const DEV_SERVER = ["required", "allowed", "none"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, IDEAS_FILE, `${IDEAS_FILE}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -382,6 +383,7 @@ export function loadPlan(root, config, io = diskIo(root)) {
   }
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
   const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
+  const ideas = io.has(IDEAS_FILE) ? parseIdeas(read(IDEAS_FILE)) : { ideas: [], issues: [], hasMarker: false };
   const orders = io.has(ORDERS_FILE) ? parseOrders(read(ORDERS_FILE)) : { orders: [], issues: [], hasMarker: false };
   // spec parallel-sessions rule 5: a card file that no milestone lists yet and that has no evidence (task:new wrote it, the designer has not added its line to `cards:`) is not a plan error — it is left out of `cards` and kept in `unlisted`
   const listedIds = new Set(milestones.flatMap((m) => m.cards));
@@ -391,8 +393,8 @@ export function loadPlan(root, config, io = diskIo(root)) {
     unlisted.set(id, c);
     cards.delete(id);
   }
-  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, submodules: submodulePaths(root), issues };
-  issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues);
+  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, submodules: submodulePaths(root), issues };
+  issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...promotedIssues(plan, io));
   return plan;
 }
 
@@ -410,6 +412,28 @@ export const briefOutcome = (src) => firstLineOf(src, headingNames("outcome"));
 
 /** Rule 7: the first line of the `## Outcome` section of a discovery card text, or null. */
 export const cardOutcome = (src) => firstLineOf(src, OUTCOME_HEADINGS);
+
+/** Idea-bank rule 4: an idea promoted into a milestone has its line in that milestone's brief — one issue (with the line number of the closing line) per promoted idea whose brief cannot show it. */
+function promotedIssues(plan, io) {
+  const issues = [];
+  for (const x of plan.ideas.ideas.filter((i) => i.status === "promoted")) {
+    const m = plan.milestones.find((y) => y.id === x.milestone);
+    const where = `${IDEAS_FILE}:${x.closeLine}: ${x.id} is promoted to ${x.milestone}`;
+    if (!m) issues.push(`${where}, which is not a milestone of the plan`);
+    else if (!m.brief || !io.has(m.brief)) issues.push(`${where}, which has no brief file to hold its line`);
+    else {
+      let text = "";
+      try {
+        text = io.read(m.brief);
+      } catch {
+        issues.push(`${where}, whose brief cannot be read`);
+        continue;
+      }
+      if (!new RegExp(`^\\s*[-*] ${x.id}\\b`, "m").test(text)) issues.push(`${where}, but ${m.brief} has no line for ${x.id}`);
+    }
+  }
+  return issues;
+}
 
 /** Rule 2: one issue per milestone whose `brief:` is outside the brief folder, missing, or lacks a heading of BRIEF_HEADINGS. */
 function briefIssues(plan, io) {
@@ -904,6 +928,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
   if (n.open || n.carded) out.push(t.sessionFriction(n.open, n.carded, c("task:friction")));
   const b = backlogCounts(plan.backlog?.rows ?? []);
   if (b.open) out.push(t.sessionBacklog(b.open, c("task:backlog")));
+  const i = ideaCounts(plan.ideas?.ideas ?? []);
+  if (i.open) out.push(t.sessionIdeas(i.open, c("task:idea")));
   const active = activeOrders(plan.orders?.orders ?? []).length;
   if (active) out.push(t.sessionOrders(active, ORDERS_FILE));
   return `${out.join("\n")}\n`;
