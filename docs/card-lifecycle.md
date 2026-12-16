@@ -247,16 +247,21 @@ A fix round should not cost a full suite, and a run the machine broke should not
 - **Failing test names.** `workflow.keepDefault` (default `^not ok ` · `✖ ` · `FAIL `) is added to every card's `keep:`: the
   matching lines of every command's output are kept in the evidence (`kept`, same limits as `keep:`), so "872/873 passed" comes
   with the name of the test that failed. `[]` turns it off.
-- **Interrupted runs.** `workflow.cleanup` is one command, empty by default (for example `docker compose -p "saf-$PORT" down -v`).
-  When `task:verify <id>` gets `SIGINT`, `SIGTERM` or `SIGHUP`, it stops the commands it started (their own process group, nothing
+- **Interrupted runs.** `workflow.cleanup` is one command, empty by default (for example `docker network prune -f`, which removes
+  only the networks no container uses and so frees an exhausted address pool). When `task:verify <id>` gets `SIGINT`, `SIGTERM` or `SIGHUP`, it stops the commands it started (their own process group, nothing
   else), runs the cleanup (at most `FIX_ROUNDS.cleanupTimeoutMs`) and exits with the signal's code (130 · 143 · 129); the interrupted
   run is not an attempt. It first writes a marker in the git folder shared by every worktree and removes it after a cleanup that
-  worked; the next `task:verify` of any card runs the cleanup before its first command when the marker is there. A cleanup that
-  fails or times out gives one warning line. Name Docker Compose projects and other machine-wide resources by lane (`task:env`) so
-  one cleanup command can find what a lane left.
+  worked; the next `task:verify` of any card runs the cleanup before its first command when the marker is there, and removes the
+  marker after a cleanup that worked or after the second try (`FIX_ROUNDS.cleanupTries`, the interrupt itself being the first),
+  so a cleanup that keeps failing is tried twice and not on every verify. A cleanup that fails or times out gives one warning
+  line. The cleanup gets no card, lane or port: it runs in the folder of the verify that runs it, possibly another lane's, while
+  other lanes may be working, so write it to be safe for any lane — it must not stop or delete what a running lane uses (no
+  `down -v`). Name Docker Compose projects and other machine-wide resources by lane (`task:env`) so a cleanup that needs to
+  find what a lane left can tell the lanes apart.
 - **The machine failed, not the card.** `workflow.infraErrors` is a list of regular expressions. When a command fails and its
-  output matches one, the run is "not measured": `task:verify` exits 75 (as the measure lock does), the evidence has
-  `infra: <pattern>` and the commands in `round`, the attempt count does not change, and the message says the machine failed.
+  output matches one — any line of the whole output, not only the last lines the evidence keeps — the run is "not measured":
+  `task:verify` exits 75 (as the measure lock does), the evidence has `infra: <pattern>` (the first pattern that matched) and the
+  commands in `round`, the attempt count does not change, and the message says the machine failed.
   Pick patterns that only an infrastructure failure prints (for example `address pool`); a real test failure that prints one is
   your choice of pattern, and the evidence shows which one matched.
 
