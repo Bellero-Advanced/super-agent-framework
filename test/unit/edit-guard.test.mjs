@@ -8,7 +8,7 @@ import { REPO, cleanup, commitAll, git, lib, planRepo, tmp, write } from "../hel
 /** docs/specs/extension-points.md rules 10-15: the edit-time touch guard (`saf hook pre-edit`) and the mandatory text of docs:check. */
 const { generate, refreshKitFiles, HOOKS } = await lib("generate.mjs");
 const { runDocsCheck, AGENT_REQUIRED_TEXT } = await lib("docs.mjs");
-const { editDecision } = await lib("editguard.mjs");
+const { editDecision, insideOf } = await lib("editguard.mjs");
 const { resolveConfig, validateConfig } = await lib("config.mjs");
 after(cleanup);
 
@@ -43,7 +43,7 @@ test("EXT-AC-05 in a lane worktree an edit outside touch or inside dont_touch ex
   assert.match(lines(gen).join("\n"), /src\/a\/gen\/x\.js is inside the dont_touch of card T-M1-01 \(dont_touch: src\/a\/gen\/\*\*\)/);
   assert.equal(at("src/a/ok.js").status, 0);
   assert.equal(at("docs/plan/friction.md").status, 0);
-  assert.equal(at("docs/plan/tasks/M1/T-M1-01.md").status, 0, "the card file itself");
+  assert.equal(at("docs/plan/tasks/M1/T-M1-02.md").status, 2, "another card file is outside touch");
   assert.equal(at("src/a/ok.js").stderr, "", "an allowed edit says nothing");
 });
 
@@ -93,16 +93,91 @@ test("EXT-AC-05 case: on a file system that ignores case the same file in other 
   assert.equal(editDecision(dir, input("DOCS/PLAN/EVIDENCE/REVIEWS/x.json"), { caseInsensitive: true }).code, 2, "the records too");
 });
 
-test("EXT-AC-10 in a lane the owner and review records exit 2 while the card's own evidence passes", async () => {
+test("EXT-AC-10 in a lane the owner and review records, the card file and the evidence exit 2, from the lane and from the main folder, and after the card's evidence says done", async () => {
+  const { root, dir } = await lane();
+  const FILES = ["docs/plan/evidence/reviews/T-M1-01.json", "docs/plan/evidence/approvals/M1.json", "docs/plan/evidence/T-M1-01.json", "docs/plan/tasks/M1/T-M1-01.md"];
+  const all = () => {
+    for (const f of FILES) {
+      assert.equal(edit(dir, join(dir, f)).status, 2, `lane: ${f}`);
+      assert.equal(edit(root, join(dir, f)).status, 2, `main folder, absolute lane path: ${f}`);
+    }
+  };
+  all();
+  const review = edit(dir, join(dir, FILES[0]));
+  assert.match(lines(review).join("\n"), /card file or an evidence record of lane card T-M1-01/);
+  assert.equal(edit(dir, join(dir, "docs/plan/evidence/approvals/../T-M1-01.json")).status, 2);
+  assert.equal(edit(dir, join(dir, "docs/plan/friction.md")).status, 0, "other always-allowed paths still pass");
+  write(dir, "docs/plan/evidence/T-M1-01.json", { ...EVIDENCE, lane: 1, branch: "card/T-M1-01", status: "done" });
+  all();
+});
+
+test("EXT-AC-05 the lane is found from the edited file, not from the folder the hook runs in, and stays guarded whatever the card's status says", async () => {
+  const { root, dir } = await lane();
+  const fromMain = (f) => edit(root, join(dir, f));
+  assert.equal(fromMain("src/b.js").status, 2, "outside touch, hook started in the main folder (the settings hook does this)");
+  assert.equal(fromMain("src/a/gen/x.js").status, 2);
+  assert.equal(fromMain("src/a/ok.js").status, 0);
+  assert.match(fromMain("src/b.js").stderr, /card T-M1-01/);
+  for (const status of ["done", "failed", "todo"]) {
+    write(dir, "docs/plan/evidence/T-M1-01.json", { ...EVIDENCE, lane: 1, branch: "card/T-M1-01", status });
+    assert.equal(fromMain("src/b.js").status, 2, `status ${status}: main-started`);
+    assert.equal(edit(dir, join(dir, "src/b.js")).status, 2, `status ${status}: lane-started`);
+    assert.equal(fromMain("src/a/ok.js").status, 0, `status ${status}: a file in touch`);
+  }
+  // the main folder's own editGuard is not what judges a lane file: off in the main folder, the lane is still guarded
+  const off = await lane({ workflow: { editGuard: "off" } });
+  assert.equal(edit(off.root, join(off.dir, "src/b.js")).status, 2);
+  assert.equal(edit(off.root, join(off.root, "src/b.js")).status, 0, "and the main folder is off");
+});
+
+test("EXT-AC-05 a lane session may not edit the main folder or another lane, also when worktreeDir is outside the main folder", async () => {
+  const wtDir = join(tmp("saf-wtdir-"), "wt");
+  const { root, dir } = await lane({ workflow: { worktreeDir: wtDir } });
+  const other = join(wtDir, "other");
+  git(root, "worktree", "add", "-q", "-b", "card/other", other);
+  assert.equal(edit(dir, join(other, "src", "a", "ok.js")).status, 2, "a worktree outside the main folder");
+  assert.match(lines(edit(dir, join(other, "x.js"))).join("\n"), /outside the worktree of this lane/);
+  write(other, ".saf-lane.json", { card: "T-M1-01", lane: 2 });
+  assert.equal(edit(dir, join(other, "src", "a", "ok.js")).status, 2, "a labelled one too");
+  assert.equal(edit(dir, join(root, "src", "a", "ok.js")).status, 2);
+  assert.equal(edit(dir, join(tmp("saf-scratch-"), "x.js")).status, 0, "a file outside the project");
+});
+
+test("EXT-AC-05 letters of the root in other case are compared in lower case when the file system ignores case", () => {
+  assert.equal(insideOf("/Work/Lane", "/WORK/lane/Src/b.js", true), "Src/b.js", "same folder, other letters; the file keeps its case");
+  assert.equal(insideOf("/Work/Lane", "/WORK/lane/Src/b.js", false), null);
+  assert.equal(insideOf("/Work/Lane", "/work/lane-2/x", true), null);
+  assert.equal(insideOf("/Work/Lane", "/work/lane/../x", true), null);
+  assert.equal(insideOf("/Work/Lane", "/WORK/LANE", true), "");
+});
+
+test("EXT-AC-05 links: a link that cannot be followed within the limit is refused, a dangling relative link is resolved from the folder it really is in, a link out of the project is not this guard's business", async (t) => {
   const { dir } = await lane();
-  const at = (f) => edit(dir, join(dir, f));
-  const review = at("docs/plan/evidence/reviews/T-M1-01.json");
-  assert.equal(review.status, 2);
-  assert.match(lines(review).join("\n"), /owner or review record — only the main session writes it/);
-  assert.equal(at("docs/plan/evidence/approvals/M1.json").status, 2);
-  assert.equal(at("docs/plan/evidence/T-M1-01.json").status, 0);
-  assert.equal(at("docs/plan/evidence/approvals/../T-M1-01.json").status, 0, "a path that only passes through the folder");
-  assert.equal(at("docs/plan/evidence/./reviews/../reviews/x.json").status, 2);
+  const outside = tmp("saf-outside-");
+  writeFileSync(join(outside, "t.js"), "x\n");
+  mkdirSync(join(dir, "src", "a"), { recursive: true });
+  mkdirSync(join(dir, "deep", "x"), { recursive: true });
+  try {
+    symlinkSync(join(outside, "t.js"), join(dir, "src", "a", "out.js"));
+    symlinkSync(join(dir, "deep", "x"), join(dir, "src", "a", "lnk"));
+    symlinkSync("../b2.js", join(dir, "deep", "x", "dl.js"));
+    let prev = join(dir, "src", "a", "chain0.js");
+    for (let i = 1; i <= 45; i++) {
+      const next = join(dir, "src", "a", `chain${i}.js`);
+      symlinkSync(next, prev);
+      prev = next;
+    }
+  } catch {
+    t.skip("this system does not allow links");
+    return;
+  }
+  assert.equal(edit(dir, join(dir, "src", "a", "out.js")).status, 0, "a link to a file outside the project");
+  const dangling = edit(dir, join(dir, "src", "a", "lnk", "dl.js"));
+  assert.equal(dangling.status, 2, "the link is in touch, the file it will create (deep/b2.js) is not");
+  assert.match(dangling.stderr, /deep\/b2\.js is outside the touch/);
+  const chain = edit(dir, join(dir, "src", "a", "chain0.js"));
+  assert.equal(chain.status, 2, "more links than the limit");
+  assert.match(chain.stderr, /more than 40 links/);
 });
 
 test("EXT-AC-06 in the main folder editGuard warn prints the line and exits 0, strict exits 2, off exits 0 silent; a main-folder card in progress is needed", async () => {
@@ -255,4 +330,29 @@ test("EXT-AC-09 an agent file without the completion-contract sentence fails doc
   assert.equal(missing({ ".claude/agents/qa-runner.md": "x", ".claude/agents/release-operator.md": "x" }).length, 2);
   assert.equal(missing({ ".claude/agents/designer.md": agent("designer") }).length, 0, "designer and spec-reviewer have no report contract");
   for (const f of ["implementer", "qa-runner", "release-operator"]) assert.ok(readFileSync(join(REPO, "kit", "tools-saf", "templates", "agents", `${f}.md`), "utf8").includes(sentence), f);
+});
+
+test("EXT-AC-08 a docs-rules.json, or a file it names, that is a link out of the project is skipped with one issue naming it", async (t) => {
+  const rules = JSON.stringify([{ file: "CLAUDE.md", mustContain: ["never force-push"] }, { file: "docs/x.md", mustContain: ["y"] }]);
+  const files = { "CLAUDE.md": "# x\n`claude --model claude-opus-5-5`\n", "docs/INDEX.md": "# i\n", "docs/DECISIONS.md": "# d\n", "docs/plan/README.md": "# p\n", "saf.config.json": "{}", "docs/x.md": "z\n", [RULES]: rules };
+  const check = (outside) => runDocsCheck({ files: Object.keys(files), read: (f) => files[f], exists: (f) => f in files, outside, scripts: {}, config: CONFIG }).issues.map((i) => `${i.file}: ${i.message}`).filter((i) => !/missing agent|completion-contract/.test(i));
+  assert.deepEqual(check((f) => f === RULES), [`${RULES}: it is a link to somewhere outside the project — the project's mandatory text was not checked`]);
+  assert.deepEqual(check((f) => f === "docs/x.md"), ['CLAUDE.md: missing the required text "never force-push"', "docs/x.md: is a link to somewhere outside the project — its required text was not checked"]);
+  // the real thing: docsInputFor
+  const { docsInputFor } = await lib("docs.mjs");
+  const root = tmp();
+  const away = tmp("saf-away-");
+  writeFileSync(join(away, "r.json"), rules);
+  mkdirSync(join(root, "tools", "saf-local"), { recursive: true });
+  try {
+    symlinkSync(join(away, "r.json"), join(root, RULES));
+  } catch {
+    t.skip("this system does not allow links");
+    return;
+  }
+  writeFileSync(join(root, "ok.json"), "{}");
+  const input = docsInputFor(root, [], CONFIG);
+  assert.equal(input.outside(RULES), true);
+  assert.equal(input.outside("ok.json"), false);
+  assert.equal(input.outside("missing.json"), false);
 });
