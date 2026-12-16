@@ -14,6 +14,19 @@
       "head": "5f87839dce71c21f3eb6e0e3547fd96812e8175e",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-16T05:03:30.617Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-16T05:16:39.664Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "pause takes the merge lock as card 'task:pause' but holderOf only knows merge/release: other sessions are told to delete a live lock",
+      "axis": "spec",
+      "head": "20484992d9d9b383ce1df6875ffc4c739c0b3fdd",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-16T05:13:41.451Z"
     }
   ]
 }
