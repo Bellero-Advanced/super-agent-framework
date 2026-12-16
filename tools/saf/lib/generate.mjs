@@ -624,15 +624,19 @@ function hasHook(groups, command, where, report) {
     }
     return g.hooks.some((h) => h?.command === command);
   });
-  if (odd) report.warnings.push(`${where} has an entry whose hooks is not a list — skipped`);
+  const warning = `${where} has an entry whose hooks is not a list — skipped`;
+  if (odd && !report.warnings.includes(warning)) report.warnings.push(warning); // one warning for the event, however many hooks it gets
   return found;
 }
 
-/** The hooks setup and upgrade add to `.claude/settings.json`: event → command, with the tool `matcher` of a tool hook (spec parallel-sessions rule 10) and its time limit in seconds. */
+/** The hooks setup and upgrade add to `.claude/settings.json`: event → the entries of that event, each with its command, the tool `matcher` of a tool hook (spec parallel-sessions rule 10, extension-points rule 10) and its time limit in seconds. */
 export const HOOKS = {
-  SessionStart: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook session-start', timeout: 30 },
-  Stop: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook check-stop', timeout: 30 },
-  PreToolUse: { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook pre-bash', matcher: "Bash", timeout: 10 },
+  SessionStart: [{ command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook session-start', timeout: 30 }],
+  Stop: [{ command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook check-stop', timeout: 30 }],
+  PreToolUse: [
+    { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook pre-bash', matcher: "Bash", timeout: 10 },
+    { command: 'cd "$CLAUDE_PROJECT_DIR" && node tools/saf/bin/saf.mjs hook pre-edit', matcher: "Edit|Write|MultiEdit|NotebookEdit", timeout: 10 },
+  ],
 };
 const SETTINGS = ".claude/settings.json";
 const SETTINGS_LOCAL = ".claude/settings.local.json";
@@ -700,15 +704,17 @@ function planSettings(root, taken, report) {
   const hooks = [];
   if (s.hooks !== undefined && !isObject(s.hooks)) report.warnings.push(`${SETTINGS} hooks is not an object — no hook was added`);
   else s.hooks ??= {};
-  for (const [event, { command, matcher, timeout }] of isObject(s.hooks) ? Object.entries(HOOKS) : []) {
+  for (const [event, entries] of isObject(s.hooks) ? Object.entries(HOOKS) : []) {
     const groups = (s.hooks[event] ??= []);
     if (!Array.isArray(groups)) {
       report.warnings.push(`${SETTINGS} hooks.${event} is not a list — the hook was not added`);
       continue;
     }
-    if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
-    groups.push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] });
-    hooks.push(event);
+    for (const { command, matcher, timeout } of entries) {
+      if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
+      groups.push({ ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] });
+      if (!hooks.includes(event)) hooks.push(event);
+    }
   }
   const text = `${JSON.stringify(s, null, 2)}\n`;
   const action = archivedTo ? "update" : actionFor(file, text);
@@ -1234,15 +1240,16 @@ function addUpgradeHooks(root, report) {
   s.hooks ??= {};
   const added = [];
   for (const event of UPGRADE_HOOKS) {
-    const { command, matcher, timeout } = HOOKS[event];
     const groups = s.hooks[event] ?? [];
     if (!Array.isArray(groups)) {
       report.warnings.push(`${SETTINGS} hooks.${event} is not a list — the hook was not added`);
       continue;
     }
-    if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
-    s.hooks[event] = [...groups, { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] }];
-    added.push(event);
+    for (const { command, matcher, timeout } of HOOKS[event]) {
+      if (hasHook(groups, command, `${SETTINGS} hooks.${event}`, report)) continue;
+      s.hooks[event] = [...(s.hooks[event] ?? groups), { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command, timeout }] }];
+      if (!added.includes(event)) added.push(event);
+    }
   }
   if (!added.length) return;
   writeFileSync(file, `${JSON.stringify(s, null, 2)}\n`);
