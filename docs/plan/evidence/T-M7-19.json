@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-19",
   "worktree": ".claude/worktrees/T-M7-19",
   "verified": {
-    "at": "2026-12-16T04:17:36.315Z",
-    "head": "e6c77e58d01f5b7099ca37b2e28f0460f02eea3a",
+    "at": "2026-12-16T04:26:01.859Z",
+    "head": "93cb1cea7069d7384644d0c2cd70cfa16641915a",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/lane-sync.test.mjs",
         "exit": 0,
-        "ms": 1054,
+        "ms": 1408,
         "tail": [
-          "ok 6 - LSYNC-AC-05 a laneEnv from that is untracked or holds a secret is refused at load; a to that is not ignored refuses task:start --worktree",
+          "ok 11 - LSYNC-AC-04 --resume copies the env, keeps a differing one, and refuses links, hard links and engine names",
           "  ---",
-          "  duration_ms: 51.131984",
+          "  duration_ms: 126.073313",
           "  type: 'test'",
           "  ...",
-          "# Subtest: LSYNC-AC-06 a review fail of a lane card whose spec differs names task:sync-plan; an equal lane does not",
-          "ok 7 - LSYNC-AC-06 a review fail of a lane card whose spec differs names task:sync-plan; an equal lane does not",
+          "# Subtest: LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "ok 12 - LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
           "  ---",
-          "  duration_ms: 229.097125",
+          "  duration_ms: 28.488205",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..12",
+          "# tests 12",
           "# suites 0",
-          "# pass 7",
+          "# pass 12",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1020.84157"
+          "# duration_ms 1377.53574"
         ]
       },
       {
         "cmd": "node --test test/unit/review-rounds.test.mjs",
         "exit": 0,
-        "ms": 2641,
+        "ms": 2449,
         "tail": [
           "ok 7 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
           "  ---",
-          "  duration_ms: 81.102845",
+          "  duration_ms: 73.109432",
           "  type: 'test'",
           "  ...",
           "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
           "ok 8 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
           "  ---",
-          "  duration_ms: 944.621866",
+          "  duration_ms: 873.073712",
           "  type: 'test'",
           "  ...",
           "1..8",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2610.94363"
+          "# duration_ms 2419.127887"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 235,
+        "ms": 226,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 522,
+        "ms": 508,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,17 +116,17 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 226,
+        "ms": 222,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
-          "✓ docs:check passed — 393 markdown file(s) · 708 local link(s) · 171 command(s) in agent docs · 5 agent(s)"
+          "✓ docs:check passed — 393 markdown file(s) · 708 local link(s) · 170 command(s) in agent docs · 5 agent(s)"
         ]
       },
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 302,
+        "ms": 276,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/lane-sync.test.mjs'",
         "exit": 0,
-        "ms": 1089,
+        "ms": 1693,
         "tail": [
-          "ok 6 - LSYNC-AC-05 a laneEnv from that is untracked or holds a secret is refused at load; a to that is not ignored refuses task:start --worktree",
+          "ok 11 - LSYNC-AC-04 --resume copies the env, keeps a differing one, and refuses links, hard links and engine names",
           "  ---",
-          "  duration_ms: 57.780705",
+          "  duration_ms: 165.261481",
           "  type: 'test'",
           "  ...",
-          "# Subtest: LSYNC-AC-06 a review fail of a lane card whose spec differs names task:sync-plan; an equal lane does not",
-          "ok 7 - LSYNC-AC-06 a review fail of a lane card whose spec differs names task:sync-plan; an equal lane does not",
+          "# Subtest: LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "ok 12 - LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
           "  ---",
-          "  duration_ms: 242.65742",
+          "  duration_ms: 37.619603",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..12",
+          "# tests 12",
           "# suites 0",
-          "# pass 7",
+          "# pass 12",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1058.605491"
+          "# duration_ms 1663.4936"
         ]
       }
     ],
@@ -186,27 +186,37 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/commands/saf.md": "cf1a9f82b80c7b36fee38a6363177106df5d2163",
-        "CHANGELOG.md": "ffe490a0fac8dffe039a0d18d89962efa3c3fa5a",
-        "CLAUDE.md": "ac05a1c369321eb8792be574f86058a197a6a4b5",
-        "docs/card-lifecycle.md": "0c9942f61a3cc5f472ed6b35f796ab73451056cd",
-        "docs/config-reference.md": "849ea4201b8de13f8dbd110137c77380c8e1b9f5",
+        ".claude/commands/saf.md": "d626ac1235771994843f00247d592a245bc671db",
+        "CHANGELOG.md": "6f6979f249880e3ea900f13f1b710ee90cd4593e",
+        "CLAUDE.md": "ba066ff0e22b78de3eba7974e83278d4cffeb933",
+        "docs/card-lifecycle.md": "363a1965e120f44fae1dea31070a702b98b276c6",
+        "docs/config-reference.md": "752d4bccf0b1d8f11782f03782f18f86a51d67fe",
         "examples/todo-api/package.json": "de337ed8bf73ab5a01126c3ce27314abb34db0d6",
-        "kit/tools-saf/bin/saf.mjs": "bf6db0f2f86b18bb2a87c0925377d82f9ce8a689",
-        "kit/tools-saf/lib/choices.mjs": "787d735c66a292960d53a838d14d42b7c02e058d",
-        "kit/tools-saf/lib/config.mjs": "91d6b24c737b2fa38d90a556d4a65cb2586858cd",
+        "kit/tools-saf/bin/saf.mjs": "ad4c8d9dad2a9a77fe10f2580712b4ed2d65d098",
+        "kit/tools-saf/lib/choices.mjs": "2767f84a81a15f3067f31dbe917c7972366f64c6",
+        "kit/tools-saf/lib/config.mjs": "0c9f7d95cd8c802708ba68fcf76763307912ad28",
         "kit/tools-saf/lib/generate.mjs": "19540f39f991adacd7170aae8ea5c206c492b986",
-        "kit/tools-saf/lib/reviews.mjs": "d099bcc01c20d64f96d90fd73082d6e3a49f7615",
-        "kit/tools-saf/lib/task.mjs": "284d1f078f66d2c634911a4ee558a70f68171a79",
+        "kit/tools-saf/lib/reviews.mjs": "1ab4d9e501626d5ee40afa17fbf85a7abf57123c",
+        "kit/tools-saf/lib/task.mjs": "97f787cae64b897ad559a800f36a9b255bea7698",
         "kit/tools-saf/schema/saf.config.schema.json": "0d433a4e14bfd2710948bc1b2ff984d58a8bcee7",
-        "kit/tools-saf/templates/en/CLAUDE.template.md": "44cb9cc0684ec40fbe9740ea082152183a276983",
-        "kit/tools-saf/templates/en/commands/saf.md": "9cbb7e6e4cf013227469f5b4cae88b30949e5e4d",
-        "kit/tools-saf/templates/th/CLAUDE.template.md": "2ea203aede2ae7d243f33a433453a4fdd4047e96",
-        "kit/tools-saf/templates/th/commands/saf.md": "2e88a3958cc54483f4cd495e1c81c8ad7cb0ae41",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "b586675ba66598e0f0ceeb9dea23bcc350b56667",
+        "kit/tools-saf/templates/en/commands/saf.md": "b732b9be5c5cef36127574d001ac1ef9b2152c95",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "9e04b9aecde54a7ecd66f1f0cb08244606bc4584",
+        "kit/tools-saf/templates/th/commands/saf.md": "87d53d51e5af3cdb6175ab04424358e0134fe433",
         "package.json": "d2ced0e0f5dbb151cb58126987a0c1900155bff8",
-        "test/unit/lane-sync.test.mjs": "9f42b0ecd00feb15d711fd528028e687adf371c4"
+        "test/unit/lane-sync.test.mjs": "c55c8e68a14c31d5a6dc5a9f85421e1c102030c4"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/lane-sync.md",
+        "reason": "plan-only",
+        "commits": [
+          "93cb1cea7069d7384644d0c2cd70cfa16641915a"
+        ],
+        "hash": "b704aebec4cd2640e0b8cff25e63946cf22890c0"
+      }
+    ],
     "scenarios": {
       "required": [
         "LSYNC-AC-01",
@@ -221,12 +231,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 247,
+        "lines": 301,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 144,
+        "lines": 226,
         "cap": 600,
         "stop": 1200
       },
