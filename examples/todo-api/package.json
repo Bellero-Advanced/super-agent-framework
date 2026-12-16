@@ -33,6 +33,7 @@
     "task:page": "node tools/saf/bin/saf.mjs task page",
     "task:mocks": "node tools/saf/bin/saf.mjs task mocks",
     "task:diff": "node tools/saf/bin/saf.mjs task diff",
+    "task:sync-plan": "node tools/saf/bin/saf.mjs task sync-plan",
     "task:release": "node tools/saf/bin/saf.mjs task release",
     "task:doctor": "node tools/saf/bin/saf.mjs doctor"
   },

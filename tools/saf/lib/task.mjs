@@ -1,11 +1,12 @@
 import { execFile, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, codeCap, countedSize, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
+import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, codeCap, countedSize, laneEnvProblem, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
+  git,
   commonGitDir,
   commitSubject,
   commitsTouching,
@@ -33,7 +34,7 @@ import {
   unionOfStages,
 } from "./git.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
-import { stopRefusal } from "./reviews.mjs";
+import { planDrift, stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { lintIo, lintLine, lintPlan, touchTests, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
@@ -368,6 +369,7 @@ function finishLane(ctx, ev) {
     if (!isAncestor(dir, commit, "HEAD")) gitWrite(dir, ["merge", "--ff-only", commit]);
     step = 4;
     if (!existsSync(join(dir, LANE_FILE))) writeFileSync(join(dir, LANE_FILE), `${JSON.stringify({ card: ev.id, lane: ev.lane })}\n`);
+    copyLaneEnv(ctx, dir);
     step = 5;
     const install = ctx.install === undefined ? ctx.config.workflow.laneInstall : ctx.install;
     if (install) {
@@ -377,6 +379,31 @@ function finishLane(ctx, ev) {
   } catch (e) {
     throw new StartIncomplete(`${ev.id} started (evidence committed · lane ${ev.lane}) but step ${step} failed: ${errText(e)} — fix it, then run ${cmd(ctx.config, "task:start", `${ev.id} --worktree --resume`)}`);
   }
+}
+
+/**
+ * docs/specs/lane-sync.md rules 5-6: `workflow.laneEnv.from` (tracked, secret-free, checked again now) becomes `to` in the lane before the install step.
+ * `to` must be ignored by git, so the copy can never be committed; nothing copies it back (rule 7).
+ */
+function laneEnvTarget(ctx) {
+  const env = ctx.config.workflow.laneEnv;
+  if (!env) return null;
+  const bad = laneEnvProblem(ctx.root, env, ctx.config);
+  if (bad) throw new TaskError(bad);
+  try {
+    git(ctx.root, ["check-ignore", "-q", "--", env.to]);
+  } catch {
+    throw new TaskError(`workflow.laneEnv.to ${env.to} is not ignored by git — add it to .gitignore (a lane's test env must never be committed)`);
+  }
+  return env;
+}
+
+function copyLaneEnv(ctx, dir) {
+  const env = laneEnvTarget(ctx);
+  if (!env) return;
+  const dest = join(dir, env.to);
+  if (existsSync(dest) && lstatSync(dest).isSymbolicLink()) throw new TaskError(`${env.to} in the lane is a symlink — not overwritten`);
+  copyFileSync(join(ctx.root, env.from), dest);
 }
 
 function resumeLane(ctx, id) {
@@ -465,6 +492,7 @@ export function startCard(ctx, id, opts = {}) {
   };
   const tasteLine = () => (card.taste ? ctx.log?.(textFor(ctx.config.people.docLanguage).stop.taste(cmd(ctx.config, "task:approve", `${id} --files … --pick …`))) : undefined);
   if (opts.worktree) {
+    laneEnvTarget(ctx); // rule 6: refuse before anything is created
     const opened = openLane(ctx, plan, card, opts.restart);
     warn();
     tasteLine();
@@ -1451,3 +1479,53 @@ export async function runProbe(ctx, opts = {}) {
 }
 
 export { PLAN_DIR };
+
+/**
+ * `task sync-plan <id>` — docs/specs/lane-sync.md rules 1-3. Copies the card file, its specs, its milestone file and brief from the main folder into the
+ * worktree of a lane card in progress and commits them alone on the card branch. Refuses when the lane has uncommitted changes in any of them; does nothing
+ * when they are equal. Never touches `workflow.laneEnv.to`. → { files: the copied files ([] = already equal), commit, skipped }.
+ */
+export function syncPlan(ctx, id) {
+  refuseInLane(ctx, "task:sync-plan");
+  const { root, config } = ctx;
+  const plan = loadPlan(root, config);
+  const card = requireCard(plan, id);
+  const ev = plan.evidence.get(id);
+  if (!ev?.lane || !ev.worktree || ev.status === "done") throw new TaskError(`${id} is not a lane card in progress — task:sync-plan is for a card opened with ${cmd(config, "task:start", `${id} --worktree`)}`);
+  const dir = join(root, ev.worktree);
+  if (!existsSync(dir) || currentBranch(dir) !== (ev.branch ?? `${config.workflow.branchPrefix}${id}`)) throw new TaskError(`no worktree ${ev.worktree} with the card branch checked out`);
+  const { rows, missing, problems, skipped } = planDrift(root, dir, plan, card);
+  if (problems.length) throw new TaskError(`${card.file}: ${problems.join(" · ")} — nothing copied`);
+  if (missing.length) throw new TaskError(`${list(missing)} named by ${id} do not exist in the main folder — the card is broken (${cmd(config, "task:lint", id)}); nothing copied`);
+  const all = rows.map((r) => r.rel);
+  const dirty = git(dir, ["status", "--porcelain", "-z", "--untracked-files=all", "--", ...all]).split("\0").filter(Boolean).map((l) => l.slice(3));
+  if (dirty.length) throw new TaskError(`the lane has uncommitted changes in ${list(dirty)} — commit or undo them in ${ev.worktree}, then run ${cmd(config, "task:sync-plan", id)} again; nothing copied`);
+  const differ = rows.filter((r) => !r.lane || !r.main.equals(r.lane));
+  if (!differ.length) return { files: [], commit: null, skipped };
+  const saved = differ.map((r) => [r.rel, r.lane]);
+  try {
+    for (const r of differ) {
+      const dest = join(dir, r.rel);
+      mkdirSync(dirname(dest), { recursive: true });
+      if (!`${realpathSync(dirname(dest))}${sep}`.startsWith(`${realpathSync(dir)}${sep}`)) throw new TaskError(`${r.rel} would be written outside the lane — nothing copied`);
+      writeFileSync(dest, r.main);
+    }
+    const files = differ.map((r) => r.rel);
+    gitWrite(dir, ["add", "--", ...files]);
+    gitWrite(dir, ["commit", "--only", "-m", `chore(plan): ${id} sync plan from main`, "--", ...files]);
+  } catch (e) {
+    for (const [rel, bytes] of saved) {
+      if (bytes === null) rmSync(join(dir, rel), { force: true });
+      else writeFileSync(join(dir, rel), bytes);
+    }
+    for (const [rel] of saved) {
+      try {
+        gitWrite(dir, ["reset", "-q", "--", rel]);
+      } catch {
+        // never indexed
+      }
+    }
+    throw e;
+  }
+  return { files: differ.map((r) => r.rel), commit: resolveCommit(dir, "HEAD"), skipped };
+}
