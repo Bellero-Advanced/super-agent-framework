@@ -1,0 +1,20 @@
+{
+  "id": "T-M7-21",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-16T03:44:42.786Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test",
+        "docs"
+      ],
+      "note": "lane guard keyed on hook cwd (main folder) and off after first verify; other-lane refusal misses worktreeDir outside main; docs overclaim",
+      "axis": "spec",
+      "head": "8c8f10800a4c5a428bb4dc1cd92d4f64c8e0f604",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-16T03:39:16.665Z"
+    }
+  ]
+}
