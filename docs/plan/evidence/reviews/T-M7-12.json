@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-12",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-16T05:10:00.927Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "ignored files in a lane deleted silently; lane off its branch closed; hand-deleted worktree breaks pause/resume; open questions never in note; note written through a link",
+      "axis": "spec",
+      "head": "5f87839dce71c21f3eb6e0e3547fd96812e8175e",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-16T05:03:30.617Z"
+    }
+  ]
+}
