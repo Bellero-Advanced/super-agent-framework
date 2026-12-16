@@ -931,7 +931,7 @@ export function sessionContext(plan, laneStatus = () => "-") {
   const b = backlogCounts(plan.backlog?.rows ?? []);
   if (b.open) out.push(t.sessionBacklog(b.open, c("task:backlog")));
   // rule 7: while any evidence says `paused`, the newest pause time names the note (a time that is not text is skipped)
-  const pausedAt = [...plan.evidence.values()].map((e) => e.paused).filter((x) => typeof x === "string").sort().at(-1);
+  const pausedAt = [...plan.evidence.values()].filter((e) => e.status !== "done").map((e) => e.paused).filter((x) => typeof x === "string").sort().at(-1);
   if (pausedAt) out.push(t.sessionPaused(timeOf(plan, pausedAt).slice(0, 10), RESUME_FILE));
   const i = ideaCounts(plan.ideas?.ideas ?? []);
   if (i.open) out.push(t.sessionIdeas(i.open, c("task:idea")));
