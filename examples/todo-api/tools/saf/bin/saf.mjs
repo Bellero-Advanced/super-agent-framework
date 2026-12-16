@@ -63,8 +63,8 @@ import {
  * Usually called through package scripts (task:start …) — see docs/plan/README.md.
  *
  *   task start <id> [--base <commit>] [--restart] [--worktree [--resume]]
- *   task verify <id|M>  [--verbose]        card: the only way to "done" · milestone: exit gates
- *   task verify <id> --quick               a quick round: the full suite becomes a targeted run, never a pass (exit 0 · 1; 75 = the machine failed, nothing measured)
+ *   task verify <id|M>  [--verbose]        card: the only way to "done" · milestone: exit gates (card exit 0 passed · 1 not passed · 75 the machine failed, nothing measured · 130/143/129 interrupted)
+ *   task verify <id> --quick               a quick round: the full suite becomes a targeted run, never a pass (same exit codes, 0 = the round's commands passed)
  *   task abandon <id> · task merge <id>    (merge exit 3 refused · 4 conflict · 5 merge checks failed)
  *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]

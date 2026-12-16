@@ -110,57 +110,58 @@ test("FIXR-AC-03 keepDefault is added to the card's own keep patterns, and keepD
 
 // ── interrupted runs ────────────────────────────────────────────────────────
 
-const LONG = 'import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv[2], String(process.pid));\nsetTimeout(() => {}, 120000);\n';
-const MARK = 'import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv[2], "cleaned");\n';
+const LONG = 'console.log(`long-started ${process.pid}`);\nsetTimeout(() => {}, 120000);\n';
+const MARK = 'import { appendFileSync } from "node:fs";\nappendFileSync(process.argv[2], "cleaned\\n");\n';
 const SAW = 'import { existsSync, writeFileSync } from "node:fs";\nwriteFileSync(process.argv[3], String(existsSync(process.argv[2])));\n';
-const BAD_CLEAN = 'process.exit(3);\n';
+const BAD_CLEAN = 'import { appendFileSync } from "node:fs";\nappendFileSync(process.argv[2], "tried\\n");\nprocess.exit(3);\n';
 
-async function interruptRepo(cleanupScript = "scripts/mark.mjs", extraCards = []) {
+async function interruptRepo(cleanupScript = "scripts/mark.mjs") {
   const dir = tmp("saf-fixr-");
-  const paths = { started: join(dir, "started.txt"), cleaned: join(dir, "cleaned.txt"), saw: join(dir, "saw.txt") };
+  const paths = { cleaned: join(dir, "cleaned.txt"), saw: join(dir, "saw.txt") };
   const cmd = (script, file) => `node ${script} ${JSON.stringify(file)}`;
+  const saw = (id, touch) => ({ id, touch: [touch], criteria: [`${cmd("scripts/saw.mjs", paths.cleaned)} ${JSON.stringify(paths.saw)}`] });
   const made = await planRepo({
     config: { workflow: { cleanup: cmd(cleanupScript, paths.cleaned) } },
-    cards: [{ id: ID, touch: ["src/**"], criteria: [cmd("scripts/long.mjs", paths.started)] }, { id: "T-M1-02", touch: ["src2/**"], criteria: [cmd("scripts/saw.mjs", paths.cleaned) + ` ${JSON.stringify(paths.saw)}`] }, ...extraCards],
+    cards: [{ id: ID, touch: ["src/**"], criteria: ["node scripts/long.mjs"] }, saw("T-M1-02", "src2/**"), saw("T-M1-03", "src3/**")],
     files: { "scripts/long.mjs": LONG, "scripts/mark.mjs": MARK, "scripts/saw.mjs": SAW, "scripts/bad-clean.mjs": BAD_CLEAN },
   });
   return { ...made, paths };
 }
-const waitFor = async (file, ms = 30000) => {
-  for (const end = Date.now() + ms; Date.now() < end; ) {
-    if (existsSync(file)) return true;
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  return false;
-};
-const gone = async (pid) => {
-  for (const end = Date.now() + 5000; Date.now() < end; ) {
-    try {
-      process.kill(pid, 0);
-    } catch {
-      return true;
-    }
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  return false;
-};
-async function interrupted(root, started, signal = "SIGINT") {
+/** Starts the card, runs `task:verify --verbose`, waits for the long command to print its pid on stderr, sends the signal and waits for the exit. */
+async function interrupted(root, signal = "SIGINT") {
   assert.equal(saf(root, "task", "start", ID).status, 0);
-  const child = spawn(process.execPath, [SAF, "task", "verify", ID], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [SAF, "task", "verify", ID, "--verbose"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
-  child.stderr.on("data", (d) => (stderr += d));
-  assert.ok(await waitFor(started), `the long command started: ${stderr}`);
+  const started = new Promise((resolve) => {
+    child.stderr.on("data", (d) => {
+      stderr += d;
+      const m = /long-started (\d+)/.exec(stderr);
+      if (m) resolve(Number(m[1]));
+    });
+    child.on("close", () => resolve(null));
+  });
+  const pid = await started;
+  assert.ok(pid, `the long command started: ${stderr}`);
+  const closed = new Promise((resolve) => child.on("close", (code) => resolve(code)));
   child.kill(signal);
-  const [code] = await new Promise((resolve) => child.on("close", (c, s) => resolve([c, s])));
-  return { code, stderr, pid: Number(readFileSync(started, "utf8")) };
+  return { code: await closed, stderr, pid };
 }
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const lines = (file) => readFileSync(file, "utf8").split("\n").filter(Boolean);
 
 test("FIXR-AC-04 SIGINT to a running verify stops the command, runs workflow.cleanup once, removes the marker and exits 130", { skip: IS_WINDOWS && "a real SIGINT cannot be sent to a child process on Windows" }, async () => {
   const { root, paths } = await interruptRepo();
-  const r = await interrupted(root, paths.started);
+  const r = await interrupted(root);
   assert.equal(r.code, 130, r.stderr);
-  assert.ok(await gone(r.pid), "the long command is gone");
-  assert.equal(readFileSync(paths.cleaned, "utf8"), "cleaned", "the cleanup ran");
+  assert.equal(alive(r.pid), false, "the long command is gone");
+  assert.deepEqual(lines(paths.cleaned), ["cleaned"], "the cleanup ran exactly once");
   assert.ok(!existsSync(MARKER(root)), "the marker is removed after a cleanup that worked");
   assert.match(r.stderr, /SIGINT/);
   const ev = JSON.parse(readFileSync(join(root, `docs/plan/evidence/${ID}.json`), "utf8"));
@@ -169,22 +170,37 @@ test("FIXR-AC-04 SIGINT to a running verify stops the command, runs workflow.cle
 
 test("FIXR-AC-04 a cleanup that fails gives one warning and the exit code is still the signal's; the marker stays for the next verify", { skip: IS_WINDOWS && "a real SIGTERM cannot be sent to a child process on Windows" }, async () => {
   const { root, paths } = await interruptRepo("scripts/bad-clean.mjs");
-  const r = await interrupted(root, paths.started, "SIGTERM");
+  const r = await interrupted(root, "SIGTERM");
   assert.equal(r.code, 143, r.stderr);
   assert.equal(r.stderr.split(/\r?\n/).filter((l) => /workflow\.cleanup failed/.test(l)).length, 1, r.stderr);
   assert.ok(existsSync(MARKER(root)), "the cleanup did not work: the next verify tries again");
+  assert.deepEqual(lines(paths.cleaned), ["tried"]);
 });
 
 test("FIXR-AC-05 a marker left by an interrupted verify makes the next verify of another card run the cleanup before its first command, and the marker is gone", async () => {
   const { root, paths } = await interruptRepo();
   mkdirSync(join(root, ".git", "saf"), { recursive: true });
-  writeFileSync(MARKER(root), `${JSON.stringify({ at: "2026-12-16T00:00:00.000Z", signal: "SIGINT", card: ID })}\n`);
+  writeFileSync(MARKER(root), `${JSON.stringify({ at: "2026-12-16T00:00:00.000Z", signal: "SIGINT", card: ID, tries: 0 })}\n`);
   assert.equal(saf(root, "task", "start", "T-M1-02").status, 0);
   const r = saf(root, "task", "verify", "T-M1-02");
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.equal(readFileSync(paths.saw, "utf8"), "true", "the cleanup had already run when the first command started");
+  assert.deepEqual(lines(paths.cleaned), ["cleaned"]);
   assert.ok(!existsSync(MARKER(root)));
   assert.match(r.stderr, /interrupted/);
+});
+
+test("FIXR-AC-05 a cleanup that fails before the next verify keeps the marker for one more try, then the marker is removed", async () => {
+  const { root, paths } = await interruptRepo("scripts/bad-clean.mjs");
+  mkdirSync(join(root, ".git", "saf"), { recursive: true });
+  writeFileSync(MARKER(root), `${JSON.stringify({ at: "2026-12-16T00:00:00.000Z", signal: "SIGINT", card: ID, tries: 0 })}\n`);
+  for (const [card, markerAfter] of [["T-M1-02", true], ["T-M1-03", false]]) {
+    assert.equal(saf(root, "task", "start", card).status, 0);
+    const r = saf(root, "task", "verify", card);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    assert.equal(existsSync(MARKER(root)), markerAfter, `after the verify of ${card}`);
+  }
+  assert.deepEqual(lines(paths.cleaned), ["tried", "tried"], "tried twice, not on every verify");
 });
 
 test("FIXR-AC-05 without a marker no cleanup runs", async () => {
@@ -236,4 +252,16 @@ test("FIXR-AC-06 the CLI exits 75 and says the machine failed, not the card", as
   assert.doesNotMatch(r.stdout, /did not pass/);
   const ev = JSON.parse(readFileSync(join(root, `docs/plan/evidence/${ID}.json`), "utf8"));
   assert.equal(ev.attempts, 0);
+});
+
+test("FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it", async () => {
+  const early = `console.log(${JSON.stringify(POOL)});\nfor (let i = 0; i < 500; i++) console.log("not ok " + i + " - starts");\nprocess.exit(1);\n`;
+  const { root, config } = await planRepo({ config: { workflow: { infraErrors: ["address pool"] } }, cards: [{ id: ID, touch: ["src/**"], criteria: ["node scripts/early.mjs"] }], files: { "scripts/early.mjs": early } });
+  const ctx = fakeCtx(root, config, { run: taskRunner(root, {}) });
+  task.startCard(ctx, ID);
+  const ev = await task.verifyCard(ctx, ID);
+  assert.ok(!ev.round.commands[0].tail.some((l) => /address pool/.test(l)), "the line is not in the tail the evidence keeps");
+  assert.equal(ev.infra, "address pool");
+  assert.equal(ev.attempts, 0);
+  assert.equal(ev.round.commands[0].infra, "address pool");
 });

@@ -69,6 +69,7 @@ import {
   stopGuidance,
   verifySummary,
 } from "./plan.mjs";
+import { EXIT_BUSY } from "./measure.mjs";
 import { FIX_ROUNDS, IS_WINDOWS, RUN_LIMITS, quoteWindowsArg, stopRunning, taskRunner } from "./run.mjs";
 import { findScenarioTests, isTestFile } from "./scenarios.mjs";
 import { FILES_PLACEHOLDER, defersAtVerify, gatesWithFullSuite, isFullSuite, mergeChecksFor, targetedCommand, targetedFiles } from "./testmode.mjs";
@@ -665,9 +666,10 @@ export function cardScenarios(root, ids) {
 async function runAll(ctx, cmds, keep = []) {
   const out = [];
   const keepDefault = ctx.config.workflow.keepDefault ?? []; // rule 4 of fix-rounds: added to every command's keep patterns
+  const infra = ctx.config.workflow.infraErrors ?? []; // rule 6: matched against every line of a command's output
   for (const c of cmds) {
     ctx.log?.(`▶ ${c}`);
-    const r = await ctx.run(c, keep.length || keepDefault.length ? { keep, keepDefault } : undefined);
+    const r = await ctx.run(c, keep.length || keepDefault.length || infra.length ? { keep, keepDefault, infra } : undefined);
     if (r.exit === 0) ctx.log?.(`  ✓ passed (${seconds(r.ms)})`);
     else ctx.log?.([`  ✗ exit ${r.exit} (${seconds(r.ms)})`, ...r.tail.map((l) => `    │ ${l}`)].join("\n"));
     out.push(r);
@@ -782,9 +784,16 @@ function writeRound(ctx, lane, ev, round, marks) {
   return next;
 }
 
-/** Rule 6: the first `workflow.infraErrors` pattern that a failed command's output matches, or null. A pattern that does not compile matches nothing. */
+/**
+ * Rule 6: the first `workflow.infraErrors` pattern that the output of a failed command matches, or null. The runner matches every
+ * line of the whole output as it arrives (`infra` in the command's record); a runner that does not (a test double) is matched
+ * against the tail and the kept lines it returns. A pattern that does not compile matches nothing.
+ */
 function infraMatch(config, commands) {
-  const text = commands.filter((c) => c.exit !== 0).map((c) => [...c.tail, ...(c.kept ?? [])].join("\n")).join("\n");
+  const failed = commands.filter((c) => c.exit !== 0);
+  const seen = failed.find((c) => c.infra)?.infra;
+  if (seen) return seen;
+  const text = failed.map((c) => [...c.tail, ...(c.kept ?? [])].join("\n")).join("\n");
   return (config.workflow.infraErrors ?? []).find((p) => {
     try {
       return new RegExp(p).test(text);
@@ -816,15 +825,39 @@ async function runCleanup(ctx) {
   return false;
 }
 
-/** Rule 5: the previous verify of any card on this machine was interrupted (the marker exists) → run the cleanup once before the first command, then remove the marker. */
+/** The marker's content, `{ tries }` at least: `tries` counts the cleanups that ran for this interrupted run (an unreadable marker counts none). */
+function readMarker(marker) {
+  try {
+    const m = JSON.parse(readFileSync(marker, "utf8"));
+    return m !== null && typeof m === "object" ? m : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Writes the marker with the number of cleanups that ran for it. */
+function writeMarker(ctx, marker, signal, id, tries) {
+  mkdirSync(dirname(marker), { recursive: true });
+  writeFileSync(marker, `${JSON.stringify({ at: nowIso(ctx), signal, card: id, tries })}\n`);
+}
+
+/**
+ * Rule 5: the previous verify of any card on this machine was interrupted (the marker exists) → run the cleanup once before the first
+ * command. The marker is removed after a cleanup that worked, or after the `FIX_ROUNDS.cleanupTries`-th try; a cleanup that failed
+ * before that leaves the marker (with the tries so far), so the next verify tries again.
+ */
 async function runPendingCleanup(ctx) {
   const marker = interruptMarkerPath(ctx.root);
   if (!existsSync(marker)) return;
+  const old = readMarker(marker);
+  let worked = true;
   if (String(ctx.config.workflow.cleanup ?? "").trim()) {
     ctx.log?.(textFor(ctx.config.people.docLanguage).fixRounds.cleanupBefore);
-    await runCleanup(ctx);
+    worked = await runCleanup(ctx);
   }
-  rmSync(marker, { force: true });
+  const tries = (Number.isInteger(old.tries) ? old.tries : 0) + 1;
+  if (worked || tries >= FIX_ROUNDS.cleanupTries) rmSync(marker, { force: true });
+  else writeMarker(ctx, marker, old.signal, old.card, tries);
 }
 
 /**
@@ -842,12 +875,12 @@ export function armInterrupt(ctx, id, exit = process.exit) {
       ctx.log?.(textFor(ctx.config.people.docLanguage).fixRounds.interrupted(signal));
       const marker = interruptMarkerPath(ctx.root);
       try {
-        if (cleanup) {
-          mkdirSync(dirname(marker), { recursive: true });
-          writeFileSync(marker, `${JSON.stringify({ at: nowIso(ctx), signal, card: id })}\n`);
-        }
+        if (cleanup) writeMarker(ctx, marker, signal, id, 0);
         await stopRunning();
-        if (cleanup && (await runCleanup(ctx))) rmSync(marker, { force: true });
+        if (cleanup) {
+          if (await runCleanup(ctx)) rmSync(marker, { force: true });
+          else writeMarker(ctx, marker, signal, id, 1);
+        }
       } catch (e) {
         ctx.log?.(`  ! ${errText(e)}`);
       }
@@ -872,7 +905,7 @@ export function fixRoundReport(ctx, ev) {
   if (r.files?.forbidden?.length) lines.push(`  files in dont_touch: ${r.files.forbidden.join(" · ")}`);
   lines.push(`  evidence: ${evidencePath(ev.id)}`);
   if (ev.quick) lines.push(t.quickEnd(verify));
-  return { lines, code: ev.infra ? FIX_ROUNDS.infraExit : r.pass ? 0 : 1 };
+  return { lines, code: ev.infra ? EXIT_BUSY : r.pass ? 0 : 1 };
 }
 
 /**
