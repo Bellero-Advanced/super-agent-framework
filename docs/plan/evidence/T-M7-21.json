@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M7-21",
   "worktree": ".claude/worktrees/T-M7-21",
   "verified": {
-    "at": "2026-12-16T03:39:16.665Z",
-    "head": "c7fcc7815f14872b129e5e5a5197b9aea0b368f4",
+    "at": "2026-12-16T03:47:34.373Z",
+    "head": "f4d0ef742b97e700eb7196fbf8eeda8660931e53",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/edit-guard.test.mjs",
         "exit": 0,
-        "ms": 3724,
+        "ms": 6241,
         "tail": [
-          "ok 12 - EXT-AC-08 a docs-rules.json that is wrong is one issue naming it and the field; nothing else is skipped, and no file means no check",
+          "ok 17 - EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
           "  ---",
-          "  duration_ms: 1.552664",
+          "  duration_ms: 0.902539",
           "  type: 'test'",
           "  ...",
-          "# Subtest: EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
-          "ok 13 - EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
+          "# Subtest: EXT-AC-08 a docs-rules.json, or a file it names, that is a link out of the project is skipped with one issue naming it",
+          "ok 18 - EXT-AC-08 a docs-rules.json, or a file it names, that is a link out of the project is skipped with one issue naming it",
           "  ---",
-          "  duration_ms: 0.910601",
+          "  duration_ms: 1.114371",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..18",
+          "# tests 18",
           "# suites 0",
-          "# pass 13",
+          "# pass 18",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3689.194115"
+          "# duration_ms 6209.126941"
         ]
       },
       {
         "cmd": "node --test test/unit/merge-lock.test.mjs",
         "exit": 0,
-        "ms": 4690,
+        "ms": 4628,
         "tail": [
           "ok 13 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 42.346938",
+          "  duration_ms: 41.136682",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "ok 14 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 13.655707",
+          "  duration_ms: 13.520397",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4661.103133"
+          "# duration_ms 4599.918191"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 241,
+        "ms": 226,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 470,
+        "ms": 476,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 205,
+        "ms": 208,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 263,
+        "ms": 283,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/edit-guard.test.mjs' 'test/unit/merge-lock.test.mjs'",
         "exit": 0,
-        "ms": 4640,
+        "ms": 6526,
         "tail": [
-          "ok 26 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "ok 31 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
           "  ---",
-          "  duration_ms: 38.402654",
+          "  duration_ms: 40.542804",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
-          "ok 27 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 32 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
           "  ---",
-          "  duration_ms: 13.103282",
+          "  duration_ms: 14.081509",
           "  type: 'test'",
           "  ...",
-          "1..27",
-          "# tests 27",
+          "1..32",
+          "# tests 32",
           "# suites 0",
-          "# pass 27",
+          "# pass 32",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4610.524514"
+          "# duration_ms 6494.969342"
         ]
       }
     ],
@@ -184,23 +184,33 @@
       "forbidden": [],
       "hashes": {
         ".claude/settings.json": "ee4b983421c247e59d4be0002eaf246784ad3d27",
-        "CHANGELOG.md": "2c01f95e7e270842e859c79aa7f777d82c1b6c9a",
-        "docs/config-reference.md": "54eb83b8a2e63f7847bed2c64317d0a5d6b84932",
-        "docs/extensions.md": "518079741f60795504a83a7dbb95c42233d5593a",
+        "CHANGELOG.md": "801f064a41e5dad3cf4d35d3bddb17ccb5e69ab0",
+        "docs/config-reference.md": "75315a0303f31cbc8dff05bf0249920ea1122bbc",
+        "docs/extensions.md": "bea5dd8511ab51c460294afd24e5cdc5f6ed8ff3",
         "docs/install.md": "c5c3b0a91db2fac78548af762a65516c4d384dc3",
         "examples/todo-api/.claude/settings.json": "ee4b983421c247e59d4be0002eaf246784ad3d27",
         "kit/tools-saf/bin/saf.mjs": "707dfa7dfc00ce02e378908a3b2bf4c154d5bc3c",
-        "kit/tools-saf/lib/choices.mjs": "15cd235df2e521ce1cc6c5dd8c0c114ee67fd69d",
+        "kit/tools-saf/lib/choices.mjs": "5bcb2d20941df120dc8dd78d0ec091838110ab60",
         "kit/tools-saf/lib/config.mjs": "85f0e2deb9122d59262eb5b30b8c32a09f74ccfc",
-        "kit/tools-saf/lib/docs.mjs": "9ffaeaaa8713a5910882d3cac200dc040c7229eb",
-        "kit/tools-saf/lib/editguard.mjs": "fb94e5f942b64aeea1c406f359bcddbc58b3ec03",
+        "kit/tools-saf/lib/docs.mjs": "311fc7ae2e0b8515adc20695db9c8a70b68f4889",
+        "kit/tools-saf/lib/editguard.mjs": "c7d4b981092d9e6c9cdcfb8c59624a178fa69cbd",
         "kit/tools-saf/lib/generate.mjs": "f16e98c6e1aeb6e55989d6ce1a6f9bf4b83ab4d8",
         "kit/tools-saf/schema/docs-rules.schema.json": "6d10d438ddfd402359c1112325b197c5161b602c",
         "kit/tools-saf/schema/saf.config.schema.json": "e0e24d3d3baec58ec72517f8d66f2ba5b44ea413",
-        "test/unit/edit-guard.test.mjs": "1cb4e2cd9e2db1444307ef51ee2f71236d8c828c",
+        "test/unit/edit-guard.test.mjs": "9fcacff6cc89c8820053af7faaecff2d752b6707",
         "test/unit/merge-lock.test.mjs": "97f96ed066179094937dcbc2d47ead791a7a90da"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/extension-points.md",
+        "reason": "plan-only",
+        "commits": [
+          "f4d0ef742b97e700eb7196fbf8eeda8660931e53"
+        ],
+        "hash": "6f80641b797b85e81584192ac423764a903b8d3c"
+      }
+    ],
     "scenarios": {
       "required": [
         "EXT-AC-05",
@@ -215,12 +225,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 355,
+        "lines": 451,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 265,
+        "lines": 365,
         "cap": 600,
         "stop": 1200
       },
