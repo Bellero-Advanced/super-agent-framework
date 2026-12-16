@@ -252,6 +252,7 @@ export const ENGINE_SCRIPTS = {
   "task:friction": "task friction",
   "task:backlog": "task backlog",
   "task:order": "task order",
+  "task:idea": "task idea",
   "task:lint": "task lint",
   "task:prerun": "task prerun",
   "task:page": "task page",

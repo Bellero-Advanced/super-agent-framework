@@ -72,6 +72,7 @@ const en = {
   sessionIssues: (n, cmd) => `⚠ the plan has ${n} problem(s) — run ${cmd}`,
   sessionFriction: (open, carded, cmd) => `Friction: ${open} open · ${carded} carded — ${cmd}`,
   sessionBacklog: (open, cmd) => `Backlog: ${open} open rows — ${cmd}`,
+  sessionIdeas: (open, cmd) => `Ideas: ${open} open — ${cmd}`,
   sessionOrders: (n, file) => `Standing orders: ${n} active — act only inside them (${file})`,
   budgetNone: "no budget",
   budgetLine: (n, p, a, why) => `budget ${n} · planned ${p} · added ${a}${why ? ` (${why})` : ""}`,
@@ -92,6 +93,15 @@ const en = {
   orders: {
     none: "no active orders",
     counts: (a, r) => `active ${a} · revoked ${r}`,
+  },
+  ideasHeader: (marker, cmd) =>
+    `# Ideas\n\nIdeas wait here, outside the plan, until the owner promotes one. Every idea has the same criteria: the problem, who has it, and the signal that would show it matters. An agent may add an idea (\`${cmd}\`) and reject one with a reason; only the owner's words move an idea into the brief of a milestone, and a card is never written from an idea that is not promoted. Lines below the marker are append-only: never edit or remove one — an idea is closed with a new line.\n\n${marker}`,
+  ideas: {
+    none: "no open ideas",
+    openHeader: "Open",
+    rejectedHeader: "Rejected",
+    noRejected: "none",
+    counts: (o, r, p) => `open ${o} · rejected ${r} · promoted ${p}`,
   },
   lint: {
     summary: (n, e, w) => `${n} cards · ${e} errors · ${w} warnings`,
@@ -444,6 +454,7 @@ const th = {
   sessionHow: (s, v) => `วิธีทำงาน: ${s} → ทำตามการ์ด → ${v} (ทางเดียวที่การ์ดเป็น "เสร็จ") → commit · .saf/plan.md และ STATE.md สร้างอัตโนมัติ ห้ามติ๊กช่องด้วยมือ`,
   sessionIssues: (n, cmd) => `⚠ แผนมีปัญหา ${n} จุด — รัน ${cmd} เพื่อดู`,
   sessionBacklog: (open, cmd) => `Backlog: ค้างอยู่ ${open} แถว — ดูด้วย ${cmd}`,
+  sessionIdeas: (open, cmd) => `Ideas: เปิดอยู่ ${open} ไอเดีย — ดูด้วย ${cmd}`,
   sessionOrders: (n, file) => `Standing orders: มีผล ${n} คำสั่ง — ทำเฉพาะในขอบเขตของคำสั่งเหล่านั้น (${file})`,
   sessionFriction: (open, carded, cmd) => `Friction: ค้างอยู่ ${open} · ออกการ์ดแล้ว ${carded} — ดูด้วย ${cmd}`,
   budgetNone: "ไม่มีงบ",
@@ -465,6 +476,15 @@ const th = {
   orders: {
     none: "ไม่มีคำสั่งที่มีผล",
     counts: (a, r) => `มีผล ${a} · ยกเลิกแล้ว ${r}`,
+  },
+  ideasHeader: (marker, cmd) =>
+    `# Ideas\n\nไอเดียรออยู่ที่นี่ นอกแผน จนกว่าเจ้าของงานจะเลื่อนขั้นให้ทีละอัน ทุกไอเดียมีเกณฑ์ชุดเดียวกัน: ปัญหา · ใครเจอปัญหานี้ · สัญญาณที่บอกว่าสำคัญ เอเจนต์เพิ่มไอเดียได้ (\`${cmd}\`) และปฏิเสธได้พร้อมเหตุผล เฉพาะถ้อยคำของเจ้าของงานเท่านั้นที่ย้ายไอเดียเข้า brief ของ milestone และห้ามเขียนการ์ดจากไอเดียที่ยังไม่ได้เลื่อนขั้น บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ปิดไอเดียด้วยบรรทัดใหม่\n\n${marker}`,
+  ideas: {
+    none: "ไม่มีไอเดียที่เปิดอยู่",
+    openHeader: "เปิดอยู่",
+    rejectedHeader: "ปฏิเสธแล้ว",
+    noRejected: "ไม่มี",
+    counts: (o, r, p) => `เปิดอยู่ ${o} · ปฏิเสธ ${r} · เลื่อนขั้นแล้ว ${p}`,
   },
   lint: {
     summary: (n, e, w) => `${n} การ์ด · ผิดพลาด ${e} · คำเตือน ${w}`,
