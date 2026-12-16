@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-16",
   "worktree": ".claude/worktrees/T-M7-16",
   "verified": {
-    "at": "2026-12-16T04:33:40.025Z",
-    "head": "9ae32f95d692725a74fca0aea66e895444528e23",
+    "at": "2026-12-16T04:40:49.661Z",
+    "head": "f39a13e8ed0036044026a2ffa558a43813525822",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/self-driving.test.mjs",
         "exit": 0,
-        "ms": 631,
+        "ms": 863,
         "tail": [
-          "ok 4 - LOOP-AC-04 with workflow.loop on the Stop hook blocks once naming the startable cards; stop_hook_active lets it end; off does not block",
+          "ok 7 - LOOP-AC-01 free lanes never count a lane a solo card holds",
           "  ---",
-          "  duration_ms: 76.355976",
+          "  duration_ms: 17.526803",
           "  type: 'test'",
           "  ...",
           "# Subtest: LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
-          "ok 5 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "ok 8 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
           "  ---",
-          "  duration_ms: 0.409643",
+          "  duration_ms: 0.627756",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..8",
+          "# tests 8",
           "# suites 0",
-          "# pass 5",
+          "# pass 8",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 596.02983"
+          "# duration_ms 828.232959"
         ]
       },
       {
         "cmd": "node --test test/unit/side-lanes.test.mjs test/unit/lane-caps.test.mjs",
         "exit": 0,
-        "ms": 889,
+        "ms": 925,
         "tail": [
           "ok 11 - side lanes: hook, probe and the milestone gate",
           "  ---",
-          "  duration_ms: 121.533891",
+          "  duration_ms: 132.574094",
           "  type: 'test'",
           "  ...",
           "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
           "ok 12 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
           "  ---",
-          "  duration_ms: 183.489176",
+          "  duration_ms: 205.4937",
           "  type: 'test'",
           "  ...",
           "1..12",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 858.472751"
+          "# duration_ms 895.176272"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 244,
+        "ms": 237,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 524,
+        "ms": 488,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 214,
+        "ms": 202,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 285,
+        "ms": 282,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/multi-milestone-views.test.mjs' 'test/unit/self-driving.test.mjs'",
         "exit": 0,
-        "ms": 1309,
+        "ms": 1395,
         "tail": [
-          "ok 12 - LOOP-AC-04 with workflow.loop on the Stop hook blocks once naming the startable cards; stop_hook_active lets it end; off does not block",
+          "ok 15 - LOOP-AC-01 free lanes never count a lane a solo card holds",
           "  ---",
-          "  duration_ms: 74.485602",
+          "  duration_ms: 19.612935",
           "  type: 'test'",
           "  ...",
           "# Subtest: LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
-          "ok 13 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "ok 16 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
           "  ---",
-          "  duration_ms: 0.376201",
+          "  duration_ms: 0.707567",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..16",
+          "# tests 16",
           "# suites 0",
-          "# pass 13",
+          "# pass 16",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1276.739588"
+          "# duration_ms 1364.592275"
         ]
       }
     ],
@@ -183,24 +183,34 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".claude/commands/saf.md": "d168d73a294c2eceece616ec0d1ad8142673128d",
-        "CHANGELOG.md": "1a4efb85c840c656b4436c491a24123e1690c756",
-        "docs/card-lifecycle.md": "e417d13ee4c8ed10837092f01bcb3b17b17fffe8",
-        "docs/config-reference.md": "1b72ec04b300c05b9fcf7a63e925ed0784b68653",
-        "kit/tools-saf/bin/saf.mjs": "72937b72ba80e97098668050f81abae697673392",
-        "kit/tools-saf/lib/choices.mjs": "f9a6af4f3b298d7fed4d875e1b8f24003ed76c4f",
+        ".claude/commands/saf.md": "15722a0f4e69c138434c3686bcdb59bc80cfbc4f",
+        "CHANGELOG.md": "8dbf5e30fd360f9954bf5022c781cfa5e6944cf9",
+        "docs/card-lifecycle.md": "42af3e598fe9cf382eb7b479a465cfb6fb8331ad",
+        "docs/config-reference.md": "1ff25f04d2270ce641a65923b302db42b237b83f",
+        "kit/tools-saf/bin/saf.mjs": "736ffbdcb9c2f4c67a00ec9413c7284de5e0972b",
+        "kit/tools-saf/lib/choices.mjs": "63e80f7118557785d746ed4012bd2d7210480e72",
         "kit/tools-saf/lib/config.mjs": "8640edbc82552e379c0955fad0da338f3625d28b",
-        "kit/tools-saf/lib/parallel.mjs": "9c546cf0dd002a9f5c3b4cb4b7e13c401d194263",
-        "kit/tools-saf/lib/plan.mjs": "b9fc299c6f065ef6c679306c98be7a343aa28df2",
-        "kit/tools-saf/lib/task.mjs": "c6724ffdcfd0b97ae5c07c4e0f0faa447bbed53a",
+        "kit/tools-saf/lib/parallel.mjs": "41559cb83885f1aa667e82d65a1bdc1b54318ba9",
+        "kit/tools-saf/lib/plan.mjs": "98d19560f3bffe39a177d4bcbced3755ada96af8",
+        "kit/tools-saf/lib/task.mjs": "2d14898e1ab504c3bdadd955fecbc4a0ddaa6836",
         "kit/tools-saf/lib/text.mjs": "e13111dfef61ecc87f060772eae15468ad50903a",
         "kit/tools-saf/schema/saf.config.schema.json": "3c82c60482df1da9f8544343689e831992daf0fd",
-        "kit/tools-saf/templates/en/commands/saf.md": "dc5b112dd98275098bfb6a8f6a5e1b4b2fc0835d",
-        "kit/tools-saf/templates/th/commands/saf.md": "e8bd65efd7ea33838ba7fd1ce62b2ede1a06ed84",
+        "kit/tools-saf/templates/en/commands/saf.md": "b0f576466059f3eb354a50cf38533e5cf64328a6",
+        "kit/tools-saf/templates/th/commands/saf.md": "1821053a5c260286c8c9ab813cef96c83863a722",
         "test/unit/multi-milestone-views.test.mjs": "106b08002d53beadb6039aa22d171fb0b5e03635",
-        "test/unit/self-driving.test.mjs": "9d81271d6575cb68b7c8fdf02aec8cb34b6c9da2"
+        "test/unit/self-driving.test.mjs": "2bcb3ffea38c5e732215d131a9052d2283c08bda"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/self-driving.md",
+        "reason": "plan-only",
+        "commits": [
+          "c5e7d4e991e8b616eeb4f48b77aca796c9c47eaa"
+        ],
+        "hash": "75e11b539ae7983793adbd9d416f2378762fe281"
+      }
+    ],
     "scenarios": {
       "required": [
         "LOOP-AC-01",
@@ -214,12 +224,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 139,
+        "lines": 180,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 96,
+        "lines": 143,
         "cap": 600,
         "stop": 1200
       },
