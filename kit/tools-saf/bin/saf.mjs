@@ -9,6 +9,7 @@ import { companionsJson, detectCompanions, formatCompanions } from "../lib/compa
 import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shellQuote, shootMocks, shotTargetProblems, visible } from "../lib/design.mjs";
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
+import { IDEAS_FILE, IDEAS_MARKER, IDEA_FIELDS, IdeaError, PROMOTED_HEADINGS, addIdea, countByStatus as ideaCounts, ideaLine, promoteIdea, rejectIdea } from "../lib/ideas.mjs";
 import { ORDERS_FILE, ORDERS_MARKER, OrderError, activeOrders, appendOrder, orderLine, revokeOrder } from "../lib/orders.mjs";
 import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countByStatus as backlogCounts, rowLine, rowsForCard } from "../lib/backlog.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
@@ -21,7 +22,7 @@ import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summ
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
 import { doctorProbe, doctorReport, machineRoom } from "../lib/capacity.mjs";
 import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
-import { CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
+import { BRIEF_DIR, CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
@@ -75,6 +76,8 @@ import {
  *     (the review backlog docs/plan/review-backlog.md: no sub-command lists the open rows · add/close are refused in a lane)
  *   task order [add --allow|--forbid --action <text> --except <text|none> --said <words> | revoke <O-id> --said <words>]
  *     (the standing orders docs/plan/orders.md: no sub-command lists the active orders · add/revoke are refused in a lane)
+ *   task idea [add --title <text> --problem <text> --who <text> --signal <text> [--source <text>] | reject <I-id> --why <text> | promote <I-id> <M> --said <owner words>]
+ *     (the idea bank docs/plan/ideas.md: no sub-command lists open ideas, rejected ones with reasons and the counts · add/reject/promote are refused in a lane · promote also adds one line to the brief of the milestone)
  *   task friction [add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…> | close <F-id> carded|fixed|dropped <card id or reason…> | draft]
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>] [--axis <spec|ux>] [--page <file>]   record one review round (no result lists the rounds · --page: the review file of task:page, its verdict must equal the result)
@@ -419,6 +422,8 @@ async function task(sub, rest) {
       return backlog(ctx, rest);
     case "order":
       return order(ctx, rest);
+    case "idea":
+      return idea(ctx, rest);
     case "review":
       return review(ctx, rest);
     case "approve":
@@ -606,7 +611,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|idea|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -912,6 +917,84 @@ function order(ctx, rest) {
     return 0;
   } catch (e) {
     if (!(e instanceof OrderError)) throw e;
+    throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
+  }
+}
+
+const IDEA_FLAGS = ["--title", ...IDEA_FIELDS.map((f) => f.flag), "--why", "--said"];
+
+/** `task idea` — the idea bank (docs/specs/idea-bank.md rules 2-6). A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
+function idea(ctx, rest) {
+  const { root, config } = ctx;
+  const c = (s, a) => scriptCommand(config.stack.packageManager, s, a);
+  const [sub, ...args] = rest;
+  const plan = loadPlan(root, config);
+  const text = textFor(config.people.docLanguage);
+  const usage = {
+    add: c("task:idea", `add --title <text> ${IDEA_FIELDS.map((f) => (f.required ? `${f.flag} <text>` : `[${f.flag} <text>]`)).join(" ")}`),
+    reject: c("task:idea", "reject <I-id> --why <text>"),
+    promote: c("task:idea", "promote <I-id> <M> --said <owner words>"),
+  };
+  if (sub === undefined) {
+    const { ideas, issues } = plan.ideas;
+    for (const i of issues) err(`⚠ ${i}`);
+    const open = ideas.filter((x) => x.status === "open");
+    const rejected = ideas.filter((x) => x.status === "rejected");
+    out(`${text.ideas.openHeader}:`);
+    if (!open.length) out(`  ${text.ideas.none}`);
+    for (const x of open) out(`  ${ideaLine(x)}`);
+    out(`${text.ideas.rejectedHeader}:`);
+    if (!rejected.length) out(`  ${text.ideas.noRejected}`);
+    for (const x of rejected) out(`  ${ideaLine(x)}`);
+    const n = ideaCounts(ideas);
+    out(text.ideas.counts(n.open, n.rejected, n.promoted));
+    return 0;
+  }
+  if (!usage[sub]) {
+    err(`usage: ${usage.add} · ${usage.reject} · ${usage.promote} · ${c("task:idea")}`);
+    return 2;
+  }
+  const lane = laneFolder(root, plan);
+  if (lane) {
+    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:idea ${sub} writes the file in the main folder: run ${usage[sub]} there (an idea never becomes a card by itself; only the owner promotes one)`);
+  }
+  const fields = {};
+  const words = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (IDEA_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
+    else if (a.startsWith("--")) {
+      err(`✗ ${IDEA_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`} — usage: ${usage[sub]}`);
+      return 2;
+    } else words.push(a);
+  }
+  const want = sub === "add" ? 0 : sub === "reject" ? 1 : 2;
+  if (words.length !== want) {
+    err(`✗ ${want ? `give ${want === 1 ? "one idea id" : "an idea id and a milestone"}` : `unexpected ${words.join(" ")} — put each text after its option, in quotes`} — usage: ${usage[sub]}`);
+    return 2;
+  }
+  const opts = { today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10), header: text.ideasHeader(IDEAS_MARKER, usage.add), extraPatterns: config.policies?.secrets?.extraPatterns ?? [] };
+  try {
+    if (sub === "add") {
+      const id = addIdea(root, fields, opts);
+      out(id);
+      err(`  recorded in ${IDEAS_FILE} (not committed — commit it alone: git commit -m "chore(plan): idea ${id}" -- ${IDEAS_FILE})`);
+      return 0;
+    }
+    if (sub === "reject") {
+      rejectIdea(root, words[0], fields.why, opts);
+      out(`${words[0]} rejected`);
+      err(`  recorded in ${IDEAS_FILE} (not committed)`);
+      return 0;
+    }
+    const m = plan.milestones.find((x) => x.id === words[1]);
+    const heading = PROMOTED_HEADINGS[config.people.docLanguage] ?? PROMOTED_HEADINGS.en;
+    promoteIdea(root, words[0], words[1], fields.said, { ...opts, milestone: m ? { id: m.id, status: m.status, brief: m.brief } : undefined, heading, briefTemplate: `${BRIEF_DIR}/_template.md` });
+    out(`${words[0]} promoted to ${words[1]}`);
+    err(`  recorded in ${IDEAS_FILE} and in ${m.brief} (not committed — commit both: git commit -m "chore(plan): promote ${words[0]}" -- ${IDEAS_FILE} ${m.brief})`);
+    return 0;
+  } catch (e) {
+    if (!(e instanceof IdeaError)) throw e;
     throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
   }
 }
