@@ -1,7 +1,7 @@
 {
   "id": "T-M7-19",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-16T04:12:33.867Z",
     "base": "027d99ad3ef0655ad0533ed3184ca5ea0cc7b8a9",
@@ -13,8 +13,248 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-19",
-  "worktree": ".claude/worktrees/T-M7-19"
+  "worktree": ".claude/worktrees/T-M7-19",
+  "verified": {
+    "at": "2026-12-16T04:26:01.859Z",
+    "head": "93cb1cea7069d7384644d0c2cd70cfa16641915a",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/lane-sync.test.mjs",
+        "exit": 0,
+        "ms": 1408,
+        "tail": [
+          "ok 11 - LSYNC-AC-04 --resume copies the env, keeps a differing one, and refuses links, hard links and engine names",
+          "  ---",
+          "  duration_ms: 126.073313",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "ok 12 - LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "  ---",
+          "  duration_ms: 28.488205",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1377.53574"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-rounds.test.mjs",
+        "exit": 0,
+        "ms": 2449,
+        "tail": [
+          "ok 7 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+          "  ---",
+          "  duration_ms: 73.109432",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "ok 8 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "  ---",
+          "  duration_ms: 873.073712",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2419.127887"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 226,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 508,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 370 · gaps 64 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 222,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 708 local link(s) · 170 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 276,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 967 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/lane-sync.test.mjs'",
+        "exit": 0,
+        "ms": 1693,
+        "tail": [
+          "ok 11 - LSYNC-AC-04 --resume copies the env, keeps a differing one, and refuses links, hard links and engine names",
+          "  ---",
+          "  duration_ms: 165.261481",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "ok 12 - LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again",
+          "  ---",
+          "  duration_ms: 37.619603",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1663.4936"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/reviews.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "package.json",
+        "test/unit/lane-sync.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/commands/saf.md": "d626ac1235771994843f00247d592a245bc671db",
+        "CHANGELOG.md": "6f6979f249880e3ea900f13f1b710ee90cd4593e",
+        "CLAUDE.md": "ba066ff0e22b78de3eba7974e83278d4cffeb933",
+        "docs/card-lifecycle.md": "363a1965e120f44fae1dea31070a702b98b276c6",
+        "docs/config-reference.md": "752d4bccf0b1d8f11782f03782f18f86a51d67fe",
+        "examples/todo-api/package.json": "de337ed8bf73ab5a01126c3ce27314abb34db0d6",
+        "kit/tools-saf/bin/saf.mjs": "ad4c8d9dad2a9a77fe10f2580712b4ed2d65d098",
+        "kit/tools-saf/lib/choices.mjs": "2767f84a81a15f3067f31dbe917c7972366f64c6",
+        "kit/tools-saf/lib/config.mjs": "0c9f7d95cd8c802708ba68fcf76763307912ad28",
+        "kit/tools-saf/lib/generate.mjs": "19540f39f991adacd7170aae8ea5c206c492b986",
+        "kit/tools-saf/lib/reviews.mjs": "1ab4d9e501626d5ee40afa17fbf85a7abf57123c",
+        "kit/tools-saf/lib/task.mjs": "97f787cae64b897ad559a800f36a9b255bea7698",
+        "kit/tools-saf/schema/saf.config.schema.json": "0d433a4e14bfd2710948bc1b2ff984d58a8bcee7",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "b586675ba66598e0f0ceeb9dea23bcc350b56667",
+        "kit/tools-saf/templates/en/commands/saf.md": "b732b9be5c5cef36127574d001ac1ef9b2152c95",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "9e04b9aecde54a7ecd66f1f0cb08244606bc4584",
+        "kit/tools-saf/templates/th/commands/saf.md": "87d53d51e5af3cdb6175ab04424358e0134fe433",
+        "package.json": "d2ced0e0f5dbb151cb58126987a0c1900155bff8",
+        "test/unit/lane-sync.test.mjs": "c55c8e68a14c31d5a6dc5a9f85421e1c102030c4"
+      }
+    },
+    "ignored": [
+      {
+        "file": "docs/specs/lane-sync.md",
+        "reason": "plan-only",
+        "commits": [
+          "93cb1cea7069d7384644d0c2cd70cfa16641915a"
+        ],
+        "hash": "b704aebec4cd2640e0b8cff25e63946cf22890c0"
+      }
+    ],
+    "scenarios": {
+      "required": [
+        "LSYNC-AC-01",
+        "LSYNC-AC-02",
+        "LSYNC-AC-03",
+        "LSYNC-AC-04",
+        "LSYNC-AC-05",
+        "LSYNC-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 301,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 226,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/lane-sync.test.mjs"
+      ]
+    }
+  }
 }
