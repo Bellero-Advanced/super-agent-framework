@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-12",
   "worktree": ".claude/worktrees/T-M7-12",
   "verified": {
-    "at": "2026-12-16T05:03:30.617Z",
-    "head": "3ad2351e3c7f60b20ba9482e0890961f0763f511",
+    "at": "2026-12-16T05:13:41.451Z",
+    "head": "5f87839dce71c21f3eb6e0e3547fd96812e8175e",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/pause-resume.test.mjs",
         "exit": 0,
-        "ms": 5123,
+        "ms": 7634,
         "tail": [
-          "ok 16 - PAUSE-AC-02 the CLI takes only --dry-run once for pause and nothing for resume (exit 2), and runs for real",
+          "ok 25 - PAUSE-AC-05 a paused card whose evidence names a branch other than card/<id> is not reopened; a failed install says the worktree is back and still paused",
           "  ---",
-          "  duration_ms: 717.719292",
+          "  duration_ms: 449.423005",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PAUSE-AC-02 workflow.pause.clean defaults to an empty list, the schema takes only a list of texts, task:pause and task:resume are engine scripts and in the Commands block",
-          "ok 17 - PAUSE-AC-02 workflow.pause.clean defaults to an empty list, the schema takes only a list of texts, task:pause and task:resume are engine scripts and in the Commands block",
+          "# Subtest: PAUSE-AC-06 a card that is done no longer counts as paused",
+          "ok 26 - PAUSE-AC-06 a card that is done no longer counts as paused",
           "  ---",
-          "  duration_ms: 2.20353",
+          "  duration_ms: 324.442651",
           "  type: 'test'",
           "  ...",
-          "1..17",
-          "# tests 17",
+          "1..26",
+          "# tests 26",
           "# suites 0",
-          "# pass 17",
+          "# pass 26",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 5086.097726"
+          "# duration_ms 7597.103826"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 257,
+        "ms": 269,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 544,
+        "ms": 545,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 239,
+        "ms": 233,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 300,
+        "ms": 291,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -109,28 +109,28 @@
       {
         "cmd": "node --test 'test/unit/pause-resume.test.mjs'",
         "exit": 0,
-        "ms": 5205,
+        "ms": 7716,
         "tail": [
-          "ok 16 - PAUSE-AC-02 the CLI takes only --dry-run once for pause and nothing for resume (exit 2), and runs for real",
+          "ok 25 - PAUSE-AC-05 a paused card whose evidence names a branch other than card/<id> is not reopened; a failed install says the worktree is back and still paused",
           "  ---",
-          "  duration_ms: 735.218635",
+          "  duration_ms: 414.7493",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PAUSE-AC-02 workflow.pause.clean defaults to an empty list, the schema takes only a list of texts, task:pause and task:resume are engine scripts and in the Commands block",
-          "ok 17 - PAUSE-AC-02 workflow.pause.clean defaults to an empty list, the schema takes only a list of texts, task:pause and task:resume are engine scripts and in the Commands block",
+          "# Subtest: PAUSE-AC-06 a card that is done no longer counts as paused",
+          "ok 26 - PAUSE-AC-06 a card that is done no longer counts as paused",
           "  ---",
-          "  duration_ms: 2.196597",
+          "  duration_ms: 299.381472",
           "  type: 'test'",
           "  ...",
-          "1..17",
-          "# tests 17",
+          "1..26",
+          "# tests 26",
           "# suites 0",
-          "# pass 17",
+          "# pass 26",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 5172.709947"
+          "# duration_ms 7682.767449"
         ]
       }
     ],
@@ -158,26 +158,36 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "d89db24eaa38531befae8a3baa7bb850680cea1e",
+        "CHANGELOG.md": "38777449aa79a9ce4552b6bcdedaed240f16076c",
         "CLAUDE.md": "8d73bce9a845f0460652789d3e48efc53c50e680",
-        "docs/card-lifecycle.md": "5b3259e77fd2a37604e9a47dedf637407fbed8ee",
+        "docs/card-lifecycle.md": "1f225e4e96dfe0427ae87d2a26723f9663fb6369",
         "docs/config-reference.md": "bb1f0059ef5b058c9bd1786c89effa52764e0ffb",
         "examples/todo-api/package.json": "097e123a58745dc93e5320d94a351cd1a63c26a7",
         "kit/tools-saf/bin/saf.mjs": "2a5ee259eeb1fba2f450e2b508af53648e79095e",
         "kit/tools-saf/lib/choices.mjs": "5a2cb31ef07974b215f35ddf26da26297bc192e9",
         "kit/tools-saf/lib/config.mjs": "1841475e6e5bd90eb5b6cc1beb97e40e6f4798d7",
         "kit/tools-saf/lib/generate.mjs": "724b5fb1d09e64b524d91f84b2465120b6db131c",
-        "kit/tools-saf/lib/pause.mjs": "624474c59f7c9a7c6c84cbb7e62bdc9bde492378",
-        "kit/tools-saf/lib/plan.mjs": "1b34e304af02e12c0d9a83591f7292ec6adba87e",
-        "kit/tools-saf/lib/task.mjs": "49494d13c84a80ad35c1b3d8256a3a568f13b9d2",
-        "kit/tools-saf/lib/text.mjs": "b56db1515a2ccc4af6b57f3bc4c8a7c91acac905",
+        "kit/tools-saf/lib/pause.mjs": "f8bb2a2e280830abdd7381408bb40ef07fb42a23",
+        "kit/tools-saf/lib/plan.mjs": "e960562ed158e82abd4c54c8b95430f06ade7f8b",
+        "kit/tools-saf/lib/task.mjs": "a4ac094b28070a7458709f6d25423881eaaa9191",
+        "kit/tools-saf/lib/text.mjs": "309e165d684f539295bb4b599688ab2bb50da794",
         "kit/tools-saf/schema/saf.config.schema.json": "ca026bbfc09e41fd0d54a7f8e927b5778f25992b",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "36f8e9fe3a3116561ff13a728a484549ca69548c",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "8fc4e8974b99cd84e4704102404d6253cf9d7de8",
         "package.json": "4f526f69d99b8f61554d8f701aff6c15e78c0713",
-        "test/unit/pause-resume.test.mjs": "01399e173aa7d8b778b308a5906007b534272372"
+        "test/unit/pause-resume.test.mjs": "bc772bb9f6a80cc1c3e6abb3a7c428ac8691684b"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/pause-resume.md",
+        "reason": "plan-only",
+        "commits": [
+          "5f87839dce71c21f3eb6e0e3547fd96812e8175e"
+        ],
+        "hash": "04c6d1fb5fc5dcc4c69fadd80b18521872ddbd7a"
+      }
+    ],
     "scenarios": {
       "required": [
         "PAUSE-AC-01",
@@ -192,12 +202,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 599,
+        "lines": 738,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 341,
+        "lines": 474,
         "cap": 600,
         "stop": 1200
       },
