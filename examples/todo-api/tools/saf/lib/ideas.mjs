@@ -1,5 +1,5 @@
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { SECRET_PATTERNS } from "./secrets.mjs";
 
 /**
@@ -232,7 +232,7 @@ export function addIdea(root, fields, opts = {}) {
 function openIdea(text, id) {
   const x = parseIdeas(text).ideas.find((i) => i.id === id);
   if (!x) throw new IdeaError(`no idea ${id} in ${IDEAS_FILE}`);
-  if (x.status !== "open") throw new IdeaError(`${id} is already ${x.status} — an idea is closed once; a new idea is a new add`);
+  if (x.status !== "open") throw new IdeaError(`${id} is already ${x.status} — an idea is closed once and a closed idea is never reopened`);
   return x;
 }
 
@@ -253,6 +253,14 @@ export function rejectIdea(root, id, whyText, opts = {}) {
       if (got.issues.length || got.ideas[0]?.why !== why) throw new IdeaError("the line would not read back as the same fields");
     },
   );
+}
+
+/** Why `brief` (the `brief:` of a milestone) may not be written to by `promote`, or null: it must be a file under `dir` (BRIEF_DIR of plan.mjs), with no `..`, that resolves inside the project. */
+export function briefPathProblem(root, brief, dir) {
+  if (typeof brief !== "string" || !brief.startsWith(`${dir}/`) || brief.split(/[\\/]/).includes("..") || isAbsolute(brief)) return `its brief ${brief} is not a file under ${dir}/`;
+  const rel = relative(resolve(root, dir), resolve(root, brief));
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) return `its brief ${brief} is not inside ${dir}/`;
+  return null;
 }
 
 /** Add `line` to the `heading` section of a brief text (the section is created at the end when missing); the text is unchanged when a line for `id` is already there. */
@@ -285,6 +293,9 @@ export function promoteIdea(root, id, milestoneId, saidText, opts = {}) {
   const m = opts.milestone;
   if (!MILESTONE.test(milestoneId ?? "") || !m || m.id !== milestoneId) throw new IdeaError(`${milestoneId || "(no milestone)"} is not a milestone of the plan`);
   if (m.status === "done") throw new IdeaError(`${m.id} is done — an idea is promoted into a milestone that is not done`);
+  const dir = opts.briefDir ?? "docs/plan/briefs";
+  const bad = m.brief ? briefPathProblem(root, m.brief, dir) : null;
+  if (bad) throw new IdeaError(`${m.id}: ${bad} — nothing written`);
   const briefFile = m.brief ? join(root, m.brief) : null;
   if (!briefFile || !existsSync(briefFile)) throw new IdeaError(`${m.id} has no brief file — write its brief from ${opts.briefTemplate ?? "docs/plan/briefs/_template.md"} first (the file is not created here)`);
   const today = opts.today;
@@ -306,6 +317,8 @@ export function promoteIdea(root, id, milestoneId, saidText, opts = {}) {
     },
     () => {
       const cur = readFileSync(briefFile, "utf8");
+      const kept = cur.split(/\r?\n/).find((l) => new RegExp(`^\\s*[-*] ${id}\\b`).test(l));
+      if (kept && !kept.includes(`said: ${said}`)) throw new IdeaError(`${m.brief} already has a line for ${id} from an earlier run, with other words (${kept.trim()}) — run the command again with those words to finish, or fix the brief by hand; nothing written`);
       const next = addToBrief(cur, opts.heading ?? PROMOTED_HEADINGS.en, id, `- ${id}${SEP}${today}${SEP}${title}${SEP}said: ${said}`);
       if (next === cur) return;
       const tmp = `${briefFile}.tmp-${process.pid}`;
