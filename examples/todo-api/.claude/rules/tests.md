@@ -22,6 +22,6 @@ paths:
 
 ## Lanes run at the same time
 
-- Name machine-wide resources (containers, volumes, databases, ports, temp folders) with the lane's own name or port (`task:env`)
+- Name machine-wide resources (containers, volumes, databases, ports, temp folders) with the lane's own name or port (`task:env`) — a Docker Compose project too (`-p`), so `workflow.cleanup` can find what an interrupted run left
 - Never assert on machine-wide state (a list of every container, volume or process) — other lanes own some of it
 - Clean up only what the test created
