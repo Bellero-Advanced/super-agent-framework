@@ -205,22 +205,25 @@ side_cards: [T-M3-01]          # must also be in cards
 ## Watch cards and the loop
 
 A card that only watches something over time (a release window, a metric, a review that takes days) says `watch: true` in its
-frontmatter. Its `touch` must lie under `WATCH_PATHS` (`docs/**`, `lib/plan.mjs`); `task:state --check` names the card and
-the allowed paths when it does not. A watch card holds no lane: it never counts toward the code or main-folder caps,
-`task:start` never opens a worktree for it (also with `--worktree`; it works in the main folder, beside a main-folder card),
+frontmatter. Its `touch` must lie under `WATCH_PATHS` (`lib/plan.mjs`); `task:state --check` names the card and
+the allowed paths when it does not. A watch card holds no lane: it never counts toward the code or main-folder caps and not toward `workflow.sideLanes.max`,
+`task:start` never opens a worktree for it (also with `--worktree`, which prints one line saying so; it works in the main folder, beside a main-folder card),
 and `task:next --parallel` lists it apart under `watch:`. Its verify and review are as for any card.
 
-`task:next --parallel` also prints `free lanes: code <n> · main <n>` (after the picks are counted) and lists the cards held only
-by a lane cap under `held by a cap:`, apart from cards that wait for a dependency, the owner or an overlap; `--json` adds
-`free`, `capHeld` and `watch`.
+`task:next --parallel` also prints `free lanes: code <n> · main <n>` (after the picks are counted; a solo card in the code lane
+leaves none, and when only side cards are left the side cap bounds what is free) and, last, the cards held only by a lane cap under
+`held by a cap:` — the cards that wait for a dependency, the owner or an overlap are listed before it, each with its reason;
+`--json` adds `free`, `capHeld` and `watch`. A card in progress that is a watch card is labelled `[watch · no lane]`.
 
-`/saf loop` is the route of the main session that keeps lanes busy: read `task:next --parallel --json`, start every picked card
-in its lane, verify, review and merge as an agent reports, read the picks again, and dispatch every free lane before any
-report to the owner. It stops and reports on a live card no active allow order covers, `LOOP_LIMITS.failStreak`
+`/saf loop` is the route of the main session that keeps lanes busy, whatever `workflow.worktrees` says (with worktrees off only
+main-folder lanes are free): read `task:next --parallel --json`, start every picked card in its lane and every listed watch card
+that is not started yet (in the main folder), verify, review and merge as an agent reports, read the picks again, and dispatch
+every free lane before any report to the owner — unless a hard stop applies: a hard stop is reported at once, without dispatching.
+It stops and reports on a live card no active allow order covers, `LOOP_LIMITS.failStreak`
 (`lib/parallel.mjs`) failed verifies or review rounds in a row (a passing verify resets the count), any owner wait, plan
 issues, `task:merge` exit 4 or 5, or nothing startable and nothing in progress. It starts only cards of active milestones and
 side cards. SAF runs no scheduler or background process: with `workflow.loop` `on` the Stop hook blocks once per round,
-naming the cards, when cards can start and a lane is free ([config-reference.md](config-reference.md#workflow)).
+naming the cards, when cards can start and a lane is free — only cards `task:start` would not refuse, and never while a plan issue, an owner wait, a held review, a live card without an order, or a budget or slice ask applies ([config-reference.md](config-reference.md#workflow)).
 
 ## Test mode
 

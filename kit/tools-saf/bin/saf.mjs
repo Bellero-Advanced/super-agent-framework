@@ -350,7 +350,7 @@ async function task(sub, rest) {
       }
       out(`${names.join(", ")} — set that can start together (read only · starts nothing)`);
       // the lane a card in progress really holds (its evidence lane), not its role's lane
-      out(`in progress: ${r.active.length ? r.active.map((id) => `${label(id)} [${LANE_NAME[heldLane(plan, plan.cards.get(id))]}]`).join(" · ") : "none"}`);
+      out(`in progress: ${r.active.length ? r.active.map((id) => `${label(id)} [${plan.cards.get(id)?.watch ? "watch · no lane" : LANE_NAME[heldLane(plan, plan.cards.get(id))]}]`).join(" · ") : "none"}`);
       for (const lane of ["code", "main"]) {
         out(`${LANE_NAME[lane]}:${r.parallel[lane].length ? "" : " none"}`);
         for (const id of r.parallel[lane]) out(`  ✓ ${label(id)}`);
@@ -361,11 +361,11 @@ async function task(sub, rest) {
         for (const id of r.watch) out(`  ${r.active.includes(id) ? "·" : "✓"} ${label(id)}${r.active.includes(id) ? " (in progress)" : ""}`);
       }
       if (r.blocked) out(`blocked: ${r.blocked}`);
+      for (const s of r.skipped.filter((x) => !r.capHeld.includes(x.id))) out(`  · ${s.id} — ${s.reason}`);
       if (r.capHeld.length) {
         out("held by a cap:");
         for (const s of r.skipped.filter((x) => r.capHeld.includes(x.id))) out(`  · ${s.id} — ${s.reason}`);
       }
-      for (const s of r.skipped.filter((x) => !r.capHeld.includes(x.id))) out(`  · ${s.id} — ${s.reason}`);
       return 0;
     }
     case "probe": {
