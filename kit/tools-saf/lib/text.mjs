@@ -113,6 +113,7 @@ const en = {
   laneHow: (cmd) => `how to work: do the card → ${cmd} (repeat any time · writes evidence on this branch only) · start/abandon/other cards/state files happen in the main folder`,
   stopHead: "Cards that were started have not passed their criteria yet:",
   stopDo: (cmd) => `Keep going until \`${cmd}\` passes before reporting done.`,
+  stopLoop: (ids, cmd) => `Free lanes — dispatch ${ids} before you report (${cmd}).`,
   stopEnd: (owner) => `If you stop now because the ${owner} must decide something, or the work continues next round: say briefly why the card has not passed, then stop (this hook will not repeat in the same round).`,
   approvalChanged: (path, target, n, date, said, cmd) => `  ✗ ${path} was approved by the owner (${target} #${n}, ${date}: "${said}") and has changed — show the owner and record a new approval (${cmd}), or undo the change`,
   // spec verify-evidence rules 2-4: files the verify does not count against the card, and the overlap that fails it
@@ -485,6 +486,7 @@ const th = {
   laneHow: (cmd) => `วิธีทำงาน: ทำตามการ์ด → ${cmd} (ตรวจซ้ำได้ทุกเมื่อ · เขียนหลักฐานบน branch นี้อย่างเดียว) · start · abandon · การ์ดใบอื่น · ไฟล์สถานะ ทำในโฟลเดอร์หลัก`,
   stopHead: "การ์ดงานที่เริ่มแล้วยังไม่ผ่านเกณฑ์:",
   stopDo: (cmd) => `ทำต่อจนรัน \`${cmd}\` ผ่าน ก่อนรายงานว่าเสร็จ`,
+  stopLoop: (ids, cmd) => `มีเลนว่าง — ส่งงาน ${ids} ก่อนรายงาน (${cmd})`,
   stopEnd: (owner) => `ถ้าจะจบรอบนี้เพราะต้องรอ${owner}ตัดสิน หรือทำต่อรอบหน้า: บอกสั้น ๆ ว่าการ์ดยังไม่ผ่านเพราะอะไร แล้วจบได้ (hook จะไม่เตือนซ้ำในรอบเดียวกัน)`,
   notCounted: {
     duringRun: (f) => `  ไม่นับ: ${f} — เปลี่ยนระหว่าง verify ไม่ใช่งานของการ์ดนี้`,

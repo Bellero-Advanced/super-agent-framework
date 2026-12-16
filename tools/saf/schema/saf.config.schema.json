@@ -193,6 +193,7 @@
         "commandTimeoutMs": { "type": "integer", "minimum": 1000 },
         "selfFix": { "enum": ["off", "on"] },
         "editGuard": { "enum": ["off", "warn", "strict"] },
+        "loop": { "enum": ["off", "on"] },
         "keepDefault": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "cleanup": { "type": "string" },
         "infraErrors": { "type": "array", "items": { "type": "string", "minLength": 1 } },

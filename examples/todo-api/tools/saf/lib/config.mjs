@@ -182,6 +182,7 @@ const DEFAULTS = {
     commandTimeoutMs: 30 * 60 * 1000,
     selfFix: "off",
     editGuard: "warn",
+    loop: "off",
     lintRequires: [],
     keepDefault: ["^not ok ", "✖ ", "FAIL "],
     cleanup: "",

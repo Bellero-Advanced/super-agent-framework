@@ -202,6 +202,26 @@ side_cards: [T-M3-01]          # must also be in cards
   milestone becomes active.
 - **Heavy runs** of a side lane (e2e, perf) go through the same measure lock as everything else.
 
+## Watch cards and the loop
+
+A card that only watches something over time (a release window, a metric, a review that takes days) says `watch: true` in its
+frontmatter. Its `touch` must lie under `WATCH_PATHS` (`docs/**`, `lib/plan.mjs`); `task:state --check` names the card and
+the allowed paths when it does not. A watch card holds no lane: it never counts toward the code or main-folder caps,
+`task:start` never opens a worktree for it (also with `--worktree`; it works in the main folder, beside a main-folder card),
+and `task:next --parallel` lists it apart under `watch:`. Its verify and review are as for any card.
+
+`task:next --parallel` also prints `free lanes: code <n> · main <n>` (after the picks are counted) and lists the cards held only
+by a lane cap under `held by a cap:`, apart from cards that wait for a dependency, the owner or an overlap; `--json` adds
+`free`, `capHeld` and `watch`.
+
+`/saf loop` is the route of the main session that keeps lanes busy: read `task:next --parallel --json`, start every picked card
+in its lane, verify, review and merge as an agent reports, read the picks again, and dispatch every free lane before any
+report to the owner. It stops and reports on a live card no active allow order covers, `LOOP_LIMITS.failStreak`
+(`lib/parallel.mjs`) failed verifies or review rounds in a row (a passing verify resets the count), any owner wait, plan
+issues, `task:merge` exit 4 or 5, or nothing startable and nothing in progress. It starts only cards of active milestones and
+side cards. SAF runs no scheduler or background process: with `workflow.loop` `on` the Stop hook blocks once per round,
+naming the cards, when cards can start and a lane is free ([config-reference.md](config-reference.md#workflow)).
+
 ## Test mode
 
 `workflow.testMode` decides how often the **full** test suite runs ([spec](specs/test-mode.md#2-rules)). A card never

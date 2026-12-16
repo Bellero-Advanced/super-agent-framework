@@ -355,8 +355,17 @@ async function task(sub, rest) {
         out(`${LANE_NAME[lane]}:${r.parallel[lane].length ? "" : " none"}`);
         for (const id of r.parallel[lane]) out(`  ✓ ${label(id)}`);
       }
+      out(`free lanes: code ${r.free.code} · main ${r.free.main}`);
+      if (r.watch.length) {
+        out("watch:");
+        for (const id of r.watch) out(`  ${r.active.includes(id) ? "·" : "✓"} ${label(id)}${r.active.includes(id) ? " (in progress)" : ""}`);
+      }
       if (r.blocked) out(`blocked: ${r.blocked}`);
-      for (const s of r.skipped) out(`  · ${s.id} — ${s.reason}`);
+      if (r.capHeld.length) {
+        out("held by a cap:");
+        for (const s of r.skipped.filter((x) => r.capHeld.includes(x.id))) out(`  · ${s.id} — ${s.reason}`);
+      }
+      for (const s of r.skipped.filter((x) => !r.capHeld.includes(x.id))) out(`  · ${s.id} — ${s.reason}`);
       return 0;
     }
     case "probe": {

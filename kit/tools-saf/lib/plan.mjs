@@ -64,6 +64,8 @@ export const BRIEF_HEADINGS = {
 /** Rules 5-7: the card kinds (the first is the default), the only paths a discovery card may touch, and the section whose first line the report keeps. */
 export const CARD_KINDS = ["build", "discovery"];
 export const DISCOVERY_PATHS = ["docs/**"];
+/** Spec self-driving rule 2: the only paths a watch card (one that only watches over time) may touch. */
+export const WATCH_PATHS = ["docs/**"];
 export const OUTCOME_HEADINGS = ["Outcome", "ผลลัพธ์"];
 /** Rules 9-10: the section of questions the owner must answer before the card starts (each document language), and the rules that keep a card waiting for the owner. */
 export const OWNER_QUESTION_HEADINGS = ["Owner questions", "คำถามถึงเจ้าของงาน"];
@@ -182,6 +184,10 @@ export function parseCard(src, file, roles) {
   if (live !== undefined && !["true", "false"].includes(live)) stepIssues.push(`${file}: live must be true or false`);
   const orders = strList(data.orders);
   if (orders.length && live !== "true") stepIssues.push(`${file}: orders: names standing orders but the card is not live: true — only a card that acts on a live system names orders`);
+  // spec self-driving rule 2: `watch` is true or false; a watch card touches only WATCH_PATHS
+  const watch = data.watch === undefined ? undefined : str(data.watch);
+  if (watch !== undefined && !["true", "false"].includes(watch)) stepIssues.push(`${file}: watch must be true or false`);
+  else if (watch === "true") for (const t of touch.filter((x) => !matchesAny(x, WATCH_PATHS))) stepIssues.push(`${file}: a watch card touches only ${WATCH_PATHS.join(", ")} — ${t} is outside`);
   // spec verify-evidence rule 7: `keep` is a short list of patterns that compile
   const keep = strList(data.keep);
   if (keep.length > KEEP_LIMITS.patterns) stepIssues.push(`${file}: keep: has ${keep.length} patterns — at most ${KEEP_LIMITS.patterns}`);
@@ -216,6 +222,7 @@ export function parseCard(src, file, roles) {
       keep,
       taste: taste === "true",
       live: live === "true",
+      watch: watch === "true",
       orders,
       milestone,
       title,
@@ -922,16 +929,17 @@ export function laneSessionContext(plan, lane) {
  * Stop hook: a started card has not passed → return text asking to continue.
  * Lets the session end when: nothing open · already reminded this round (stop_hook_active) · background tasks pending.
  */
-export function stopGuidance(plan, input, only) {
+export function stopGuidance(plan, input, only, dispatch = []) {
   if (input.stop_hook_active === true) return null;
   if (Array.isArray(input.background_tasks) && input.background_tasks.length > 0) return null;
   const act = activeCards(plan).filter((c) => (only === undefined ? !plan.evidence.get(c.id)?.lane : c.id === only));
-  if (!act.length) return null;
+  // spec self-driving rule 5: with workflow.loop on, startable cards and a free lane (`dispatch`, the picks of task:next --parallel) block once; a lane session never does
+  const free = only === undefined && plan.config.workflow.loop === "on" ? dispatch : [];
+  if (!act.length && !free.length) return null;
   const t = T(plan);
   return [
-    t.stopHead,
-    ...act.map((c) => `- ${c.id} ${c.title}: ${verifySummary(plan, plan.evidence.get(c.id))}`),
-    t.stopDo(cmdOf(plan)("task:verify", act[0]?.id ?? "<id>")),
+    ...(act.length ? [t.stopHead, ...act.map((c) => `- ${c.id} ${c.title}: ${verifySummary(plan, plan.evidence.get(c.id))}`), t.stopDo(cmdOf(plan)("task:verify", act[0].id))] : []),
+    ...(free.length ? [t.stopLoop(free.join(", "), cmdOf(plan)("task:next", "--parallel"))] : []),
     t.stopEnd(plan.config.people.ownerTitle),
   ].join("\n");
 }
