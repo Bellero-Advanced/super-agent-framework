@@ -1,7 +1,7 @@
 {
   "id": "T-M7-16",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-16T04:28:26.834Z",
     "base": "4407fc1a68abcc81878974c50d37f5e88f77c35a",
@@ -13,8 +13,242 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-16",
-  "worktree": ".claude/worktrees/T-M7-16"
+  "worktree": ".claude/worktrees/T-M7-16",
+  "verified": {
+    "at": "2026-12-16T04:40:49.661Z",
+    "head": "01408a96c801542772dc1a08213e318675005878",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/self-driving.test.mjs",
+        "exit": 0,
+        "ms": 863,
+        "tail": [
+          "ok 7 - LOOP-AC-01 free lanes never count a lane a solo card holds",
+          "  ---",
+          "  duration_ms: 17.526803",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "ok 8 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "  ---",
+          "  duration_ms: 0.627756",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 828.232959"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/side-lanes.test.mjs test/unit/lane-caps.test.mjs",
+        "exit": 0,
+        "ms": 925,
+        "tail": [
+          "ok 11 - side lanes: hook, probe and the milestone gate",
+          "  ---",
+          "  duration_ms: 132.574094",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "ok 12 - side lanes: a side card in its own worktree lane verifies and merges like any lane card",
+          "  ---",
+          "  duration_ms: 205.4937",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 895.176272"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 237,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 488,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 375 · gaps 59 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 202,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 711 local link(s) · 173 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 282,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 970 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/multi-milestone-views.test.mjs' 'test/unit/self-driving.test.mjs'",
+        "exit": 0,
+        "ms": 1395,
+        "tail": [
+          "ok 15 - LOOP-AC-01 free lanes never count a lane a solo card holds",
+          "  ---",
+          "  duration_ms: 19.612935",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "ok 16 - LOOP-AC-05 the /saf templates (en, th) have a loop route with the dispatch-before-report rule and every hard stop",
+          "  ---",
+          "  duration_ms: 0.707567",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1364.592275"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "test/unit/multi-milestone-views.test.mjs",
+        "test/unit/self-driving.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/commands/saf.md": "15722a0f4e69c138434c3686bcdb59bc80cfbc4f",
+        "CHANGELOG.md": "8dbf5e30fd360f9954bf5022c781cfa5e6944cf9",
+        "docs/card-lifecycle.md": "42af3e598fe9cf382eb7b479a465cfb6fb8331ad",
+        "docs/config-reference.md": "1ff25f04d2270ce641a65923b302db42b237b83f",
+        "kit/tools-saf/bin/saf.mjs": "736ffbdcb9c2f4c67a00ec9413c7284de5e0972b",
+        "kit/tools-saf/lib/choices.mjs": "63e80f7118557785d746ed4012bd2d7210480e72",
+        "kit/tools-saf/lib/config.mjs": "8640edbc82552e379c0955fad0da338f3625d28b",
+        "kit/tools-saf/lib/parallel.mjs": "41559cb83885f1aa667e82d65a1bdc1b54318ba9",
+        "kit/tools-saf/lib/plan.mjs": "98d19560f3bffe39a177d4bcbced3755ada96af8",
+        "kit/tools-saf/lib/task.mjs": "2d14898e1ab504c3bdadd955fecbc4a0ddaa6836",
+        "kit/tools-saf/lib/text.mjs": "e13111dfef61ecc87f060772eae15468ad50903a",
+        "kit/tools-saf/schema/saf.config.schema.json": "3c82c60482df1da9f8544343689e831992daf0fd",
+        "kit/tools-saf/templates/en/commands/saf.md": "b0f576466059f3eb354a50cf38533e5cf64328a6",
+        "kit/tools-saf/templates/th/commands/saf.md": "1821053a5c260286c8c9ab813cef96c83863a722",
+        "test/unit/multi-milestone-views.test.mjs": "106b08002d53beadb6039aa22d171fb0b5e03635",
+        "test/unit/self-driving.test.mjs": "2bcb3ffea38c5e732215d131a9052d2283c08bda"
+      }
+    },
+    "ignored": [
+      {
+        "file": "docs/specs/self-driving.md",
+        "reason": "plan-only",
+        "commits": [
+          "94dd422b2d7d007466f60b6b635b0f6533dbb8df"
+        ],
+        "hash": "75e11b539ae7983793adbd9d416f2378762fe281"
+      }
+    ],
+    "scenarios": {
+      "required": [
+        "LOOP-AC-01",
+        "LOOP-AC-02",
+        "LOOP-AC-03",
+        "LOOP-AC-04",
+        "LOOP-AC-05"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 180,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 143,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/multi-milestone-views.test.mjs",
+        "test/unit/self-driving.test.mjs"
+      ]
+    }
+  }
 }

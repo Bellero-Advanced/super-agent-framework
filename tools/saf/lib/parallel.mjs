@@ -1,6 +1,8 @@
 import { LANE_CEILING, LOCAL_CONFIG_FILE, codeCap, roleTable } from "./config.mjs";
 import { globToRegExp, preparePattern, touchOverlaps } from "./glob.mjs";
-import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, unmetDepends } from "./plan.mjs";
+import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, budgetAsk, cardStatus, isSideCard, nextCards, ownerWait, sideLaneMax, sideTracks, sliceAsk, unmetDepends } from "./plan.mjs";
+import { cardHeld } from "./reviews.mjs";
+import { liveOrderProblems } from "./orders.mjs";
 
 /**
  * Which cards may run at the same time. Pure functions — no disk access.
@@ -9,6 +11,9 @@ import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStat
  * Side lanes: cards of the active milestones are walked first, then side cards — so side cards only get capacity the
  * active milestones leave free, and at most workflow.sideLanes.max of them run at once.
  */
+
+/** Spec self-driving rule 4: limits of the `/saf loop` route — `failStreak` failed verifies or review rounds in a row stop it. */
+export const LOOP_LIMITS = { failStreak: 3 };
 
 export const LANE_NAME = { code: "code lane", main: "main-folder lane" };
 
@@ -105,15 +110,17 @@ export function pickParallel(plan, m, room) {
   const active = activeCards(plan);
   const parallel = { code: [], main: [] };
   if (plan.issues.length) {
-    return { parallel, active: active.map((c) => c.id), skipped: [], side: [], blocked: `the plan has ${plan.issues.length} problem(s) — no parallel set until fixed (task:state --check)` };
+    return { parallel, active: active.map((c) => c.id), skipped: [], side: [], free: { code: 0, main: 0 }, capHeld: [], watch: [], blocked: `the plan has ${plan.issues.length} problem(s) — no parallel set until fixed (task:state --check)` };
   }
   const skipped = [];
   const used = { code: 0, main: 0 };
-  for (const c of active) used[heldLane(plan, c)]++;
+  for (const c of active.filter((x) => !x.watch)) used[heldLane(plan, c)]++; // spec self-driving rule 2: a watch card holds no lane
   const holders = [...active];
   let soloHolder = active.find((c) => isSolo(plan, c))?.id;
   const solo = (plan.config.workflow.solo ?? []).join(", ");
-  let sideUsed = activeSideCards(plan).length;
+  let sideUsed = activeSideCards(plan).filter((c) => !c.watch).length;
+  const capHeld = [];
+  const watch = active.filter((c) => c.watch).map((c) => c.id);
   const sideMax = sideLaneMax(plan);
   const local = plan.config.workflow.localKeys ?? [];
   const here = (key) => (local.includes(key) ? ` (this machine: ${LOCAL_CONFIG_FILE})` : "");
@@ -137,6 +144,12 @@ export function pickParallel(plan, m, room) {
       skipped.push({ id, reason: `${what} ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.touch.length ? clash.touch : clash.dont)}` });
       continue;
     }
+    if (card.watch) {
+      // rule 2: no lane, no cap — the card works in the main folder beside a main-folder card
+      watch.push(id);
+      holders.push(card);
+      continue;
+    }
     if (card.repo && card.repo !== ".") {
       // submodule cards run in the main folder, one per submodule
       const busy = holders.find((h) => h.repo === card.repo);
@@ -156,11 +169,13 @@ export function pickParallel(plan, m, room) {
       continue;
     }
     if (used[lane] >= caps[lane]) {
+      capHeld.push(id);
       skipped.push({ id, reason: `${LANE_NAME[lane]} is full (${caps[lane]} card(s), counting cards in progress${lane === "code" ? roomWhy : ""})${lane === "code" ? here("workflow.lanes.code") : ""}` });
       continue;
     }
     const side = isSideCard(plan, id);
     if (side && sideUsed >= sideMax) {
+      capHeld.push(id);
       skipped.push({ id, reason: `side lanes are full (${sideMax} side card(s) at a time, counting cards in progress)${here("workflow.sideLanes.max")}` });
       continue;
     }
@@ -170,6 +185,39 @@ export function pickParallel(plan, m, room) {
     holders.push(card);
     if (isSoloCard) soloHolder = id;
   }
-  const ids = [...parallel.code, ...parallel.main, ...active.map((c) => c.id), ...skipped.map((x) => x.id)];
-  return { parallel, active: active.map((c) => c.id), skipped, side: sideIds(plan, ids) };
+  const ids = [...parallel.code, ...parallel.main, ...watch, ...active.map((c) => c.id), ...skipped.map((x) => x.id)];
+  // rule 1: lanes still free after the picks — a solo card holds the whole code lane, and when only side cards are left to start, the side cap bounds what is free
+  const free = { code: soloHolder ? 0 : Math.max(0, caps.code - used.code), main: Math.max(0, caps.main - used.main) };
+  const onlySide = !walkOrder(plan, m).some((id) => cardStatus(plan, id) === "todo" && !isSideCard(plan, id) && !plan.cards.get(id)?.watch && !parallel.code.includes(id) && !parallel.main.includes(id));
+  if (onlySide) {
+    const sideFree = Math.max(0, sideMax - sideUsed);
+    free.code = Math.min(free.code, sideFree);
+    free.main = Math.min(free.main, sideFree);
+  }
+  return { parallel, active: active.map((c) => c.id), skipped, side: sideIds(plan, ids), free, capHeld, watch };
+}
+
+/**
+ * Spec self-driving rules 4-5: why the loop must report to the owner instead of dispatching, or null. Only what the plan files can show:
+ * plan issues · a card waiting for the owner · a held review · a startable card `task:start` would refuse (live card without an order,
+ * budget ask, slice ask). Verify and merge streaks are the session's to count.
+ */
+export function loopStop(plan) {
+  if (plan.issues.length) return `the plan has ${plan.issues.length} problem(s)`;
+  const owner = ownerWaiting(plan);
+  if (owner.length) return `${owner[0].id} ${owner[0].reason}`;
+  const held = [...plan.cards.keys()].find((id) => cardHeld(plan, id));
+  if (held) return `${held} is held after failed review rounds`;
+  for (const id of startableCards(plan)) {
+    const card = plan.cards.get(id);
+    if (card && (liveOrderProblems(card, plan.orders?.orders ?? []).length || (card.added && budgetAsk(plan, card.milestone)) || sliceAsk(plan, card.milestone))) return `${id} cannot start without the owner`;
+  }
+  return null;
+}
+
+/** Rule 5: the cards the Stop hook may name — the picks of `pickParallel`, and none while `loopStop` holds. */
+export function loopDispatch(plan, room) {
+  if (loopStop(plan)) return [];
+  const r = pickParallel(plan, undefined, room);
+  return [...r.parallel.code, ...r.parallel.main];
 }
