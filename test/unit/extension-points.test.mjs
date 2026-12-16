@@ -164,6 +164,8 @@ test("EXT-AC-02 a rule in bash-rules.json refuses a matching command with <id>: 
   assert.equal(hook(anchored, `${message("EOF")}\ngit push --force`).status, 2, "a command after it is still seen");
   holdLock(anchored);
   assert.equal(hook(anchored, "cat <<'EOF'\nhi\nEOF").status, 0, "with a lock held a heredoc that runs nothing passes");
+  assert.equal(hook(anchored, "echo hi # x; git commit -m x").status, 2, "with a lock held a comment is read as commands too: what follows its ; is a command");
+  assert.equal(hook(anchored, "echo 'hi # git commit -m x'").status, 0, "single-quoted text is the only text not read as commands");
 });
 
 test("EXT-AC-02 where main-folder applies in the main folder and where the folder is unknown, never in a lane; where any applies everywhere; the first rule in the file names the refusal", () => {
@@ -215,6 +217,8 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
   const { root, lane, other } = project();
   holdLock(root);
   const q = (p) => JSON.stringify(p);
+  // a # that is not a comment in the shell (inside ${ }, $[ ] and (( ))) must hide nothing, with the lock held and for the rules
+  const hiddenByComment = ["echo ${x:- #}; git commit -m x", "echo $[ 1 # ]; git commit -m x", "(( x = 1 # )); git commit -m x", "echo $(( 1 # )); git commit -m x", "echo ${x:-a #b}; git commit -m x", 'echo "${x:- #}"; git commit -m x'];
   const refused = [
     `(cd ${q(other)} && git pull); git commit -m x`,
     "(cd other && git pull); git commit -m x",
@@ -309,6 +313,7 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "! ((1<<2\n)); git commit -m x\n2",
     "time ((1<<2\n)); git commit -m x\n2",
     "echo ((1<<2\n)); git commit -m x\n2",
+    ...hiddenByComment,
   ];
   for (const command of refused) {
     const r = hook(root, command);
@@ -361,6 +366,7 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     const free = hook(rulesOnly, command);
     assert.equal(free.status, 0, `with no lock ${JSON.stringify(command)}: ${free.stderr}`);
   }
+  for (const command of hiddenByComment) assert.equal(hook(rulesOnly, command).status, 2, `with no lock ${JSON.stringify(command)} hides nothing`);
   for (const command of refused.filter((c) => c.includes("<<") && /git (commit|add)/.test(c))) assert.equal(hook(rulesOnly, command).status, 2, `with no lock ${JSON.stringify(command)} hides nothing`);
   // a lane: its own writes pass, the main folder through cd - / a variable does not
   assert.equal(hook(lane, "git add . && git commit -m x").status, 0);

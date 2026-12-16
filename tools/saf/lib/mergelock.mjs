@@ -209,7 +209,7 @@ function gitCall(words, cwd) {
  * The merge lock's decision for one Bash command: the git sub-commands of MERGE_LOCK_GIT that would run in the main folder, as a list of words, or null.
  * `cwd` is where the tool runs; the split of bashguard.mjs follows `cd`, subshells, `bash -c` and the rest (extension-points rule 6). The target must be the main folder of the project whose git common folder is `common`: its own `.git` is a folder (a linked worktree has a `.git` file) and that folder is the lock's — another repository, or one nested in the project, is not held.
  */
-export function mainFolderGit(command, cwd, common = commonDirOf(cwd), commands = commandsOf(command, cwd, { skipHeredocs: false })) {
+export function mainFolderGit(command, cwd, common = commonDirOf(cwd), commands = commandsOf(command, cwd, { strict: true })) {
   for (const c of commands) {
     const call = gitCall(c.words, c.cwd);
     if (call && MERGE_LOCK_GIT.includes(call.sub) && inMainFolder(call.cwd, common)) return `git ${call.sub}`;
@@ -256,8 +256,8 @@ export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : root;
   const common = commonDirOf(root);
   if (held) {
-    // the lock reads every line of a heredoc as a command: a body that hid a `git commit` would swallow the merge
-    const hit = mainFolderGit(command, cwd, common, commandsOf(command, cwd, { skipHeredocs: false }));
+    // the lock reads every line of a heredoc and every comment as commands: text that hid a `git commit` would swallow the merge
+    const hit = mainFolderGit(command, cwd, common, commandsOf(command, cwd, { strict: true }));
     if (hit) return { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the ${holderOf(lock.card).noun} to finish (if that process is not a ${holderOf(lock.card).command} any more, delete the lock file)` };
   }
   if (!ruled) return { code: 0 };
