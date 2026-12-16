@@ -1,7 +1,7 @@
 {
   "id": "T-M7-21",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-16T03:31:23.332Z",
     "base": "986d16c039191cbb36da1aafcdd1ed913c87ae9e",
@@ -13,8 +13,375 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-21",
-  "worktree": ".claude/worktrees/T-M7-21"
+  "worktree": ".claude/worktrees/T-M7-21",
+  "verified": {
+    "at": "2026-12-16T03:39:16.665Z",
+    "head": "6a1e4a50f4354a4eda5d927eab3f60fb84a697dd",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/edit-guard.test.mjs",
+        "exit": 0,
+        "ms": 3724,
+        "tail": [
+          "ok 12 - EXT-AC-08 a docs-rules.json that is wrong is one issue naming it and the field; nothing else is skipped, and no file means no check",
+          "  ---",
+          "  duration_ms: 1.552664",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
+          "ok 13 - EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
+          "  ---",
+          "  duration_ms: 0.910601",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3689.194115"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/merge-lock.test.mjs",
+        "exit": 0,
+        "ms": 4690,
+        "tail": [
+          "ok 13 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 42.346938",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 14 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 13.655707",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4661.103133"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 241,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 470,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 358 · gaps 76 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 205,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 702 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 263,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 961 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/edit-guard.test.mjs' 'test/unit/merge-lock.test.mjs'",
+        "exit": 0,
+        "ms": 4640,
+        "tail": [
+          "ok 26 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+          "  ---",
+          "  duration_ms: 38.402654",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "ok 27 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+          "  ---",
+          "  duration_ms: 13.103282",
+          "  type: 'test'",
+          "  ...",
+          "1..27",
+          "# tests 27",
+          "# suites 0",
+          "# pass 27",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4610.524514"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/settings.json",
+        "CHANGELOG.md",
+        "docs/config-reference.md",
+        "docs/extensions.md",
+        "docs/install.md",
+        "examples/todo-api/.claude/settings.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/docs.mjs",
+        "kit/tools-saf/lib/editguard.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/schema/docs-rules.schema.json",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "test/unit/edit-guard.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/settings.json": "ee4b983421c247e59d4be0002eaf246784ad3d27",
+        "CHANGELOG.md": "2c01f95e7e270842e859c79aa7f777d82c1b6c9a",
+        "docs/config-reference.md": "54eb83b8a2e63f7847bed2c64317d0a5d6b84932",
+        "docs/extensions.md": "518079741f60795504a83a7dbb95c42233d5593a",
+        "docs/install.md": "c5c3b0a91db2fac78548af762a65516c4d384dc3",
+        "examples/todo-api/.claude/settings.json": "ee4b983421c247e59d4be0002eaf246784ad3d27",
+        "kit/tools-saf/bin/saf.mjs": "707dfa7dfc00ce02e378908a3b2bf4c154d5bc3c",
+        "kit/tools-saf/lib/choices.mjs": "15cd235df2e521ce1cc6c5dd8c0c114ee67fd69d",
+        "kit/tools-saf/lib/config.mjs": "85f0e2deb9122d59262eb5b30b8c32a09f74ccfc",
+        "kit/tools-saf/lib/docs.mjs": "9ffaeaaa8713a5910882d3cac200dc040c7229eb",
+        "kit/tools-saf/lib/editguard.mjs": "fb94e5f942b64aeea1c406f359bcddbc58b3ec03",
+        "kit/tools-saf/lib/generate.mjs": "f16e98c6e1aeb6e55989d6ce1a6f9bf4b83ab4d8",
+        "kit/tools-saf/schema/docs-rules.schema.json": "6d10d438ddfd402359c1112325b197c5161b602c",
+        "kit/tools-saf/schema/saf.config.schema.json": "e0e24d3d3baec58ec72517f8d66f2ba5b44ea413",
+        "test/unit/edit-guard.test.mjs": "1cb4e2cd9e2db1444307ef51ee2f71236d8c828c",
+        "test/unit/merge-lock.test.mjs": "97f96ed066179094937dcbc2d47ead791a7a90da"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "EXT-AC-05",
+        "EXT-AC-06",
+        "EXT-AC-07",
+        "EXT-AC-08",
+        "EXT-AC-09",
+        "EXT-AC-10"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 355,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 265,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/edit-guard.test.mjs",
+        "test/unit/merge-lock.test.mjs"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "at": "2026-12-16T03:36:58.149Z",
+      "head": "bca4a76aa9d5cdc0fc48d9d020cf33fc3defb1ff",
+      "attempts": 1,
+      "commands": [
+        {
+          "cmd": "node --test test/unit/merge-lock.test.mjs",
+          "exit": 1,
+          "ms": 4903,
+          "tail": [
+            "# Subtest: PAR-AC-08 with the lock held, a git write in the main folder exits 2 with one line; a lane, another command and a stale lock exit 0",
+            "ok 9 - PAR-AC-08 with the lock held, a git write in the main folder exits 2 with one line; a lane, another command and a stale lock exit 0",
+            "  ---",
+            "  duration_ms: 2445.631676",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 a hook name the engine does not know exits 0, never 2",
+            "ok 10 - PAR-AC-08 a hook name the engine does not know exits 0, never 2",
+            "  ---",
+            "  duration_ms: 65.869469",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 without a lock file every input exits 0, and the input is not read",
+            "ok 11 - PAR-AC-08 without a lock file every input exits 0, and the input is not read",
+            "  ---",
+            "  duration_ms: 270.958614",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
+            "ok 12 - PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
+            "  ---",
+            "  duration_ms: 591.543373",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+            "ok 13 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+            "  ---",
+            "  duration_ms: 41.640452",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+            "not ok 14 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+            "  ---",
+            "  duration_ms: 12.293893",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M7-21/test/unit/merge-lock.test.mjs:287:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: |-",
+            "    the odd entry stays, the hook is added next to it",
+            "    3 !== 2",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: 2",
+            "  actual: 3",
+            "  operator: 'strictEqual'",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M7-21/test/unit/merge-lock.test.mjs:296:10)",
+            "    process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+            "    async Test.run (node:internal/test_runner/test:1054:7)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "1..14",
+            "# tests 14",
+            "# suites 0",
+            "# pass 13",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 4872.043832"
+          ]
+        },
+        {
+          "cmd": "node --test 'test/unit/edit-guard.test.mjs' 'test/unit/merge-lock.test.mjs'",
+          "exit": 1,
+          "ms": 4840,
+          "tail": [
+            "# Subtest: PAR-AC-08 with the lock held, a git write in the main folder exits 2 with one line; a lane, another command and a stale lock exit 0",
+            "ok 22 - PAR-AC-08 with the lock held, a git write in the main folder exits 2 with one line; a lane, another command and a stale lock exit 0",
+            "  ---",
+            "  duration_ms: 2398.243286",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 a hook name the engine does not know exits 0, never 2",
+            "ok 23 - PAR-AC-08 a hook name the engine does not know exits 0, never 2",
+            "  ---",
+            "  duration_ms: 67.73191",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 without a lock file every input exits 0, and the input is not read",
+            "ok 24 - PAR-AC-08 without a lock file every input exits 0, and the input is not read",
+            "  ---",
+            "  duration_ms: 263.88658",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
+            "ok 25 - PAR-AC-08 one call without a lock costs no more than node -e 0 plus the margin",
+            "  ---",
+            "  duration_ms: 592.928951",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+            "ok 26 - PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds it to an older install once, other hooks stay",
+            "  ---",
+            "  duration_ms: 40.070805",
+            "  type: 'test'",
+            "  ...",
+            "# Subtest: PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+            "not ok 27 - PAR-AC-09 a settings file with a hooks entry that is not a list does not stop setup or upgrade: it is skipped with a warning",
+            "  ---",
+            "  duration_ms: 10.833844",
+            "  type: 'test'",
+            "  location: '/home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M7-21/test/unit/merge-lock.test.mjs:287:1'",
+            "  failureType: 'testCodeFailure'",
+            "  error: |-",
+            "    the odd entry stays, the hook is added next to it",
+            "    3 !== 2",
+            "  code: 'ERR_ASSERTION'",
+            "  name: 'AssertionError'",
+            "  expected: 2",
+            "  actual: 3",
+            "  operator: 'strictEqual'",
+            "  stack: |-",
+            "    TestContext.<anonymous> (file:///home/test_ssh/Projects/bellerox_workspace/super-agent-framework/.claude/worktrees/T-M7-21/test/unit/merge-lock.test.mjs:296:10)",
+            "    process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+            "    async Test.run (node:internal/test_runner/test:1054:7)",
+            "    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+            "  ...",
+            "1..27",
+            "# tests 27",
+            "# suites 0",
+            "# pass 26",
+            "# fail 1",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0",
+            "# duration_ms 4807.585237"
+          ]
+        }
+      ]
+    }
+  ]
 }
