@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-11",
   "worktree": ".claude/worktrees/T-M7-11",
   "verified": {
-    "at": "2026-12-16T04:47:37.127Z",
-    "head": "d08f2baf54a2efe8f01dbfd5714b1b40dcb55461",
+    "at": "2026-12-16T04:52:58.920Z",
+    "head": "fba63b2e2f44fd57f7ed5f7e72d6823fbfe01e02",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/idea-bank.test.mjs",
         "exit": 0,
-        "ms": 4100,
+        "ms": 4637,
         "tail": [
-          "ok 12 - IDEA-AC-06 the ideas file and its lock are always allowed: a card whose touch does not name it passes verify with the file changed",
+          "ok 14 - IDEA-AC-06 the ideas file and its lock are always allowed: a card whose touch does not name it passes verify with the file changed",
           "  ---",
-          "  duration_ms: 159.344978",
+          "  duration_ms: 160.045871",
           "  type: 'test'",
           "  ...",
           "# Subtest: IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
-          "ok 13 - IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
+          "ok 15 - IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
           "  ---",
-          "  duration_ms: 29.39741",
+          "  duration_ms: 27.874853",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..15",
+          "# tests 15",
           "# suites 0",
-          "# pass 13",
+          "# pass 15",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4062.793388"
+          "# duration_ms 4597.861452"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 256,
+        "ms": 235,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 517,
+        "ms": 498,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 237,
+        "ms": 217,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 288,
+        "ms": 292,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -109,28 +109,28 @@
       {
         "cmd": "node --test 'test/unit/idea-bank.test.mjs'",
         "exit": 0,
-        "ms": 3978,
+        "ms": 4745,
         "tail": [
-          "ok 12 - IDEA-AC-06 the ideas file and its lock are always allowed: a card whose touch does not name it passes verify with the file changed",
+          "ok 14 - IDEA-AC-06 the ideas file and its lock are always allowed: a card whose touch does not name it passes verify with the file changed",
           "  ---",
-          "  duration_ms: 158.091941",
+          "  duration_ms: 158.805507",
           "  type: 'test'",
           "  ...",
           "# Subtest: IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
-          "ok 13 - IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
+          "ok 15 - IDEA-AC-07 the /saf and designer templates (en, th) route an idea to task:idea add and forbid cards from ideas that are not promoted; the Commands block and scripts name task:idea",
           "  ---",
-          "  duration_ms: 30.464577",
+          "  duration_ms: 32.534482",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..15",
+          "# tests 15",
           "# suites 0",
-          "# pass 13",
+          "# pass 15",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3946.388881"
+          "# duration_ms 4713.297483"
         ]
       }
     ],
@@ -163,14 +163,14 @@
         ".claude/agents/designer-medium.md": "fc6cd957663c21265bdf9359cc186e1027d54383",
         ".claude/agents/designer.md": "f5fca8d2eaee5370405f0f035d8c943d2062c668",
         ".claude/commands/saf.md": "063da012020e302051592c5baf66d1b4dd1af092",
-        "CHANGELOG.md": "70995dac2b85e076bbb9bd5d44105420e5890c48",
+        "CHANGELOG.md": "4ae29613324270161f3745caa058adb788442a63",
         "CLAUDE.md": "c60d36de6f8aad7ba9195eb1d087b73859ed5ed7",
-        "docs/card-lifecycle.md": "f3d49d25f322be609a249a1b5f8e52fc6ef603c0",
+        "docs/card-lifecycle.md": "a33c80a3635b9fecf19c15db7657b2ab289d2963",
         "examples/todo-api/package.json": "1d97d00f30005ac8e87837cea671ac114c8dc1a5",
-        "kit/tools-saf/bin/saf.mjs": "c070f260ed86e65f8a4629434904bea11d0b22f1",
+        "kit/tools-saf/bin/saf.mjs": "5e4ba670fde42b3066a762635780b54e8e009db6",
         "kit/tools-saf/lib/config.mjs": "a57ac5ceade9cb292b913a38fc0408b249b78745",
         "kit/tools-saf/lib/generate.mjs": "837130ba7ff6fdd0450172505c6678828d0b01d5",
-        "kit/tools-saf/lib/ideas.mjs": "fdb320eb44391d1177d9296f8d1e1051282290da",
+        "kit/tools-saf/lib/ideas.mjs": "fc5e3b61d6c32b8d707a02e07bd866dcc6440588",
         "kit/tools-saf/lib/plan.mjs": "87f8b3f343a7c00cad8808c7c8234f52e0af861a",
         "kit/tools-saf/lib/text.mjs": "4ce3ca7e05c92cd8c93e316319bae2357cecb221",
         "kit/tools-saf/templates/agents/designer.md": "df2cd85841ab6ccfc147d22cdcb6fa5e7c89f605",
@@ -179,7 +179,7 @@
         "kit/tools-saf/templates/th/CLAUDE.template.md": "82bf5bccdc03ab1e5147628135963203dff28d34",
         "kit/tools-saf/templates/th/commands/saf.md": "7ba52e47afc29b0b5fdc6a61e1c71b3a61305571",
         "package.json": "da9cbf67b287d9bed3be4322438b42b3729f8675",
-        "test/unit/idea-bank.test.mjs": "384aaec99291b54b4cf20a6091a1c13c79a1c302"
+        "test/unit/idea-bank.test.mjs": "3b42f0ec9bfc7fff561b41d6393b238c1ee0fe46"
       }
     },
     "scenarios": {
@@ -197,12 +197,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 497,
+        "lines": 517,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 235,
+        "lines": 266,
         "cap": 600,
         "stop": 1200
       },
