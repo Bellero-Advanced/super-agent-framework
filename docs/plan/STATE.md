@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 15/25
+## M7 Several active milestones, machine room, packs and live work — cards done 16/25
 
-- In progress: **T-M7-16** Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane — started 2026-12-16 04:28 · not verified yet · lane 1 · .claude/worktrees/T-M7-16
+- In progress: none
 - Next: T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one · T-M7-12 saf pause and saf resume close and reopen the work from one resume note · T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round
 - budget 25 · planned 25 · added 0
 
@@ -24,7 +24,7 @@
 | [T-M7-21](tasks/M7/T-M7-21.md) | Edits outside touch are refused when they happen, and agent files keep their mandatory text | ✓ passed | [T-M7-21.json](evidence/T-M7-21.json) · passed 2026-12-16 03:47 (7 commands) · full suite deferred to gate |
 | [T-M7-18](tasks/M7/T-M7-18.md) | Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured | ✓ passed | [T-M7-18.json](evidence/T-M7-18.json) · passed 2026-12-16 04:10 (7 commands) · full suite deferred to gate |
 | [T-M7-19](tasks/M7/T-M7-19.md) | A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env | ✓ passed | [T-M7-19.json](evidence/T-M7-19.json) · passed 2026-12-16 04:26 (7 commands) · full suite deferred to gate |
-| [T-M7-16](tasks/M7/T-M7-16.md) | Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane | ▶ in progress | [T-M7-16.json](evidence/T-M7-16.json) · started 2026-12-16 04:28 · not verified yet |
+| [T-M7-16](tasks/M7/T-M7-16.md) | Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane | ✓ passed | [T-M7-16.json](evidence/T-M7-16.json) · passed 2026-12-16 04:40 (7 commands) · full suite deferred to gate |
 | [T-M7-11](tasks/M7/T-M7-11.md) | Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one | · not started | – |
 | [T-M7-12](tasks/M7/T-M7-12.md) | saf pause and saf resume close and reopen the work from one resume note | · not started | – |
 | [T-M7-13](tasks/M7/T-M7-13.md) | Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round | · not started | – |
@@ -51,7 +51,7 @@
 
 ## Latest evidence
 
-- T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane — started 2026-12-16 04:28 · not verified yet
+- T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane — passed 2026-12-16 04:40 (7 commands) · full suite deferred to gate
 - T-M7-19 A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env — passed 2026-12-16 04:26 (7 commands) · full suite deferred to gate
 - T-M7-18 Fix rounds run the card's own tests, and an interrupted or broken-infrastructure run cleans up and says not measured — passed 2026-12-16 04:10 (7 commands) · full suite deferred to gate
 - T-M7-21 Edits outside touch are refused when they happen, and agent files keep their mandatory text — passed 2026-12-16 03:47 (7 commands) · full suite deferred to gate

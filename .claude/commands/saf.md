@@ -20,6 +20,7 @@ Read the injected status (or `docs/plan/STATE.md`) first, then pick **one** rout
 | "run the tests", "is it working", numbers | the `test-runner` skill (hand it to `qa-runner`) |
 | security, secrets, "is this safe" | the `security-review` skill |
 | build or change something | the card loop (section 2) |
+| `loop`, "keep the lanes busy" | the loop (end of section 2) |
 
 Unclear between two routes → ask one short question with a recommendation.
 
@@ -61,6 +62,15 @@ While `npm run task:merge -- <id>` runs, nobody commits, stashes or switches bra
 The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.
 
 Independent cards may run in parallel — `npm run task:next -- --parallel` lists the safe set.
+
+**Loop** (`/saf loop`): repeat — read `npm run task:next -- --parallel --json`; start every picked card in its lane with its agent (with worktrees off, in the main folder) and every card of `watch` that is not in `active` yet (a watch card holds no lane and has no worktree); when an agent reports, verify, review and merge as the card loop says; then read `npm run task:next -- --parallel` again. Before any report to the owner, dispatch every free lane first (`free lanes:` in the output) — unless a hard stop below applies: a hard stop is reported at once, without dispatching. The loop starts only cards of active milestones and side cards. A card that only watches something over days (`watch: true`) holds no lane and is listed under `watch:`. `LOOP_LIMITS` is in `tools/saf/lib/parallel.mjs`. The loop stops and reports to the owner when:
+
+- a card has `live: true` and no active allow order covers it (standing orders);
+- `LOOP_LIMITS.failStreak` verifies or review rounds failed in a row across the loop (a passing verify resets the count);
+- the owner must answer something: a ready-pick, a ready-question, a budget ask, a slice ask or a held review;
+- the plan has issues (`task:state --check`);
+- `npm run task:merge -- <id>` exits 4 or 5;
+- nothing can start and nothing is in progress.
 
 ## 3. Report
 
