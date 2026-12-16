@@ -24,13 +24,15 @@ holds, a watch card never holds a lane, and the Stop hook can remind the session
 3. The `/saf` command templates (en, th) have a `loop` route (`/saf loop`): repeat — read `task:next --parallel
    --json`; start every picked card in its lane with its agent; when an agent reports, verify, review and merge as the
    card loop says; then read `task:next --parallel` again — and before any report to the owner, dispatch every free
-   lane first.
+   lane first, unless a hard stop (rule 4) applies: a hard stop reports at once, without dispatching. The route is
+   there whatever `workflow.worktrees` says (with lanes off, only main-folder lanes are free).
 4. Hard stops of the loop (it reports to the owner and stops): a card with `live: true` not covered by an active allow
    order (standing orders); `LOOP_LIMITS.failStreak` failed verifies or review rounds in a row across the loop; any owner
    wait (ready-pick, ready-question, a budget ask, a slice ask, a held review); plan issues; `task:merge` exit 4 or 5;
    nothing startable and nothing in progress.
 5. New setting `workflow.loop`: `off` (default) or `on`. With `on`, the Stop hook blocks once (the existing
-   `stop_hook_active` rule) when cards are startable and lanes are free, naming the cards: "free lanes — dispatch <ids>
+   `stop_hook_active` rule) when cards are startable and lanes are free, naming the cards — only cards `task:start`
+   would not refuse (no live card without an allow order, no budget or slice ask), and never while a hard stop applies: "free lanes — dispatch <ids>
    before you report". With `off` the Stop hook is today's.
 6. The loop never starts a card the owner has not said Go on: only cards of active milestones and side cards
    ([multi-milestone.md](multi-milestone.md) rule 3).
