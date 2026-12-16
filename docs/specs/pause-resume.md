@@ -19,9 +19,12 @@ reopens the lanes.
    active milestone with done/total, every card in progress with its lane, branch, last verify result and the next step
    from the card's `## Steps` (the first step without a step commit), open owner asks (budget, slice, held reviews,
    owner questions), and the doctor's facts ([machine-capacity.md](machine-capacity.md) rule 10).
-3. For each lane card in progress: refuses when its worktree has uncommitted files (names them); otherwise removes the
-   worktree with `git worktree remove` (never `--force`) and keeps the branch and the evidence. The evidence gets
-   `paused: <time>` and the worktree path is kept for resume.
+3. For each lane card in progress: keeps the lane open (names the files or the reason) when its worktree has
+   uncommitted files, git-ignored files other than those resume puts back (the lane label, a `workflow.laneEnv.to`
+   copy equal to its source, the lane install output), or is not on its card branch; otherwise removes the worktree
+   with `git worktree remove` (never `--force`) and keeps the branch and the evidence. A worktree folder already
+   deleted by hand is pruned from git's list. The evidence gets `paused: <time>` and the worktree path is kept for
+   resume.
 4. Build outputs: deletes only the paths in `workflow.pause.clean` (globs, default `[]`, inside the repository, never a
    tracked file — a tracked match is refused); prints each path and the size freed.
 5. It never changes a milestone's `status` (only the owner does); its last line says the owner may set `paused`.
