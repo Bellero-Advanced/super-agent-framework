@@ -414,17 +414,29 @@ refused while `task:merge` holds the merge lock.
   first step in the card's `## Steps` whose `<id> step <k>/<n>` commit is missing), the open owner asks (budget, slice,
   held reviews, owner questions) and the facts `task:doctor` prints
 - for each lane card in progress it removes the worktree with `git worktree remove`, never `--force`, and keeps the branch and
-  the evidence; the evidence gets `paused: <time>` as its last key. A worktree with uncommitted files, one that is not a
-  worktree of this repository, or one that git cannot remove is kept and named, the others go on, and the exit is 1. A
-  worktree that is already gone is recorded as paused; a second pause rewrites the note and lists the closed lanes as closed
-- it deletes only what the globs of `workflow.pause.clean` reach, prints each path with its size and the size freed, never
-  follows a link, never enters another repository, and refuses a path git tracks (or a folder with a tracked file in it)
+  the evidence; the evidence gets `paused: <time>` as its last key. It keeps the lane open and names the files or the reason
+  (in the output, in `--dry-run` and in the note) when the worktree has uncommitted files, has git-ignored files that resume
+  does not put back, is not on its card branch (a detached HEAD too), is not a worktree of this repository, or when git
+  cannot remove it; the others go on and the exit is 1. What resume puts back does not keep a lane open: the lane label,
+  the `workflow.laneEnv.to` copy while it equals its source, and the lane install output (`PAUSE.installOutput` in
+  `lib/pause.mjs`, by package manager, only when `workflow.laneInstall` is set). A worktree folder deleted by hand is
+  recorded as paused and dropped from git's list with `git worktree prune`; a second pause rewrites the note and lists the
+  closed lanes as closed
+- it deletes only what the globs of `workflow.pause.clean` reach and prints each path with its size and the size freed (a
+  path two globs reach is counted once). It never follows a link, never enters another repository, the worktree folder
+  or a `.git` folder, deletes no folder that holds the worktree folder, refuses a path git tracks (or a folder with a tracked
+  file in it), and names a folder it cannot read as not readable (exit 1)
 - it never changes a milestone's `status`; its last line says the owner may set `paused` in the milestone file
-- the note and the changed evidence are committed together, alone, with the subject `PAUSE.subject` (`lib/pause.mjs`)
+- the pause holds the merge lock while it runs (a merge or a second pause waits); it refuses, changing nothing, when the note,
+  `STATE.md`, the mirror or the evidence file of a card in progress, or a folder above one, is a link
+- the note and the changed evidence are committed together, alone, with the subject `PAUSE.subject` (`lib/pause.mjs`); when
+  that fails the files are put back and the worktrees closed in this run are reopened from their branches, so the lanes
+  and the evidence agree
 - `task:resume` prints the note, then reopens each card whose evidence has `paused` with `task:start <id> --worktree
   --resume`: the worktree comes back from the card's own branch (its commits are not moved), the lane install runs, nothing
   that exists is overwritten, and the commit that clears `paused` leaves the evidence byte for byte as it was before the
-  pause. A card whose branch is gone, or whose worktree path leaves `workflow.worktreeDir`, is listed with the reason
+  pause. A card whose branch is gone or is not `workflow.branchPrefix` plus its id, or whose worktree path leaves
+  `workflow.worktreeDir`, is listed with the reason
   and left for the owner (exit 1); running it again reopens only what is still paused
 - while any evidence has `paused` the SessionStart summary shows `Paused <date> — read docs/plan/notes/resume.md`
 

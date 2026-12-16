@@ -1,11 +1,12 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, sep } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { doctorProbe, doctorReport } from "./capacity.mjs";
-import { git, gitWrite, isMainFolder, resolveCommit, showFile } from "./git.mjs";
+import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, showFile } from "./git.mjs";
+import { MergeLockHeld, takeMergeLock } from "./mergelock.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { MIRROR_FILE, RESUME_FILE, STATE_FILE, activeCards, activeMilestones, budgetAsk, cardStatus, doneCount, formatTime, loadPlan, sliceAsk, verifySummary } from "./plan.mjs";
-import { cardHeld, heldText } from "./reviews.mjs";
-import { TaskError, branchEvidence, evidencePath, laneDirProblem, refuseInLane, refuseWhileMerging, requireValid, startCard, writeGenerated } from "./task.mjs";
+import { cardHeld, heldText, readInside } from "./reviews.mjs";
+import { LANE_FILE, TaskError, branchEvidence, evidencePath, laneDirProblem, refuseInLane, refuseWhileMerging, requireValid, startCard, writeGenerated } from "./task.mjs";
 import { scriptCommand } from "./config.mjs";
 import { textFor } from "./text.mjs";
 
@@ -15,8 +16,17 @@ import { textFor } from "./text.mjs";
  * Nothing here changes a milestone's status, stops a process or forces git: a worktree with uncommitted files is kept.
  */
 
-/** Data, not logic: the commit subject of a pause, how many names a refusal lists, the size units, and the engine's own files a clean glob never reaches. */
-export const PAUSE = { subject: "chore(plan): pause (task:pause)", listMax: 8, units: [["GiB", 2 ** 30], ["MiB", 2 ** 20], ["KiB", 2 ** 10]], keepNames: [".git"] };
+/**
+ * Data, not logic: the commit subject of a pause · how many names a refusal lists · the size units · `keepNames`: names that hold a repository's own data (never entered by the clean walk,
+ * and a folder holding one is never deleted whole) · `installOutput`: what the lane install leaves in a lane, by package manager — an ignored file there is put back by `task:resume`, so it does not keep a lane open.
+ */
+export const PAUSE = {
+  subject: "chore(plan): pause (task:pause)",
+  listMax: 8,
+  units: [["GiB", 2 ** 30], ["MiB", 2 ** 20], ["KiB", 2 ** 10]],
+  keepNames: [".git"],
+  installOutput: { npm: ["node_modules"], pnpm: ["node_modules"], yarn: ["node_modules", ".yarn", ".pnp.cjs", ".pnp.loader.mjs"], bun: ["node_modules"] },
+};
 
 const errText = (e) => (e instanceof Error ? e.message : String(e)).trim().split("\n")[0];
 const listed = (xs) => (xs.length > PAUSE.listMax ? [...xs.slice(0, PAUSE.listMax), `… ${xs.length - PAUSE.listMax} more`] : xs).join(" · ");
@@ -26,9 +36,58 @@ const size = (bytes) => {
 };
 const nowOf = (ctx) => (ctx.now?.() ?? new Date()).toISOString();
 
-/** Every file of a folder that git shows as changed or untracked (ignored files are not listed). */
-function uncommitted(dir) {
-  return git(dir, ["status", "--porcelain", "-z", "--untracked-files=all"]).split("\0").filter(Boolean).map((l) => l.slice(3));
+/** What git shows in a folder, as `{ ignored, path }` (`--no-renames`, so every `-z` entry is one path). Ignored folders are shown whole (`node_modules/`). */
+function entriesOf(dir, ignored) {
+  const args = ["status", "--porcelain", "-z", "--no-renames", ...(ignored ? ["--ignored"] : ["--untracked-files=all"])];
+  return git(dir, args).split("\0").filter(Boolean).map((l) => ({ ignored: l.startsWith("!! "), path: l.slice(3) }));
+}
+const uncommitted = (dir) => entriesOf(dir, false).map((e) => e.path);
+
+/** Is an ignored path of a lane one that `task:resume` puts back (rule 3)? The lane label, a `laneEnv.to` equal to its source, the lane install output. */
+function restorable(ctx, rel, laneDir) {
+  const path = rel.replace(/\/$/, "");
+  if (path === LANE_FILE) return true;
+  const env = ctx.config.workflow.laneEnv;
+  if (env && path === env.to) {
+    try {
+      return lstatSync(join(laneDir, path)).isFile() && readFileSync(join(laneDir, path)).equals(readInside(ctx.root, env.from) ?? Buffer.alloc(0));
+    } catch {
+      return false;
+    }
+  }
+  const names = ctx.config.workflow.laneInstall ? (PAUSE.installOutput[ctx.config.stack.packageManager] ?? []) : [];
+  return names.some((n) => path === n || path.startsWith(`${n}/`));
+}
+
+/** The realpaths git lists as worktrees; an entry whose folder is gone (deleted by hand) keeps its plain path instead of failing. */
+function listedWorktrees(root) {
+  return git(root, ["worktree", "list", "--porcelain"]).split("\n").filter((l) => l.startsWith("worktree ")).map((l) => {
+    try {
+      return realpathSync(l.slice(9));
+    } catch {
+      return resolve(l.slice(9));
+    }
+  });
+}
+
+/** A file or one of its folders that is a link (or a folder that is a file): the problem text, else null. A missing path is fine. */
+function linkProblem(root, rel) {
+  let p = root;
+  for (const part of rel.split("/")) {
+    p = join(p, part);
+    try {
+      if (lstatSync(p).isSymbolicLink()) return `${p.slice(root.length + 1).replace(/\\/g, "/")} is a link — ${rel} is not written`;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+function safeWrite(root, rel, data) {
+  const bad = linkProblem(root, rel);
+  if (bad) throw new TaskError(bad);
+  mkdirSync(dirname(join(root, rel)), { recursive: true });
+  writeFileSync(join(root, rel), data);
 }
 
 /** Problems of the `workflow.pause.clean` globs — a glob must stay inside the repository (rule 4). */
@@ -67,18 +126,21 @@ function folderBytes(abs) {
 }
 
 /**
- * Rule 4: what `workflow.pause.clean` reaches, as `{ remove: [{ path, bytes }], refused: [{ pattern, path }], problems }`. Reads only.
+ * Rule 4: what `workflow.pause.clean` reaches, as `{ remove: [{ path, bytes }], refused: [{ pattern, path }], unreadable: [path], problems }`. Reads only.
+ * A path two globs reach is listed once, and a path inside a folder that is listed is not listed again (its size is counted once).
  * A link is never followed (a matching link is removed itself), a nested repository and the worktree folder are never entered,
  * and a path git tracks — or a folder with a tracked file in it — is refused, never deleted.
  */
 export function planClean(root, config, patterns) {
-  const remove = [];
-  const refused = [];
+  let remove = [];
+  let refused = [];
+  const unreadable = [];
   const problems = cleanProblems(patterns);
-  if (problems.length) return { remove, refused, problems };
+  if (problems.length) return { remove, refused, unreadable, problems };
   const tracked = new Set(git(root, ["ls-files", "-z"]).split("\0").filter(Boolean));
   const trackedDirs = new Set([...tracked].flatMap((f) => f.split("/").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("/"))));
-  const skip = new Set([...PAUSE.keepNames, config.workflow.worktreeDir.replace(/\\/g, "/").replace(/\/+$/, "")]);
+  const wtDir = config.workflow.worktreeDir.replace(/\\/g, "/").replace(/\/+$/, "");
+  const skip = new Set([...PAUSE.keepNames, wtDir]);
   const seen = new Set();
   for (const pattern of patterns) {
     const glob = pattern.replace(/^(\.\/)+/, "");
@@ -107,14 +169,22 @@ export function planClean(root, config, patterns) {
     }
     if (!reachable) continue;
     const walk = (relDir) => {
-      for (const e of readdirSync(join(root, relDir), { withFileTypes: true })) {
+      let entries = [];
+      try {
+        entries = readdirSync(join(root, relDir), { withFileTypes: true });
+      } catch {
+        unreadable.push(relDir || ".");
+        return;
+      }
+      for (const e of entries) {
         const path = relDir ? `${relDir}/${e.name}` : e.name;
         if (skip.has(path) || skip.has(e.name)) continue;
         const abs2 = join(root, path);
         if (e.isDirectory()) {
           if (existsSync(join(abs2, ".git"))) continue; // another repository
           const hit = re.test(path) || re.test(`${path}/`);
-          if (hit && !trackedDirs.has(path) && !tracked.has(path) && !folderBytes(abs2).hasGit) addUnit(path, abs2, false);
+          const holdsWorktrees = wtDir === path || wtDir.startsWith(`${path}/`);
+          if (hit && !holdsWorktrees && !trackedDirs.has(path) && !tracked.has(path) && !folderBytes(abs2).hasGit) addUnit(path, abs2, false);
           else walk(path);
         } else if (re.test(path)) {
           if (tracked.has(path)) refused.push({ pattern, path });
@@ -135,7 +205,10 @@ export function planClean(root, config, patterns) {
     }
     walk(start);
   }
-  return { remove, refused, problems };
+  const dirs = remove.filter((u) => u.path.endsWith("/")).map((u) => u.path);
+  remove = remove.filter((u) => !dirs.some((d) => d !== u.path && u.path.startsWith(d)));
+  refused = refused.filter((f, i) => refused.findIndex((g) => g.path === f.path) === i);
+  return { remove, refused, unreadable, problems };
 }
 
 const lstatSafeDir = (abs) => {
@@ -161,13 +234,13 @@ function nextStep(ctx, card, ev, rev) {
   }
   const id = card.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   for (let k = 1; k <= steps.length; k++) if (!subjects.some((s) => new RegExp(`${id} step ${k}/${steps.length}(?!\\d)`).test(s))) return t.nextStep(k, steps.length, steps[k - 1]);
-  return t.nextAllSteps;
+  return t.nextAllSteps(scriptCommand(ctx.config.stack.packageManager, "task:verify", card.id));
 }
 
 /** Rule 2: the note, as text. `rows` = one object per card in progress. */
 function noteText(ctx, plan, rows, whenText, doctorLines) {
   const t = textFor(ctx.config.people.docLanguage).pause;
-  const out = [t.title, "", t.paused(whenText), "", t.milestonesHeader, ""];
+  const out = [t.title, "", t.paused(whenText, scriptCommand(ctx.config.stack.packageManager, "task:pause")), "", t.milestonesHeader, ""];
   const ms = activeMilestones(plan);
   if (!ms.length) out.push(t.noMilestone);
   for (const m of ms) out.push(t.milestone(m.id, m.title, doneCount(plan, m), m.cards.length));
@@ -184,11 +257,11 @@ function noteText(ctx, plan, rows, whenText, doctorLines) {
   }
   for (const id of plan.cards.keys()) {
     if (cardHeld(plan, id)) asks.push(t.held(heldText(ctx.config, id, plan.reviews.get(id) ?? [])));
-    const open = plan.cards.get(id)?.openQuestions;
-    if (cardStatus(plan, id) === "todo" && open?.length) asks.push(t.question(id, open.length));
+    const open = plan.cards.get(id)?.openQuestions ?? 0; // a count (plan.mjs openQuestions)
+    if (cardStatus(plan, id) === "todo" && open > 0) asks.push(t.question(id, open));
   }
   out.push(...(asks.length ? asks : [t.noAsks]));
-  out.push("", t.machineHeader, "", ...doctorLines.map((l) => `- ${l}`), "", t.resumeHeader, "", t.resumeText(scriptCommand(ctx.config.stack.packageManager, "task:resume")), "");
+  out.push("", t.machineHeader(scriptCommand(ctx.config.stack.packageManager, "task:doctor")), "", ...doctorLines.map((l) => `- ${l}`), "", t.resumeHeader, "", t.resumeText(scriptCommand(ctx.config.stack.packageManager, "task:resume")), "");
   return out.join("\n");
 }
 
@@ -211,6 +284,25 @@ export function pause(ctx, opts = {}) {
   const patterns = config.workflow.pause?.clean ?? [];
   const bad = cleanProblems(patterns);
   if (bad.length) throw new TaskError(`${bad.join(" · ")} — nothing was changed`);
+  const links = [RESUME_FILE, STATE_FILE, MIRROR_FILE, ...activeCards(plan).map((c) => evidencePath(c.id))].map((f) => linkProblem(root, f)).find(Boolean);
+  if (links) throw new TaskError(`${links} — nothing was changed`);
+  let lock = null; // the main folder's branch is ours until the commit is done (a merge or a second pause waits)
+  if (!dry) {
+    try {
+      lock = takeMergeLock(root, "task:pause");
+    } catch (e) {
+      throw e instanceof MergeLockHeld ? new TaskError(e.message) : e;
+    }
+  }
+  try {
+    return applyPause(ctx, plan, patterns, dry);
+  } finally {
+    lock?.release();
+  }
+}
+
+function applyPause(ctx, plan, patterns, dry) {
+  const { root, config } = ctx;
   const t = textFor(config.people.docLanguage).pause;
   const lines = [];
   let exit = 0;
@@ -241,28 +333,29 @@ export function pause(ctx, opts = {}) {
       row.action = typeof ev.paused === "string" ? "already" : "gone";
       continue;
     }
-    let registered = false;
-    try {
-      registered = git(root, ["worktree", "list", "--porcelain"]).split("\n").some((l) => l.startsWith("worktree ") && realpathSync(l.slice(9)) === realpathSync(dir));
-    } catch {
-      registered = false;
-    }
-    if (!registered) {
+    if (!listedWorktrees(root).includes(realpathSync(dir))) {
       row.action = "keep";
       row.why = `${worktree} is not a worktree of this repository`;
       continue;
     }
-    let files = [];
+    const onBranch = currentBranch(dir);
+    if (onBranch !== ev.branch) {
+      row.action = "keep";
+      row.why = `${worktree} is ${onBranch ? `on branch ${onBranch}` : "on a detached HEAD"}, not on its card branch ${ev.branch}`;
+      continue;
+    }
+    let found = [];
     try {
-      files = uncommitted(dir);
+      found = entriesOf(dir, true).filter((e) => !(e.ignored && restorable(ctx, e.path, dir)));
     } catch (e) {
       row.action = "keep";
       row.why = `git could not read ${worktree}: ${errText(e)}`;
       continue;
     }
-    if (files.length) {
+    if (found.length) {
       row.action = "keep";
-      row.why = `uncommitted files in ${worktree}: ${listed(files)}`;
+      const names = (ignored) => listed(found.filter((e) => e.ignored === ignored).map((e) => e.path));
+      row.why = [found.some((e) => !e.ignored) && `uncommitted files in ${worktree}: ${names(false)}`, found.some((e) => e.ignored) && `git-ignored files in ${worktree} that resume does not put back: ${names(true)}`].filter(Boolean).join(" · ");
       continue;
     }
     row.action = "close";
@@ -281,10 +374,20 @@ export function pause(ctx, opts = {}) {
   const outside = rows.filter((x) => !x.ev?.lane);
   for (const r of outside) say(`${r.card.id}: main folder card — nothing to close, listed in the note`);
 
+  if (dry && rows.some((x) => ["gone", "already"].includes(x.action))) say("would run git worktree prune (a worktree folder deleted by hand is dropped from git's list)");
   if (!dry) {
+    if (rows.some((x) => ["gone", "already"].includes(x.action))) {
+      try {
+        gitWrite(root, ["worktree", "prune"]);
+      } catch (e) {
+        say(`✗ git worktree prune: ${errText(e)}`);
+        exit = 1;
+      }
+    }
     for (const r of rows.filter((x) => x.action === "close")) {
       try {
         gitWrite(root, ["worktree", "remove", join(root, r.worktree)]);
+        r.removed = true;
         say(`closed ${r.worktree} — branch ${r.ev.branch} and the evidence kept`);
       } catch (e) {
         r.action = "keep";
@@ -294,9 +397,13 @@ export function pause(ctx, opts = {}) {
       }
     }
   }
-  const noteRows = rows.map((r) => ({ ...r, stateText: r.ev?.lane ? stateWords(t, r) : "" }));
+  const noteRows = rows.map((r) => ({ ...r, stateText: r.ev?.lane ? stateWords(ctx, t, r) : "" }));
 
   for (const p of clean.problems) say(`✗ ${p}`);
+  for (const p of clean.unreadable) {
+    say(`✗ ${p} is not readable — skipped`);
+    exit = 1;
+  }
   let freed = 0;
   for (const u of clean.remove) {
     if (!dry) {
@@ -336,34 +443,50 @@ export function pause(ctx, opts = {}) {
   const files = [RESUME_FILE, ...marked.map((r) => evidencePath(r.card.id)), STATE_FILE, MIRROR_FILE];
   const saved = files.map((f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), "utf8") : null));
   try {
-    mkdirSync(dirname(join(root, RESUME_FILE)), { recursive: true });
-    writeFileSync(join(root, RESUME_FILE), noteText(ctx, plan, noteRows, formatTime(when, config.people.timeZone), doctorLines));
+    safeWrite(root, RESUME_FILE, noteText(ctx, plan, noteRows, formatTime(when, config.people.timeZone), doctorLines));
     for (const r of marked) {
       const raw = plan.evidenceRaw?.get(r.card.id) ?? r.ev;
-      writeFileSync(join(root, evidencePath(r.card.id)), `${JSON.stringify({ ...raw, paused: when }, null, 2)}\n`);
+      safeWrite(root, evidencePath(r.card.id), `${JSON.stringify({ ...raw, paused: when }, null, 2)}\n`);
     }
     writeGenerated(root, loadPlan(root, config));
     gitWrite(root, ["add", "--", ...files.filter((f) => existsSync(join(root, f)) || showFile(root, "HEAD", f) !== null)]);
     if (git(root, ["status", "--porcelain", "--", ...files]).trim()) gitWrite(root, ["commit", "--only", "-m", PAUSE.subject, "--", ...files]);
   } catch (e) {
+    const notRestored = [];
     files.forEach((f, i) => {
-      if (saved[i] === null) rmSync(join(root, f), { force: true });
-      else writeFileSync(join(root, f), saved[i]);
+      try {
+        if (saved[i] === null) {
+          if (!linkProblem(root, f)) rmSync(join(root, f), { force: true });
+        } else safeWrite(root, f, saved[i]);
+      } catch (w) {
+        notRestored.push(`${f}: ${errText(w)}`);
+      }
     });
     try {
       gitWrite(root, ["reset", "-q", "--", ...files]);
     } catch {
       /* never indexed */
     }
-    throw new TaskError(`writing the note failed — files restored, but the worktrees closed above stay closed (reopen one with git worktree add <folder> <branch>): ${errText(e)}`);
+    // the evidence is back to "not paused", so the lanes closed above are opened again from their branches: one state, not half of each
+    const reopened = [];
+    for (const r of noteRows.filter((x) => x.removed)) {
+      try {
+        gitWrite(root, ["worktree", "add", join(root, r.worktree), r.ev.branch]);
+        reopened.push(r.card.id);
+      } catch (w) {
+        notRestored.push(`${r.card.id}: ${errText(w)} (reopen it with git worktree add ${r.worktree} ${r.ev.branch})`);
+      }
+    }
+    const cmdStart = (id) => scriptCommand(config.stack.packageManager, "task:start", `${id} --worktree --resume`);
+    throw new TaskError(`writing the note failed (${errText(e)}) — files restored${reopened.length ? `; worktrees reopened from their branches: ${reopened.join(", ")} (lane label and install: ${reopened.map(cmdStart).join(" · ")})` : ""}${notRestored.length ? `; not restored: ${notRestored.join(" · ")}` : ""}`);
   }
   say(`wrote ${RESUME_FILE} and committed it with the evidence (${PAUSE.subject})`);
   say(OWNER_LINE);
   return { lines, exit };
 }
 
-function stateWords(t, r) {
-  if (r.action === "close") return t.stateClosed;
+function stateWords(ctx, t, r) {
+  if (r.action === "close") return t.stateClosed(scriptCommand(ctx.config.stack.packageManager, "task:resume"));
   if (r.action === "already") return t.stateAlreadyClosed;
   if (r.action === "gone") return t.stateGone;
   return t.stateKept(r.why ?? "");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, tmp, write } from "../helpers.mjs";
@@ -51,7 +51,8 @@ async function project(config = {}) {
     ...Object.fromEntries(extraIds.map((id) => [`docs/plan/tasks/M1/${id}.md`, addedCard(id)])),
   };
   const made = await planRepo({ config, cards: [{ id: "T-M1-01" }, { id: "T-M1-02" }, ...extraIds.map((id) => ({ id })), { id: "T-M2-01" }], extra: [{ id: "M2", cards: ["T-M2-01"] }], files });
-  write(made.root, ".gitignore", ".saf-lane.json\n.claude/worktrees/\ndist/\n");
+  write(made.root, ".gitignore", ".saf-lane.json\n.claude/worktrees/\ndist/\n.env\nnode_modules/\n.env.local\n");
+  write(made.root, "env.test", "PORT=1\n");
   const plan = loadPlan(made.root, made.config);
   task.writeGenerated(made.root, plan);
   commitAll(made.root, "shape");
@@ -103,7 +104,6 @@ test("PAUSE-AC-02 pause writes the note (milestone counts, three cards with lane
   assert.match(note, /T-M1-01 .* lane 1 · branch card\/T-M1-01 .*next: step 2\/3 — beta work/);
   assert.match(note, /T-M2-01 .* branch card\/T-M2-01 .*next: step 1\/3 — alpha work/);
   assert.match(note, /T-M1-02 .* main folder .*next: step 1\/3 — alpha work/);
-  assert.ok(note.includes(budgetLib.askStep ? loadPlan(p.root, p.config).milestones.find((m) => m.id === "M1").id : "M1"));
   assert.ok(note.includes(planLib.budgetAsk(loadPlan(p.root, p.config), "M1")), "the budget ask is in the note");
   assert.match(note, /## This machine at pause time/);
   assert.match(note, /cpu: 8 cores/);
@@ -146,7 +146,7 @@ test("PAUSE-AC-03 a lane worktree with an uncommitted file is kept and named, th
   assert.match(readFileSync(join(p.root, RESUME_FILE), "utf8"), /T-M1-01 .*kept open: uncommitted files/);
 });
 
-test("PAUSE-AC-03 a worktree folder that git does not know, and a main folder with an uncommitted file, are refused or kept", async () => {
+test("PAUSE-AC-03 a main folder with an uncommitted file is refused by name before anything changes", async () => {
   const p = await project();
   write(p.root, "stray.txt", "x\n");
   assert.throws(() => pause(p.ctx, {}), (e) => e instanceof task.TaskError && /uncommitted files/.test(e.message) && e.message.includes("stray.txt"));
@@ -156,12 +156,17 @@ test("PAUSE-AC-03 a worktree folder that git does not know, and a main folder wi
 
 test("PAUSE-AC-03 a lane worktree already removed by hand is recorded as paused with 'worktree already gone'", async () => {
   const p = await project();
-  git(p.root, "worktree", "remove", p.laneB);
+  rmSync(p.laneB, { recursive: true, force: true });
+  assert.match(trees(p.root), /T-M2-01/, "git still lists the folder deleted by hand");
   const r = pause(p.ctx, {});
   assert.equal(r.exit, 0, r.lines.join("\n"));
   assert.match(r.lines.join("\n"), /T-M2-01: worktree .* already gone — recorded as paused/);
   assert.equal(typeof evOf(p.root, "T-M2-01").paused, "string");
   assert.match(readFileSync(join(p.root, RESUME_FILE), "utf8"), /worktree already gone/);
+  assert.doesNotMatch(trees(p.root), /T-M2-01/, "pruned from git's list");
+  const back = resume(p.ctx);
+  assert.equal(back.exit, 0, back.lines.join("\n"));
+  assert.equal(git(p.laneB, "branch", "--show-current"), "card/T-M2-01", "resume reopens the card");
 });
 
 test("PAUSE-AC-03 pause and resume are refused in a lane, and while the merge lock is held", async () => {
@@ -338,4 +343,132 @@ test("PAUSE-AC-02 workflow.pause.clean defaults to an empty list, the schema tak
   }
   assert.match(readFileSync(join(REPO, "CLAUDE.md"), "utf8"), /^npm run task:pause -- \[--dry-run\] +#/m);
   assert.match(readFileSync(join(REPO, "CLAUDE.md"), "utf8"), /^npm run task:resume +#/m);
+});
+
+test("PAUSE-AC-03 a lane with a git-ignored file that resume does not put back stays open, named in the output, the dry run and the note", async () => {
+  const p = await project();
+  write(p.laneA, ".env", "SECRET_FREE=1\n");
+  const dry = pause(p.ctx, { dryRun: true });
+  assert.match(dry.lines.join("\n"), /T-M1-01: ✗ git-ignored files in .* that resume does not put back: \.env — worktree kept \(would be kept\)/);
+  assert.equal(existsSync(p.laneA), true);
+  const r = pause(p.ctx, {});
+  assert.equal(r.exit, 1, r.lines.join("\n"));
+  assert.match(r.lines.join("\n"), /T-M1-01: ✗ git-ignored files in .*: \.env/);
+  assert.equal(readFileSync(join(p.laneA, ".env"), "utf8"), "SECRET_FREE=1\n", "no work lost");
+  assert.equal("paused" in evOf(p.root, "T-M1-01"), false);
+  assert.match(readFileSync(join(p.root, RESUME_FILE), "utf8"), /T-M1-01 .*kept open: git-ignored files .*\.env/);
+  assert.equal(existsSync(p.laneB), false, "the clean lane was still closed");
+});
+
+test("PAUSE-AC-03 the lane label, the laneEnv copy while it equals its source, and the install output do not keep a lane open; a changed copy does", async () => {
+  const p = await project({ stack: { packageManager: "npm" }, workflow: { laneInstall: "npm ci", laneEnv: { from: "env.test", to: ".env.local" } } });
+  assert.equal(readFileSync(join(p.laneA, ".env.local"), "utf8"), "PORT=1\n");
+  mkdirSync(join(p.laneA, "node_modules", "pkg"), { recursive: true });
+  write(p.laneA, "node_modules/pkg/index.js", "x\n");
+  write(p.laneB, ".env.local", "PORT=2\n");
+  const r = pause(p.ctx, {});
+  assert.equal(existsSync(p.laneA), false, r.lines.join("\n"));
+  assert.equal(existsSync(p.laneB), true);
+  assert.match(r.lines.join("\n"), /T-M2-01: ✗ git-ignored files in .*: \.env\.local/);
+  assert.match(readFileSync(join(p.root, RESUME_FILE), "utf8"), /npm run task:resume/, "the note names the commands of the project's package manager");
+});
+
+test("PAUSE-AC-03 a lane on a detached HEAD is kept with the reason and nothing is lost", async () => {
+  const p = await project();
+  git(p.laneA, "checkout", "-q", "--detach");
+  const r = pause(p.ctx, {});
+  assert.equal(r.exit, 1, r.lines.join("\n"));
+  assert.match(r.lines.join("\n"), /T-M1-01: ✗ .* is on a detached HEAD, not on its card branch card\/T-M1-01/);
+  assert.equal(existsSync(p.laneA), true);
+  assert.equal("paused" in evOf(p.root, "T-M1-01"), false);
+  git(p.laneA, "checkout", "-q", "-b", "other");
+  assert.match(pause(p.ctx, {}).lines.join("\n"), /is on branch other, not on its card branch/);
+});
+
+test("PAUSE-AC-02 the note shows how many open owner questions a card has", async () => {
+  const q = `---\nid: T-M1-01\nmilestone: M1\ntitle: asks\nsize: M\nrole: implementer\ntouch:\n  - "src/**"\ndont_touch: []\ndepends: []\nscenarios: []\n---\n\n# T-M1-01\n\n## Owner questions\n\n- [ ] first?\n- [ ] second?\n- [x] settled\n\n## Done when\n\n- \`true\`\n`;
+  const { root, config } = await planRepo({ cards: [{ id: "T-M1-01" }], files: { "docs/plan/tasks/M1/T-M1-01.md": q } });
+  const r = pause(ctxOf(root, config), {});
+  assert.equal(r.exit, 0, r.lines.join("\n"));
+  assert.match(readFileSync(join(root, RESUME_FILE), "utf8"), /- T-M1-01 has 2 open owner question\(s\) in its card file/);
+});
+
+test("PAUSE-AC-02 a note, or a folder above it, that is a link is refused before anything changes; the same guard stops a restore through a link", async () => {
+  const p = await project();
+  const outside = tmp();
+  mkdirSync(join(p.root, "docs/plan/notes"), { recursive: true });
+  rmSync(join(p.root, "docs/plan/notes"), { recursive: true, force: true });
+  try {
+    symlinkSync(outside, join(p.root, "docs/plan/notes"), "dir");
+  } catch {
+    return; // this system does not allow links
+  }
+  commitAll(p.root, "notes is a link");
+  assert.throws(() => pause(p.ctx, {}), (e) => e instanceof task.TaskError && /docs\/plan\/notes is a link/.test(e.message) && /nothing was changed/.test(e.message));
+  assert.equal(existsSync(p.laneA), true, "no worktree was closed");
+  assert.equal(existsSync(join(outside, "resume.md")), false, "nothing written through the link");
+});
+
+test("PAUSE-AC-04 two globs that reach the same folder count it once; a link in the glob's path is not followed; a nested repository and the worktree folder are not entered", async () => {
+  const { root, config } = await planRepo({ config: { workflow: { pause: { clean: ["dist/**", "dist/sub/**", "dist/sub/**", "linked/sub/**", ".claude/**"] } } }, cards: [{ id: "T-M1-01" }] });
+  write(root, ".gitignore", ".saf-lane.json\n.claude/worktrees/\ndist/\nlinked\n");
+  commitAll(root, "ignore");
+  write(root, "dist/sub/a.txt", "a".repeat(1024));
+  write(root, "dist/b.txt", "b".repeat(1024));
+  write(root, "dist/nested/.git/HEAD", "ref: refs/heads/x\n");
+  write(root, "dist/nested/keep.txt", "keep\n");
+  write(root, ".claude/worktrees/keep/f.txt", "keep\n");
+  const plan = planClean(root, config, config.workflow.pause.clean);
+  assert.deepEqual(plan.remove.map((u) => u.path).sort(), ["dist/b.txt", "dist/sub/"], "dist/sub/ once, nothing inside dist/nested, nothing under the worktree folder");
+  const outside = tmp();
+  write(outside, "sub/keep.txt", "keep\n");
+  let linked = true;
+  try {
+    symlinkSync(outside, join(root, "linked"), "dir");
+  } catch {
+    linked = false;
+  }
+  const r = pause(ctxOf(root, config), {});
+  assert.equal(r.exit, 0, r.lines.join("\n"));
+  assert.match(r.lines.join("\n"), /freed 2\.0 KiB/);
+  assert.equal(existsSync(join(root, "dist/nested/keep.txt")), true);
+  assert.equal(existsSync(join(root, ".claude/worktrees/keep/f.txt")), true);
+  if (linked) assert.equal(readFileSync(join(outside, "sub/keep.txt"), "utf8"), "keep\n");
+});
+
+test("PAUSE-AC-04 a folder git cannot read is named as not readable (exit 1), not a stack trace", async () => {
+  if (process.platform === "win32" || process.getuid?.() === 0) return; // modes are not reliable there
+  const { root, config } = await planRepo({ config: { workflow: { pause: { clean: ["dist/**"] } } }, cards: [{ id: "T-M1-01" }] });
+  write(root, ".gitignore", ".saf-lane.json\n.claude/worktrees/\ndist/\n");
+  commitAll(root, "ignore");
+  write(root, "dist/locked/f.txt", "x\n");
+  chmodSync(join(root, "dist/locked"), 0o000);
+  try {
+    const r = pause(ctxOf(root, config), {});
+    assert.equal(r.exit, 1, r.lines.join("\n"));
+  } finally {
+    chmodSync(join(root, "dist/locked"), 0o755);
+  }
+});
+
+test("PAUSE-AC-05 a paused card whose evidence names a branch other than card/<id> is not reopened; a failed install says the worktree is back and still paused", async () => {
+  const p = await project();
+  pause(p.ctx, {});
+  write(p.root, evFile("T-M1-01"), { ...evOf(p.root, "T-M1-01"), branch: "card/other" });
+  commitAll(p.root, "odd branch");
+  assert.match(resume(p.ctx).lines.join("\n"), /✗ T-M1-01 not reopened: .*branch card\/other is not card\/T-M1-01/);
+  write(p.root, evFile("T-M1-01"), { ...evOf(p.root, "T-M1-01"), branch: "card/T-M1-01" });
+  commitAll(p.root, "fixed");
+  const r = resume(ctxOf(p.root, p.config, { install: "boom", runSync: () => 1 }));
+  assert.match(r.lines.join("\n"), /✗ T-M1-01 not reopened: T-M1-01: worktree .* reopened on branch card\/T-M1-01 but step 5 failed: boom exited 1 — it is still marked paused/);
+  assert.equal(typeof evOf(p.root, "T-M1-01").paused, "string");
+  assert.equal(existsSync(p.laneA), true);
+});
+
+test("PAUSE-AC-06 a card that is done no longer counts as paused", async () => {
+  const p = await project();
+  pause(p.ctx, {});
+  write(p.root, evFile("T-M1-01"), { ...evOf(p.root, "T-M1-01"), status: "done" });
+  write(p.root, evFile("T-M2-01"), { ...evOf(p.root, "T-M2-01"), status: "done" });
+  assert.equal(sessionContext(loadPlan(p.root, p.config)).includes("Paused"), false);
 });

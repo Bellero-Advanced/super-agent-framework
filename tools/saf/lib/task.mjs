@@ -362,6 +362,7 @@ function openLane(ctx, plan, card, restart) {
 /**
  * Steps 3–5 — repeatable, no extra commits, never overwrite work in the worktree.
  * `opts.sync` false (a paused lane, docs/specs/pause-resume.md rule 6): step 3 is skipped — the lane branch keeps its own commits and is never moved by the pause commit in the main folder.
+ * `opts.reopened`: a failure says the worktree is back but the step failed (not "started").
  */
 function finishLane(ctx, ev, opts = {}) {
   const root = ctx.root;
@@ -383,6 +384,7 @@ function finishLane(ctx, ev, opts = {}) {
       if (r && r !== 0) throw new Error(`${install} exited ${r}`);
     }
   } catch (e) {
+    if (opts.reopened) throw new StartIncomplete(`${ev.id}: worktree ${ev.worktree} reopened on branch ${ev.branch} but step ${step} failed: ${errText(e)} — it is still marked paused; fix it, then run ${cmd(ctx.config, "task:resume")} again`);
     throw new StartIncomplete(`${ev.id} started (evidence committed · lane ${ev.lane}) but step ${step} failed: ${errText(e)} — fix it, then run ${cmd(ctx.config, "task:start", `${ev.id} --worktree --resume`)}`);
   }
 }
@@ -471,6 +473,7 @@ function resumeLane(ctx, id) {
   if (paused) {
     const bad = laneDirProblem(ctx.root, ctx.config, ev.worktree);
     if (bad) throw new TaskError(`${id}: ${bad} — nothing reopened`);
+    if (ev.branch !== `${ctx.config.workflow.branchPrefix}${id}`) throw new TaskError(`${id}: branch ${ev.branch} is not ${ctx.config.workflow.branchPrefix}${id} — nothing reopened`);
     if (!resolveCommit(ctx.root, `refs/heads/${ev.branch}`)) throw new TaskError(`${id}: branch ${ev.branch} is gone — nothing reopened (its work is not in this repository: the owner decides, ${cmd(ctx.config, "task:abandon", id)} or restore the branch)`);
     const pending = changedSince(ctx.root, "HEAD").filter(isPlanFile);
     if (pending.length) throw new TaskError(`plan files are not committed — commit them before resuming a lane: ${list(pending)}`);
@@ -478,9 +481,10 @@ function resumeLane(ctx, id) {
     if (existsSync(dir)) {
       if (currentBranch(dir) !== ev.branch) throw new TaskError(`${id}: ${ev.worktree} exists but is not on branch ${ev.branch} — not touched`);
     } else {
+      gitWrite(ctx.root, ["worktree", "prune"]); // a folder deleted by hand is still in git's list and would refuse the add
       gitWrite(ctx.root, ["worktree", "add", ev.worktree, ev.branch]); // the branch and its commits come back as they were
     }
-    finishLane(ctx, ev, { sync: false });
+    finishLane(ctx, ev, { sync: false, reopened: true });
     clearPaused(ctx, id);
     return ev;
   }
