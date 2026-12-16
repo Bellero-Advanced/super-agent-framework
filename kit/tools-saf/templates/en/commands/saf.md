@@ -44,6 +44,9 @@ Give the `spec-reviewer` the card id, the review types the card needs (a comma l
 After every spec review the main session records the result with `{{cmd.taskReview}}` (`pass`, or `fail` with the kinds that
 apply). On `fail` the card is open again: the builder fixes it and runs `{{cmd.taskVerify}}` again, no restart. `task:review` does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone{{#if lanesOn}} (before `{{cmd.taskMerge}}`){{/if}}
 with `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`.
+{{#if lanesOn}}
+After you amend a card or spec of a lane card, run `{{cmd.taskSyncPlan}}` in the main folder before the next fix round: it copies the card, its specs and milestone file into the lane as one plan-only commit that `{{cmd.taskVerify}}` does not count. `{{cmd.taskReview}}` with `fail` prints the same hint when those files differ.
+{{/if}}
 
 **UX/UI loop** (a project with the `uxui-producer` and `ux-reviewer` roles): a card that builds a screen goes producer (mock options) → `ux-reviewer` on the mocks → the {{owner}} picks one (`task:approve … --pick`) → build → verify → spec review and `ux-reviewer` on the build → {{owner}}. Call the `ux-reviewer` after the producer's mocks and after a screen card passed verify; the main session records its result with `{{cmd.taskReview}}` and the options `--axis ux --page <review file>` (a UX fail counts with spec fails for the review stop). The loop is in docs/card-lifecycle.md, section "UX/UI loop".
 

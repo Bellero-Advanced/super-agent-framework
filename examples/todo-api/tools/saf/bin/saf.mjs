@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choices.mjs";
-import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
+import { CONFIG_FILE, ConfigError, findRoot, laneEnvProblem, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
 import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
 import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shellQuote, shootMocks, shotTargetProblems, visible } from "../lib/design.mjs";
@@ -53,6 +53,7 @@ import {
   sessionStartText,
   startCard,
   stateCheck,
+  syncPlan,
   verifyCard,
   verifyMilestone,
   writeGenerated,
@@ -92,6 +93,8 @@ import {
  *     (--shots: with the project's own Playwright, one full-page PNG per option and width, every request that is not a file of the project aborted; without it "HTML only" · reads, and writes only those PNG files)
  *   task diff <id>   write the reviewer's diff of a started card to .saf/memory/review/<id>.diff (exit 0 written · 1 git failed · 2 usage or refused)
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
+ *   task sync-plan <id>   copy the card, its specs and milestone file from the main folder into its lane and commit them alone (exit 0 done or already equal · 1 refused · 2 usage)
+ *     (main folder only · refused when the lane has uncommitted changes in them · never touches workflow.laneEnv.to)
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
  *   internal allowed --json   print the always-allowed globs of this folder as a JSON array (read only · task:merge asks the incoming engine · no npm script)
@@ -546,6 +549,18 @@ async function task(sub, rest) {
       out(`  ${r.files} file(s) · ${r.lines} line(s) · code ${r.size.code.lines} · test ${r.size.test.lines} changed lines${r.lane ? " · lane worktree" : ""}`);
       return 0;
     }
+    case "sync-plan": {
+      const bad = rest.filter((a) => a.startsWith("-"));
+      const words = rest.filter((a) => !a.startsWith("-"));
+      if (bad.length || words.length !== 1) {
+        err(`✗ ${bad.length ? `unknown option ${bad[0]}` : words.length ? `unexpected argument "${words[1]}"` : "give a card id"} — usage: ${c("task:sync-plan", "<id>")}`);
+        return 2;
+      }
+      const r = syncPlan(ctx, words[0]);
+      if (!r.files.length) out(`✓ ${words[0]}: the plan files are already equal in the lane — nothing committed`);
+      else out(`✓ ${words[0]}: copied ${r.files.join(" · ")} into the lane and committed them alone (${r.commit.slice(0, 7)}) — verify does not count them`);
+      return 0;
+    }
     case "release": {
       const steps = rest.filter((a) => a === "--prepare" || a === "--tag");
       const bad = rest.filter((a) => a.startsWith("-") && !steps.includes(a));
@@ -582,7 +597,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -618,6 +633,7 @@ function review(ctx, args) {
   const done = recordReview({ ...ctx, parseReviewFile }, id, result, { kinds, note: fields.note, area: fields.area, axis: fields.axis, page });
   out(`✓ ${id} review round ${done.round}: ${result}${kinds.length ? ` (${kinds.join(", ")})` : ""}`);
   if (done.friction) out(`  friction ${done.friction} recorded in ${FRICTION_FILE} (commit it alone: git commit -m "chore(plan): friction ${done.friction}" -- ${FRICTION_FILE})`);
+  if (done.syncPlan) out(`  the plan files ${done.syncPlan.join(", ")} differ between the main folder and the lane — run ${c("task:sync-plan", id)} before the next fix round`);
   if (result === "fail") out(done.worktree ? `  fix it in ${done.worktree}, run ${c("task:verify", id)} there again and commit the evidence on the card branch` : `  the card is reopened: fix it, then run ${c("task:verify", id)} again (no --restart)`);
   out(`  not committed — commit it alone: git commit -m "chore(plan): review ${id} round ${done.round}" -- ${reviewsPath(id)}`);
   return 0;
@@ -1141,6 +1157,10 @@ async function main() {
         return 1;
       }
       const errors = validateConfig(raw);
+      if (!errors.length) {
+        const envBad = laneEnvProblem(root, raw.workflow?.laneEnv, resolveConfig(raw));
+        if (envBad) errors.push(envBad);
+      }
       for (const e of errors) err(`✗ ${e}`);
       if (!errors.length) for (const key of resolveConfig(raw).workflow.sizesLegacy) out(legacySizeLine(key));
       if (!errors.length) out(`✓ ${CONFIG_FILE} is valid`);

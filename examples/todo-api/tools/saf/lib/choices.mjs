@@ -257,6 +257,8 @@ export const NOT_ASKED = {
   "workflow.worktreeDir": ns("Folder where lane worktrees are created", "โฟลเดอร์ที่สร้าง worktree ของแต่ละ lane"),
   "workflow.branchPrefix": ns("Prefix of lane branch names (ends with a slash)", "คำนำหน้าชื่อ branch ของแต่ละ lane (ลงท้ายด้วย /)"),
   "workflow.laneInstall": ns("Command that installs dependencies in a new lane (empty = none; default follows the package manager)", "คำสั่งติดตั้ง dependency ใน lane ใหม่ (ว่าง = ไม่ติดตั้ง; ค่าเริ่มต้นตาม package manager)"),
+  "workflow.laneEnv.from": ns("{from, to}: a tracked file with dummy values (no secrets) that task:start --worktree copies to the ignored file `to` in every new lane; empty = none", "{from, to}: ไฟล์ที่ commit แล้วและมีแต่ค่าจำลอง (ห้ามมี secret) ที่ task:start --worktree คัดลอกไปเป็นไฟล์ `to` ที่ git ไม่ติดตามในทุก lane ใหม่; ว่าง = ไม่คัดลอก"),
+  "workflow.laneEnv.to": ns("The file name a new lane gets a copy of laneEnv.from under (for example .env.local); a file git ignores", "ชื่อไฟล์ที่ lane ใหม่ได้สำเนาของ laneEnv.from (เช่น .env.local); ต้องเป็นไฟล์ที่ git ละเว้น"),
   "workflow.mergeInstall": ns("{cmd, files}: reinstall after a merge that changed one of these files (default follows the package manager)", "{cmd, files}: ติดตั้งใหม่หลัง merge ที่แก้ไฟล์เหล่านี้ (ค่าเริ่มต้นตาม package manager)"),
   "workflow.measure.waitMs": ns(`How long (ms) a command waits for the measure lock or a quiet machine before it gives up (exit ${EXIT_BUSY})`, `ระยะเวลา (ms) ที่คำสั่งรอ measure lock หรือเครื่องที่ว่างก่อนยอมแพ้ (exit ${EXIT_BUSY})`),
   "workflow.measure.maxLoadPerCore": ns("Machine load per core under which an idle-type command may start", "ค่าโหลดเครื่องต่อ core ที่ต่ำกว่านี้ คำสั่งชนิดรอเครื่องว่างจึงเริ่มได้"),
