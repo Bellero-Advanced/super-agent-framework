@@ -47,9 +47,11 @@ SAF never writes, the Bash hook applies the project's rules as well as the merge
 10. A second `PreToolUse` hook (matcher `Edit|Write|MultiEdit|NotebookEdit`) runs `saf hook pre-edit`. Setup and
     upgrade add it like the Bash hook (once, other hooks unchanged).
 11. In a lane worktree with a card in progress: an edit of a file outside the card's `touch`, or inside its
-    `dont_touch`, exits 2 naming the card and the list; always-allowed paths and the card file itself pass, except the
-    owner and review records `docs/plan/evidence/approvals/**` and `docs/plan/evidence/reviews/**`: only the main
-    session writes them (`task:approve`, `task:review` refuse in a lane), so an edit of them in a lane exits 2 too (E40).
+    `dont_touch`, exits 2 naming the card and the list; always-allowed paths pass, except the card's own file and
+    everything under `docs/plan/evidence/`: the engine and the main session write those (`task:verify`, `task:approve`,
+    `task:review`; a designer change to the card reaches the lane by cherry-pick, not by an edit), so an edit of them
+    in a lane exits 2 too (E40). The lane is found from the edited file's real path, not from the folder the hook runs
+    in, and it stays guarded until `task:merge` whatever the card's evidence status says.
 12. In the main folder: with `workflow.editGuard: strict` the same rule applies to the main-folder card in progress;
     with `warn` (default) the hook prints the same line on stderr and exits 0, because the main session also edits
     plan files that belong to no card; with `off` it exits 0 at once.
@@ -86,7 +88,7 @@ SAF never writes, the Bash hook applies the project's rules as well as the merge
 | EXT-AC-06 | the main folder, a main-folder card in progress, an edit outside its touch | `pre-edit` with `editGuard` `warn` / `strict` / `off` | exit 0 with a stderr line / exit 2 / exit 0 silent | unit |
 | EXT-AC-07 | a temporary project | setup, then upgrade | both `PreToolUse` hooks once each, other hooks unchanged | unit |
 | EXT-AC-08 | `docs-rules.json` asking `CLAUDE.md` to contain "never force-push"; the text removed | `docs:check` | fails naming `CLAUDE.md` and the text | unit |
-| EXT-AC-10 | a lane worktree with a card in progress | `pre-edit` input for `docs/plan/evidence/reviews/T-M1-01.json`, `docs/plan/evidence/approvals/M1.json`, `docs/plan/evidence/T-M1-01.json` | exit 2, 2, 0 | unit |
+| EXT-AC-10 | a lane worktree with a card in progress | `pre-edit` input for `docs/plan/evidence/reviews/T-M1-01.json`, `docs/plan/evidence/approvals/M1.json`, `docs/plan/evidence/T-M1-01.json`, the card's own file; the same inputs with the hook started from the main folder and absolute lane paths; the same after the card's evidence says `done` | exit 2 for each | unit |
 | EXT-AC-09 | an agent file without the completion-contract sentence | `docs:check` | fails naming the agent file | unit |
 
 Every row fails on today's code: no extension folder is read, the Bash hook only knows the merge lock and misses the
