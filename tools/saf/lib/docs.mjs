@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { join, posix, sep } from "node:path";
 import { EFFORTS, EXTENSION_DIR, ROLE_LIBRARY, SAF_DIR, roleTable } from "./config.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { codeSpans, extractLinks, frontmatter, localTarget, proseLines, shellCommands } from "./markdown.mjs";
@@ -79,7 +79,7 @@ export function scriptOf(line) {
 }
 
 /**
- * @param {{files:string[], read:(rel:string)=>string, exists:(rel:string)=>boolean, scripts:Record<string,string>|null, config:object}} input
+ * @param {{files:string[], outside?:(rel:string)=>boolean, read:(rel:string)=>string, exists:(rel:string)=>boolean, scripts:Record<string,string>|null, config:object}} input
  */
 export function runDocsCheck(input) {
   const issues = [];
@@ -250,6 +250,10 @@ function mandatoryText(input, ix) {
   }
   if (!ix.files.has(DOCS_RULES_FILE) && !input.exists(DOCS_RULES_FILE)) return issues;
   const bad = (why) => issues.push({ file: DOCS_RULES_FILE, message: `${why} — the project's mandatory text was not checked` });
+  if (input.outside?.(DOCS_RULES_FILE)) {
+    bad("it is a link to somewhere outside the project");
+    return issues;
+  }
   let data;
   try {
     const raw = input.read(DOCS_RULES_FILE);
@@ -281,6 +285,10 @@ function mandatoryText(input, ix) {
       issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — its required text was not checked` });
       continue;
     }
+    if (input.outside?.(file)) {
+      issues.push({ file, message: `is a link to somewhere outside the project — its required text was not checked` });
+      continue;
+    }
     let src;
     try {
       src = norm(input.read(file));
@@ -293,6 +301,17 @@ function mandatoryText(input, ix) {
   return issues;
 }
 
+/** Is this project file (or a folder on its way) a link that leads out of the project? A path that cannot be resolved is not (it is read, or reported, as missing). */
+function linksOutside(root, rel) {
+  try {
+    const realRoot = realpathSync(root);
+    const real = realpathSync(join(root, rel));
+    return real !== realRoot && !real.startsWith(realRoot + sep);
+  } catch {
+    return false;
+  }
+}
+
 export function docsInputFor(root, files, config) {
   let scripts = null;
   if (existsSync(join(root, "package.json"))) {
@@ -302,5 +321,5 @@ export function docsInputFor(root, files, config) {
       scripts = {};
     }
   }
-  return { files, read: (rel) => readFileSync(join(root, rel), "utf8"), exists: (rel) => existsSync(join(root, rel)), scripts, config };
+  return { files, read: (rel) => readFileSync(join(root, rel), "utf8"), exists: (rel) => existsSync(join(root, rel)), outside: (rel) => linksOutside(root, rel), scripts, config };
 }
