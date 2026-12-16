@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { EFFORTS, ROLE_LIBRARY, roleTable } from "./config.mjs";
+import { EFFORTS, EXTENSION_DIR, ROLE_LIBRARY, SAF_DIR, roleTable } from "./config.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { codeSpans, extractLinks, frontmatter, localTarget, proseLines, shellCommands } from "./markdown.mjs";
+import { validate } from "./schema.mjs";
 import { parseYaml } from "./yaml.mjs";
 
 /**
@@ -19,6 +20,7 @@ import { parseYaml } from "./yaml.mjs";
  *      a variant of a library role that is not enabled is an error
  *   6. tracked Claude Code settings: valid JSON · no `env` block · no ANTHROPIC_ values
  *   7. CLAUDE.md shows `claude --model <id>` for every model the agents use
+ *   8. mandatory text (docs/specs/extension-points.md rules 14-15): the files and texts of tools/saf-local/docs-rules.json, and the completion-contract sentence in the agent files of AGENT_REQUIRED_TEXT
  */
 
 export const ARCHIVE_DIR = "docs/archive/";
@@ -33,6 +35,13 @@ const READ_TOOLS = new Set(["Read", "Grep", "Glob"]);
 export const FULL_MODEL_ID = /^claude-[a-z]+(?:-\d+)+$/;
 const SETTINGS_FILE = /(^|\/)\.claude\/settings(\.[\w-]+)?\.json$/;
 const PM_BUILTINS = new Set(["install", "i", "ci", "add", "remove", "rm", "uninstall", "exec", "dlx", "create", "init", "update", "up", "upgrade", "outdated", "why", "list", "ls", "store", "publish", "pack", "link", "unlink", "rebuild", "audit", "config", "env", "help", "import", "prune", "patch", "setup", "x", "npx", "info", "view", "version", "-v", "--version", "set", "workspace", "workspaces"]);
+
+/** Data, not logic: the roles whose agent files (and their effort variants) must keep a sentence — the completion contract of docs/specs/agent-instructions.md rule 10 (extension-points rule 15). */
+export const AGENT_REQUIRED_TEXT = [{ roles: ["implementer", "qa-runner", "release-operator"], text: "A report that says a command is still running is not a report." }];
+/** Data, not logic: the project's mandatory-text file inside EXTENSION_DIR, its schema and its limits. */
+export const DOCS_RULES_FILE = `${EXTENSION_DIR}/docs-rules.json`;
+export const DOCS_RULES_SCHEMA = join(SAF_DIR, "schema", "docs-rules.schema.json");
+export const DOCS_RULE_LIMITS = { file: 65536, rules: 200, texts: 50, text: 1000 };
 
 const isVendor = (f) => f.includes("node_modules/") || f.startsWith("tools/saf/") || f.startsWith(".claude/skills/") || f.startsWith(".claude/agent-memory/");
 
@@ -223,7 +232,65 @@ export function runDocsCheck(input) {
     const root = input.read("CLAUDE.md");
     for (const m of models) if (!root.includes(`claude --model ${m}`)) issues.push({ file: "CLAUDE.md", message: `no \`claude --model ${m}\` line (how to open a session per role)` });
   }
+  issues.push(...mandatoryText(input, ix));
   return { issues, warnings, stats: { markdown: input.files.filter((f) => f.endsWith(".md") && !isVendor(f)).length, links, commands, agents } };
+}
+
+/** Rules 14-15: one issue per missing text, naming the file; an unreadable docs-rules.json is one issue and its rules are skipped (rule 2). */
+function mandatoryText(input, ix) {
+  const issues = [];
+  const missing = (file, text) => issues.push({ file, message: `missing the required text "${text}"` });
+  const norm = (t) => t.replace(/\r\n/g, "\n");
+  const effortSuffix = new RegExp(`-(${EFFORTS.join("|")})$`);
+  for (const { roles: names, text } of AGENT_REQUIRED_TEXT) {
+    for (const file of input.files.filter((f) => f.startsWith(".claude/agents/") && f.endsWith(".md"))) {
+      const role = file.slice(".claude/agents/".length, -".md".length).replace(effortSuffix, "");
+      if (names.includes(role) && !norm(input.read(file)).includes(text)) issues.push({ file, message: `missing the completion-contract sentence "${text}" (docs/specs/agent-instructions.md rule 10)` });
+    }
+  }
+  if (!ix.files.has(DOCS_RULES_FILE) && !input.exists(DOCS_RULES_FILE)) return issues;
+  const bad = (why) => issues.push({ file: DOCS_RULES_FILE, message: `${why} — the project's mandatory text was not checked` });
+  let data;
+  try {
+    const raw = input.read(DOCS_RULES_FILE);
+    if (typeof raw !== "string") return issues; // nothing to read: the file is not there
+    if (Buffer.byteLength(raw) > DOCS_RULE_LIMITS.file) {
+      bad(`larger than ${DOCS_RULE_LIMITS.file} bytes`);
+      return issues;
+    }
+    data = JSON.parse(raw);
+  } catch (e) {
+    if (e?.code !== "ENOENT") bad(e instanceof SyntaxError ? `not valid JSON (${e.message.split("\n")[0]})` : `cannot be read (${e?.code ?? "unknown error"})`);
+    return issues;
+  }
+  let errors;
+  try {
+    errors = validate(JSON.parse(readFileSync(DOCS_RULES_SCHEMA, "utf8")), data);
+  } catch {
+    bad("the schema of this file could not be read");
+    return issues;
+  }
+  const limit = errors[0] ?? (data.length > DOCS_RULE_LIMITS.rules ? `$: more than ${DOCS_RULE_LIMITS.rules} rules` : data.flatMap((r, n) => [r.mustContain.length > DOCS_RULE_LIMITS.texts ? `$[${n}].mustContain: more than ${DOCS_RULE_LIMITS.texts} texts` : null, ...r.mustContain.map((t, k) => (t.length > DOCS_RULE_LIMITS.text ? `$[${n}].mustContain[${k}]: longer than ${DOCS_RULE_LIMITS.text} characters` : null))]).find(Boolean));
+  if (limit) {
+    bad(limit);
+    return issues;
+  }
+  for (const rule of data) {
+    const file = posix.normalize(rule.file.replace(/\\/g, "/"));
+    if (file.startsWith("/") || file === ".." || file.startsWith("../") || !(ix.files.has(file) || input.exists(file))) {
+      issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — its required text was not checked` });
+      continue;
+    }
+    let src;
+    try {
+      src = norm(input.read(file));
+    } catch {
+      issues.push({ file, message: `cannot be read — its required text was not checked` });
+      continue;
+    }
+    for (const text of rule.mustContain) if (!src.includes(norm(text))) missing(file, text);
+  }
+  return issues;
 }
 
 export function docsInputFor(root, files, config) {
