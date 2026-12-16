@@ -15,6 +15,7 @@ Read the injected status (or `docs/plan/STATE.md`) first, then pick **one** rout
 |---|---|
 | empty, "help", "how do I use this", "what can you do" | **Help** (section 4) — answer it yourself, change nothing |
 | a question about this project ("where is…", "why does…", "what's the status") | answer from `docs/INDEX.md` → the topic's home and the code · change nothing |
+| "idea …", "it would be nice if …", a thought for later | the idea bank: `npm run task:idea -- add --title "<text>" --problem "<text>" --who "<text>" --signal "<text>" [--source <text>]` — never a card and never a change to a milestone; the command refuses an idea with a missing criterion. Only the owner's words promote one: `task:idea promote <I-id> <M> --said "<the owner's words>"` |
 | plan a milestone, or new work that is in no milestone yet | `/saf-plan` — never invent work: ask the owner once whether to add it |
 | a bug, error, crash, flaky test | the `debug-protocol` skill — root cause with evidence before any edit |
 | "run the tests", "is it working", numbers | the `test-runner` skill (hand it to `qa-runner`) |
