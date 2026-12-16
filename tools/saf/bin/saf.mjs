@@ -921,7 +921,8 @@ function order(ctx, rest) {
   }
 }
 
-const IDEA_FLAGS = ["--title", ...IDEA_FIELDS.map((f) => f.flag), "--why", "--said"];
+/** The options each `task idea` sub-command takes (an option of another sub-command is refused). */
+const IDEA_FLAGS = { add: ["--title", ...IDEA_FIELDS.map((f) => f.flag)], reject: ["--why"], promote: ["--said"] };
 
 /** `task idea` — the idea bank (docs/specs/idea-bank.md rules 2-6). A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
 function idea(ctx, rest) {
@@ -962,9 +963,14 @@ function idea(ctx, rest) {
   const words = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (IDEA_FLAGS.includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) fields[a.slice(2)] = args[++i];
-    else if (a.startsWith("--")) {
-      err(`✗ ${IDEA_FLAGS.includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} (write --option value, not --option=value)`} — usage: ${usage[sub]}`);
+    if (IDEA_FLAGS[sub].includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) {
+      if (Object.hasOwn(fields, a.slice(2))) {
+        err(`✗ ${a} is given twice — usage: ${usage[sub]}`);
+        return 2;
+      }
+      fields[a.slice(2)] = args[++i];
+    } else if (a.startsWith("--")) {
+      err(`✗ ${IDEA_FLAGS[sub].includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} for ${sub} (write --option value, not --option=value)`} — usage: ${usage[sub]}`);
       return 2;
     } else words.push(a);
   }
@@ -989,7 +995,7 @@ function idea(ctx, rest) {
     }
     const m = plan.milestones.find((x) => x.id === words[1]);
     const heading = PROMOTED_HEADINGS[config.people.docLanguage] ?? PROMOTED_HEADINGS.en;
-    promoteIdea(root, words[0], words[1], fields.said, { ...opts, milestone: m ? { id: m.id, status: m.status, brief: m.brief } : undefined, heading, briefTemplate: `${BRIEF_DIR}/_template.md` });
+    promoteIdea(root, words[0], words[1], fields.said, { ...opts, milestone: m ? { id: m.id, status: m.status, brief: m.brief } : undefined, heading, briefDir: BRIEF_DIR, briefTemplate: `${BRIEF_DIR}/_template.md` });
     out(`${words[0]} promoted to ${words[1]}`);
     err(`  recorded in ${IDEAS_FILE} and in ${m.brief} (not committed — commit both: git commit -m "chore(plan): promote ${words[0]}" -- ${IDEAS_FILE} ${m.brief})`);
     return 0;

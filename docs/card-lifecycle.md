@@ -386,8 +386,9 @@ An idea ("it would be nice if…") waits outside the plan, in `docs/plan/ideas.m
   refused, and so is a title that an idea of any status already has (a re-run adds nothing twice)
 - `task:idea reject <I-id> --why <text>` appends a closing line; the idea is listed under "Rejected" with its reason
 - `task:idea promote <I-id> <M> --said "<owner words>"` appends a closing line with the milestone and the owner's words, and
-  adds one line with the same words to the `## Ideas promoted` section of that milestone's brief (the section is created when
-  missing, and the line is added once). It refuses without the words, for a milestone that is `done`, and for a milestone
+  adds one line with the same words to the promoted-ideas section of that milestone's brief (heading `PROMOTED_HEADINGS` in
+  `lib/ideas.mjs`, one per document language; the section is created when missing, and the line is added once; a brief that
+  is not a file under `docs/plan/briefs/` is refused, and so is a re-run whose words differ from the line an earlier run left). It refuses without the words, for a milestone that is `done`, and for a milestone
   without a brief file (the file is not created: write it from `docs/plan/briefs/_template.md`). Only the owner promotes an
   idea: the main session runs the command after the owner said so in chat and passes the owner's words; the plan check
   (`task:state --check`) names a promoted idea whose milestone brief has no line for it

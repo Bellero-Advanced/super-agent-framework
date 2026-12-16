@@ -33,7 +33,7 @@ test("IDEA-AC-01 add writes one line I-001 with every criterion; without --signa
   const before = text(root);
   const b = cli(root, ...without("--signal").map((x) => (x === "Dark mode" ? "Other" : x)));
   assert.equal(b.status, 1);
-  assert.match(b.stderr, /signal/);
+  assert.match(b.stderr, /--signal is empty/);
   assert.equal(text(root), before);
   const c = cli(root, ...ADD.map((x) => (x === "Dark mode" ? "Third" : x)), "--source", "support ticket 4");
   assert.equal(c.stdout.trim(), "I-002");
@@ -142,6 +142,37 @@ test("IDEA-AC-04 promote refuses a done milestone, an unknown one and a mileston
   assert.equal(cli(root, "task", "idea", "promote", "I-001", "--said", "yes").status, 2);
 });
 
+test("IDEA-AC-04 promote refuses a brief outside docs/plan/briefs (.. or a non-brief file) and writes nothing", async () => {
+  const mk = (brief) => `---\nid: M5\ntitle: x\nstatus: planned\nbrief: ${brief}\ncards:\n---\n\n# M5\n\n## Goal\n\ntest\n`;
+  const { root } = await repo({ "docs/plan/milestones/M5.md": mk("docs/plan/briefs/../../../outside.md"), "docs/plan/milestones/M6.md": mk("CLAUDE.md"), "CLAUDE.md": "# rules\n" });
+  write(root, "docs/plan/milestones/M6.md", mk("CLAUDE.md").replace("id: M5", "id: M6"));
+  cli(root, ...ADD);
+  const before = text(root);
+  for (const m of ["M5", "M6"]) {
+    const r = cli(root, "task", "idea", "promote", "I-001", m, "--said", "yes");
+    assert.equal(r.status, 1, m);
+    assert.match(r.stderr, /is not a file under docs\/plan\/briefs\//);
+  }
+  assert.equal(text(root), before);
+  assert.equal(text(root, "CLAUDE.md"), "# rules\n");
+  assert.equal(existsSync(join(root, "..", "outside.md")), false);
+});
+
+test("IDEA-AC-04 a half-finished promote re-run with other words is refused and names the words kept; options of another sub-command and repeated options are refused", async () => {
+  const { root } = await repo({}, { extra: [{ id: "M2", status: "planned", cards: [] }] });
+  cli(root, ...ADD);
+  const brief = "docs/plan/briefs/M2.md";
+  write(root, brief, `${text(root, brief)}\n## Ideas promoted\n\n- I-001 · 2026-01-01 · Dark mode · said: first words\n`);
+  const before = text(root);
+  const r = cli(root, "task", "idea", "promote", "I-001", "M2", "--said", "other words");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /already has a line for I-001.*said: first words/);
+  assert.equal(text(root), before);
+  assert.equal(cli(root, "task", "idea", "reject", "I-001", "--why", "x", "--said", "y").status, 2);
+  assert.equal(cli(root, "task", "idea", "reject", "I-001", "--why", "x", "--why", "y").status, 2);
+  assert.equal(cli(root, ...ADD, "--title", "Again").status, 2);
+});
+
 test("IDEA-AC-04 a promote that stopped after the brief write is finished by the same command and the brief keeps one line", async () => {
   const { root } = await repo({}, { extra: [{ id: "M2", status: "planned", cards: [] }] });
   cli(root, ...ADD);
@@ -194,7 +225,7 @@ test("IDEA-AC-05 a broken line, a decreasing id and a double close are plan issu
   assert.match(issue[0], /ideas\.md:5: I-001 is promoted to M1, but docs\/plan\/briefs\/M1\.md has no line for I-001/);
 });
 
-test("IDEA-AC-05 the session summary shows Ideas: <n> open only while one is open", async () => {
+test("IDEA rule 8 the session summary shows Ideas: <n> open only while one is open", async () => {
   const { root, config: cfg } = await repo();
   assert.doesNotMatch(sessionContext(loadPlan(root, cfg)), /^Ideas:/m);
   cli(root, ...ADD);
