@@ -40,7 +40,7 @@ import { lintIo, lintLine, lintPlan, touchTests, unlistedFinding } from "./lint.
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
 import { machineRoom } from "./capacity.mjs";
-import { laneOf, pickParallel } from "./parallel.mjs";
+import { laneOf, loopDispatch, pickParallel } from "./parallel.mjs";
 import {
   EVIDENCE_DIR,
   MILESTONE_DIR,
@@ -460,6 +460,7 @@ export function startCard(ctx, id, opts = {}) {
   const plan = loadPlan(ctx.root, ctx.config);
   const card = requireCard(plan, id);
   const wantLane = opts.worktree && !card.watch; // spec self-driving rule 2: a watch card never opens a worktree — it starts in the main folder
+  if (opts.worktree && card.watch) ctx.log?.(`${id} is a watch card — started in the main folder, no worktree`);
   requireLiveOrders(ctx, plan, card);
   requireValid(plan);
   const lintText = textFor(ctx.config.people.docLanguage).lint; // spec card-lint rule 13: the card's lint runs first — an error refuses, nothing is written
@@ -1397,8 +1398,8 @@ export function checkStop(ctx, input, env = process.env) {
     const plan = loadPlan(ctx.root, ctx.config);
     const lane = laneFolder(ctx.root, plan)?.card;
     // spec self-driving rule 5: the cards a free lane could start now — read only when workflow.loop is on, never for a lane session
-    const dispatch = !lane && plan.config.workflow.loop === "on" && !input.stop_hook_active ? pickParallel(plan, undefined, machineRoom(plan, ctx.root)).parallel : { code: [], main: [] };
-    return stopGuidance(plan, input, lane, [...dispatch.code, ...dispatch.main]);
+    const dispatch = !lane && plan.config.workflow.loop === "on" && !input.stop_hook_active ? loopDispatch(plan, machineRoom(plan, ctx.root)) : [];
+    return stopGuidance(plan, input, lane, dispatch);
   } catch {
     return null;
   }

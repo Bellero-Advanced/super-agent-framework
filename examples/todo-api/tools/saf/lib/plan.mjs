@@ -187,7 +187,7 @@ export function parseCard(src, file, roles) {
   // spec self-driving rule 2: `watch` is true or false; a watch card touches only WATCH_PATHS
   const watch = data.watch === undefined ? undefined : str(data.watch);
   if (watch !== undefined && !["true", "false"].includes(watch)) stepIssues.push(`${file}: watch must be true or false`);
-  else if (watch === "true") for (const t of touch.filter((x) => !matchesAny(x, WATCH_PATHS))) stepIssues.push(`${file}: a watch card touches only ${WATCH_PATHS.join(", ")} — ${t} is outside`);
+  else if (watch === "true") for (const t of touch.filter((x) => !matchesAny(x, WATCH_PATHS) && !WATCH_PATHS.some((w) => x === w.replace(/\/\*\*$/, "")))) stepIssues.push(`${file}: a watch card touches only ${WATCH_PATHS.join(", ")} — ${t} is outside`);
   // spec verify-evidence rule 7: `keep` is a short list of patterns that compile
   const keep = strList(data.keep);
   if (keep.length > KEEP_LIMITS.patterns) stepIssues.push(`${file}: keep: has ${keep.length} patterns — at most ${KEEP_LIMITS.patterns}`);
