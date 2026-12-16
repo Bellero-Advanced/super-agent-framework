@@ -14,6 +14,7 @@ import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countB
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
 import { listRepoFiles } from "../lib/git.mjs";
 import { lintIo, lintLine, lintPlan } from "../lib/lint.mjs";
+import { preEdit } from "../lib/editguard.mjs";
 import { lockedWhy, preBash } from "../lib/mergelock.mjs";
 import { NEW_CARD_LIMITS, NewCardError, newCard } from "../lib/newcard.mjs";
 import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summarize } from "../lib/matrix.mjs";
@@ -91,7 +92,7 @@ import {
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
  *   internal allowed --json   print the always-allowed globs of this folder as a JSON array (read only · task:merge asks the incoming engine · no npm script)
- *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs, or for a command a rule of tools/saf-local/bash-rules.json refuses)
+ *   hook session-start · hook check-stop · hook pre-bash · hook pre-edit    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs, or for a command a rule of tools/saf-local/bash-rules.json refuses)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
  *   doctor [--json]   read only: CPU load · memory · disk · measure lock · lane room · stale worktrees · leaked temp folders · Docker advice (exit 0 within limits · 1 free disk below the floor or no lane room with "auto" · 2 usage) — prints remove commands, never runs one
@@ -896,6 +897,12 @@ async function main() {
         if (decision.line) err(decision.line);
         return decision.code;
       }
+      if (sub === "pre-edit") {
+        // extension-points rules 10-13: a bug in the hook is one line and exit 0; exit 2 only for an edit the card does not allow
+        const decision = preEdit(process.cwd(), readStdin);
+        if (decision.line) err(decision.line);
+        return decision.code;
+      }
       const root = findRoot();
       const config = loadConfig(root);
       const ctx = ctxFor(root, config);
@@ -914,7 +921,7 @@ async function main() {
         if (guidance) out(JSON.stringify({ hookSpecificOutput: { hookEventName: "Stop", additionalContext: guidance } }));
         return 0;
       }
-      err("usage: hook session-start|check-stop|pre-bash — unknown hook, nothing was checked");
+      err("usage: hook session-start|check-stop|pre-bash|pre-edit — unknown hook, nothing was checked");
       return 0; // a settings file may name a hook this engine does not know: exit 2 here would block every tool call it is attached to
     }
     case "docs-check": {

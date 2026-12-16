@@ -186,6 +186,7 @@
         "sharedAppend": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "commandTimeoutMs": { "type": "integer", "minimum": 1000 },
         "selfFix": { "enum": ["off", "on"] },
+        "editGuard": { "enum": ["off", "warn", "strict"] },
         "lintRequires": {
           "type": "array",
           "items": {

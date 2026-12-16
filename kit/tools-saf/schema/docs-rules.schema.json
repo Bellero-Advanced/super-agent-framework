@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mandatory text for docs:check (tools/saf-local/docs-rules.json)",
+  "description": "A list of { file, mustContain }: docs:check fails, naming the file and each missing text, when the file does not contain every text. The engine also checks the limits of DOCS_RULE_LIMITS in lib/docs.mjs. Reference: docs/extensions.md in the SAF repository.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file", "mustContain"],
+    "properties": {
+      "file": { "type": "string", "minLength": 1 },
+      "mustContain": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+    }
+  }
+}
