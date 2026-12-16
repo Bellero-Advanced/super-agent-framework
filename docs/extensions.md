@@ -1,7 +1,8 @@
 # Project guards that `saf upgrade` never touches
 
 A project adds its own guards: a Bash rule that blocks a live database, a force-push or a `pkill`. This page says where
-they live so that `saf upgrade` never overwrites them, and how to write the Bash rules.
+they live so that `saf upgrade` never overwrites them, how to write the Bash rules, how an edit outside a card's `touch` is
+refused when it happens, and how `docs:check` keeps the text your project must never lose.
 
 ## The folder `tools/saf-local/`
 
@@ -80,3 +81,40 @@ use the usual names of the tools: add yours.
 ```
 
 Backslashes are doubled because the file is JSON.
+
+## An edit outside the card's `touch` is refused when it happens: `saf hook pre-edit`
+
+Setup and `saf upgrade` add a second `PreToolUse` hook to `.claude/settings.json`, with the matcher
+`Edit|Write|MultiEdit|NotebookEdit`, that runs `saf hook pre-edit` before every edit (the Bash hook is a separate entry; each
+is added once and nothing else in the file changes). It reads `saf.config.json`, the plan and the evidence, and nothing else.
+
+| Where the edit happens | What the hook does |
+|---|---|
+| a lane worktree with a card in progress | the file is outside the card's `touch`, or inside its `dont_touch`: exit 2 and one line naming the card and the list |
+| the main folder | `workflow.editGuard` decides: `warn` (default) prints the same line and exits 0, because the main session also edits plan files that belong to no card; `strict` exits 2 for the main-folder card in progress; `off` exits 0 at once |
+
+- Always-allowed paths (the evidence of the card, `docs/plan/STATE.md`, the friction, backlog and orders files, …) and the
+  card file itself pass.
+- In a lane the owner and review records `docs/plan/evidence/approvals/**` and `docs/plan/evidence/reviews/**` are refused
+  too: only the main session writes them (`task:approve` and `task:review` refuse in a lane).
+- A path is judged as the file it names: `..`, a relative path (from the folder Claude Code reports), a link and, on
+  Windows and macOS, upper case letters are resolved first. A lane may not edit a file in the main folder or in another lane
+  by its full path; a file outside the project (a temp file, your home folder) is not this hook's business.
+- The hook never blocks because of its own problem: input it cannot read, a plan, label or config it cannot read, or a
+  project that is not SAF's are one line on stderr and exit 0.
+
+## Text that must stay: `docs-rules.json`
+
+`tools/saf-local/docs-rules.json` is a JSON list of `{ "file": …, "mustContain": [ … ] }`, checked against
+`tools/saf/schema/docs-rules.schema.json`. `npm run docs:check` fails naming the file and each text it does not contain, so a
+sentence your project depends on (a blocking rule in an agent file) cannot disappear unnoticed:
+
+```json
+[{ "file": ".claude/agents/implementer.md", "mustContain": ["never run the production migration"] }]
+```
+
+The file is read as text with line ends compared as `\n`; `file` is a path inside the project. A file that is invalid, too
+large (`DOCS_RULE_LIMITS` in `tools/saf/lib/docs.mjs`) or names a file the project does not have is one `docs:check` issue
+naming `tools/saf-local/docs-rules.json` and the field; the rest of `docs:check` still runs. SAF's own rule needs no file:
+every agent file of the roles `implementer`, `qa-runner` and `release-operator` (and their effort variants) must keep the
+sentence "A report that says a command is still running is not a report." (`AGENT_REQUIRED_TEXT`).

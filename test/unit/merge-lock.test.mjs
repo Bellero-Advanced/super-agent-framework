@@ -259,7 +259,7 @@ test("PAR-AC-09 setup adds the PreToolUse hook (matcher Bash) once, upgrade adds
   generate(root, ANSWERS, { now: new Date("2026-01-02T03:04:05Z") });
   const file = join(root, ".claude/settings.json");
   const settings = () => JSON.parse(readFileSync(file, "utf8"));
-  const pre = (s) => (s.hooks.PreToolUse ?? []).filter((g) => g.hooks.some((h) => h.command === HOOKS.PreToolUse.command));
+  const pre = (s) => (s.hooks.PreToolUse ?? []).filter((g) => g.hooks.some((h) => h.command === HOOKS.PreToolUse[0].command));
   assert.equal(pre(settings()).length, 1);
   assert.equal(pre(settings())[0].matcher, "Bash");
   assert.match(pre(settings())[0].hooks[0].command, /^cd "\$CLAUDE_PROJECT_DIR" && node tools\/saf\/bin\/saf\.mjs hook pre-bash$/);
@@ -293,9 +293,10 @@ test("PAR-AC-09 a settings file with a hooks entry that is not a list does not s
   const { report } = generate(root, ANSWERS, { now: new Date("2026-01-02T03:04:05Z") });
   assert.ok(report.warnings.some((w) => /hooks\.PreToolUse has an entry whose hooks is not a list — skipped/.test(w)), report.warnings.join("\n"));
   assert.ok(report.warnings.some((w) => /hooks\.SessionStart is not a list/.test(w)));
-  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 2, "the odd entry stays, the hook is added next to it");
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 3, "the odd entry stays, the two hooks (Bash and edit) are added next to it");
   write(root, ".claude/settings.json", { hooks: { PreToolUse: [{ hooks: 7 }] } });
   const up = refreshKitFiles(root);
   assert.ok(up.warnings.some((w) => /hooks\.PreToolUse has an entry whose hooks is not a list — skipped/.test(w)), up.warnings.join("\n"));
-  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 2);
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).hooks.PreToolUse.length, 3);
+  assert.equal(up.warnings.filter((w) => /hooks\.PreToolUse has an entry whose hooks is not a list/.test(w)).length, 1, "one warning for the event, not one per hook");
 });
