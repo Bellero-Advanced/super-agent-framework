@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { GROUPS, LANGS, groupText, languageFor, notAskedText } from "../lib/choices.mjs";
-import { CONFIG_FILE, ConfigError, findRoot, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
+import { CONFIG_FILE, ConfigError, findRoot, laneEnvProblem, legacySizeLine, loadConfig, resolveConfig, scriptCommand, validateConfig } from "../lib/config.mjs";
 import { culpritLines, findCulprit } from "../lib/culprit.mjs";
 import { companionsJson, detectCompanions, formatCompanions } from "../lib/companions.mjs";
 import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderReviewPage, shellQuote, shootMocks, shotTargetProblems, visible } from "../lib/design.mjs";
@@ -93,7 +93,7 @@ import {
  *     (--shots: with the project's own Playwright, one full-page PNG per option and width, every request that is not a file of the project aborted; without it "HTML only" · reads, and writes only those PNG files)
  *   task diff <id>   write the reviewer's diff of a started card to .saf/memory/review/<id>.diff (exit 0 written · 1 git failed · 2 usage or refused)
  *     (exactly the files task:verify counts as the card's · a lane card is read and written in its worktree · prints the absolute path)
- *   task sync-plan <id>   copy the card, its specs, milestone and brief from the main folder into its lane and commit them alone (exit 0 done or already equal · 1 refused · 2 usage)
+ *   task sync-plan <id>   copy the card, its specs and milestone file from the main folder into its lane and commit them alone (exit 0 done or already equal · 1 refused · 2 usage)
  *     (main folder only · refused when the lane has uncommitted changes in them · never touches workflow.laneEnv.to)
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
@@ -558,10 +558,7 @@ async function task(sub, rest) {
       }
       const r = syncPlan(ctx, words[0]);
       if (!r.files.length) out(`✓ ${words[0]}: the plan files are already equal in the lane — nothing committed`);
-      else {
-        out(`✓ ${words[0]}: copied ${r.files.join(" · ")} into the lane and committed them alone (${r.commit.slice(0, 7)}) — verify does not count them`);
-      }
-      for (const f of r.skipped) out(`  not copied: ${f} (not a plan path — verify would count it as the card's change)`);
+      else out(`✓ ${words[0]}: copied ${r.files.join(" · ")} into the lane and committed them alone (${r.commit.slice(0, 7)}) — verify does not count them`);
       return 0;
     }
     case "release": {
@@ -1160,6 +1157,10 @@ async function main() {
         return 1;
       }
       const errors = validateConfig(raw);
+      if (!errors.length) {
+        const envBad = laneEnvProblem(root, raw.workflow?.laneEnv, resolveConfig(raw));
+        if (envBad) errors.push(envBad);
+      }
       for (const e of errors) err(`✗ ${e}`);
       if (!errors.length) for (const key of resolveConfig(raw).workflow.sizesLegacy) out(legacySizeLine(key));
       if (!errors.length) out(`✓ ${CONFIG_FILE} is valid`);

@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { latestPick } from "./approvals.mjs";
 import { scriptCommand } from "./config.mjs";
 import { FRICTION_MARKER, FrictionError, appendEntry } from "./friction.mjs";
-import { EVIDENCE_DIR, SPEC_DIR, formatTime, isPlanPath, loadPlan } from "./plan.mjs";
+import { EVIDENCE_DIR, SPEC_DIR, formatTime, loadPlan } from "./plan.mjs";
 import { resolveCommit } from "./git.mjs";
 import { TaskError, branchEvidence, laneFolder, reopenCard, writeJson } from "./task.mjs";
 import { textFor } from "./text.mjs";
@@ -112,13 +112,11 @@ export function stopRefusal(plan, id) {
 
 /**
  * docs/specs/lane-sync.md rule 1: the plan files of a card, as project-relative paths — its card file, every spec it names (each must be a file under
- * docs/specs/), its milestone file and brief. A brief is synced only when verify counts it as a plan path (isPlanPath); otherwise it is listed in
- * `skipped`. A lane never picks a path: nothing outside the card's own entries is read.
- * @returns {{files:string[], skipped:string[], problems:string[]}}
+ * docs/specs/) and its milestone file. A lane never picks a path: nothing outside the card's own entries is read.
+ * @returns {{files:string[], problems:string[]}}
  */
 export function cardPlanFiles(plan, card) {
   const problems = [];
-  const skipped = [];
   const files = [card.file];
   for (const spec of card.spec ?? []) {
     const rel = normalize(spec).split(sep).join("/");
@@ -126,15 +124,13 @@ export function cardPlanFiles(plan, card) {
     else files.push(rel);
   }
   const m = plan.milestones.find((x) => x.id === card.milestone);
-  if (m) {
-    files.push(m.file);
-    if (m.brief) (isPlanPath(m.brief) ? files : skipped).push(m.brief);
-  }
-  return { files: [...new Set(files)], skipped, problems };
+  if (m) files.push(m.file);
+  return { files: [...new Set(files)], problems };
 }
 
-/** Bytes of `rel` inside `base`, or null when missing; refuses a link and a path that resolves outside `base` (no escape through a symlink). */
+/** Bytes of `rel` inside `base`, or null when missing; refuses a `..` segment, a link and a path that resolves outside `base`. */
 export function readInside(base, rel) {
+  if (isAbsolute(rel) || rel.split(/[\\/]/).includes("..")) throw new TaskError(`${rel} is not a path inside the project — not read`);
   const abs = join(base, rel);
   let st;
   try {
@@ -144,18 +140,16 @@ export function readInside(base, rel) {
   }
   if (st.isSymbolicLink()) throw new TaskError(`${rel} is a symlink — not copied`);
   if (!st.isFile()) throw new TaskError(`${rel} is not a file — not copied`);
-  const real = realpathSync(abs);
-  const top = realpathSync(base);
-  if (real !== join(top, rel) && !real.startsWith(`${top}${sep}`)) throw new TaskError(`${rel} resolves outside ${base} — not copied`);
+  if (!realpathSync(abs).startsWith(`${realpathSync(base)}${sep}`)) throw new TaskError(`${rel} resolves outside ${base} — not copied`);
   return readFileSync(abs);
 }
 
 /**
- * The plan files of `card` in the main folder against the lane worktree: `{ rows: [{ rel, main, lane }], missing, problems, skipped }`,
+ * The plan files of `card` in the main folder against the lane worktree: `{ rows: [{ rel, main, lane }], missing, problems }`,
  * `lane` null when the lane has no such file. A file the main folder does not have is in `missing`, not in `rows`.
  */
 export function planDrift(root, laneDir, plan, card) {
-  const { files, skipped, problems } = cardPlanFiles(plan, card);
+  const { files, problems } = cardPlanFiles(plan, card);
   const rows = [];
   const missing = [];
   for (const rel of files) {
@@ -163,7 +157,7 @@ export function planDrift(root, laneDir, plan, card) {
     if (main === null) missing.push(rel);
     else rows.push({ rel, main, lane: readInside(laneDir, rel) });
   }
-  return { rows, missing, problems, skipped };
+  return { rows, missing, problems };
 }
 
 /** The plan files of an unmerged lane card that differ between the main folder and its worktree (rule 4); [] when none or when it cannot tell. */

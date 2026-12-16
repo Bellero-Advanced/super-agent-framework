@@ -435,29 +435,43 @@ function disallowedPaths(obj, allowed, prefix = "") {
   return out;
 }
 
+/** docs/specs/lane-sync.md rules 5-6 (data, not logic): names `laneEnv.to` may never have (engine-owned or git-owned), and the biggest `from` file we scan. */
+export const LANE_ENV_RESERVED = [".saf-lane.json", CONFIG_FILE, LOCAL_CONFIG_FILE, ".git", ".gitignore", ".gitattributes", "package.json"];
+export const LANE_ENV_MAX_BYTES = 256 * 1024;
+const laneEnvSeen = new Map();
+
 /**
  * docs/specs/lane-sync.md rule 6: `workflow.laneEnv.from` must be a tracked, secret-free file inside the project and `to` a plain file name
  * (a lane never picks another path). → the refusal text or null. Names the file and the rule, never a value.
+ * A passing answer is remembered per file state (path, size, mtime) so `loadConfig` does not spawn git on every call; `task:start` asks with `cache: false`.
  */
-export function laneEnvProblem(root, laneEnv, config) {
+export function laneEnvProblem(root, laneEnv, config, { cache = true } = {}) {
   if (!laneEnv) return null;
   const { from, to } = laneEnv;
   const at = "workflow.laneEnv";
   const rel = normalize(from);
-  if (isAbsolute(from) || rel === ".." || rel.startsWith(`..${sep}`)) return `${at}.from ${from} must be a file inside the project`;
+  if (isAbsolute(from) || rel === ".." || rel.startsWith(`..${sep}`) || from.split(/[\\/]/).includes("..")) return `${at}.from ${from} must be a file inside the project`;
   if (to.includes("/") || to.includes("\\") || to === "." || to === "..") return `${at}.to ${to} must be a file name (no folder)`;
+  if (LANE_ENV_RESERVED.includes(to)) return `${at}.to ${to} is a name SAF or git owns — pick another file name (for example .env.local)`;
+  let st;
   try {
-    git(root, ["ls-files", "--error-unmatch", "--", from]);
-  } catch {
-    return `${at}.from ${from} is not tracked in git — commit it (a lane copies only a committed, secret-free template)`;
-  }
-  try {
-    if (lstatSync(join(root, from)).isSymbolicLink() || !statSync(join(root, from)).isFile()) return `${at}.from ${from} must be a regular file, not a link or folder`;
+    st = lstatSync(join(root, from));
   } catch {
     return `${at}.from ${from} cannot be read`;
   }
-  const hits = scanSecrets(root, [from.split(sep).join("/")], config).findings;
-  if (hits.length) return `${at}.from ${from} looks like it holds a secret (${[...new Set(hits.map((h) => `${h.kind}${h.line ? ` at line ${h.line}` : ""}`))].join(", ")}) — use dummy values only`;
+  if (st.isSymbolicLink() || !st.isFile()) return `${at}.from ${from} must be a regular file, not a link or folder`;
+  if (st.size > LANE_ENV_MAX_BYTES) return `${at}.from ${from} is ${st.size} bytes — a test env template is at most ${LANE_ENV_MAX_BYTES}, it is not scanned for secrets above that`;
+  const key = `${root}\0${from}\0${st.size}\0${st.mtimeMs}`;
+  if (cache && laneEnvSeen.get(key) === true) return null;
+  try {
+    git(root, ["--literal-pathspecs", "ls-files", "--error-unmatch", "--", from]);
+  } catch {
+    return `${at}.from ${from} is not tracked in git — commit it (a lane copies only a committed, secret-free template)`;
+  }
+  const { findings, scanned } = scanSecrets(root, [from.split(sep).join("/")], config);
+  if (scanned !== 1) return `${at}.from ${from} could not be scanned for secrets — not used`;
+  if (findings.length) return `${at}.from ${from} looks like it holds a secret (${[...new Set(findings.map((h) => `${h.kind}${h.line ? ` at line ${h.line}` : ""}`))].join(", ")}) — use dummy values only`;
+  laneEnvSeen.set(key, true);
   return null;
 }
 

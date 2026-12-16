@@ -44,7 +44,7 @@ argument-hint: <สิ่งที่คุณต้องการ เป็น
 ผู้ลงมือแก้แล้วรัน `{{cmd.taskVerify}}` ใหม่ ไม่ต้อง restart · `task:review` ไม่ commit ให้
 commit ไฟล์รอบรีวิว `docs/plan/evidence/reviews/<id>.json` ลำพัง{{#if lanesOn}} (ก่อน `{{cmd.taskMerge}}`){{/if}} ด้วย `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`
 {{#if lanesOn}}
-หลังแก้การ์ดหรือสเปกของการ์ดสาย ให้รัน `{{cmd.taskSyncPlan}}` ในโฟลเดอร์หลักก่อนรอบแก้ถัดไป: คำสั่งคัดลอกการ์ด สเปก milestone และ brief เข้า lane เป็น commit เดียวที่มีแต่ไฟล์แผน ซึ่ง `{{cmd.taskVerify}}` ไม่นับ · `{{cmd.taskReview}}` แบบ `fail` พิมพ์คำแนะนำเดียวกันเมื่อไฟล์เหล่านั้นต่างกัน
+หลังแก้การ์ดหรือสเปกของการ์ดสาย ให้รัน `{{cmd.taskSyncPlan}}` ในโฟลเดอร์หลักก่อนรอบแก้ถัดไป: คำสั่งคัดลอกการ์ด สเปก และไฟล์ milestone เข้า lane เป็น commit เดียวที่มีแต่ไฟล์แผน ซึ่ง `{{cmd.taskVerify}}` ไม่นับ · `{{cmd.taskReview}}` แบบ `fail` พิมพ์คำแนะนำเดียวกันเมื่อไฟล์เหล่านั้นต่างกัน
 {{/if}}
 
 **วงจร UX/UI** (โปรเจกต์ที่เปิด role `uxui-producer` และ `ux-reviewer`): การ์ดที่สร้างหน้าจอไปตามลำดับ producer (ม็อกหลายตัวเลือก) → `ux-reviewer` ตรวจม็อก → {{owner}} เลือกหนึ่งตัว (`task:approve … --pick`) → สร้าง → verify → รีวิวตามสเปกและ `ux-reviewer` ตรวจของที่สร้าง → {{owner}} · เรียก `ux-reviewer` หลังม็อกของ producer และหลังการ์ดหน้าจอผ่าน verify เซสชันหลักบันทึกผลด้วย `{{cmd.taskReview}}` พร้อมตัวเลือก `--axis ux --page <ไฟล์รีวิว>` (UX ที่ไม่ผ่านนับรวมกับรอบที่ไม่ผ่านตามสเปกในกฎหยุดรีวิว) รายละเอียดอยู่ใน docs/card-lifecycle.md หัวข้อ "UX/UI loop"

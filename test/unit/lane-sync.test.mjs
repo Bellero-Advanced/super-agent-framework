@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
@@ -110,6 +110,7 @@ test("LSYNC-AC-05 a laneEnv from that is untracked or holds a secret is refused 
   const { root } = await planRepo({ cards: [{ id: ID }], files: { ".env.test": DUMMY } });
   set(root, { from: ".env.test", to: ".env.local" });
   assert.equal(cfg.loadConfig(root).workflow.laneEnv.to, ".env.local");
+  write(root, ".env.nope", DUMMY);
   set(root, { from: ".env.nope", to: ".env.local" });
   assert.throws(() => cfg.loadConfig(root), (e) => e instanceof cfg.ConfigError && e.message.includes(".env.nope") && /tracked/.test(e.message));
   write(root, ".env.key", `KEY=${["sk", "ant", "x".repeat(30)].join("-")}\n`);
@@ -141,4 +142,85 @@ test("LSYNC-AC-06 a review fail of a lane card whose spec differs names task:syn
   const same = rv.recordReview(ctx, ID, "fail", { kinds: ["missing-test"] });
   assert.equal(same.syncPlan, undefined, "equal files: no hint");
   assert.equal(same.worktree !== null, true);
+});
+
+const DUMMY2 = "A=1\n";
+const laneEnvRepo = async () => {
+  const made = await planRepo({ config: { workflow: { laneEnv: { from: ".env.test", to: ".env.local" } } }, cards: [{ id: ID }], files: { ".env.test": DUMMY2 } });
+  write(made.root, ".gitignore", ".saf-lane.json\n.claude/worktrees/\n.env.local\n");
+  commitAll(made.root, "ignore env");
+  return made;
+};
+
+test("LSYNC-AC-01 a milestone that lists a card the lane has no file for is refused up front and nothing is copied", async () => {
+  const { root, ctx, lane } = await open();
+  amend(root);
+  write(root, "docs/plan/milestones/M1.md", readFileSync(join(root, "docs/plan/milestones/M1.md"), "utf8").replace(`cards:\n  - ${ID}`, `cards:\n  - ${ID}\n  - T-M1-02`));
+  write(root, "docs/plan/tasks/M1/T-M1-02.md", cardText("two").replace(ID, "T-M1-02"));
+  commitAll(root, "add a card");
+  const head = git(lane, "rev-parse", "HEAD");
+  assert.throws(() => task.syncPlan(ctx, ID), (e) => e instanceof task.TaskError && /T-M1-02/.test(e.message) && /nothing copied/.test(e.message));
+  assert.equal(git(lane, "rev-parse", "HEAD"), head);
+  assert.equal(readFileSync(join(lane, SPEC), "utf8"), "# spec v1\n");
+});
+
+test("LSYNC-AC-01 sync-plan refuses uncommitted files in the main folder, a held merge lock and a symlink on the lane side", async () => {
+  const { root, ctx, lane } = await open();
+  amend(root);
+  write(root, SPEC, "# draft\n");
+  assert.throws(() => task.syncPlan(ctx, ID), (e) => e.message.includes(SPEC) && /main folder/.test(e.message));
+  git(root, "checkout", "--", SPEC);
+  const lock = (await lib("mergelock.mjs")).takeMergeLock(root, "T-OTHER");
+  assert.throws(() => task.syncPlan(ctx, ID), /running/);
+  lock.release();
+  rmSync(join(lane, SPEC));
+  symlinkSync(join(root, "secret.txt"), join(lane, SPEC));
+  commitAll(lane, "a link in the lane");
+  assert.throws(() => task.syncPlan(ctx, ID), /symlink/);
+});
+
+test("LSYNC-AC-01 readInside refuses a .. segment even when nothing is a symlink", async () => {
+  const { root } = await open();
+  mkdirSync(join(root, "a"), { recursive: true });
+  write(root, "b.txt", "x\n");
+  assert.throws(() => rv.readInside(join(root, "a"), "../b.txt"), /inside the project/);
+  assert.equal(rv.readInside(root, "b.txt").toString(), "x\n");
+});
+
+test("LSYNC-AC-04 --resume copies the env, keeps a differing one, and refuses links, hard links and engine names", async () => {
+  const { root, config } = await laneEnvRepo();
+  let ctx = fakeCtx(root, config);
+  const ev = task.startCard(ctx, ID, { worktree: true });
+  const dest = join(root, ev.worktree, ".env.local");
+  rmSync(dest);
+  task.startCard(ctx, ID, { worktree: true, resume: true });
+  assert.equal(readFileSync(dest, "utf8"), DUMMY2, "resume copies it");
+  writeFileSync(dest, "MINE=1\n");
+  const logs = [];
+  ctx = fakeCtx(root, config, { log: (l) => logs.push(l) });
+  task.startCard(ctx, ID, { worktree: true, resume: true });
+  assert.equal(readFileSync(dest, "utf8"), "MINE=1\n", "a differing file is kept");
+  assert.ok(logs.some((l) => l.includes(".env.local")), "and says so");
+  rmSync(dest);
+  symlinkSync(join(root, "nowhere", "target"), dest); // a broken link
+  assert.throws(() => task.startCard(ctx, ID, { worktree: true, resume: true }), /link/);
+  assert.equal(existsSync(join(root, "nowhere")), false, "nothing written through the link");
+  rmSync(dest);
+  linkSync(join(root, ".env.test"), dest);
+  assert.throws(() => task.startCard(ctx, ID, { worktree: true, resume: true }), /hard link/);
+  const bad = (to) => cfg.laneEnvProblem(root, { from: ".env.test", to }, config, { cache: false });
+  for (const name of [".saf-lane.json", "saf.config.json", ".git"]) assert.match(bad(name), /owns/);
+  assert.equal(bad(".env.local"), null);
+});
+
+test("LSYNC-AC-05 a from that is too big or a link is refused, and a repeated load does not scan again", async () => {
+  const { root, config } = await laneEnvRepo();
+  const ask = (opts) => cfg.laneEnvProblem(root, { from: ".env.test", to: ".env.local" }, config, opts);
+  assert.equal(ask({}), null);
+  write(root, ".env.test", `${"A=1\n".repeat(80000)}`);
+  assert.match(ask({ cache: false }), /bytes/);
+  write(root, ".env.test", DUMMY2);
+  rmSync(join(root, ".env.test"));
+  symlinkSync(join(root, "elsewhere"), join(root, ".env.test"));
+  assert.match(ask({ cache: false }), /link/);
 });

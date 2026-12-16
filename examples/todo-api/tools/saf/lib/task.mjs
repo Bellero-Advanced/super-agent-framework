@@ -34,7 +34,7 @@ import {
   unionOfStages,
 } from "./git.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
-import { planDrift, stopRefusal } from "./reviews.mjs";
+import { planDrift, readInside, stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { lintIo, lintLine, lintPlan, touchTests, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
@@ -57,6 +57,7 @@ import {
   isSideCard,
   sideLaneMax,
   alwaysAllowed,
+  diskIo,
   isPlanPath,
   cardStatus,
   doneCount,
@@ -388,7 +389,7 @@ function finishLane(ctx, ev) {
 function laneEnvTarget(ctx) {
   const env = ctx.config.workflow.laneEnv;
   if (!env) return null;
-  const bad = laneEnvProblem(ctx.root, env, ctx.config);
+  const bad = laneEnvProblem(ctx.root, env, ctx.config, { cache: false });
   if (bad) throw new TaskError(bad);
   try {
     git(ctx.root, ["check-ignore", "-q", "--", env.to]);
@@ -401,9 +402,24 @@ function laneEnvTarget(ctx) {
 function copyLaneEnv(ctx, dir) {
   const env = laneEnvTarget(ctx);
   if (!env) return;
+  const bytes = readInside(ctx.root, env.from);
   const dest = join(dir, env.to);
-  if (existsSync(dest) && lstatSync(dest).isSymbolicLink()) throw new TaskError(`${env.to} in the lane is a symlink — not overwritten`);
-  copyFileSync(join(ctx.root, env.from), dest);
+  let st = null;
+  try {
+    st = lstatSync(dest); // lstat: a broken symlink exists too
+  } catch {
+    // not there yet
+  }
+  if (st) {
+    if (st.isSymbolicLink() || !st.isFile()) throw new TaskError(`${env.to} in the lane is a link or not a file — not touched`);
+    if (st.nlink > 1) throw new TaskError(`${env.to} in the lane is a hard link — not touched`);
+    if (!readFileSync(dest).equals(bytes)) {
+      ctx.log?.(`  ! ${env.to} in the lane differs from ${env.from} — kept as it is (delete it and run --resume to copy again)`);
+      return;
+    }
+    return;
+  }
+  writeFileSync(dest, bytes, { flag: "wx" }); // wx never follows a link
 }
 
 function resumeLane(ctx, id) {
@@ -1480,13 +1496,32 @@ export async function runProbe(ctx, opts = {}) {
 
 export { PLAN_DIR };
 
+/** The plan as the lane would read it after the copy: the lane's files with `rows` laid over them (docs/specs/lane-sync.md rule 1: the lane must stay a valid plan). */
+function overlayIo(dir, rows) {
+  const base = diskIo(dir);
+  const over = new Map(rows.map((r) => [r.rel, r.main.toString("utf8")]));
+  return {
+    has: (rel) => over.has(rel) || base.has(rel),
+    read: (rel) => over.get(rel) ?? base.read(rel),
+    list: (rel) => {
+      const have = base.list(rel);
+      const extra = [...over.keys()].filter((f) => dirname(f) === rel && !have.some((e) => e.name === basename(f))).map((f) => ({ name: basename(f), isDirectory: false }));
+      return [...have, ...extra];
+    },
+  };
+}
+
 /**
- * `task sync-plan <id>` — docs/specs/lane-sync.md rules 1-3. Copies the card file, its specs, its milestone file and brief from the main folder into the
- * worktree of a lane card in progress and commits them alone on the card branch. Refuses when the lane has uncommitted changes in any of them; does nothing
- * when they are equal. Never touches `workflow.laneEnv.to`. → { files: the copied files ([] = already equal), commit, skipped }.
+ * `task sync-plan <id>` — docs/specs/lane-sync.md rules 1-3. Copies the card file, its specs and its milestone file from the main folder into the
+ * worktree of a lane card in progress and commits them alone on the card branch. The copy is of the main folder's files as they are on disk, and it
+ * refuses when those files have uncommitted changes there (so the lane never gets a draft). It refuses when the lane has uncommitted changes in
+ * them, while `task:merge` holds the merge lock, and when the copied plan would have problems the lane's plan does not have (a card the milestone
+ * lists without a card file in the lane, …); it does nothing when they are equal. Never touches `workflow.laneEnv.to`.
+ * → { files: the copied files ([] = already equal), commit }.
  */
 export function syncPlan(ctx, id) {
   refuseInLane(ctx, "task:sync-plan");
+  refuseWhileMerging(ctx);
   const { root, config } = ctx;
   const plan = loadPlan(root, config);
   const card = requireCard(plan, id);
@@ -1494,20 +1529,30 @@ export function syncPlan(ctx, id) {
   if (!ev?.lane || !ev.worktree || ev.status === "done") throw new TaskError(`${id} is not a lane card in progress — task:sync-plan is for a card opened with ${cmd(config, "task:start", `${id} --worktree`)}`);
   const dir = join(root, ev.worktree);
   if (!existsSync(dir) || currentBranch(dir) !== (ev.branch ?? `${config.workflow.branchPrefix}${id}`)) throw new TaskError(`no worktree ${ev.worktree} with the card branch checked out`);
-  const { rows, missing, problems, skipped } = planDrift(root, dir, plan, card);
+  const { rows, missing, problems } = planDrift(root, dir, plan, card);
   if (problems.length) throw new TaskError(`${card.file}: ${problems.join(" · ")} — nothing copied`);
   if (missing.length) throw new TaskError(`${list(missing)} named by ${id} do not exist in the main folder — the card is broken (${cmd(config, "task:lint", id)}); nothing copied`);
   const all = rows.map((r) => r.rel);
+  const draft = git(root, ["status", "--porcelain", "-z", "--untracked-files=all", "--", ...all]).split("\0").filter(Boolean).map((l) => l.slice(3));
+  if (draft.length) throw new TaskError(`the main folder has uncommitted changes in ${list(draft)} — commit them first, the lane gets committed files only; nothing copied`);
   const dirty = git(dir, ["status", "--porcelain", "-z", "--untracked-files=all", "--", ...all]).split("\0").filter(Boolean).map((l) => l.slice(3));
   if (dirty.length) throw new TaskError(`the lane has uncommitted changes in ${list(dirty)} — commit or undo them in ${ev.worktree}, then run ${cmd(config, "task:sync-plan", id)} again; nothing copied`);
   const differ = rows.filter((r) => !r.lane || !r.main.equals(r.lane));
-  if (!differ.length) return { files: [], commit: null, skipped };
+  if (!differ.length) return { files: [], commit: null };
+  const have = new Set(loadPlan(dir, config).issues);
+  const after = loadPlan(dir, config, overlayIo(dir, differ)).issues.filter((i) => !have.has(i));
+  if (after.length) throw new TaskError(`the lane's plan would have problems after the copy — ${list(after)} — nothing copied; the lane needs the files these problems name (a card file is code of the card, not synced): ask the main session`);
+  const top = realpathSync(dir);
+  for (const r of differ) {
+    let up = dirname(join(dir, r.rel));
+    while (!existsSync(up)) up = dirname(up);
+    if (!`${realpathSync(up)}${sep}`.startsWith(`${top}${sep}`)) throw new TaskError(`${r.rel} would be written outside the lane — nothing copied`);
+  }
   const saved = differ.map((r) => [r.rel, r.lane]);
   try {
     for (const r of differ) {
       const dest = join(dir, r.rel);
       mkdirSync(dirname(dest), { recursive: true });
-      if (!`${realpathSync(dirname(dest))}${sep}`.startsWith(`${realpathSync(dir)}${sep}`)) throw new TaskError(`${r.rel} would be written outside the lane — nothing copied`);
       writeFileSync(dest, r.main);
     }
     const files = differ.map((r) => r.rel);
@@ -1527,5 +1572,5 @@ export function syncPlan(ctx, id) {
     }
     throw e;
   }
-  return { files: differ.map((r) => r.rel), commit: resolveCommit(dir, "HEAD"), skipped };
+  return { files: differ.map((r) => r.rel), commit: resolveCommit(dir, "HEAD") };
 }
