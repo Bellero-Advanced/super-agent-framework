@@ -238,6 +238,28 @@ const testGlobs = (config) => {
 };
 
 /**
+ * Rule 9 (`touch-tests`): the test files outside the card's touch that name a file the card's touch lists — all of them, in
+ * the order of `io.files()`. `task:verify --quick` (docs/specs/fix-rounds.md rule 1) runs them with the card's own tests.
+ */
+export function touchTests(plan, card, io, read = (rel) => {
+  try {
+    return io.read(rel);
+  } catch {
+    return null;
+  }
+}) {
+  const changed = card.touch.filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)));
+  if (!changed.length || !io.files) return [];
+  const own = String(plan.config?.stack?.commands?.testFiles ?? "").split(/\s+/).filter((w) => /[*?]/.test(w));
+  const tests = io.files().filter((f) => (isTestFile(f) || matchesAny(f, own)) && !matchesAny(f, card.touch) && !matchesAny(f, card.dontTouch));
+  const names = changed.map((t) => t.split("/").pop()).filter((n) => !LINT_COMMON_NAMES.includes(n));
+  return tests.filter((f) => {
+    const text = read(f);
+    return text !== null && names.some((n) => mentions(text, n));
+  });
+}
+
+/**
  * Lint one card. → findings `{ id, level, rule, message }` in the order: shadows · "Done when" items · specs ·
  * touch-tests · backlog · approvals. Never throws for a file it cannot read — that rule finds nothing.
  */
@@ -335,19 +357,10 @@ export function lintCard(plan, card, io) {
     if (needs.length) out.push({ id: card.id, level: e.level, rule: "path-requires", message: LINT_RULES["path-requires"].message(e.why, `the card touches ${e.touch} and needs ${needs.join(" and ")}`) });
   }
 
-  const changed = card.touch.filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)));
-  if (changed.length && io.files) {
-    const own = String(plan.config?.stack?.commands?.testFiles ?? "").split(/\s+/).filter((w) => /[*?]/.test(w));
-    const tests = io.files().filter((f) => (isTestFile(f) || matchesAny(f, own)) && !covered(f) && !matchesAny(f, card.dontTouch));
-    const names = changed.map((t) => t.split("/").pop()).filter((n) => !LINT_COMMON_NAMES.includes(n));
-    const hits = tests.filter((f) => {
-      const text = read(f);
-      return text !== null && names.some((n) => mentions(text, n));
-    });
-    if (hits.length) {
-      const shown = hits.slice(0, LINT_LIMITS.listed);
-      add("touch-tests", `${shown.join(", ")}${hits.length > shown.length ? `, and ${hits.length - shown.length} more` : ""}`);
-    }
+  const hits = touchTests(plan, card, io, read);
+  if (hits.length) {
+    const shown = hits.slice(0, LINT_LIMITS.listed);
+    add("touch-tests", `${shown.join(", ")}${hits.length > shown.length ? `, and ${hits.length - shown.length} more` : ""}`);
   }
 
   for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!new RegExp(`(?<![\\w-])${row.id}(?!\\d)`).test(src)) add("backlog-open", row);

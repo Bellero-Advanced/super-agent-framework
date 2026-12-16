@@ -233,6 +233,38 @@ Which mode to pick (what it is, good for, cost, pick when) is in the setup quest
 [questions.md](../kit/claude/skills/saf-setup/questions.md#test-mode--explain-each-choice-before-asking). SAF's own repository
 uses `targeted`, because its cards change the engine that writes the evidence.
 
+## Fix rounds
+
+A fix round should not cost a full suite, and a run the machine broke should not cost the card ([spec](specs/fix-rounds.md)).
+
+- **Quick round.** `task:verify <id> --quick` runs the card's "Done when" commands with every full-suite command replaced by one
+  targeted run (`stack.commands.testFiles`) over the card's changed test files, the files that name its scenarios and the test
+  files that read a file in its `touch` (the `touch-tests` list of `task:lint`). It writes `quick: true` and a `round` record
+  (the commands and their results) into the evidence and changes nothing else: the card is never `done`, the attempt count and
+  the last verify stay as they were, and the output ends with `quick round — run <task:verify command> for the pass`. Without
+  `stack.commands.testFiles` (or without test files to run) it refuses and runs nothing. `task:verify <id>` without `--quick` is
+  the only pass, and it drops the quick marks from the evidence.
+- **Failing test names.** `workflow.keepDefault` (default `^not ok ` · `✖ ` · `FAIL `) is added to every card's `keep:`: the
+  matching lines of every command's output are kept in the evidence (`kept`, same limits as `keep:`), so "872/873 passed" comes
+  with the name of the test that failed. `[]` turns it off.
+- **Interrupted runs.** `workflow.cleanup` is one command, empty by default (for example `docker network prune -f`, which removes
+  only the networks no container uses and so frees an exhausted address pool). When `task:verify <id>` gets `SIGINT`, `SIGTERM` or `SIGHUP`, it stops the commands it started (their own process group, nothing
+  else), runs the cleanup (at most `FIX_ROUNDS.cleanupTimeoutMs`) and exits with the signal's code (130 · 143 · 129); the interrupted
+  run is not an attempt. It first writes a marker in the git folder shared by every worktree and removes it after a cleanup that
+  worked; the next `task:verify` of any card runs the cleanup before its first command when the marker is there, and removes the
+  marker after a cleanup that worked or after the second try (`FIX_ROUNDS.cleanupTries`, the interrupt itself being the first),
+  so a cleanup that keeps failing is tried twice and not on every verify. A cleanup that fails or times out gives one warning
+  line. The cleanup gets no card, lane or port: it runs in the folder of the verify that runs it, possibly another lane's, while
+  other lanes may be working, so write it to be safe for any lane — it must not stop or delete what a running lane uses (no
+  `down -v`). Name Docker Compose projects and other machine-wide resources by lane (`task:env`) so a cleanup that needs to
+  find what a lane left can tell the lanes apart.
+- **The machine failed, not the card.** `workflow.infraErrors` is a list of regular expressions. When a command fails and its
+  output matches one — any line of the whole output, not only the last lines the evidence keeps — the run is "not measured":
+  `task:verify` exits 75 (as the measure lock does), the evidence has `infra: <pattern>` (the first pattern that matched) and the
+  commands in `round`, the attempt count does not change, and the message says the machine failed.
+  Pick patterns that only an infrastructure failure prints (for example `address pool`); a real test failure that prints one is
+  your choice of pattern, and the evidence shows which one matched.
+
 ## Review page
 
 A review of a screen is one short file, `docs/design/reviews/<card>.md`, and `task:page <file>` turns it into one page the

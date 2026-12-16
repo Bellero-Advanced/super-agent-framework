@@ -1,7 +1,7 @@
 {
   "id": "T-M7-18",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-16T03:51:09.777Z",
     "base": "5ca5bf803be0e4d2ec3fa9668c10d98f6c2053fc",
@@ -13,8 +13,230 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-18",
-  "worktree": ".claude/worktrees/T-M7-18"
+  "worktree": ".claude/worktrees/T-M7-18",
+  "verified": {
+    "at": "2026-12-16T04:10:52.717Z",
+    "head": "41c19d3f1e3b1016cfbfaaccfb0fb291ce774e3d",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/fix-rounds.test.mjs",
+        "exit": 0,
+        "ms": 3050,
+        "tail": [
+          "ok 12 - FIXR-AC-06 the CLI exits 75 and says the machine failed, not the card",
+          "  ---",
+          "  duration_ms: 244.723428",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "ok 13 - FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "  ---",
+          "  duration_ms: 81.284177",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3014.252144"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/test-mode-verify.test.mjs test/unit/verify-evidence.test.mjs",
+        "exit": 0,
+        "ms": 2272,
+        "tail": [
+          "ok 20 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+          "  ---",
+          "  duration_ms: 53.073662",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "ok 21 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+          "  ---",
+          "  duration_ms: 119.67465",
+          "  type: 'test'",
+          "  ...",
+          "1..21",
+          "# tests 21",
+          "# suites 0",
+          "# pass 21",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2241.301147"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 256,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 511,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 364 · gaps 70 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 230,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 707 local link(s) · 166 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 289,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 964 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/fix-rounds.test.mjs'",
+        "exit": 0,
+        "ms": 3107,
+        "tail": [
+          "ok 12 - FIXR-AC-06 the CLI exits 75 and says the machine failed, not the card",
+          "  ---",
+          "  duration_ms: 247.100401",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "ok 13 - FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "  ---",
+          "  duration_ms: 81.476521",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3074.664492"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/rules/tests.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "examples/todo-api/.claude/rules/tests.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/lib/run.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/rules/tests.md",
+        "test/unit/fix-rounds.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/rules/tests.md": "e469fafa2ff7b0d2818f01ebbe5e5a4f36ad4e83",
+        "CHANGELOG.md": "79946a5d7003c7eb4794b5568fdec98cbf38b65c",
+        "docs/card-lifecycle.md": "8df74fda832ffdd2cabcd63f0baac051de6ef9bc",
+        "docs/config-reference.md": "722345390114ed73d49389ccca47c55634049261",
+        "examples/todo-api/.claude/rules/tests.md": "e469fafa2ff7b0d2818f01ebbe5e5a4f36ad4e83",
+        "kit/tools-saf/bin/saf.mjs": "3d6ef8a773d0e17f3f64eb5377b1f375c5d7e567",
+        "kit/tools-saf/lib/choices.mjs": "f962424c25d878f25c4680ec0d19753a60d424c3",
+        "kit/tools-saf/lib/config.mjs": "bb4c5fe6e8a2fb69ad3cc8ac21f0ac72237aa779",
+        "kit/tools-saf/lib/lint.mjs": "21cbfe031ec03895345a146f772d1b7ca9ebb4aa",
+        "kit/tools-saf/lib/run.mjs": "d8057931dedf6e81b53c3dee18b064bc5b89c974",
+        "kit/tools-saf/lib/task.mjs": "907323cbce5c27e6abb17c735b51aa739a9ac850",
+        "kit/tools-saf/lib/text.mjs": "04b5f58dde0190fed84d0ce103d504d4c59b814c",
+        "kit/tools-saf/schema/saf.config.schema.json": "fd1b1eeb9276cdf10586a693ea860c87444ed5ed",
+        "kit/tools-saf/templates/rules/tests.md": "07a5bf0d60dac824b1545f015f4b53edd88ad86d",
+        "test/unit/fix-rounds.test.mjs": "35d8ca938118f1f01cd854d267aa756eb3b15203"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "FIXR-AC-01",
+        "FIXR-AC-02",
+        "FIXR-AC-03",
+        "FIXR-AC-04",
+        "FIXR-AC-05",
+        "FIXR-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 469,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 267,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/fix-rounds.test.mjs"
+      ]
+    }
+  }
 }
