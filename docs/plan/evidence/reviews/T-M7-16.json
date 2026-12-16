@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-16",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-16T04:38:03.152Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "waiting cards look cap-held; Stop hook names unstartable cards; hard stop vs dispatch order; loop route hidden with lanes off; WATCH_PATHS value copied; watch card shown as main lane; th text inverted",
+      "axis": "spec",
+      "head": "94dd422b2d7d007466f60b6b635b0f6533dbb8df",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-16T04:33:40.025Z"
+    }
+  ]
+}
