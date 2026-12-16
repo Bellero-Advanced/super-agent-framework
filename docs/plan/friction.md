@@ -73,3 +73,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-032 → fixed · 2026-12-15 · T-M7-24
 - F-028 → fixed · 2026-12-15 · T-M7-24
 - F-035 · 2026-12-15 · workaround · - · tests · test/unit/pack-install-safety.test.mjs leaves its temp folders in /tmp after a run · evidence: saf doctor in a demo listed 25 leaked /tmp/saf-safety-* folders (proj, src, out, fifo), 1 day old
+- F-036 · 2026-12-16 · review-bounce · T-M7-20 · design · A security guard rewritten as a smarter parser narrowed the old guard; cards that replace a guard should require 'old or wider by construction' (fail closed) from the first round · evidence: T-M7-20 took 7 review rounds: each round found another crafted bash form that hid a git command from the merge-lock splitter, until the lock path was made strict (skip nothing but quoted text)
