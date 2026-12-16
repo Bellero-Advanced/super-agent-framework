@@ -400,6 +400,34 @@ An idea ("it would be nice if…") waits outside the plan, in `docs/plan/ideas.m
 - the commands never commit — commit the file (and the brief after a promotion) on its own; inside a lane worktree `add`,
   `reject` and `promote` are refused
 
+## Pause and resume
+
+A project that stops for a while keeps its lanes, installs and build outputs on disk and forgets where each card was.
+`task:pause` stops the work cleanly and `task:resume` picks it up from one note. Both run in the main folder only and are
+refused while `task:merge` holds the merge lock.
+
+- `task:pause` is refused while the main folder has uncommitted files (it names them) and when a path in
+  `workflow.pause.clean` is absolute or leaves the repository; nothing is changed in either case. `--dry-run` prints every
+  action and changes nothing; any other option, or `--dry-run` twice, is a usage error (exit 2)
+- it writes `docs/plan/notes/resume.md` (`RESUME_FILE` in `lib/plan.mjs`, overwritten by every pause): the time, each active
+  milestone with its done and total cards, each card in progress with its lane, branch, last verify result and next step (the
+  first step in the card's `## Steps` whose `<id> step <k>/<n>` commit is missing), the open owner asks (budget, slice,
+  held reviews, owner questions) and the facts `task:doctor` prints
+- for each lane card in progress it removes the worktree with `git worktree remove`, never `--force`, and keeps the branch and
+  the evidence; the evidence gets `paused: <time>` as its last key. A worktree with uncommitted files, one that is not a
+  worktree of this repository, or one that git cannot remove is kept and named, the others go on, and the exit is 1. A
+  worktree that is already gone is recorded as paused; a second pause rewrites the note and lists the closed lanes as closed
+- it deletes only what the globs of `workflow.pause.clean` reach, prints each path with its size and the size freed, never
+  follows a link, never enters another repository, and refuses a path git tracks (or a folder with a tracked file in it)
+- it never changes a milestone's `status`; its last line says the owner may set `paused` in the milestone file
+- the note and the changed evidence are committed together, alone, with the subject `PAUSE.subject` (`lib/pause.mjs`)
+- `task:resume` prints the note, then reopens each card whose evidence has `paused` with `task:start <id> --worktree
+  --resume`: the worktree comes back from the card's own branch (its commits are not moved), the lane install runs, nothing
+  that exists is overwritten, and the commit that clears `paused` leaves the evidence byte for byte as it was before the
+  pause. A card whose branch is gone, or whose worktree path leaves `workflow.worktreeDir`, is listed with the reason
+  and left for the owner (exit 1); running it again reopens only what is still paused
+- while any evidence has `paused` the SessionStart summary shows `Paused <date> — read docs/plan/notes/resume.md`
+
 ## Problem brief
 
 A milestone starts from one page that says what problem it solves, before any card is written. The brief is
