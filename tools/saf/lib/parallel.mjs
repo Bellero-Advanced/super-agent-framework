@@ -10,6 +10,9 @@ import { activeCards, activeMilestones, activeSideCards, alwaysAllowed, cardStat
  * active milestones leave free, and at most workflow.sideLanes.max of them run at once.
  */
 
+/** Spec self-driving rule 4: limits of the `/saf loop` route — `failStreak` failed verifies or review rounds in a row stop it. */
+export const LOOP_LIMITS = { failStreak: 3 };
+
 export const LANE_NAME = { code: "code lane", main: "main-folder lane" };
 
 /** Lane of a card: its role's lane · with worktree lanes turned off every card works in the main folder. */
@@ -105,15 +108,17 @@ export function pickParallel(plan, m, room) {
   const active = activeCards(plan);
   const parallel = { code: [], main: [] };
   if (plan.issues.length) {
-    return { parallel, active: active.map((c) => c.id), skipped: [], side: [], blocked: `the plan has ${plan.issues.length} problem(s) — no parallel set until fixed (task:state --check)` };
+    return { parallel, active: active.map((c) => c.id), skipped: [], side: [], free: { code: 0, main: 0 }, capHeld: [], watch: [], blocked: `the plan has ${plan.issues.length} problem(s) — no parallel set until fixed (task:state --check)` };
   }
   const skipped = [];
   const used = { code: 0, main: 0 };
-  for (const c of active) used[heldLane(plan, c)]++;
+  for (const c of active.filter((x) => !x.watch)) used[heldLane(plan, c)]++; // spec self-driving rule 2: a watch card holds no lane
   const holders = [...active];
   let soloHolder = active.find((c) => isSolo(plan, c))?.id;
   const solo = (plan.config.workflow.solo ?? []).join(", ");
-  let sideUsed = activeSideCards(plan).length;
+  let sideUsed = activeSideCards(plan).filter((c) => !c.watch).length;
+  const capHeld = [];
+  const watch = active.filter((c) => c.watch).map((c) => c.id);
   const sideMax = sideLaneMax(plan);
   const local = plan.config.workflow.localKeys ?? [];
   const here = (key) => (local.includes(key) ? ` (this machine: ${LOCAL_CONFIG_FILE})` : "");
@@ -137,6 +142,12 @@ export function pickParallel(plan, m, room) {
       skipped.push({ id, reason: `${what} ${clash.h.id}${active.includes(clash.h) ? " (in progress)" : ""} at ${pairText(clash.touch.length ? clash.touch : clash.dont)}` });
       continue;
     }
+    if (card.watch) {
+      // rule 2: no lane, no cap — the card works in the main folder beside a main-folder card
+      watch.push(id);
+      holders.push(card);
+      continue;
+    }
     if (card.repo && card.repo !== ".") {
       // submodule cards run in the main folder, one per submodule
       const busy = holders.find((h) => h.repo === card.repo);
@@ -156,11 +167,13 @@ export function pickParallel(plan, m, room) {
       continue;
     }
     if (used[lane] >= caps[lane]) {
+      capHeld.push(id);
       skipped.push({ id, reason: `${LANE_NAME[lane]} is full (${caps[lane]} card(s), counting cards in progress${lane === "code" ? roomWhy : ""})${lane === "code" ? here("workflow.lanes.code") : ""}` });
       continue;
     }
     const side = isSideCard(plan, id);
     if (side && sideUsed >= sideMax) {
+      capHeld.push(id);
       skipped.push({ id, reason: `side lanes are full (${sideMax} side card(s) at a time, counting cards in progress)${here("workflow.sideLanes.max")}` });
       continue;
     }
@@ -170,6 +183,8 @@ export function pickParallel(plan, m, room) {
     holders.push(card);
     if (isSoloCard) soloHolder = id;
   }
-  const ids = [...parallel.code, ...parallel.main, ...active.map((c) => c.id), ...skipped.map((x) => x.id)];
-  return { parallel, active: active.map((c) => c.id), skipped, side: sideIds(plan, ids) };
+  const ids = [...parallel.code, ...parallel.main, ...watch, ...active.map((c) => c.id), ...skipped.map((x) => x.id)];
+  // rule 1: lanes still free after the picks, and the cards only a lane cap holds
+  const free = { code: Math.max(0, caps.code - used.code), main: Math.max(0, caps.main - used.main) };
+  return { parallel, active: active.map((c) => c.id), skipped, side: sideIds(plan, ids), free, capHeld, watch };
 }

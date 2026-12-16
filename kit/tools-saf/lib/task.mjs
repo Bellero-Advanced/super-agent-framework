@@ -271,7 +271,7 @@ function parallelBlock(plan, id, root) {
   const walk = isSideCard(plan, id) ? { id: "side", cards: [...activeMilestones(plan).flatMap((x) => x.cards), id] } : { ...m, cards: [id] };
   const held = { ...plan, evidence };
   const r = pickParallel(held, walk, machineRoom(held, root));
-  const all = [...r.parallel.code, ...r.parallel.main];
+  const all = [...r.parallel.code, ...r.parallel.main, ...r.watch];
   return all.includes(id) ? null : (r.skipped[0]?.reason ?? r.blocked ?? "not allowed by the parallel rules");
 }
 
@@ -459,6 +459,7 @@ export function startCard(ctx, id, opts = {}) {
   if (opts.resume) return resumeLane(ctx, id);
   const plan = loadPlan(ctx.root, ctx.config);
   const card = requireCard(plan, id);
+  const wantLane = opts.worktree && !card.watch; // spec self-driving rule 2: a watch card never opens a worktree — it starts in the main folder
   requireLiveOrders(ctx, plan, card);
   requireValid(plan);
   const lintText = textFor(ctx.config.people.docLanguage).lint; // spec card-lint rule 13: the card's lint runs first — an error refuses, nothing is written
@@ -477,8 +478,8 @@ export function startCard(ctx, id, opts = {}) {
     const tail = now.length === 1 ? "only cards of the active milestone or side cards can start" : `only cards of an active milestone or side cards can start (${now.length ? `active milestones now: ${now.join(", ")}` : "no milestone is active now"})`;
     throw new TaskError(`${id} belongs to ${card.milestone}, which is not status: active${hint} — ${tail}`);
   }
-  if (side && !opts.restart) {
-    const running = activeSideCards(plan).filter((c) => c.id !== id);
+  if (side && !opts.restart && !card.watch) {
+    const running = activeSideCards(plan).filter((c) => c.id !== id && !c.watch);
     if (running.length >= sideLaneMax(plan)) throw new TaskError(`side lanes are full (${sideLaneMax(plan)} at a time${ctx.config.workflow.localKeys?.includes("workflow.sideLanes.max") ? `, this machine: ${LOCAL_CONFIG_FILE}` : ""}): ${running.map((c) => c.id).join(", ")} in progress — pass or abandon it first`);
   }
   const status = cardStatus(plan, id);
@@ -490,14 +491,14 @@ export function startCard(ctx, id, opts = {}) {
     );
   }
   const prev = plan.evidence.get(id);
-  if (prev?.lane && prev.status !== "done" && !opts.worktree) throw new TaskError(`${id} is a lane ${prev.lane} card (worktree ${prev.worktree ?? "-"}) — verify it in that worktree`);
+  if (prev?.lane && prev.status !== "done" && !wantLane) throw new TaskError(`${id} is a lane ${prev.lane} card (worktree ${prev.worktree ?? "-"}) — verify it in that worktree`);
   const unmet = card.depends.filter((d) => !isDone(cardStatus(plan, d)));
   if (unmet.length) throw new TaskError(`${id} waits for ${unmet.join(", ")} to pass`);
-  const others = opts.worktree ? [] : activeCards(plan).filter((c) => c.id !== id && !plan.evidence.get(c.id)?.lane && c.repo === card.repo);
+  const others = wantLane || card.watch ? [] : activeCards(plan).filter((c) => c.id !== id && !c.watch && !plan.evidence.get(c.id)?.lane && c.repo === card.repo);
   if (others.length) {
     throw new TaskError(`card ${others.map((c) => c.id).join(", ")} started but has not passed — pass it or ${cmd(ctx.config, "task:abandon", "<id>")} first (one folder works one card at a time, otherwise files cannot be attributed)`);
   }
-  if (opts.worktree && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
+  if (wantLane && (laneOf(plan, card) !== "code" || card.repo !== ROOT_REPO)) throw new TaskError(`--worktree is for code-lane cards of the root repo only (${id} role: ${card.role || "-"}, repo: ${card.repo})`);
   const block = parallelBlock(plan, id, ctx.root);
   if (block) throw new TaskError(`${id} cannot start next to the cards in progress — ${block}`);
   const warn = () => {
@@ -507,7 +508,7 @@ export function startCard(ctx, id, opts = {}) {
     for (const f of found.findings) ctx.log?.(`  ${lintLine(f)}`);
   };
   const tasteLine = () => (card.taste ? ctx.log?.(textFor(ctx.config.people.docLanguage).stop.taste(cmd(ctx.config, "task:approve", `${id} --files … --pick …`))) : undefined);
-  if (opts.worktree) {
+  if (wantLane) {
     laneEnvTarget(ctx); // rule 6: refuse before anything is created
     const opened = openLane(ctx, plan, card, opts.restart);
     warn();
@@ -1394,7 +1395,10 @@ export function checkStop(ctx, input, env = process.env) {
   if (env[STOP_HOOK_ENV] === "off") return null;
   try {
     const plan = loadPlan(ctx.root, ctx.config);
-    return stopGuidance(plan, input, laneFolder(ctx.root, plan)?.card);
+    const lane = laneFolder(ctx.root, plan)?.card;
+    // spec self-driving rule 5: the cards a free lane could start now — read only when workflow.loop is on, never for a lane session
+    const dispatch = !lane && plan.config.workflow.loop === "on" && !input.stop_hook_active ? pickParallel(plan, undefined, machineRoom(plan, ctx.root)).parallel : { code: [], main: [] };
+    return stopGuidance(plan, input, lane, [...dispatch.code, ...dispatch.main]);
   } catch {
     return null;
   }

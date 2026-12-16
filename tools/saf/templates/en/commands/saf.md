@@ -20,6 +20,9 @@ Read the injected status (or `docs/plan/STATE.md`) first, then pick **one** rout
 | "run the tests", "is it working", numbers | the `test-runner` skill (hand it to `qa-runner`) |
 | security, secrets, "is this safe" | the `security-review` skill{{#if hasRole.security_auditor}} (hand it to `security-auditor`){{/if}} |
 | build or change something | the card loop (section 2) |
+{{#if lanesOn}}
+| `loop`, "keep the lanes busy" | the loop (end of section 2) |
+{{/if}}
 
 Unclear between two routes → ask one short question with a recommendation.
 
@@ -65,6 +68,17 @@ While `{{cmd.taskMerge}}` runs, nobody commits, stashes or switches branches in 
 The main session waits for the agent's report and never says "passed" before it has read the result line in that report. A report that says a command is "still running" is not a report — ask the agent to finish and report again.
 
 Independent cards may run in parallel{{#if lanesOn}} — `{{cmd.taskNext}}` lists the safe set{{/if}}.
+{{#if lanesOn}}
+
+**Loop** (`/saf loop`): repeat — read `{{cmd.taskNext}} --json`; start every picked card in its lane with its agent; when an agent reports, verify, review and merge as the card loop says; then read `{{cmd.taskNext}}` again. Before any report to the {{owner}}, dispatch every free lane first (`free lanes:` in the output). The loop starts only cards of active milestones and side cards. A card that holds a lane for days only to watch something (`watch: true`) holds no lane and is listed under `watch:`. The loop stops and reports to the {{owner}} when:
+
+- a card has `live: true` and no active allow order covers it (standing orders);
+- `LOOP_LIMITS.failStreak` verifies or review rounds failed in a row across the loop (a passing verify resets the count);
+- the {{owner}} must answer something: a ready-pick, a ready-question, a budget ask, a slice ask or a held review;
+- the plan has issues (`task:state --check`);
+- `{{cmd.taskMerge}}` exits 4 or 5;
+- nothing can start and nothing is in progress.
+{{/if}}
 
 ## 3. Report
 
