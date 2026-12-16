@@ -91,7 +91,7 @@ import {
  *   task release <M>   the release dry run: every release guard and the plan, nothing is changed (exit 0 every guard holds · 1 one fails · 2 usage)
  *   task release <M> --prepare | --tag   commit + push the version bump, or tag + push the tag when CI is green on that commit (exit 0 pushed · 1 a guard refused, a step failed and was undone, or a push did not go through · 2 usage: a bad milestone id, both flags together, or a lane worktree)
  *   internal allowed --json   print the always-allowed globs of this folder as a JSON array (read only · task:merge asks the incoming engine · no npm script)
- *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs)
+ *   hook session-start · hook check-stop · hook pre-bash    (Claude Code hooks · pre-bash: exit 2 for a git sub-command that would write the main folder while task:merge runs, or for a command a rule of tools/saf-local/bash-rules.json refuses)
  *   docs-check · spec-matrix [--check] [--complete=a,b] · check-secrets
  *   measure <name> -- <command…> · measure --status
  *   doctor [--json]   read only: CPU load · memory · disk · measure lock · lane room · stale worktrees · leaked temp folders · Docker advice (exit 0 within limits · 1 free disk below the floor or no lane room with "auto" · 2 usage) — prints remove commands, never runs one
@@ -891,7 +891,7 @@ async function main() {
     }
     case "hook": {
       if (sub === "pre-bash") {
-        // rule 10: no lock file → exit 0 before the input is read and before the config is loaded (this hook runs on every Bash call)
+        // parallel-sessions rule 10, extension-points rule 5: no lock file and no tools/saf-local/bash-rules.json → exit 0 before the input is read and before the config is loaded (this hook runs on every Bash call)
         const decision = preBash(process.cwd(), readStdin);
         if (decision.line) err(decision.line);
         return decision.code;

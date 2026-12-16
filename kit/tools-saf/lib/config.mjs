@@ -14,6 +14,19 @@ export const CONFIG_FILE = "saf.config.json";
 export const LOCAL_CONFIG_FILE = "saf.config.local.json";
 /** The folder the engine is vendored in (spec merge-allowed rule 7). */
 export const ENGINE_DIR = "tools/saf";
+/** The folder that belongs to the project (docs/specs/extension-points.md rule 1): setup, upgrade, adopt and saf:refresh never write, archive or delete in it, and the manifest never lists it. */
+export const EXTENSION_DIR = "tools/saf-local";
+/** Is this project-relative path the extension folder or inside it? Any spelling of the path counts (`./`, `..`, backslashes, upper case). */
+export function isExtensionPath(rel) {
+  const parts = [];
+  for (const part of String(rel).split(/[\\/]+/)) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part.toLowerCase());
+  }
+  const ext = EXTENSION_DIR.split("/");
+  return ext.every((p, i) => parts[i] === p);
+}
 export const SAF_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 export const SCHEMA_FILE = join(SAF_DIR, "schema", "saf.config.schema.json");
 

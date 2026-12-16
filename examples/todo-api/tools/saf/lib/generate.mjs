@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -58,7 +58,12 @@ function readJson(p, fallback) {
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const MANIFEST_UNREADABLE = `${MANIFEST} is not readable`;
 
-/** The manifest: missing → `{ files: {} }` (a first run); present but broken (not JSON, not an object, `files` not an object) → null. */
+/** Extension-points rule 1: nothing in the project's own folder is ever written, moved or removed by setup, upgrade or the refresh — a path there stops the run. */
+function keepOut(rel) {
+  if (isExtensionPath(rel)) throw new Error(`${rel} is in ${EXTENSION_DIR}/, the project's own folder — SAF never writes, moves or removes anything there`);
+}
+
+/** The manifest: missing → `{ files: {} }` (a first run); present but broken (not JSON, not an object, `files` not an object) → null. A path in the extension folder is not read from it: the manifest never lists that folder, so the next write drops such an entry. */
 function readManifest(root) {
   const file = join(root, MANIFEST);
   if (!existsSync(file)) return { files: {} };
@@ -66,7 +71,9 @@ function readManifest(root) {
   try {
     m = JSON.parse(readFileSync(file, "utf8"));
   } catch {}
-  return isObject(m) && isObject(m.files) ? m : null;
+  if (!isObject(m) || !isObject(m.files)) return null;
+  m.files = Object.fromEntries(Object.entries(m.files).filter(([rel]) => !isExtensionPath(rel)));
+  return m;
 }
 
 function walk(dir) {
@@ -563,6 +570,8 @@ function archiveDest(root, rel, taken) {
 }
 
 function moveAside(root, rel, to) {
+  keepOut(rel);
+  keepOut(to);
   mkdirSync(dirname(join(root, to)), { recursive: true });
   renameSync(join(root, rel), join(root, to));
 }
@@ -575,7 +584,7 @@ function moveAside(root, rel, to) {
 function planRetire(root, files, plannedDests) {
   const out = [];
   for (const [rel, hash] of Object.entries(files)) {
-    if (plannedDests.has(rel) || !OWNED_DIRS.some((d) => rel.startsWith(d))) continue;
+    if (plannedDests.has(rel) || isExtensionPath(rel) || !OWNED_DIRS.some((d) => rel.startsWith(d))) continue;
     const abs = join(root, rel);
     const action = !existsSync(abs) ? "forget" : sha(readText(abs)) !== hash ? "keep-unplanned" : "remove";
     out.push({ path: rel, action, reason: REASONS[action] ?? "recorded, but the file is gone" });
@@ -593,6 +602,7 @@ function applyRetire(root, entries, files, report) {
     }
     delete files[e.path];
     if (e.action !== "remove") continue;
+    keepOut(e.path);
     const abs = join(root, e.path);
     rmSync(abs);
     report.removed.push(e.path);
@@ -1023,7 +1033,7 @@ export function planSetup(root, answers, opts = {}) {
   if (rulesMove) rulesMove.reason = adoptText.rulesMoved;
   const data = { ...templateData(config, detected, { now: opts.now, scripts, version: SAF_VERSION() }), projectRules: projectRules.map((path) => ({ path })), projectRulesHeading: adoptText.heading };
   const packs = packState(manifest);
-  const files = plannedFiles(config, data, detected, root, packs);
+  const files = plannedFiles(config, data, detected, root, packs).filter((f) => !isExtensionPath(f.dest));
   if (projectRules.length) {
     for (const f of files) {
       if (f.dest === "docs/DECISIONS.md") f.content = projectRules.reduce((t, p) => addDecisionRow(t, adoptText.rulesRowDecision(p)), f.content);
@@ -1133,6 +1143,7 @@ export function planSetup(root, answers, opts = {}) {
 }
 
 const writeAt = (root, rel, text) => {
+  keepOut(rel);
   mkdirSync(dirname(join(root, rel)), { recursive: true });
   writeFileSync(join(root, rel), text);
 };
@@ -1269,7 +1280,7 @@ export function refreshKitFiles(root) {
   const kitDirs = [".claude/commands/", ".claude/skills/"];
   const inKit = (rel) => kitDirs.some((d) => rel.startsWith(d)) || isVariantDest(rel, config);
   const packs = packState(manifest);
-  const planned = plannedFiles(config, data, detected, root, packs);
+  const planned = plannedFiles(config, data, detected, root, packs).filter((f) => !isExtensionPath(f.dest));
   report.warnings.push(...packs.warnings);
   for (const f of planned.filter((x) => inKit(x.dest))) {
     if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));

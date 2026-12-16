@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project rules for the Bash hook (tools/saf-local/bash-rules.json)",
+  "description": "A list of rules. The hook refuses a Bash call when the pattern matches one of its simple commands; a rule can only refuse. The engine also checks the limits of RULE_LIMITS in lib/bashguard.mjs. Reference: docs/extensions.md in the SAF repository.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "pattern", "reason"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+      "pattern": { "type": "string", "minLength": 1 },
+      "reason": { "type": "string", "minLength": 1 },
+      "where": { "enum": ["any", "main-folder"] }
+    }
+  }
+}

@@ -135,7 +135,7 @@ export async function upgrade(root, opts = {}) {
   const log = opts.log ?? (() => {});
   const before = readVersion(root);
   if (!before) throw new Error(NO_ENGINE(ENGINE_DEST));
-  const { CONFIG_FILE, validateConfig } = await import(pathToFileURL(join(KIT, "tools-saf", "lib", "config.mjs")).href);
+  const { CONFIG_FILE, EXTENSION_DIR, validateConfig } = await import(pathToFileURL(join(KIT, "tools-saf", "lib", "config.mjs")).href);
   let config = null;
   if (existsSync(join(root, CONFIG_FILE))) {
     let why = null;
@@ -160,6 +160,7 @@ export async function upgrade(root, opts = {}) {
   for (const r of report.removed) log(`  removed (no longer shipped): ${r}`);
   for (const k of report.kept) log(`  kept: ${k}`);
   for (const w of report.warnings) log(`  ⚠ ${w}`);
+  if (existsSync(join(root, EXTENSION_DIR))) log(`• ${EXTENSION_DIR}/ is your own folder — left as it is`); // extension-points rule 1: copyKit replaces ENGINE_DEST and SKILL_DEST only
   const errors = config ? validateConfig(config) : [];
   for (const e of errors) log(`  ✗ ${CONFIG_FILE}: ${e}`);
   log("Project docs were not changed. To regenerate them with the new templates, run /saf-setup again (edited files are archived first).");

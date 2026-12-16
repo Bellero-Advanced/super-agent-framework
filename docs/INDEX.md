@@ -18,7 +18,7 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 |---|---|
 | What we build and for whom | [CLAUDE.md](../CLAUDE.md) (pitch) — move to its own doc when it grows |
 | System specs with acceptance scenarios | `docs/specs/` (template [specs/_template.md](specs/_template.md)) |
-| User-facing docs (shipped on GitHub, not in the npm package) | [../README.md](../README.md) · `docs/*.md` (install · card-lifecycle · ai-sdlc · setup-questions · config-reference · skills · roles · upgrade · releasing · faq) |
+| User-facing docs (shipped on GitHub, not in the npm package) | [../README.md](../README.md) · `docs/*.md` (install · card-lifecycle · ai-sdlc · setup-questions · config-reference · skills · roles · upgrade · extensions · releasing · faq) |
 | Release (automatic release, kill switch, tag workflow, npm trusted publishing), roadmap, contributing | [releasing.md](releasing.md) · [../CHANGELOG.md](../CHANGELOG.md) · [../ROADMAP.md](../ROADMAP.md) · [../CONTRIBUTING.md](../CONTRIBUTING.md) · `.github/workflows/release.yml` · release checks `scripts/release-check.mjs` |
 | Companion tools (impeccable · graphify): detect, install, privacy, conflicts | [companions.md](companions.md) · rules [specs/companion-tools.md](specs/companion-tools.md) · table `COMPANIONS` in `kit/tools-saf/lib/companions.mjs` |
 | A real project taken through two milestones | `examples/todo-api/` |
@@ -45,7 +45,7 @@ Each topic has exactly one home. Other files link to it instead of copying it. W
 | Moving a project onto SAF: its rules stay binding, look-alike tools (planned in M7) | rules [specs/adopt-rules.md](specs/adopt-rules.md) · [D-039](DECISIONS.md) |
 | Ideas, pause and resume, builder and reviewer pairing, live and decision logs, privacy lint (planned in M7) | rules [specs/idea-bank.md](specs/idea-bank.md) · [specs/pause-resume.md](specs/pause-resume.md) · [specs/model-pairing.md](specs/model-pairing.md) · [specs/audit-logs.md](specs/audit-logs.md) · [specs/privacy-lint.md](specs/privacy-lint.md) |
 | Live work: the self-driving loop, gates that need time, fix rounds, lane sync (planned in M7) | rules [specs/self-driving.md](specs/self-driving.md) · [specs/time-gates.md](specs/time-gates.md) · [specs/fix-rounds.md](specs/fix-rounds.md) · [specs/lane-sync.md](specs/lane-sync.md) |
-| Project guards that upgrade keeps, packs SAF ships (planned in M7) | rules [specs/extension-points.md](specs/extension-points.md) · [specs/creative-pack.md](specs/creative-pack.md) · [specs/domain-packs.md](specs/domain-packs.md) · [D-040](DECISIONS.md) |
+| Project guards that upgrade keeps: the project's own extension folder and its Bash rules · packs SAF ships (planned in M7) | how to use [extensions.md](extensions.md) · folder name `EXTENSION_DIR` in `kit/tools-saf/lib/config.mjs` · Bash split and rules `kit/tools-saf/lib/bashguard.mjs` · schema `kit/tools-saf/schema/bash-rules.schema.json` · rules [specs/extension-points.md](specs/extension-points.md) · [specs/creative-pack.md](specs/creative-pack.md) · [specs/domain-packs.md](specs/domain-packs.md) · [D-040](DECISIONS.md) |
 
 ## 4. Code is the truth
 

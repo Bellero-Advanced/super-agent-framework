@@ -213,7 +213,7 @@ test("PAR-AC-08 with the lock held, a git write in the main folder exits 2 with 
   const named = hook(root, "git commit -m x").stderr;
   assert.match(named, new RegExp(`process ${process.pid}; lock file .*MERGE_LOCK`), "the line names the process id and the lock file");
   for (const sub of lock.MERGE_LOCK_GIT) assert.equal(hook(root, `git ${sub}`).status, 2, sub);
-  assert.deepEqual(lock.MERGE_LOCK_GIT, ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am"]);
+  assert.deepEqual(lock.MERGE_LOCK_GIT, ["commit", "merge", "rebase", "stash", "reset", "checkout", "switch", "cherry-pick", "revert", "pull", "am", "add", "rm", "mv", "restore", "apply"]); // the last five: extension-points rule 7
   const broken = spawnSync(process.execPath, [SAF, "hook", "pre-bash"], { cwd: root, encoding: "utf8", input: "{not json" });
   assert.equal(broken.status, 0, "a parse problem never blocks");
   assert.equal(broken.stderr.trim().split("\n").length, 1, "one line on stderr");
