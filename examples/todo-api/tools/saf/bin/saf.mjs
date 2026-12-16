@@ -39,10 +39,12 @@ import {
   StartIncomplete,
   TaskError,
   abandonCard,
+  armInterrupt,
   checkStop,
   effortLines,
   sizeStopLine,
   evidencePath,
+  fixRoundReport,
   laneEnvLines,
   laneFolder,
   mergeCard,
@@ -62,6 +64,7 @@ import {
  *
  *   task start <id> [--base <commit>] [--restart] [--worktree [--resume]]
  *   task verify <id|M>  [--verbose]        card: the only way to "done" · milestone: exit gates
+ *   task verify <id> --quick               a quick round: the full suite becomes a targeted run, never a pass (exit 0 · 1; 75 = the machine failed, nothing measured)
  *   task abandon <id> · task merge <id>    (merge exit 3 refused · 4 conflict · 5 merge checks failed)
  *   task new <M> --title "<text>" [--size M|L] [--role <role>] [--added <reason>]   write the next card file of a milestone (the id is taken by an exclusive create — two sessions never get the same id) · prints the line to add to cards: · main folder only
  *   task state [--check] · task next [--parallel] [--json] · task probe [--bin <claude>] · task env · task report <M> [--html]
@@ -200,6 +203,7 @@ async function task(sub, rest) {
     case "verify": {
       const id = requireId();
       if (!CARD_ID.test(id) && /^M\d+$/.test(id)) {
+        if (flag("--quick")) throw new TaskError(`--quick is for one card — ${c("task:verify", id)} runs the exit gates in full`);
         const r = await verifyMilestone(ctx, id);
         out(r.pass ? `✓ exit gates of ${id}: every machine-checked gate passed · all cards done` : `✗ exit gates of ${id} not passed`);
         for (const g of r.evidence.verified.gates) out(`  ${g.pass === null ? "·" : g.pass ? "✓" : "✗"} ${g.id}${g.pass === null ? " manual check" : ""}`);
@@ -207,7 +211,18 @@ async function task(sub, rest) {
         out(`  evidence: ${evidencePath(id)}`);
         return r.pass ? 0 : 1;
       }
-      const ev = await verifyCard(ctx, id);
+      const stopArming = armInterrupt(ctx, id); // rule 5 of fix-rounds: an interrupt stops the commands, runs workflow.cleanup, exits with the signal's code
+      let ev;
+      try {
+        ev = await verifyCard(ctx, id, { quick: flag("--quick") });
+      } finally {
+        stopArming();
+      }
+      const round = fixRoundReport(ctx, ev);
+      if (round) {
+        for (const l of round.lines) out(l);
+        return round.code;
+      }
       for (const l of cardReport(ev, laneFolder(root, loadPlan(root, config)) !== null)) out(l);
       return ev.status === "done" ? 0 : 1;
     }
