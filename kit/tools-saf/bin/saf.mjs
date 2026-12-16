@@ -24,6 +24,7 @@ import { doctorProbe, doctorReport, machineRoom } from "../lib/capacity.mjs";
 import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
 import { BRIEF_DIR, CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
+import { pause, resume } from "../lib/pause.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
@@ -78,6 +79,9 @@ import {
  *     (the standing orders docs/plan/orders.md: no sub-command lists the active orders · add/revoke are refused in a lane)
  *   task idea [add --title <text> --problem <text> --who <text> --signal <text> [--source <text>] | reject <I-id> --why <text> | promote <I-id> <M> --said <owner words>]
  *     (the idea bank docs/plan/ideas.md: no sub-command lists open ideas, rejected ones with reasons and the counts · add/reject/promote are refused in a lane · promote also adds one line to the brief of the milestone)
+ *   task pause [--dry-run]   stop the work cleanly: write docs/plan/notes/resume.md, close the lane worktrees (branches and evidence stay), delete the build outputs named in workflow.pause.clean (exit 0 done · 1 something was kept or refused, the rest went on · 2 usage)
+ *   task resume   print the resume note and reopen each paused lane with task start <id> --worktree --resume (exit 0 · 1 a card could not be reopened · 2 usage)
+ *     (main folder only · refused while a merge holds the lock · pause refuses while the main folder has uncommitted files · never sets a milestone's status)
  *   task friction [add --kind <kind> --area <area> --evidence <text> [--card <id>] <summary…> | close <F-id> carded|fixed|dropped <card id or reason…> | draft]
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>] [--axis <spec|ux>] [--page <file>]   record one review round (no result lists the rounds · --page: the review file of task:page, its verdict must equal the result)
@@ -424,6 +428,18 @@ async function task(sub, rest) {
       return order(ctx, rest);
     case "idea":
       return idea(ctx, rest);
+    case "pause":
+    case "resume": {
+      const allowed = sub === "pause" ? ["--dry-run"] : [];
+      const usage = c(`task:${sub}`, sub === "pause" ? "[--dry-run]" : "");
+      if (rest.some((a) => !allowed.includes(a)) || rest.length > allowed.length) {
+        err(`usage: ${usage} — nothing was done (${sub === "pause" ? "--dry-run is the only option, give it once" : "it takes no argument or option"})`);
+        return 2;
+      }
+      const r = sub === "pause" ? pause(ctx, { dryRun: flag("--dry-run") }) : resume(ctx);
+      for (const l of r.lines) out(l);
+      return r.exit;
+    }
     case "review":
       return review(ctx, rest);
     case "approve":
@@ -611,7 +627,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|idea|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|idea|pause|resume|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
       return 2;
   }
 }

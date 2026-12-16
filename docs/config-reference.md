@@ -76,6 +76,7 @@ See [roles.md](roles.md).
 | `laneEnv` | unset | `{ "from": <tracked file>, "to": <file name> }` — `task:start --worktree` copies `from` to `to` in a new lane before the install step; never copied back. Refused at load (and by `saf config --check`): `from` untracked, a link, over 256 KiB, outside the project or holding a secret (`check-secrets` must pass on it — dummy values only); `to` with a folder part or one of `.saf-lane.json`, `saf.config.json`, `saf.config.local.json`, `.git`, `.gitignore`, `.gitattributes`, `package.json`. Refused at `task:start --worktree`: `to` not ignored by git, or a link or hard link in the lane (an existing `to` with other content is kept) |
 | `lanePorts`: `base` · `step` · `env` | 3000 · 10 · `["PORT"]` | `task:env` exports each variable named in `env` as `base+step×lane` (`PORT=base+step×lane` by default); with worktrees on, `env` not empty and `lanes.code` ≥ 1, loading the config fails when `base+step×lanes.code` is above 65535 |
 | `laneDb` | "" | test database pattern, `{n}` = lane, `{name}` = project name |
+| `pause`: `clean` | [] | globs (inside the repository, written with `/`) of build outputs that `task:pause` deletes; a path git tracks is refused and never deleted; `[]` deletes nothing |
 | `mergeChecks` | from rigor + check-secrets + docs:check | commands `task:merge` runs before committing |
 | `mergeInstall` | from the package manager | `{ cmd, files }` — reinstall when these files change in a merge |
 | `measure`: `enabled` | true | the measure lock: one measured command at a time across every worktree |
