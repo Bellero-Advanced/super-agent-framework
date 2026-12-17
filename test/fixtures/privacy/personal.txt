@@ -1,0 +1,5 @@
+Made-up test data. Every value below is invented.
+contact: somchai@gmail.com
+phone: +66 81 234 5678
+national id: 1101700230708
+card: 4111 1111 1111 1111

@@ -250,6 +250,7 @@ export function templateData(config, detected, opts = {}) {
       taskDoctor: c("task:doctor"),
       taskPause: c("task:pause", "[--dry-run]"),
       taskResume: c("task:resume"),
+      taskPrivacy: c("task:privacy"),
       taskFriction: c("task:friction"),
       taskFrictionAdd: c("task:friction", "add --kind <kind> --area <area> --evidence <text> <summary>"),
       taskFrictionClose: c("task:friction", "close <F-id> carded|fixed|dropped <card id or reason>"),

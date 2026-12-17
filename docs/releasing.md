@@ -31,6 +31,14 @@ lists each one as `run release check: <command>`. `checks` must be a list of non
 entry of `policies.protectedBranches`, `main` when empty). To stop every release that has not published yet, set `auto` to
 `off` on `main` — the tag workflow reads it again right before each publish.
 
+## Before a repository goes public
+
+Run `npm run task:privacy` first. It reads the tracked files (never git history) and lists personal data — e-mail addresses,
+phone numbers, Thai national ids, payment card numbers, public IPv4 addresses, and in images the GPS tags and text chunks —
+as `file:line`, the kind and a masked value. It exits 1 while a finding is open. Remove the data, or list a known test value
+in `workflow.privacy.allow` or a file in `workflow.privacy.skip` ([config-reference.md](config-reference.md#workflow)).
+A milestone can run it as an exit gate (`run: npm run task:privacy`).
+
 ## The steps
 
 1. Close the milestone (`status: done`) and run `npm run task:verify -- <M>`.
