@@ -1,0 +1,6 @@
+Made-up test data that the lint must let through.
+contact: user@example.com
+wrong check digit: 1101700230709
+documentation address: 192.0.2.10
+private address: 10.0.0.5
+reserved phone: +1 202 555 0143

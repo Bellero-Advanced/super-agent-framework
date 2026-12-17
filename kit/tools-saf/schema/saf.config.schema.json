@@ -169,6 +169,14 @@
           "additionalProperties": false,
           "properties": { "clean": { "type": "array", "items": { "type": "string", "minLength": 1 } } }
         },
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "skip": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "allow": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        },
         "mergeChecks": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "type": "string", "minLength": 1 } }] },
         "mergeInstall": {
           "oneOf": [

@@ -87,6 +87,7 @@ agent อยู่ใน `.claude/agents/` (โมเดล + {{#if effortBySize
 {{cmd.docsCheck}}  # ลิงก์ · คำสั่ง · path ในเอกสาร agent · agent · settings
 {{cmd.specMatrix}}  # ตารางฉากยอมรับ ↔ test (--check = การ์ดที่เริ่มแล้วต้องมี test)
 {{cmd.checkSecrets}}  # ห้ามมีค่าลับในไฟล์ที่ track
+{{cmd.taskPrivacy}}  # อ่านอย่างเดียว: สแกนไฟล์ที่ track หาข้อมูลส่วนบุคคล (อีเมล · เบอร์โทร · เลขบัตรประชาชนไทย · เลขบัตรชำระเงิน · IPv4 สาธารณะ; ในรูปอ่านเฉพาะแท็ก GPS กับ text chunk) — พิมพ์ file:line ชนิด และค่าที่ปิดบังบางส่วน ไม่พิมพ์ค่าเต็ม; ไม่สแกน path ใน workflow.privacy.skip ไม่รายงานค่าใน workflow.privacy.allow ไม่อ่านไฟล์ binary ที่ไม่ใช่รูป และบอกใน note เมื่อเจอลิงก์ ไฟล์ใหญ่เกินกำหนด หรือไฟล์ที่อ่านไม่ได้ (--json พิมพ์ผลที่พบ · exit 0 ไม่พบ · 1 พบ ไฟล์อ่านไม่ได้ หรือ git แสดงรายการไฟล์ไม่ได้ · 2 ใช้คำสั่งผิดหรือ workflow.privacy ผิด) — รันก่อนเปิด repository เป็นสาธารณะ
 {{#if measureOn}}
 {{cmd.measure}}  # คำสั่งหนักต่อคิวทีละตัวทั้งเครื่อง (exit 75 = ยังไม่ได้วัด รันใหม่ภายหลัง)
 {{/if}}
