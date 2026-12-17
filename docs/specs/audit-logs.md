@@ -24,8 +24,8 @@ every passed live card has its row.
 4. Field rules of the backlog apply (separator, length `LOG_LIMITS`, secret patterns, lane refusal; a lane agent puts
    a `log:` line in its report and the main session records it).
 5. `task:log --check [<M>]` exits 1 naming every passed `live: true` card of the milestone (default: every active
-   milestone) without an `L-` row; it is read-only. The milestone gate template and this repository's M7 file use it
-   as a gate command where a milestone has live cards.
+   milestone) without an `L-` row; it is read-only. The plan README template (en, th) says a milestone with live cards
+   lists it as an exit gate command (this repository's M7 has no live card, so its gates are unchanged).
 6. `task:log` with no argument lists the last `LOG_LIMITS.list` rows of each log.
 7. The release-operator template says: a live action is logged with `task:log live` before the report; the
    implementer template says: a choice the spec did not settle is logged with `task:log decision`.
