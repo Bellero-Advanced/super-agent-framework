@@ -79,8 +79,7 @@ With today's table those are `implementer-medium` and `designer-medium`.
 
 With `models.pairing: on` ([config-reference.md](config-reference.md#models)) setup also writes
 `.claude/agents/<role>-strong.md` for every enabled builder role that works in the code lane, and
-`.claude/agents/spec-reviewer-strong.md` when `spec-reviewer` is enabled. The model and the efforts come from `PAIRING`
-and the planner model in `lib/config.mjs`; the instructions are those of `<role>.md`, and the description starts with
+`.claude/agents/spec-reviewer-strong.md` when `spec-reviewer` is enabled. The model is `models.planner` (or the planner model of the preset) and the efforts come from `PAIRING` in `lib/config.mjs`; the instructions are those of `<role>.md`, and the description starts with
 "Stronger <role> — the planner model at <effort> effort".
 
 - **Who uses them.** `task:start` of a card with `risk: high` names the strong builder of the card's role and
