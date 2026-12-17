@@ -1,7 +1,7 @@
 {
   "id": "T-M7-15",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-17T21:51:36.869Z",
     "base": "a6c84ef760256aca4198aeef1d6e628164addf03",
@@ -13,8 +13,220 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-15",
-  "worktree": ".claude/worktrees/T-M7-15"
+  "worktree": ".claude/worktrees/T-M7-15",
+  "verified": {
+    "at": "2026-12-17T22:00:14.796Z",
+    "head": "d7b562787f285cbab08065fcb2102262c564f3f4",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/privacy-lint.test.mjs",
+        "exit": 0,
+        "ms": 1451,
+        "tail": [
+          "ok 10 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
+          "  ---",
+          "  duration_ms: 1.28484",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "ok 11 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "  ---",
+          "  duration_ms: 81.757813",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1417.563967"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 225,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 506,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 409 · gaps 25 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 211,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 724 local link(s) · 190 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 289,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1000 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/privacy-lint.test.mjs'",
+        "exit": 0,
+        "ms": 1477,
+        "tail": [
+          "ok 10 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
+          "  ---",
+          "  duration_ms: 1.233483",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "ok 11 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "  ---",
+          "  duration_ms: 86.68367",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1448.336051"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/qa-runner.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/config-reference.md",
+        "docs/plan/README.md",
+        "docs/releasing.md",
+        "examples/todo-api/docs/plan/README.md",
+        "examples/todo-api/package.json",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/privacy.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/agents/qa-runner.md",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "package.json",
+        "test/fixtures/privacy/allowed.txt",
+        "test/fixtures/privacy/personal.txt",
+        "test/unit/privacy-lint.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/qa-runner.md": "944d2b7c65993af320ec8501342aebb53fd32683",
+        "CHANGELOG.md": "aa8559b3afce434c953b0f5633ed2d15a5910096",
+        "CLAUDE.md": "2b7f8bdce1224b5aca00ba7d0b2820bee45867bb",
+        "docs/config-reference.md": "a58f3bce21070ba4d804ce315a412466c44d43c4",
+        "docs/plan/README.md": "2345c76562a1cdaab273e2722a6524a8cbc1ce60",
+        "docs/releasing.md": "7948f9dbb9f6ecae2196070c4d95a1b70326af50",
+        "examples/todo-api/docs/plan/README.md": "da194d843e5b93a37010cd8dd40c70354875f7ff",
+        "examples/todo-api/package.json": "443a40107e3468b59d6498357306996184e77617",
+        "kit/claude/skills/saf-setup/SKILL.md": "dc1ee8b80f39d6262250d34eaa29ee584f2d4f58",
+        "kit/tools-saf/bin/saf.mjs": "f0d2226fe6cad219514f407a4b0acb756fb88891",
+        "kit/tools-saf/lib/choices.mjs": "cb801dd86eba99dd19bef2b09b54d5fcc1575b6a",
+        "kit/tools-saf/lib/config.mjs": "ce7159e4ca3dfc7dbe3d3c452e4129082585828e",
+        "kit/tools-saf/lib/generate.mjs": "4694dccba7fdbe416a42f46ad598a723a4701d87",
+        "kit/tools-saf/lib/privacy.mjs": "ae55fb63f5719a8aac908edbe81641971f1430ea",
+        "kit/tools-saf/schema/saf.config.schema.json": "1fbe17c5a4c9dbfe19eba6a50d182d150c84ff21",
+        "kit/tools-saf/templates/agents/qa-runner.md": "991a6fb5eb014b838bee194b80a7686baac39aa5",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "5f984c5e9600f8b3c5d5b4b2d5dcf0cac8688faa",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "9d009f015cf7c6ead9a6317a1995ab199c7ed7f6",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "0066bea2838dc908d0c905476593f46f9f434136",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "ac4cbdca0f5f882432f15148a5bb012c4e68b82c",
+        "package.json": "8482eba762e1a5b92630c959b5bb596c2da62db9",
+        "test/fixtures/privacy/allowed.txt": "273eb8f4bd3d035de8206a566a7c466544a7ed94",
+        "test/fixtures/privacy/personal.txt": "bc569754cedbb50cb1963e0039f523ebca39dcaa",
+        "test/unit/privacy-lint.test.mjs": "ad0a34d15793bada647019b257cd81492a433e53"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PRIV-AC-01",
+        "PRIV-AC-02",
+        "PRIV-AC-03",
+        "PRIV-AC-04",
+        "PRIV-AC-05",
+        "PRIV-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 483,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 227,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/privacy-lint.test.mjs"
+      ]
+    }
+  }
 }
