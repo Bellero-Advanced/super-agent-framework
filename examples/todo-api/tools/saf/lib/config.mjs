@@ -260,6 +260,7 @@ export const ENGINE_SCRIPTS = {
   "task:env": "task env",
   "task:report": "task report",
   "task:retro": "task retro",
+  "task:watch": "task watch",
   "task:culprit": "task culprit",
   "task:friction": "task friction",
   "task:backlog": "task backlog",
