@@ -87,7 +87,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-19 A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env — passed 2026-12-16 04:26 (7 commands) · full suite deferred to gate
 - [x] T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane — passed 2026-12-16 04:40 (7 commands) · full suite deferred to gate
 - [x] T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one — passed 2026-12-16 04:52 (6 commands) · full suite deferred to gate
-- [ ] T-M7-12 saf pause and saf resume close and reopen the work from one resume note — started 2026-12-16 04:54 · not verified yet · lane 1 · .claude/worktrees/T-M7-12
+- [x] T-M7-12 saf pause and saf resume close and reopen the work from one resume note — passed 2026-12-17 21:08 (6 commands) · full suite deferred to gate
 - [ ] T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round
 - [ ] T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate
 - [ ] T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public

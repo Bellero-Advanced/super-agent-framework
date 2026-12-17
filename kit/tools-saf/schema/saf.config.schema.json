@@ -163,6 +163,11 @@
           }
         },
         "laneDb": { "type": "string" },
+        "pause": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "clean": { "type": "array", "items": { "type": "string", "minLength": 1 } } }
+        },
         "mergeChecks": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "type": "string", "minLength": 1 } }] },
         "mergeInstall": {
           "oneOf": [

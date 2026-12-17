@@ -65,6 +65,8 @@
     "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
     "task:order": "node tools/saf/bin/saf.mjs task order",
     "task:idea": "node tools/saf/bin/saf.mjs task idea",
+    "task:pause": "node tools/saf/bin/saf.mjs task pause",
+    "task:resume": "node tools/saf/bin/saf.mjs task resume",
     "task:lint": "node tools/saf/bin/saf.mjs task lint",
     "task:prerun": "node tools/saf/bin/saf.mjs task prerun",
     "task:page": "node tools/saf/bin/saf.mjs task page",

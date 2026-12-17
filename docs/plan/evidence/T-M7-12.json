@@ -1,7 +1,7 @@
 {
   "id": "T-M7-12",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-16T04:54:41.828Z",
     "base": "220cb8cb12c15d7b69fcb4c244b761f98cee271f",
@@ -13,8 +13,224 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-12",
-  "worktree": ".claude/worktrees/T-M7-12"
+  "worktree": ".claude/worktrees/T-M7-12",
+  "verified": {
+    "at": "2026-12-17T21:08:52.207Z",
+    "head": "0793b44fda549cbf33722b7e37f74ed65d57da2b",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/pause-resume.test.mjs",
+        "exit": 0,
+        "ms": 7343,
+        "tail": [
+          "ok 28 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
+          "  ---",
+          "  duration_ms: 537.697471",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "ok 29 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "  ---",
+          "  duration_ms: 291.605163",
+          "  type: 'test'",
+          "  ...",
+          "1..29",
+          "# tests 29",
+          "# suites 0",
+          "# pass 29",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 7311.384195"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 227,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 488,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 388 · gaps 46 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 200,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 713 local link(s) · 182 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 277,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 982 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/pause-resume.test.mjs'",
+        "exit": 0,
+        "ms": 7455,
+        "tail": [
+          "ok 43 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
+          "  ---",
+          "  duration_ms: 534.706421",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "ok 44 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "  ---",
+          "  duration_ms: 284.940559",
+          "  type: 'test'",
+          "  ...",
+          "1..44",
+          "# tests 44",
+          "# suites 0",
+          "# pass 44",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 7425.583847"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/card-lifecycle.md",
+        "docs/config-reference.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/mergelock.mjs",
+        "kit/tools-saf/lib/pause.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "package.json",
+        "test/unit/merge-lock.test.mjs",
+        "test/unit/pause-resume.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "38777449aa79a9ce4552b6bcdedaed240f16076c",
+        "CLAUDE.md": "8d73bce9a845f0460652789d3e48efc53c50e680",
+        "docs/card-lifecycle.md": "c0e766846855dfde223c7fece9aefbeb0bc27f70",
+        "docs/config-reference.md": "bb1f0059ef5b058c9bd1786c89effa52764e0ffb",
+        "examples/todo-api/package.json": "097e123a58745dc93e5320d94a351cd1a63c26a7",
+        "kit/tools-saf/bin/saf.mjs": "2a5ee259eeb1fba2f450e2b508af53648e79095e",
+        "kit/tools-saf/lib/choices.mjs": "5a2cb31ef07974b215f35ddf26da26297bc192e9",
+        "kit/tools-saf/lib/config.mjs": "1841475e6e5bd90eb5b6cc1beb97e40e6f4798d7",
+        "kit/tools-saf/lib/generate.mjs": "724b5fb1d09e64b524d91f84b2465120b6db131c",
+        "kit/tools-saf/lib/mergelock.mjs": "1e3a98b60ae608cf6b8d5c0f51f2eadd2c2fe9b2",
+        "kit/tools-saf/lib/pause.mjs": "7410e256986af0442e6914c1c7b149f1013f426d",
+        "kit/tools-saf/lib/plan.mjs": "e960562ed158e82abd4c54c8b95430f06ade7f8b",
+        "kit/tools-saf/lib/task.mjs": "a4ac094b28070a7458709f6d25423881eaaa9191",
+        "kit/tools-saf/lib/text.mjs": "309e165d684f539295bb4b599688ab2bb50da794",
+        "kit/tools-saf/schema/saf.config.schema.json": "ca026bbfc09e41fd0d54a7f8e927b5778f25992b",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "36f8e9fe3a3116561ff13a728a484549ca69548c",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "8fc4e8974b99cd84e4704102404d6253cf9d7de8",
+        "package.json": "4f526f69d99b8f61554d8f701aff6c15e78c0713",
+        "test/unit/merge-lock.test.mjs": "51a4e2542f445919ebd9c33e0431eb604e96df7b",
+        "test/unit/pause-resume.test.mjs": "e192c483b4ad3ec183eebb50bad87af75c2c8af1"
+      }
+    },
+    "ignored": [
+      {
+        "file": "docs/specs/pause-resume.md",
+        "reason": "plan-only",
+        "commits": [
+          "5f87839dce71c21f3eb6e0e3547fd96812e8175e"
+        ],
+        "hash": "04c6d1fb5fc5dcc4c69fadd80b18521872ddbd7a"
+      }
+    ],
+    "scenarios": {
+      "required": [
+        "PAUSE-AC-01",
+        "PAUSE-AC-02",
+        "PAUSE-AC-03",
+        "PAUSE-AC-04",
+        "PAUSE-AC-05",
+        "PAUSE-AC-06"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 769,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 536,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/merge-lock.test.mjs",
+        "test/unit/pause-resume.test.mjs"
+      ]
+    }
+  }
 }

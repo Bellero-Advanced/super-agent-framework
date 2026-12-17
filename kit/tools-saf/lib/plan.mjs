@@ -40,6 +40,8 @@ export const SPEC_DIR = "docs/specs/";
 export const PLAN_PATHS = [`${MILESTONE_DIR}/**`, `${TASK_DIR}/**`, "docs/specs/**", "docs/DECISIONS.md", "docs/INDEX.md", `${PLAN_DIR}/notes/**`, `${PLAN_DIR}/feedback/**`];
 const PLAN_PATH_RES = PLAN_PATHS.map((g) => globToRegExp(g));
 export const isPlanPath = (f) => PLAN_PATH_RES.some((re) => re.test(f));
+/** docs/specs/pause-resume.md rule 2: the one resume note `task:pause` writes (inside `docs/plan/notes/`, a plan path). */
+export const RESUME_FILE = `${PLAN_DIR}/notes/resume.md`;
 export const ROOT_REPO = ".";
 
 export const CARD_ID = /^T-(M\d+)-\d{2,3}$/;
@@ -928,6 +930,9 @@ export function sessionContext(plan, laneStatus = () => "-") {
   if (n.open || n.carded) out.push(t.sessionFriction(n.open, n.carded, c("task:friction")));
   const b = backlogCounts(plan.backlog?.rows ?? []);
   if (b.open) out.push(t.sessionBacklog(b.open, c("task:backlog")));
+  // rule 7: while any evidence says `paused`, the newest pause time names the note (a time that is not text is skipped)
+  const pausedAt = [...plan.evidence.values()].filter((e) => e.status !== "done").map((e) => e.paused).filter((x) => typeof x === "string").sort().at(-1);
+  if (pausedAt) out.push(t.sessionPaused(timeOf(plan, pausedAt).slice(0, 10), RESUME_FILE));
   const i = ideaCounts(plan.ideas?.ideas ?? []);
   if (i.open) out.push(t.sessionIdeas(i.open, c("task:idea")));
   const active = activeOrders(plan.orders?.orders ?? []).length;
