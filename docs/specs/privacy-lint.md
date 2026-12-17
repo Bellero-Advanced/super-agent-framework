@@ -26,7 +26,8 @@ can refuse to go public while a finding is open.
 5. Exit 0 with no finding, 1 with findings (count per kind on the last line), 2 on a usage error. `--json` prints the
    findings with masked values.
 6. Before going public: the setup skill and `docs/releasing.md` say to run `npm run task:privacy` before a repository
-   is made public, and the milestone template has an optional gate line for it.
+   is made public, and the plan README template (en, th) says a milestone
+   may list it as an exit gate command (next to the `task:log --check` line).
 7. The `qa-runner` template says screenshots for evidence use test data only and are checked with `task:privacy`.
 
 ## 3. Data
