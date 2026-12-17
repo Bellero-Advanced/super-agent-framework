@@ -59,6 +59,9 @@
     "packs": []
   },
   "workflow": {
+    "privacy": {
+      "skip": ["test/fixtures/privacy/**", "test/unit/privacy-lint.test.mjs", "docs/specs/privacy-lint.md"]
+    },
     "review": "every-card",
     "selfFix": "on",
     "lanes": {

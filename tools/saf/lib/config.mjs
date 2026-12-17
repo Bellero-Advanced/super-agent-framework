@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { KEEP_LIMITS } from "./run.mjs";
 import { validate } from "./schema.mjs";
 import { git } from "./git.mjs";
+import { privacyProblems } from "./privacy.mjs";
 import { scanSecrets } from "./secrets.mjs";
 
 /**
@@ -182,6 +183,7 @@ const DEFAULTS = {
     lanePorts: { base: 3000, step: 10, env: ["PORT"] },
     laneDb: "",
     pause: { clean: [] },
+    privacy: { skip: [], allow: [] },
     mergeChecks: null,
     mergeInstall: null,
     measure: { enabled: true, waitMs: 20 * 60 * 1000, maxLoadPerCore: 0.5, names: { test: { idle: false }, e2e: { idle: false }, perf: { idle: true }, adhoc: { idle: true } } },
@@ -264,6 +266,7 @@ export const ENGINE_SCRIPTS = {
   "task:order": "task order",
   "task:idea": "task idea",
   "task:log": "task log",
+  "task:privacy": "task privacy",
   "task:pause": "task pause",
   "task:resume": "task resume",
   "task:lint": "task lint",
@@ -379,7 +382,7 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw), ...privacyProblems(raw?.workflow?.privacy)];
 }
 
 /** Rules 4 and 6 of docs/specs/fix-rounds.md: every `workflow.keepDefault` and `workflow.infraErrors` entry compiles and is at most `KEEP_LIMITS.patternChars` long; `keepDefault` holds at most `KEEP_LIMITS.patterns` (the limits of a card's `keep:`). */
