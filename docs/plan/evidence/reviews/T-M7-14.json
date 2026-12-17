@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-14",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-17T21:46:43.551Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "Commands-block line: th says one row per file (false), en ambiguous; code appends one row per call",
+      "axis": "spec",
+      "head": "15c66308f85e670733f2219ee33e7616562963a3",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-17T21:41:34.249Z"
+    }
+  ]
+}
