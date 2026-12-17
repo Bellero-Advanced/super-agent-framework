@@ -230,6 +230,8 @@ export function templateData(config, detected, opts = {}) {
       taskEnv: c("task:env"),
       taskReport: c("task:report", "<M>"),
       taskRetro: c("task:retro", "<M>"),
+      taskWatch: c("task:watch", "<M>"),
+      taskApproveOutcome: c("task:approve", '<M> --outcome moved|not-moved|unclear --said "<owner words>"'),
       taskCulprit: c("task:culprit", "<M>"),
       taskRelease: c("task:release", "<M>"),
       taskReleasePrepare: c("task:release", "<M> --prepare"),
@@ -586,6 +588,7 @@ function safEvidence(abs, rel) {
   }
   try {
     const data = JSON.parse(text);
+    if (rel.endsWith(".watch.json")) return data?.milestone === basename(abs, ".watch.json") && data.gates !== null && typeof data.gates === "object"; // time-gates rule 2: the watch results of a milestone are SAF's own file
     if (data === null || typeof data !== "object" || Array.isArray(data) || data.id !== basename(abs, ".json")) return false;
     return data.kind === "milestone" || typeof data.status === "string";
   } catch {

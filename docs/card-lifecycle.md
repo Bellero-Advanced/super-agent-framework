@@ -99,6 +99,12 @@ touches `workflow.riskPaths` (see [Card lint](#card-lint)).
 Headings accepted for the criteria section: "Done when", "Pass criteria", "Criteria", "เกณฑ์ผ่าน".
 Each list item is one command — a leading backticked command or the whole line.
 
+An item that only a release can prove (a screenshot of live data, a scheduled job) ends with `— after release: <who>` after its
+backticked command. `task:verify <id>` does not run it: it records it as `verified.afterRelease` (command and who) and the card
+passes when every other item passes — the card still needs at least one item that runs now, and a mark without a name is a plan
+issue. `task:prerun` prints the item as not run. The item runs in `task:watch <M>` once the milestone is released
+([Time gates](#time-gates-after-a-release)); the milestone then needs the time gate `post-ship`.
+
 A card may add `keep:` to its frontmatter — a list of regular expressions (limits: `KEEP_LIMITS` in `lib/run.mjs`). Beside the
 last lines of each "Done when" command, the evidence then keeps every output line that matches one (`commands[i].kept`, read from
 the whole output, secrets redacted, `keptDropped` counts the lines over the limit), so a measured number is not lost. Gate commands
@@ -587,8 +593,9 @@ and the commit at the time. Records are only appended, and the newest approval o
 
 - `--files` lists the files (no globs, no folders, no `..`, no symbolic links); `--said` is one line without a secret value
 - other kinds: `--slice <gate id>` (the owner has seen a milestone's slice gate) · `--budget <continue|cut|split>` (a milestone's
-  answer when the card budget asks) · `--stop <more|accept|defer|cut>` (a card's answer when its reviews stopped); exactly one
-  kind per command
+  answer when the card budget asks) · `--stop <more|accept|defer|cut>` (a card's answer when its reviews stopped) ·
+  `--outcome <moved|not-moved|unclear>` (a milestone's answer on whether the outcome of its brief moved — it needs a gate with
+  `outcome: true`, see [Time gates](#time-gates-after-a-release)); exactly one kind per command
 - `task:approve <target>` alone lists that target's records; `task:approve --check` prints every approved file as `ok`,
   `changed` or `missing` and exits 1 when any is not `ok`, so a gate can run it
 - the command runs in the main folder only (a lane worktree refuses it), writes only the approvals file and never commits: commit it
@@ -644,6 +651,33 @@ gate per milestone). Its text says what the owner must have seen, used or played
   passed (`by: "approval <n>"`), and as a manual check not yet done before that
 - `task:report <M>` opens, right after its title, with "What the owner can see": the milestone's `## Owner can see` section
   (Thai `## เจ้าของเห็นอะไร`), the slice gate (`seen <date>` or `not seen yet`) and every owner approval of the milestone and its cards
+
+## Time gates after a release
+
+Some proof exists only after the release: clean days in a row, a scheduled job that really ran, a screenshot of live data, whether
+the outcome moved. A gate of a milestone file may set these fields (all need `after: release`; the plan check names a wrong one):
+
+- `after: release` — `task:verify <M>` does not run the gate: it records `pending: after release` and the gate never fails the run;
+  `task:release` does not wait for it
+- `days: <n>` (1 to `TIME_GATE.maxDays`) with `run:` — passes when the `run:` commands passed on `n` calendar days in a row after
+  the release tag's date (`people.timeZone`; the tag's own day is not counted). Without `days`, a gate with `run:` or `expect:`
+  needs one day
+- `expect: { workflow: <file>, everyHours: <n> }` — `task:watch` asks `gh run list --workflow <file>` for the newest run; with none
+  inside `n` hours plus `TIME_GATE.graceHours` the day fails with `no scheduled run since <time>` and the line
+  `gh workflow run <file>` — SAF never starts a run. Without `gh`, or with an answer it cannot read, the day is not counted and the
+  command exits 1 saying so
+- `outcome: true` — passes when the owner's answer is recorded (`task:approve <M> --outcome moved|not-moved|unclear --said "…"`);
+  `task:watch` prints the outcome signal line of the brief and that command. Any answer passes; `task:report` shows it
+- `post-ship` — the id of the gate that holds the after-release items of the cards; it needs `after: release` and nothing else, and
+  passes when every item has a passing result
+
+`npm run task:watch -- <M>` (main folder only; run it every day from CI or by hand) refuses a milestone that has no release-log
+entry with an existing tag (`docs/plan/releases.md`), then runs each days gate's commands once, runs the after-release items that
+have not passed yet, and writes `docs/plan/evidence/<M>.watch.json`: one result per gate and day (a second run on the same day
+replaces it; a failed or missing day restarts the count; days are recounted from the stored times when the time zone changes). With
+several releases of a milestone, the first whose tag exists is the one counted. Exit 0 = ran and nothing failed · 1 = refused, a
+day failed or a check could not be made · 2 = usage. The summary line and `STATE.md` show `after release: <k> of <n> time gates
+passed` for a released milestone until all pass; `task:report <M>` has the section "After release".
 
 ## Effort view
 

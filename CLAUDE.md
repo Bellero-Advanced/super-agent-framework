@@ -55,6 +55,8 @@ npm run task:state                     # rebuild STATE.md + .saf/plan.md (--chec
 npm run task:probe                     # prove a fresh session knows the current card from the hook
 npm run task:report -- <M>             # milestone report from evidence
 npm run task:retro -- <M>              # write the retro note of a milestone: friction · held cards · failed review kinds · backlog · budget · flow, then the owner's Start · Stop · Continue lines (a re-run keeps those lines) — main folder only
+npm run task:watch -- <M>              # the gates that need time after a release (`after: release`): run each one's commands once, ask GitHub with `gh` whether a scheduled run happened (it never starts one), run the after-release items of the cards and add the day to docs/plan/evidence/<M>.watch.json — run it every day from CI or by hand · main folder only
+npm run task:approve -- <M> --outcome moved|not-moved|unclear --said "<owner words>"  # record the owner's answer on a gate with `outcome: true`: did the outcome signal of the brief move — it passes that gate (main folder only)
 npm run task:culprit -- <M>            # the exit gate's full suite failed: find the card that broke it (--cmd "<command>" picks the command)
 npm run task:friction                  # the workflow got in the way of a card: log it in docs/plan/friction.md (add · close · no argument lists what is open or carded) — add and close: main folder only
 npm run task:backlog                   # small review findings that can wait: rows in docs/plan/review-backlog.md (add · close · no argument lists the open rows) — add and close: main folder only
