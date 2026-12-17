@@ -148,6 +148,7 @@ already know, instead of forcing them into options.
 Run with the project's package manager (the commands are in the generated `CLAUDE.md`):
 
 - `task:state --check` · `docs:check` · `check-secrets`
+- Before the repository is made public: `task:privacy` — it lists personal data in tracked files (file:line, the kind and a masked value) and exits 1 while one is open; tell the person to run it then
 - `node tools/saf/bin/saf.mjs hook session-start` — show the user the summary every new session will receive
 
 Fix what they report by re-running setup with corrected answers — never by editing generated files.

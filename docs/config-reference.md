@@ -78,6 +78,8 @@ See [roles.md](roles.md).
 | `lanePorts`: `base` · `step` · `env` | 3000 · 10 · `["PORT"]` | `task:env` exports each variable named in `env` as `base+step×lane` (`PORT=base+step×lane` by default); with worktrees on, `env` not empty and `lanes.code` ≥ 1, loading the config fails when `base+step×lanes.code` is above 65535 |
 | `laneDb` | "" | test database pattern, `{n}` = lane, `{name}` = project name |
 | `pause`: `clean` | [] | globs (inside the repository, written with `/`) of build outputs that `task:pause` deletes; a path git tracks is refused and never deleted; `[]` deletes nothing |
+| `privacy`: `skip` | [] | globs (inside the repository, written with `/`) of tracked files that `task:privacy` does not scan; an absolute path, a backslash or `..` is refused; `[]` scans every tracked file |
+| `privacy`: `allow` | [] | values `task:privacy` never reports: an exact value, or `/regex/` tested against each value found; `[]` allows only the documentation values built into `PRIVACY_PATTERNS` (`privacy.mjs`) |
 | `mergeChecks` | from rigor + check-secrets + docs:check | commands `task:merge` runs before committing |
 | `mergeInstall` | from the package manager | `{ cmd, files }` — reinstall when these files change in a merge |
 | `measure`: `enabled` | true | the measure lock: one measured command at a time across every worktree |

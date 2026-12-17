@@ -66,6 +66,7 @@
     "task:order": "node tools/saf/bin/saf.mjs task order",
     "task:idea": "node tools/saf/bin/saf.mjs task idea",
     "task:log": "node tools/saf/bin/saf.mjs task log",
+    "task:privacy": "node tools/saf/bin/saf.mjs task privacy",
     "task:pause": "node tools/saf/bin/saf.mjs task pause",
     "task:resume": "node tools/saf/bin/saf.mjs task resume",
     "task:lint": "node tools/saf/bin/saf.mjs task lint",

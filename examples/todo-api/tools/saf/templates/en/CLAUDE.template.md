@@ -87,6 +87,7 @@ Agents live in `.claude/agents/` (model + {{#if effortBySize}}effort by card siz
 {{cmd.docsCheck}}            # links · commands · paths in agent docs · agents · settings
 {{cmd.specMatrix}}           # acceptance scenarios ↔ tests (--check = started cards must have tests)
 {{cmd.checkSecrets}}         # no secret values in tracked files
+{{cmd.taskPrivacy}}  # read only: scan the tracked files for personal data (e-mail addresses, phone numbers, Thai national ids, card numbers, public IPv4 addresses; in images only GPS tags and text chunks) — prints file:line, the kind and a masked value, never the whole value; skips workflow.privacy.skip and workflow.privacy.allow values (--json prints the findings · exit 0 none · 1 findings · 2 usage) — run it before a repository goes public
 {{#if measureOn}}
 {{cmd.measure}}              # heavy commands one at a time on this machine (exit 75 = not measured, run later)
 {{/if}}
