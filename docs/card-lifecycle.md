@@ -99,8 +99,9 @@ touches `workflow.riskPaths` (see [Card lint](#card-lint)).
 Headings accepted for the criteria section: "Done when", "Pass criteria", "Criteria", "เกณฑ์ผ่าน".
 Each list item is one command — a leading backticked command or the whole line.
 
-An item that only a release can prove (a screenshot of live data, a scheduled job) ends with `— after release: <who>` after its
-backticked command. `task:verify <id>` does not run it: it records it as `verified.afterRelease` (command and who) and the card
+An item that only a release can prove (a screenshot of live data, a scheduled job) ends with the final segment
+`— after release: <who>` after its backticked command (a dash, the words, a name without a dash; the words inside another mark such
+as `passes by design: … after release: x` are not it). `task:verify <id>` does not run it: it records it as `verified.afterRelease` (command and who) and the card
 passes when every other item passes — the card still needs at least one item that runs now, and a mark without a name is a plan
 issue. `task:prerun` prints the item as not run. The item runs in `task:watch <M>` once the milestone is released
 ([Time gates](#time-gates-after-a-release)); the milestone then needs the time gate `post-ship`.
@@ -669,10 +670,14 @@ the outcome moved. A gate of a milestone file may set these fields (all need `af
 - `outcome: true` — passes when the owner's answer is recorded (`task:approve <M> --outcome moved|not-moved|unclear --said "…"`);
   `task:watch` prints the outcome signal line of the brief and that command. Any answer passes; `task:report` shows it
 - `post-ship` — the id of the gate that holds the after-release items of the cards; it needs `after: release` and nothing else, and
-  passes when every item has a passing result
+  passes when every item has a passing result. A milestone whose cards have such an item needs this gate, and this gate needs at
+  least one such item (either way the plan check names the milestone)
 
 `npm run task:watch -- <M>` (main folder only; run it every day from CI or by hand) refuses a milestone that has no release-log
-entry with an existing tag (`docs/plan/releases.md`), then runs each days gate's commands once, runs the after-release items that
+entry with an existing tag (`docs/plan/releases.md`), and refuses — naming the files, before any command — while the main folder has
+uncommitted changes (the evidence folder, `STATE.md` and `.saf/plan.md`, which it writes itself, do not count), so unfinished work
+cannot fail a day. It refuses a watch file, or a folder above it, that is a link, and writes the file through a temporary file of
+its own that it removes when anything fails. Then it runs each days gate's commands once, runs the after-release items that
 have not passed yet, and writes `docs/plan/evidence/<M>.watch.json`: one result per gate and day (a second run on the same day
 replaces it; a failed or missing day restarts the count; days are recounted from the stored times when the time zone changes). With
 several releases of a milestone, the first whose tag exists is the one counted. Exit 0 = ran and nothing failed · 1 = refused, a

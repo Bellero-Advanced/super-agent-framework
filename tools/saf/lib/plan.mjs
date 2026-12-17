@@ -346,6 +346,7 @@ export function parseMilestone(src, file) {
 export const diskIo = (root) => ({
   has: (rel) => existsSync(join(root, rel)),
   read: (rel) => readFileSync(join(root, rel), "utf8"),
+  links: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isSymbolicLink()).map((e) => e.name) : []), // the names `list` leaves out
   list: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isDirectory() || e.isFile()).map((e) => ({ name: e.name, isDirectory: e.isDirectory() })) : []),
 });
 
@@ -381,9 +382,11 @@ export function loadPlan(root, config, io = diskIo(root)) {
   const evidenceRaw = new Map(); // what the file holds, as read: the map above holds a copy without a wrong-shaped `started` or `verified` (B-140)
   const gateEvidence = new Map();
   const watch = new Map();
+  // time-gates rule 2: a link where a watch file should be is never skipped (it would reset the history of the days): it is a plan issue naming the file
+  for (const name of io.links?.(EVIDENCE_DIR) ?? []) if (name.endsWith(TIME_GATE.watchSuffix)) issues.push(`${EVIDENCE_DIR}/${name}: is a link — a watch file must be a regular file, remove the link`);
   for (const f of listFiles(io, EVIDENCE_DIR, ".json", false)) {
     if (f.endsWith(TIME_GATE.watchSuffix)) {
-      // time-gates rule 2: `<M>.watch.json` is the watch results of a milestone, not card or gate evidence
+      // time-gates rule 2: `<M>.watch.json` is the watch results of a milestone, not card or gate evidence (the file is real: `list` leaves links out, the lines above name them)
       const mid = f.slice(EVIDENCE_DIR.length + 1, -TIME_GATE.watchSuffix.length);
       const got = parseWatch(read(f), mid);
       if (got.ok) watch.set(mid, got.watch);
@@ -649,6 +652,7 @@ export function validatePlan(plan) {
   // time-gates rule 5: a milestone whose cards have after-release items has the time gate `post-ship` to list them under
   for (const m of plan.milestones) {
     const first = postShipItems(plan, m)[0];
+    if (!first && m.gates.some((g) => g.id === TIME_GATE.postShipId && g.after)) issues.push(`${m.file}: ${m.id} has the gate "${TIME_GATE.postShipId}" but no card of it has an after-release item (— after release: <who>) — add one or remove the gate`);
     if (first && !m.gates.some((g) => g.id === TIME_GATE.postShipId && g.after)) issues.push(`${m.file}: card ${first.card} has an after-release item but ${m.id} has no gate "${TIME_GATE.postShipId}" with after: ${TIME_GATE.after}`);
   }
   return issues;

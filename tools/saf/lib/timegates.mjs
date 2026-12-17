@@ -1,8 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { APPROVAL_KINDS } from "./approvals.mjs";
 import { git } from "./git.mjs";
 import { lockedWhy } from "./mergelock.mjs";
-import { EVIDENCE_DIR, briefOutcome, formatTime, loadPlan } from "./plan.mjs";
+import { EVIDENCE_DIR, MIRROR_FILE, STATE_FILE, briefOutcome, formatTime, loadPlan } from "./plan.mjs";
 import { RELEASE_LOG, readReleaseLog } from "./release.mjs";
 import { scriptCommand } from "./config.mjs";
 import { textFor } from "./text.mjs";
@@ -35,8 +37,8 @@ export const TIME_GATE = {
   ghMaxBuffer: 1024 * 1024,
   whoMax: 80,
   noteMax: 300,
-  mark: /after release:[ \t]*(\S.*)$/i, // rule 5: the mark after the backticked command
-  markBare: /after release:[ \t]*$/i,
+  mark: /(?:^|\s)[—–-]\s*after release:[ \t]*([^—–]*\S)[ \t]*$/i, // rule 5: the final segment `— after release: <who>` after the backticked command (the name holds no dash of its own kind)
+  markBare: /(?:^|\s)[—–-]\s*after release:[ \t]*$/i,
   exit: { ok: 0, refused: 1, usage: 2 },
 };
 
@@ -238,12 +240,12 @@ export function timeGateState(plan, m, gate) {
   }
   const need = gate.days ?? 1;
   const releaseMs = watch?.release ? parseInstant(watch.release.at) : null;
-  if (releaseMs === null) return { kind: "days", passed: false, count: 0, need };
+  if (releaseMs === null) return { kind: "days", passed: false, count: 0, best: 0, need };
   try {
     const r = countDays(watch.gates[gate.id], releaseMs, tz, need);
-    return { kind: "days", passed: r.passed, count: r.count, need };
+    return { kind: "days", passed: r.passed, count: r.count, best: r.best, need };
   } catch (e) {
-    if (e instanceof TimeGateError) return { kind: "days", passed: false, count: 0, need, problem: e.message };
+    if (e instanceof TimeGateError) return { kind: "days", passed: false, count: 0, best: 0, need, problem: e.message };
     throw e;
   }
 }
@@ -306,6 +308,66 @@ function scheduleCheck(ctx, plan, expect, nowMs, releaseMs) {
 
 const withoutDay = (list, day, tz) => list.filter((r) => dayOf(parseInstant(r.at), tz) !== day);
 
+/** The first part of `rel` (a path inside `root`) that is a link, or null. A part that does not exist is fine. */
+export function linkIn(root, rel) {
+  let p = root;
+  for (const part of rel.split("/")) {
+    p = join(p, part);
+    let st;
+    try {
+      st = lstatSync(p);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink()) return p.slice(root.length + 1).split("\\").join("/");
+  }
+  return null;
+}
+
+/**
+ * Writes the watch file: a temporary file with a name of its own (process id and random part) created exclusively — it never
+ * follows or replaces anything that is already there — then renamed over the target. A target or folder that is a link is refused;
+ * the temporary file is removed when anything fails. Returns `null` when written, else the reason.
+ */
+function writeWatch(ctx, mid, data) {
+  const rel = watchPath(mid);
+  const link = linkIn(ctx.root, rel);
+  if (link) return `${link} is a link`;
+  const abs = join(ctx.root, rel);
+  const tmp = `${abs}.${process.pid}.${ctx.randomId?.() ?? randomBytes(6).toString("hex")}.tmp`;
+  let created = false;
+  try {
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, { flag: "wx" });
+    created = true;
+    const again = linkIn(ctx.root, rel); // checked again just before the rename
+    if (again) throw new Error(`${again} is a link`);
+    renameSync(tmp, abs);
+    return null;
+  } catch (e) {
+    if (created) rmSync(tmp, { force: true });
+    return oneLine(e?.code === "EEXIST" ? `${tmp.slice(ctx.root.length + 1).split("\\").join("/")} already exists` : (e?.message ?? e));
+  }
+}
+
+/** The files with uncommitted changes in the main folder, except those the watch itself writes (the evidence folder, STATE.md, the mirror) → { files } or { problem }. */
+function uncommitted(ctx) {
+  let out;
+  try {
+    out = git(ctx.root, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+  } catch (e) {
+    return { problem: oneLine(String(e?.stderr || e?.message || e).split("\n")[0]) };
+  }
+  const parts = out.split("\0").filter(Boolean);
+  const files = [];
+  for (let i = 0; i < parts.length; i++) {
+    const code = parts[i].slice(0, 2);
+    files.push(parts[i].slice(3));
+    if (code[0] === "R" || code[0] === "C") i++; // a rename lists the old name next
+  }
+  return { files: files.filter((f) => !f.startsWith(`${EVIDENCE_DIR}/`) && f !== STATE_FILE && f !== MIRROR_FILE) };
+}
+
 /**
  * `task:watch <M>` (rules 2-5): runs the time gates' commands once and appends one dated result per gate to
  * `docs/plan/evidence/<M>.watch.json`; runs the after-release items that have not passed yet; prints the outcome question.
@@ -336,6 +398,11 @@ export async function watchMilestone(ctx, mid) {
   if (!release) return refuse(problem ? text.releaseUnreadable(mid, problem) : text.notReleased(mid, RELEASE_LOG));
   const running = lockedWhy(ctx.root);
   if (running) return refuse(text.locked(c("task:watch", mid), running));
+  const link = linkIn(ctx.root, watchPath(mid)); // the plan check names a link at the file itself; a linked folder above it is caught here
+  if (link) return refuse(text.linked(link));
+  const dirty = uncommitted(ctx); // the commands run in the main folder: unfinished work must not fail a day
+  if (dirty.problem) return refuse(text.statusUnreadable(dirty.problem));
+  if (dirty.files.length) return refuse(text.dirty(c("task:watch", mid), dirty.files));
 
   const watch = plan.watch.get(mid) ?? { milestone: mid, gates: {}, postShip: [] }; // a watch file that cannot be read is a plan issue: the check above has refused already
   const tz = config.people.timeZone;
@@ -388,7 +455,7 @@ export async function watchMilestone(ctx, mid) {
     results[g.id] = [...withoutDay(results[g.id] ?? [], today, tz), entry].sort((a, b) => parseInstant(a.at) - parseInstant(b.at));
     watch.gates = results;
     const state = timeGateState({ ...plan, watch: new Map([[mid, watch]]) }, m, g);
-    say(ok === null ? text.dayNotCounted(g.id, today) : text.dayResult(g.id, today, ok, state.count, state.need, state.passed));
+    say(ok === null ? text.dayNotCounted(g.id, today) : text.dayResult(g.id, today, ok, state.count, state.need, state.passed, state.best));
   }
   watch.gates = results;
 
@@ -416,14 +483,11 @@ export async function watchMilestone(ctx, mid) {
       signal = null;
     }
     say(signal ? text.outcomeSignal(g.id, signal) : text.outcomeNoSignal(g.id, m.brief ?? "-"));
-    say(state.passed ? text.outcomeAnswered(g.id, state.pick) : text.outcomeAsk(g.id, c("task:approve", `${mid} --outcome moved|not-moved|unclear --said "<owner words>"`)));
+    say(state.passed ? text.outcomeAnswered(g.id, state.pick) : text.outcomeAsk(g.id, c("task:approve", `${mid} --outcome ${APPROVAL_KINDS.outcome.picks.join("|")} --said "<owner words>"`)));
   }
 
-  const abs = join(ctx.root, watchPath(mid));
-  mkdirSync(dirname(abs), { recursive: true });
-  const tmp = `${abs}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify({ milestone: mid, release: watch.release, gates: watch.gates, postShip: watch.postShip }, null, 2)}\n`);
-  renameSync(tmp, abs);
+  const wrote = writeWatch(ctx, mid, { milestone: mid, release: watch.release, gates: watch.gates, postShip: watch.postShip });
+  if (wrote) return refuse(text.writeFailed(watchPath(mid), wrote));
   say(text.wrote(watchPath(mid)));
   return done(failed ? TIME_GATE.exit.refused : TIME_GATE.exit.ok, true);
 }
