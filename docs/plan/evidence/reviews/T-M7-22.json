@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-22",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-17T22:49:56.675Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "deferred record rebuild lets the first waiting entry take another pack's listed folders; later retire deletes a configured pack's skill (rules 10/11)",
+      "axis": "spec",
+      "head": "188d986cc4d54a81b911192f9fcc5f5761a400d0",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-17T22:45:39.084Z"
+    }
+  ]
+}
