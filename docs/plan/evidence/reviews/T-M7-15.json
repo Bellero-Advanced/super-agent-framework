@@ -1,0 +1,20 @@
+{
+  "id": "T-M7-15",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-17T22:05:48.563Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test",
+        "docs"
+      ],
+      "note": "bad config exits 1 not 2; line cut and unreadable files skipped silently; card in longer digit run missed; lock files skipped against spec; test title/always-true",
+      "axis": "spec",
+      "head": "2b211bc375c7ee150c483ee391660e082c37e140",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-17T22:01:08.407Z"
+    }
+  ]
+}
