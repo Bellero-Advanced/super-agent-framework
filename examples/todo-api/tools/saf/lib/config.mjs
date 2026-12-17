@@ -263,6 +263,7 @@ export const ENGINE_SCRIPTS = {
   "task:backlog": "task backlog",
   "task:order": "task order",
   "task:idea": "task idea",
+  "task:log": "task log",
   "task:pause": "task pause",
   "task:resume": "task resume",
   "task:lint": "task lint",

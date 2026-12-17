@@ -1,7 +1,7 @@
 {
   "id": "T-M7-14",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-17T21:32:13.355Z",
     "base": "fd175902fd10325b32c6622530a23f007501ccce",
@@ -13,8 +13,264 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 1,
+  "merges": 1,
   "branch": "card/T-M7-14",
-  "worktree": ".claude/worktrees/T-M7-14"
+  "worktree": ".claude/worktrees/T-M7-14",
+  "verified": {
+    "at": "2026-12-17T21:48:00.848Z",
+    "head": "da75d47911d6a26ffa149e70a8a730b5c7b9f48a",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/audit-logs.test.mjs",
+        "exit": 0,
+        "ms": 5488,
+        "tail": [
+          "ok 23 - AUDIT-AC-08 task:merge refuses a lane branch that changes live-log.md or decision-log.md (task:log is refused in a lane, so it was written by hand), exit 3, the file named",
+          "  ---",
+          "  duration_ms: 333.532671",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "ok 24 - AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "  ---",
+          "  duration_ms: 0.694576",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 5453.088096"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/friction.test.mjs test/unit/review-backlog.test.mjs test/unit/standing-orders.test.mjs",
+        "exit": 0,
+        "ms": 2943,
+        "tail": [
+          "ok 24 - ORDER-AC-05 the session summary shows the active-orders line, and no line when none is active",
+          "  ---",
+          "  duration_ms: 56.144956",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
+          "ok 25 - ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
+          "  ---",
+          "  duration_ms: 376.905178",
+          "  type: 'test'",
+          "  ...",
+          "1..25",
+          "# tests 25",
+          "# suites 0",
+          "# pass 25",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2914.958402"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 228,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 496,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 403 · gaps 31 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 206,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 722 local link(s) · 187 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 267,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 992 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/audit-logs.test.mjs'",
+        "exit": 0,
+        "ms": 5317,
+        "tail": [
+          "ok 23 - AUDIT-AC-08 task:merge refuses a lane branch that changes live-log.md or decision-log.md (task:log is refused in a lane, so it was written by hand), exit 3, the file named",
+          "  ---",
+          "  duration_ms: 337.8694",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "ok 24 - AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "  ---",
+          "  duration_ms: 0.640182",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 5288.25757"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/implementer-medium.md",
+        ".claude/agents/implementer.md",
+        ".claude/agents/release-operator.md",
+        ".gitignore",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "docs/card-lifecycle.md",
+        "docs/plan/README.md",
+        "examples/todo-api/docs/plan/README.md",
+        "examples/todo-api/package.json",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/auditlog.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/templates/agents/implementer.md",
+        "kit/tools-saf/templates/agents/release-operator.md",
+        "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "package.json",
+        "test/unit/audit-logs.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/implementer-medium.md": "d213db629b07062d0ff39bb6d037e8ba5d677c09",
+        ".claude/agents/implementer.md": "8636c209e370ee1df0454ded0474fe95d1e07030",
+        ".claude/agents/release-operator.md": "da57ee45ede7db8ec6226195ce9d2d595559e779",
+        ".gitignore": "3951c2a7adeaaca32866a3dcc077eb18c368a516",
+        "CHANGELOG.md": "9b60f8e7f81fde591c82d67a0f975249669e89dc",
+        "CLAUDE.md": "6e6c808748372d285507a61cc1eaa499bfeb536b",
+        "docs/card-lifecycle.md": "b35789c1be4eb00ccbd31836603fc2a282f4eced",
+        "docs/plan/README.md": "056e321b721ea647b5a91b5252adf843fe53737b",
+        "examples/todo-api/docs/plan/README.md": "a57ba2cf5dea83406a18158fd7550e457bd88f90",
+        "examples/todo-api/package.json": "56cb9114a179cdd7d41fa0691ba3b2e2b23c24f0",
+        "kit/tools-saf/bin/saf.mjs": "07c582a62f621a9f2ae6492a4d5b3d259debf430",
+        "kit/tools-saf/lib/auditlog.mjs": "55ff634f418c930d80636dac4cbdbd626a311431",
+        "kit/tools-saf/lib/config.mjs": "658f40c78a0a4bc3aab99ce04dd946afc09a61b0",
+        "kit/tools-saf/lib/generate.mjs": "fd2f27ea137feb826c35eab6c1f1d9269127ad29",
+        "kit/tools-saf/lib/plan.mjs": "94ac4a58b1c20687d24d00d04d94cf5cb65877a9",
+        "kit/tools-saf/lib/report.mjs": "edb375ac8ecc8807bf25d2b30cd8e0b987a9eea5",
+        "kit/tools-saf/lib/task.mjs": "5018402936dc7679a8c721be8da974431e409315",
+        "kit/tools-saf/lib/text.mjs": "0ef12236585f7afdee9dc5c08559012b3f2c72e4",
+        "kit/tools-saf/templates/agents/implementer.md": "ad4d9acd00f6a303a124b3ca6a44d5b45ba0ac6a",
+        "kit/tools-saf/templates/agents/release-operator.md": "1da794847d4d2d59c7150832cf12c96c56569216",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "9d21167ca8dc84d4d608dfc07f9cd88ad5669115",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "093f39b08f963c1c45fdd24ef0775ae00cf777f4",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "116383532ed7cd7b98ddeb61c032bb2ed6360e2d",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "b511aeb680ea2344e188e66921183b5c62ce5943",
+        "package.json": "a8af384f7f628a69e38668b4b7169b9dd73f27ac",
+        "test/unit/audit-logs.test.mjs": "1f9093870efcd97378854f3c62128b663d243bdb"
+      }
+    },
+    "ignored": [
+      {
+        "file": "docs/specs/audit-logs.md",
+        "reason": "plan-only",
+        "commits": [
+          "56e566e46ef26c57b7f98e2af3416bc74eaeb69f"
+        ],
+        "hash": "be37d937724cf7a01fab8da43cb2836e8d13dac4"
+      }
+    ],
+    "scenarios": {
+      "required": [
+        "AUDIT-AC-01",
+        "AUDIT-AC-02",
+        "AUDIT-AC-03",
+        "AUDIT-AC-04",
+        "AUDIT-AC-05",
+        "AUDIT-AC-06",
+        "AUDIT-AC-07",
+        "AUDIT-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 518,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 430,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/audit-logs.test.mjs"
+      ]
+    }
+  }
 }

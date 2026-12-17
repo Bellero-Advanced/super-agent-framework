@@ -8,6 +8,7 @@ import { unifiedDiff } from "./diff.mjs";
 import { scriptOf } from "./docs.mjs";
 import { variantAgents } from "./effort.mjs";
 import { FRICTION_FILE, SELF_FIX_KINDS, SELF_FIX_LIMITS } from "./friction.mjs";
+import { LOG_FILES } from "./auditlog.mjs";
 import { IDEAS_FILE } from "./ideas.mjs";
 import { ORDERS_FILE } from "./orders.mjs";
 import { readPack, realOf, safe, withinOrSame } from "./packs.mjs";
@@ -236,6 +237,10 @@ export function templateData(config, detected, opts = {}) {
       taskOrder: c("task:order"),
       taskIdea: c("task:idea"),
       taskIdeaAdd: c("task:idea", `add --title "<text>" --problem "<text>" --who "<text>" --signal "<text>" [--source <text>]`),
+      taskLog: c("task:log"),
+      taskLogCheck: c("task:log", "--check <M>"),
+      taskLogLive: c("task:log", `live <card> --order <O-id>[,…] --dry-run "<text>" --result "<text>" --rollback "<text>"`),
+      taskLogDecision: c("task:log", `decision <card> --what "<text>" --why "<text>" [--undo "<text>"]`),
       taskLint: c("task:lint", "<id>"),
       taskPrerun: c("task:prerun", "<id>"),
       taskPage: c("task:page", "<file>"),
@@ -754,7 +759,7 @@ function actionFor(abs, text) {
   return readText(abs) === text.replace(/\r\n/g, "\n") ? "same" : "update";
 }
 
-export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, `${BACKLOG_FILE}.lock`, `${ORDERS_FILE}.lock`, `${IDEAS_FILE}.lock`, ".env", ".env.local", ".env.*.local"];
+export const GITIGNORE_LINES = [".claude/settings.local.json", `${ARCHIVE}/${SETTINGS_LOCAL}*`, `${ARCHIVE}/${SETTINGS}*`, ".saf-lane.json", LOCAL_CONFIG_FILE, ".saf/memory/", `${FRICTION_FILE}.lock`, `${BACKLOG_FILE}.lock`, `${ORDERS_FILE}.lock`, `${IDEAS_FILE}.lock`, `${LOG_FILES.live}.lock`, `${LOG_FILES.decision}.lock`, ".env", ".env.local", ".env.*.local"];
 
 /** The `.gitignore` merge as data: the lines to add and the new text (`text: null` when nothing is missing). */
 function planGitignore(root, config) {

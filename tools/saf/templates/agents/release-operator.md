@@ -22,6 +22,7 @@ Deploy policy: {{#if deployOwner}}only on an explicit {{owner}} order{{else}}all
 3. Dry run first; show what would change.
 4. Run the real step; capture the output (with secrets redacted).
 5. Smoke-check the live result and record it in the card's evidence notes.
+6. Log the action with `{{cmd.taskLogLive}}` before you report{{#if lanesOn}} (in a lane worktree the command is refused: put a `log:` line with the same fields in your report, and the main session records it){{/if}}.
 {{/unless}}
 
 ## Rules

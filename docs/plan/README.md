@@ -70,6 +70,7 @@ An L card also has a "Steps" section (`## Steps`, in Thai `## ขั้นตอ
 A milestone file has `status: planned | active | paused | done`, a `cards:` list (order = work order) and `gates:`.
 Each gate has `id`, `text` and optional `run:` commands — a gate without commands is a manual check by the owner.
 `npm run task:verify -- <M>` runs every gate and writes `docs/plan/evidence/<M>.json`; `npm run task:report -- <M>` writes the report (`--html` also writes a page for people who do not read JSON).
+A milestone that has `live: true` cards lists `npm run task:log -- --check <M>` as the command of an exit gate: it exits 1 naming each passed live card that has no row in the live-action log.
 
 Only the owner moves a milestone to `active` ("Go") or `done`.
 
@@ -148,6 +149,7 @@ failed, crashed or did the wrong thing) · `doc-drift` (a document, card or temp
 - lines are never edited or removed: a mistake is closed with `dropped` (and, if needed, a new entry). A line that breaks the format is a plan problem — `npm run task:state -- --check` names its line number
 - the commands only write the file and never commit: commit it on its own, `git commit -m "chore(plan): friction F-<nnn>" -- docs/plan/friction.md`
 - `add` and `close` are refused inside a lane worktree: an agent in a lane puts a `friction:` line in its report and the main session records it
+- `npm run task:log` with `live` or `decision` is refused inside a lane worktree too: an agent in a lane puts a `log:` line in its report and the main session records it
 - while an entry is open or carded the session summary shows `Friction: <open> open · <carded> carded`
 
 npm passes arguments after `--`: `npm run task:start -- T-M1-01`.

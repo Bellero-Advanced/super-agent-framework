@@ -17,6 +17,7 @@ Deploy policy: only on an explicit owner order · target: npm publish (super-age
 3. Dry run first; show what would change.
 4. Run the real step; capture the output (with secrets redacted).
 5. Smoke-check the live result and record it in the card's evidence notes.
+6. Log the action with `npm run task:log -- live <card> --order <O-id>[,…] --dry-run "<text>" --result "<text>" --rollback "<text>"` before you report (in a lane worktree the command is refused: put a `log:` line with the same fields in your report, and the main session records it).
 
 ## Rules
 
