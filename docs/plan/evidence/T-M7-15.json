@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 4,
+  "attempts": 5,
   "lane": 1,
   "branch": "card/T-M7-15",
   "worktree": ".claude/worktrees/T-M7-15",
   "verified": {
-    "at": "2026-12-17T22:01:08.407Z",
-    "head": "43428a9523a839d92dc5e017e1283d2b29c10830",
+    "at": "2026-12-17T22:08:59.462Z",
+    "head": "c13c0c766e03828bfe15f359f0f3fc469e8fe97a",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/privacy-lint.test.mjs",
         "exit": 0,
-        "ms": 1519,
+        "ms": 2431,
         "tail": [
-          "ok 10 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
+          "ok 16 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
           "  ---",
-          "  duration_ms: 1.194299",
+          "  duration_ms: 1.453208",
           "  type: 'test'",
           "  ...",
           "# Subtest: PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
-          "ok 11 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "ok 17 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
           "  ---",
-          "  duration_ms: 84.519413",
+          "  duration_ms: 83.917286",
           "  type: 'test'",
           "  ...",
-          "1..11",
-          "# tests 11",
+          "1..17",
+          "# tests 17",
           "# suites 0",
-          "# pass 11",
+          "# pass 17",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1486.878562"
+          "# duration_ms 2396.449909"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 227,
+        "ms": 236,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 502,
+        "ms": 504,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 202,
+        "ms": 206,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -109,28 +109,28 @@
       {
         "cmd": "node --test 'test/unit/privacy-lint.test.mjs'",
         "exit": 0,
-        "ms": 1448,
+        "ms": 2377,
         "tail": [
-          "ok 10 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
+          "ok 16 - PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts",
           "  ---",
-          "  duration_ms: 1.182097",
+          "  duration_ms: 1.308435",
           "  type: 'test'",
           "  ...",
           "# Subtest: PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
-          "ok 11 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
+          "ok 17 - PRIV rule 3 a PNG written with no text chunk, a WebP with GPS EXIF and a PNG cut off in a header and one whose chunk runs past its end are read without a crash",
           "  ---",
-          "  duration_ms: 83.493433",
+          "  duration_ms: 84.56418",
           "  type: 'test'",
           "  ...",
-          "1..11",
-          "# tests 11",
+          "1..17",
+          "# tests 17",
           "# suites 0",
-          "# pass 11",
+          "# pass 17",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1420.376217"
+          "# duration_ms 2347.382443"
         ]
       }
     ],
@@ -166,30 +166,30 @@
       "forbidden": [],
       "hashes": {
         ".claude/agents/qa-runner.md": "944d2b7c65993af320ec8501342aebb53fd32683",
-        "CHANGELOG.md": "aa8559b3afce434c953b0f5633ed2d15a5910096",
-        "CLAUDE.md": "2b7f8bdce1224b5aca00ba7d0b2820bee45867bb",
-        "docs/config-reference.md": "a58f3bce21070ba4d804ce315a412466c44d43c4",
+        "CHANGELOG.md": "afdba78baf3cfffd4fb184847153d3498f250532",
+        "CLAUDE.md": "1642f5badeb2961ce8cbed1be29c37fb1662f11d",
+        "docs/config-reference.md": "02f9a09ca0bb17666abe3080e8064c27aa1be251",
         "docs/plan/README.md": "2345c76562a1cdaab273e2722a6524a8cbc1ce60",
-        "docs/releasing.md": "7948f9dbb9f6ecae2196070c4d95a1b70326af50",
+        "docs/releasing.md": "4781ea9423c2f83d64ecd877dfe1e41b303f4012",
         "examples/todo-api/docs/plan/README.md": "da194d843e5b93a37010cd8dd40c70354875f7ff",
         "examples/todo-api/package.json": "443a40107e3468b59d6498357306996184e77617",
         "kit/claude/skills/saf-setup/SKILL.md": "dc1ee8b80f39d6262250d34eaa29ee584f2d4f58",
-        "kit/tools-saf/bin/saf.mjs": "f0d2226fe6cad219514f407a4b0acb756fb88891",
-        "kit/tools-saf/lib/choices.mjs": "cb801dd86eba99dd19bef2b09b54d5fcc1575b6a",
+        "kit/tools-saf/bin/saf.mjs": "19eb52730e694b5b42e757581aba16299ab517f6",
+        "kit/tools-saf/lib/choices.mjs": "986d4700e7117d6e71d8b4dbeb0a1e6d02cdff12",
         "kit/tools-saf/lib/config.mjs": "ce7159e4ca3dfc7dbe3d3c452e4129082585828e",
         "kit/tools-saf/lib/generate.mjs": "4694dccba7fdbe416a42f46ad598a723a4701d87",
-        "kit/tools-saf/lib/privacy.mjs": "ae55fb63f5719a8aac908edbe81641971f1430ea",
+        "kit/tools-saf/lib/privacy.mjs": "e63f31065f6ccca38fead409e08e839295cd767c",
         "kit/tools-saf/schema/saf.config.schema.json": "1fbe17c5a4c9dbfe19eba6a50d182d150c84ff21",
         "kit/tools-saf/templates/agents/qa-runner.md": "991a6fb5eb014b838bee194b80a7686baac39aa5",
-        "kit/tools-saf/templates/en/CLAUDE.template.md": "5f984c5e9600f8b3c5d5b4b2d5dcf0cac8688faa",
+        "kit/tools-saf/templates/en/CLAUDE.template.md": "b2e1f1ffe8daecfe6efb4780d2128424db2ccd95",
         "kit/tools-saf/templates/en/docs/plan/README.md": "9d009f015cf7c6ead9a6317a1995ab199c7ed7f6",
-        "kit/tools-saf/templates/th/CLAUDE.template.md": "0066bea2838dc908d0c905476593f46f9f434136",
+        "kit/tools-saf/templates/th/CLAUDE.template.md": "afea83f94fd148fdf30b3373756410da6ddeb0db",
         "kit/tools-saf/templates/th/docs/plan/README.md": "ac4cbdca0f5f882432f15148a5bb012c4e68b82c",
         "package.json": "8482eba762e1a5b92630c959b5bb596c2da62db9",
         "saf.config.json": "2a35b8f9fd4d8e1b6e787e3fcd94f6b2d854a20d",
         "test/fixtures/privacy/allowed.txt": "273eb8f4bd3d035de8206a566a7c466544a7ed94",
         "test/fixtures/privacy/personal.txt": "bc569754cedbb50cb1963e0039f523ebca39dcaa",
-        "test/unit/privacy-lint.test.mjs": "ad0a34d15793bada647019b257cd81492a433e53"
+        "test/unit/privacy-lint.test.mjs": "f9c2e3d3e8d449533951ca268922630a6d921d6d"
       }
     },
     "scenarios": {
@@ -206,12 +206,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 486,
+        "lines": 573,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 227,
+        "lines": 307,
         "cap": 600,
         "stop": 1200
       },
