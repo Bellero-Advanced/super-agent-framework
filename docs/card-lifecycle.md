@@ -424,10 +424,12 @@ refused while `task:merge` holds the merge lock.
   closed lanes as closed
 - it deletes only what the globs of `workflow.pause.clean` reach and prints each path with its size and the size freed (a
   path two globs reach is counted once). It never follows a link, never enters another repository, the worktree folder
-  or a `.git` folder, deletes no folder that holds the worktree folder, refuses a path git tracks (or a folder with a tracked
-  file in it), and names a folder it cannot read as not readable (exit 1)
+  or a `.git` folder, and deletes no folder that holds the worktree folder. A path git tracks is refused (exit 1); a folder
+  with a tracked file in it is not deleted whole — the walk goes into it and deletes only the untracked paths the glob reaches,
+  refusing each tracked one. A folder it cannot read is named as not readable (exit 1) and the rest goes on. What is deleted
+  is not put back: `task:resume` never restores build outputs, the project builds them again
 - it never changes a milestone's `status`; its last line says the owner may set `paused` in the milestone file
-- the pause holds the merge lock while it runs (a merge or a second pause waits); it refuses, changing nothing, when the note,
+- the pause holds the merge lock while it runs (`task:merge`, `task:release`, `task:start` and a second pause are refused while it runs, naming it as a `task:pause` run; a lock left by a pause that died is taken over with one line); it refuses, changing nothing, when the note,
   `STATE.md`, the mirror or the evidence file of a card in progress, or a folder above one, is a link
 - the note and the changed evidence are committed together, alone, with the subject `PAUSE.subject` (`lib/pause.mjs`); when
   that fails the files are put back and the worktrees closed in this run are reopened from their branches, so the lanes

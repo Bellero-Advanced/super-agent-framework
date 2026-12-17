@@ -160,6 +160,20 @@ test("MMS-AC-16 a lock held by a release never tells the reader to delete the fi
   assert.ok(existsSync(path));
 });
 
+test("PAUSE-AC-02 a lock held by task:pause is named as a task:pause run in the refusal, the take-over error and the hook, and none of them says to delete the file", async () => {
+  const { root } = await twoCards();
+  const path = holdLock(root, { card: lock.PAUSE_HOLDER });
+  const why = lock.lockedWhy(root);
+  assert.match(why, /^a task:pause run is running \(task:pause, started 2026-12-13T10:00:00\.000Z, process \d+; lock file .*MERGE_LOCK\) — wait for it to finish/);
+  assert.doesNotMatch(why, /delete|task:merge|merge of/);
+  assert.throws(() => lock.takeMergeLock(root, "T-M1-01"), (e) => e instanceof lock.MergeLockHeld && /^a task:pause run has been running since 2026-12-13T10:00:00\.000Z \(process \d+; lock file /.test(e.message) && !/delete|merge of/.test(e.message));
+  const hook = lock.preBashDecision(root, JSON.stringify({ tool_input: { command: "git commit -m x" }, cwd: root }));
+  assert.equal(hook.code, 2);
+  assert.match(hook.line, /^a task:pause run is running \(task:pause, started .*wait for the pause to finish$/);
+  assert.doesNotMatch(hook.line, /delete|task:merge|the merge/);
+  assert.ok(existsSync(path));
+});
+
 // ── the hook (rules 10-11) ──────────────────────────────────────────────────
 
 /** Data, not logic: how much slower than `node -e 0` one `hook pre-bash` call without a lock may be (the module load of the engine, not a git call). */
