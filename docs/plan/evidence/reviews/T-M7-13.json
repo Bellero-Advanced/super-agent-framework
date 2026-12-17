@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-13",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-17T21:28:55.061Z",
+      "result": "fail",
+      "kinds": [
+        "docs"
+      ],
+      "note": "docs say the fix round gets both strong agents (code: strong builder only, new reviewer) and hard-code escalateAfter as 'a failed review round'",
+      "axis": "spec",
+      "head": "10e76dd0559541727885b6b682034b634094bbad",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-17T21:23:22.335Z"
+    }
+  ]
+}
