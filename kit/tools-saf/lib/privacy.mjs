@@ -45,6 +45,8 @@ export const GPS_KIND = "gps";
 /** Documentation values that never count (rule 4). */
 export const DOC_RANGES = {
   emailDomains: ["example.com", "example.org", "example.net"],
+  /** Top-level names reserved for tests and documentation (RFC 2606). */
+  emailTlds: ["invalid", "test", "example", "localhost"],
   /** Phone numbers whose last digits are in the reserved fictional block (555-01xx). */
   phoneTail: /^55501\d\d$/,
   /** IPv4 ranges that are private, reserved or for documentation: [first, last] as 32-bit numbers via `ip4`. */
@@ -105,18 +107,18 @@ export const PRIVACY_PATTERNS = [
     ok: () => true,
     doc: (v) => {
       const domain = v.slice(v.lastIndexOf("@") + 1).toLowerCase();
-      return DOC_RANGES.emailDomains.some((d) => domain === d || domain.endsWith(`.${d}`));
+      return DOC_RANGES.emailTlds.includes(domain.slice(domain.lastIndexOf(".") + 1)) || DOC_RANGES.emailDomains.some((d) => domain === d || domain.endsWith(`.${d}`));
     },
   },
   {
     kind: "thai-id",
-    re: /(?<![\d-])\d(?:[ -]?\d){12}(?![\d-]?\d)/g,
+    re: /(?<![\w-])\d(?:[ -]?\d){12}(?!\w|-\d)/g,
     ok: (v) => validThaiId(digitsOf(v)),
     doc: () => false,
   },
   {
     kind: "card",
-    re: /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-]?\d)/g,
+    re: /(?<![\w-])\d(?:[ -]?\d){12,18}(?!\w|-\d)/g,
     ok: (v) => {
       const d = digitsOf(v);
       return /^[3-6]/.test(d) && validLuhn(d);
