@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M7-12",
   "worktree": ".claude/worktrees/T-M7-12",
   "verified": {
-    "at": "2026-12-16T05:13:41.451Z",
-    "head": "69da9b91ef441645a64833de71cb52f627a88886",
+    "at": "2026-12-17T21:08:52.207Z",
+    "head": "e369a8ab3ded815d53c07386c5a6ec4f78e78b4b",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/pause-resume.test.mjs",
         "exit": 0,
-        "ms": 7634,
+        "ms": 7343,
         "tail": [
-          "ok 25 - PAUSE-AC-05 a paused card whose evidence names a branch other than card/<id> is not reopened; a failed install says the worktree is back and still paused",
+          "ok 28 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
           "  ---",
-          "  duration_ms: 449.423005",
+          "  duration_ms: 537.697471",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PAUSE-AC-06 a card that is done no longer counts as paused",
-          "ok 26 - PAUSE-AC-06 a card that is done no longer counts as paused",
+          "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "ok 29 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
           "  ---",
-          "  duration_ms: 324.442651",
+          "  duration_ms: 291.605163",
           "  type: 'test'",
           "  ...",
-          "1..26",
-          "# tests 26",
+          "1..29",
+          "# tests 29",
           "# suites 0",
-          "# pass 26",
+          "# pass 29",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7597.103826"
+          "# duration_ms 7311.384195"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 269,
+        "ms": 227,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 545,
+        "ms": 488,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 233,
+        "ms": 200,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 291,
+        "ms": 277,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -107,30 +107,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/pause-resume.test.mjs'",
+        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/pause-resume.test.mjs'",
         "exit": 0,
-        "ms": 7716,
+        "ms": 7455,
         "tail": [
-          "ok 25 - PAUSE-AC-05 a paused card whose evidence names a branch other than card/<id> is not reopened; a failed install says the worktree is back and still paused",
+          "ok 43 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
           "  ---",
-          "  duration_ms: 414.7493",
+          "  duration_ms: 534.706421",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PAUSE-AC-06 a card that is done no longer counts as paused",
-          "ok 26 - PAUSE-AC-06 a card that is done no longer counts as paused",
+          "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "ok 44 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
           "  ---",
-          "  duration_ms: 299.381472",
+          "  duration_ms: 284.940559",
           "  type: 'test'",
           "  ...",
-          "1..26",
-          "# tests 26",
+          "1..44",
+          "# tests 44",
           "# suites 0",
-          "# pass 26",
+          "# pass 44",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7682.767449"
+          "# duration_ms 7425.583847"
         ]
       }
     ],
@@ -145,6 +145,7 @@
         "kit/tools-saf/lib/choices.mjs",
         "kit/tools-saf/lib/config.mjs",
         "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/mergelock.mjs",
         "kit/tools-saf/lib/pause.mjs",
         "kit/tools-saf/lib/plan.mjs",
         "kit/tools-saf/lib/task.mjs",
@@ -153,6 +154,7 @@
         "kit/tools-saf/templates/en/CLAUDE.template.md",
         "kit/tools-saf/templates/th/CLAUDE.template.md",
         "package.json",
+        "test/unit/merge-lock.test.mjs",
         "test/unit/pause-resume.test.mjs"
       ],
       "outside": [],
@@ -160,14 +162,15 @@
       "hashes": {
         "CHANGELOG.md": "38777449aa79a9ce4552b6bcdedaed240f16076c",
         "CLAUDE.md": "8d73bce9a845f0460652789d3e48efc53c50e680",
-        "docs/card-lifecycle.md": "1f225e4e96dfe0427ae87d2a26723f9663fb6369",
+        "docs/card-lifecycle.md": "c0e766846855dfde223c7fece9aefbeb0bc27f70",
         "docs/config-reference.md": "bb1f0059ef5b058c9bd1786c89effa52764e0ffb",
         "examples/todo-api/package.json": "097e123a58745dc93e5320d94a351cd1a63c26a7",
         "kit/tools-saf/bin/saf.mjs": "2a5ee259eeb1fba2f450e2b508af53648e79095e",
         "kit/tools-saf/lib/choices.mjs": "5a2cb31ef07974b215f35ddf26da26297bc192e9",
         "kit/tools-saf/lib/config.mjs": "1841475e6e5bd90eb5b6cc1beb97e40e6f4798d7",
         "kit/tools-saf/lib/generate.mjs": "724b5fb1d09e64b524d91f84b2465120b6db131c",
-        "kit/tools-saf/lib/pause.mjs": "f8bb2a2e280830abdd7381408bb40ef07fb42a23",
+        "kit/tools-saf/lib/mergelock.mjs": "1e3a98b60ae608cf6b8d5c0f51f2eadd2c2fe9b2",
+        "kit/tools-saf/lib/pause.mjs": "7410e256986af0442e6914c1c7b149f1013f426d",
         "kit/tools-saf/lib/plan.mjs": "e960562ed158e82abd4c54c8b95430f06ade7f8b",
         "kit/tools-saf/lib/task.mjs": "a4ac094b28070a7458709f6d25423881eaaa9191",
         "kit/tools-saf/lib/text.mjs": "309e165d684f539295bb4b599688ab2bb50da794",
@@ -175,7 +178,8 @@
         "kit/tools-saf/templates/en/CLAUDE.template.md": "36f8e9fe3a3116561ff13a728a484549ca69548c",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "8fc4e8974b99cd84e4704102404d6253cf9d7de8",
         "package.json": "4f526f69d99b8f61554d8f701aff6c15e78c0713",
-        "test/unit/pause-resume.test.mjs": "bc772bb9f6a80cc1c3e6abb3a7c428ac8691684b"
+        "test/unit/merge-lock.test.mjs": "51a4e2542f445919ebd9c33e0431eb604e96df7b",
+        "test/unit/pause-resume.test.mjs": "e192c483b4ad3ec183eebb50bad87af75c2c8af1"
       }
     },
     "ignored": [
@@ -202,12 +206,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 738,
+        "lines": 769,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 474,
+        "lines": 536,
         "cap": 600,
         "stop": 1200
       },
@@ -223,6 +227,7 @@
     ],
     "targeted": {
       "files": [
+        "test/unit/merge-lock.test.mjs",
         "test/unit/pause-resume.test.mjs"
       ]
     }
