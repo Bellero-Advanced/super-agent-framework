@@ -53,7 +53,7 @@ Status is never typed by hand — it is computed from three kinds of files:
    (`reviewFailed: <round>`), so `task:verify <id>` runs again without `--restart` and keeps the attempt count; a lane card
    is verified again in its worktree; a merged card is not reopened (start a follow-up card). `fail --kind framework` also
    needs `--area` and appends a `review-bounce` entry to the friction log. `task:start --restart` and `task:abandon` keep the
-   reviews file, and `task:report` shows rounds per card and the totals.
+   reviews file, and `task:report` shows rounds per card and the totals. A `pass` is refused when the last failed round of the same axis was recorded on this very commit and no verify has run since: fix the card, run `task:verify` again, commit the evidence, then record the pass.
 6. `qa-runner` runs real tests when the card touches UI, multiplayer or performance.
 7. Commit (main-folder card) or `task:merge <id>` (lane card).
 8. When all cards pass: `task:verify M<n>` runs the exit gates (gates without commands are manual owner checks) and
@@ -87,6 +87,14 @@ scenarios: [AUTH-AC-04]
 - `pnpm test`
 - `pnpm spec:matrix --check`
 ```
+
+`risk` (optional) is `normal` (the default) or `high` (`RISK_LEVELS` in `lib/plan.mjs`; another value is a plan issue). A
+`risk: high` card on a project with `models.pairing: on` ([config-reference.md](config-reference.md#models)) gets the strong
+builder of its role and `spec-reviewer-strong`: `task:start` names both in its agent line and records them in the evidence
+(`started.agent`, `started.reviewer`). After `PAIRING.escalateAfter` failed review round(s) the fix of any card goes to the
+strong builder and the reviewer is a new agent ([roles.md](roles.md#strong-agent-files)). `task:report` shows review rounds by
+risk when a card of the milestone is `high`. `task:lint` warns `risk-missing` about a card without it that is `live: true` or
+touches `workflow.riskPaths` (see [Card lint](#card-lint)).
 
 Headings accepted for the criteria section: "Done when", "Pass criteria", "Criteria", "เกณฑ์ผ่าน".
 Each list item is one command — a leading backticked command or the whole line.
@@ -489,7 +497,7 @@ unless it is named).
   that holds a glob, so a shared helper is not listed, and a very common name such as `package.json` or `CLAUDE.md` is not
   matched) · `backlog-open` (an open review-backlog row on a file in `touch` that the
   card does not name) · `approved-file` (a file in `touch` has a current owner approval — the newest one for that file) · `live-order` (a `release-operator` card
-  without `live: true`) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
+  without `live: true`) · `risk-missing` (a `live: true` card, or one whose `touch` overlaps `workflow.riskPaths`, without `risk: high`; a "Done when" `lint ok` mark cannot silence it — only `risk: high` clears it) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
   item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief)) · `package-unreadable`
   (`package.json` is not valid JSON, so the script checks are skipped) · `ready-scenarios` · `dev-server` · `path-requires` (see
   [Ready checks](#ready-checks))

@@ -16,3 +16,10 @@ planner model; every other role gets the builder model. **Effort is set per role
 
 Model ids are always full ids (`claude-opus-5-5`, never `opus`) so it is visible which model runs. Changing the preset:
 re-run `/saf-setup` (or `setup --answers`), which rewrites the agents.
+
+## Strong agents
+
+With `models.pairing: on` the strong agents (`<role>-strong`, `spec-reviewer-strong`) run on the planner model of the preset
+at the efforts of `PAIRING` in `lib/config.mjs`, whatever the preset: a card with `risk: high` uses them, and after
+`PAIRING.escalateAfter` failed review round(s) the fix goes to the strong builder ([roles.md](roles.md#strong-agent-files)). A preset whose planner and builder model are the same gives
+a strong agent that differs only in effort.

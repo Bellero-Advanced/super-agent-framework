@@ -7,6 +7,7 @@ spec:
 depends: []
 size: M
 role: implementer
+risk: normal  # normal หรือ high ค่า high = ระบบจริง auth migration หรือการเปลี่ยนที่กระจายหลายส่วน: เมื่อเปิด models.pairing การ์ดจะได้ผู้สร้างที่แรงกว่าและผู้ตรวจใหม่ที่แรงกว่า task:lint เตือน (risk-missing) เมื่อการ์ดเป็น live: true หรือแตะ workflow.riskPaths แต่ไม่ระบุ risk: high
 live: false  # true = การ์ดลงมือกับระบบจริง (deploy · publish · ข้อมูล production · ผู้ใช้จริง · เงิน) แล้วระบุคำสั่ง allow ที่ยังมีผลจาก docs/plan/orders.md ใน orders:
 orders: []
 touch:

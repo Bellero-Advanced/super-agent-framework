@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, NEW_SETUP_PAIRING, PAIRING_MODES, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, pairingAgents, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -173,6 +173,7 @@ export function templateData(config, detected, opts = {}) {
     uiLanguagesText: config.people.uiLanguages.join(", "),
     presetName,
     effortBySize: config.models.effort === "by-size",
+    pairingOn: config.models.pairing === "on",
     designerVariant: variantAgents(config).find((v) => v.role === "designer")?.name ?? "",
     presetIsStandard: !!MODEL_PRESETS[config.models.preset],
     roles,
@@ -296,7 +297,7 @@ function plannedFiles(config, data, detected, root, packs) {
     const src = role.custom ? join(TEMPLATES, "agents", "_custom.md") : join(TEMPLATES, "agents", `${role.name}.md`);
     out.push({ dest: `.claude/agents/${role.name}.md`, content: render(readTemplate(src), { ...data, role: { ...role, summaryYaml: JSON.stringify(role.summary || role.name) } }) });
   }
-  out.push(...variantFiles(config, data));
+  out.push(...variantFiles(config, data), ...strongFiles(config, data));
   for (const rule of ruleSet(config, detected)) {
     out.push({ dest: `.claude/rules/${rule.name}.md`, content: render(readTemplate(join(TEMPLATES, "rules", `${rule.name}.md`)), { ...data, rulePathsYaml: rule.paths.map((p) => `  - ${JSON.stringify(p)}`).join("\n") }) });
   }
@@ -323,11 +324,30 @@ function variantFiles(config, data) {
   return out;
 }
 
+/** The prefix a strong agent's description starts with (docs/specs/model-pairing.md rule 2). */
+const strongNote = (role, effort) => `Stronger ${role} — the planner model at ${effort} effort; use it only when task:start or task:review names it (a risk: high card, or the fix after failed review rounds).`;
+
+/** Strong agent files of `models.pairing: on`: the base role template rendered with the planner model and the pairing effort, then `name:` and `description:` rewritten. */
+function strongFiles(config, data) {
+  const out = [];
+  for (const s of pairingAgents(config)) {
+    const role = data.roles.find((r) => r.name === s.role);
+    if (!role) continue;
+    const src = role.custom ? join(TEMPLATES, "agents", "_custom.md") : join(TEMPLATES, "agents", `${role.name}.md`);
+    const base = render(readTemplate(src), { ...data, role: { ...role, model: s.model, effort: s.effort, summaryYaml: JSON.stringify(role.summary || role.name) } });
+    const content = base
+      .replace(/^name:.*$/m, `name: ${s.name}`)
+      .replace(/^description:[ \t]*(.*)$/m, (_, d) => `description: ${JSON.stringify(`${strongNote(s.role, s.effort)} ${d.startsWith('"') ? JSON.parse(d) : d}`)}`);
+    out.push({ dest: `.claude/agents/${s.name}.md`, content });
+  }
+  return out;
+}
+
 /** Every variant agent file name the table can produce for the library roles, whatever the project (`variantNames` without overrides). */
 const VARIANT_DESTS = new Set(variantNames(Object.keys(ROLE_LIBRARY)).map((v) => `.claude/agents/${v.name}.md`));
 
 /** Whether `rel` is a variant agent file SAF owns: a name of the table, and not the base file of an enabled role (a custom role may be named `implementer-high`). */
-const isVariantDest = (rel, config) => VARIANT_DESTS.has(rel) && !roleTable(config).some((r) => rel === `.claude/agents/${r.name}.md`);
+const isVariantDest = (rel, config) => (VARIANT_DESTS.has(rel) && !roleTable(config).some((r) => rel === `.claude/agents/${r.name}.md`)) || pairingAgents(config).some((s) => rel === `.claude/agents/${s.name}.md`);
 
 /** Skill files rendered with the project's data (commands, languages) — core skills + chosen packs. */
 function skillFiles(config, data) {
@@ -1020,7 +1040,10 @@ export function planSetup(root, answers, opts = {}) {
   }
 
   // 2. config + package scripts first (templates need to know which scripts exist)
-  let config = resolveConfig(answers);
+  // models.pairing not answered: a re-run keeps the value of the config on disk, a new setup (no manifest yet) gets NEW_SETUP_PAIRING
+  const kept = readJson(join(root, CONFIG_FILE), null)?.models?.pairing;
+  const pairing = answers.models?.pairing ?? (PAIRING_MODES.includes(kept) ? kept : rerun ? undefined : NEW_SETUP_PAIRING);
+  let config = resolveConfig(pairing === undefined ? answers : { ...answers, models: { ...answers.models, pairing } });
   const gitignore = planGitignore(root, config);
   if (gitignore.text !== null) report.written.push(".gitignore (merged)");
   const packageJson = planPackageJson(root, config, report, opts.repointScripts === true);

@@ -64,6 +64,7 @@
         "builder": { "$ref": "#/$defs/modelIdOrEmpty" },
         "sessionDefault": { "$ref": "#/$defs/modelIdOrEmpty" },
         "effort": { "enum": ["fixed", "by-size"] },
+        "pairing": { "enum": ["off", "on"] },
         "overrides": {
           "type": "object",
           "additionalProperties": {
@@ -198,6 +199,7 @@
         "commandTimeoutMs": { "type": "integer", "minimum": 1000 },
         "selfFix": { "enum": ["off", "on"] },
         "editGuard": { "enum": ["off", "warn", "strict"] },
+        "riskPaths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "loop": { "enum": ["off", "on"] },
         "keepDefault": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "cleanup": { "type": "string" },

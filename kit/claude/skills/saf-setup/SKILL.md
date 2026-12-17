@@ -33,7 +33,7 @@ detection (say what you detected instead):
 1. **Language and people** — chat language · document language · owner title · UI languages / i18n
 2. **Project** — name + one-line pitch + users/market (one free-text message) · type · stage · rigor
 3. **Stack** — package manager · confirm the detected commands · database · monorepo / submodules
-4. **Models** — preset (Max · Balanced · Economy · Custom) · default session model · effort (fixed · by-size)
+4. **Models** — preset (Max · Balanced · Economy · Custom) · default session model · effort (fixed · by-size) · pairing (on · off, recommended on)
 5. **Roles and skills** — optional roles (multi-select) · custom role? · report language · optional skill packs (multi-select) · skill packs from a folder (see below)
 6. **Workflow** — parallel lanes on/off and caps (recommend `auto`: the code-lane cap is read from this machine's CPU cores, free memory and free disk each time SAF decides, a number turns that off, and `npm run task:doctor` shows what it reads) · side lanes on/off and how many at a time · role lanes (only with lanes on) · solo paths · ports and test database per lane · **test mode** (how often the full suite runs — explain the modes from the `choices --group 6` output, shown as printed (see below), recommend `milestone`) and the command that runs only some test files · measure lock · performance budgets file · card size caps · merge checks
 7. **Policies** — push · deploy (target, exceptions) · protected / auto-deploy branches · forbidden and owner-only paths · external services allowed · env file names
