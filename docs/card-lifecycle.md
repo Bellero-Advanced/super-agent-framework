@@ -552,6 +552,31 @@ An order permits or forbids an action; a decision (`docs/DECISIONS.md`) says how
 - the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused:
   orders come only from the owner, and the main session records them with the command, in the owner's words
 
+## Logs
+
+Two append-only files, written only by `task:log`: the live-action log `docs/plan/live-log.md` (rows `L-<nnn>`) and the AI
+decision log `docs/plan/decision-log.md` (rows `A-<nnn>`). Both are always allowed (no `touch` entry) and `task:state --check`
+names a broken line by its number. Owner decisions stay in `docs/DECISIONS.md`; the decision log is for the AI's own small choices.
+
+- `task:log live <card> --order <O-id>[,…] --dry-run <text> --result <text> --rollback <text>` appends one row with the card, the
+  orders and the three texts. It is refused, with nothing written, when the card is not `live: true`, when an order is not named in
+  the card's `orders:`, or when an order does not exist, was revoked or is not an `allow` order
+- `task:log decision <card> --what <text> --why <text> [--undo <text>]` appends one row; any card of the plan may log one, and
+  without `--undo` the row says `undo: -`
+- every option is given once, per sub-command; a text cannot hold ` · `, a line break or a secret-looking value, and is at most
+  `LOG_LIMITS` characters (`auditlog.mjs`); inside a lane worktree both are refused — put a `log:` line in your report and the
+  main session records it. The commands only write the file, they never commit
+- `task:log` alone lists the last `LOG_LIMITS.list` rows of each log
+- `task:log --check [<M>]` is read only: it exits 1 naming every passed `live: true` card of the milestone (default: every active
+  milestone) that has no live row; with a row for each it exits 0. Use it as a gate command in a milestone that has live cards
+- the release-operator agent logs a live action before its report; the implementer logs a choice the spec did not settle
+- `task:report <M>` has a section with the live rows and the decision rows of the milestone's cards
+
+Append-only is checked, not trusted: for the friction log, the review backlog, the orders, the ideas and both logs
+(`APPEND_ONLY_FILES` in `plan.mjs`), `task:verify` compares the file with its content at the card's start commit and
+`task:merge` compares the card branch with the merge base. When the earlier content is not still the start of the file, both
+refuse and name the file; adding lines passes.
+
 ## Owner approvals
 
 When the owner approves something in chat — a sample image, a screen, a design document — the main session records it with

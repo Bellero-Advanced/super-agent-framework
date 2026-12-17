@@ -10,6 +10,7 @@ import { MockRequestError, checkMocks, findPlaywright, parseReviewFile, renderRe
 import { detectProject } from "../lib/detect.mjs";
 import { docsInputFor, runDocsCheck } from "../lib/docs.mjs";
 import { IDEAS_FILE, IDEAS_MARKER, IDEA_FIELDS, IdeaError, PROMOTED_HEADINGS, addIdea, countByStatus as ideaCounts, ideaLine, promoteIdea, rejectIdea } from "../lib/ideas.mjs";
+import { AuditLogError, LOG_FIELDS, LOG_FILES, LOG_KINDS, LOG_LIMITS, LOG_MARKERS, appendDecision, appendLive, cardsWithoutLiveRow, logLine } from "../lib/auditlog.mjs";
 import { ORDERS_FILE, ORDERS_MARKER, OrderError, activeOrders, appendOrder, orderLine, revokeOrder } from "../lib/orders.mjs";
 import { BACKLOG_FILE, BACKLOG_MARKER, BacklogError, appendRow, closeRow, countByStatus as backlogCounts, rowLine, rowsForCard } from "../lib/backlog.mjs";
 import { CLOSE_STATUSES, FRICTION_FILE, FRICTION_MARKER, FrictionError, appendClose, appendEntry, countByStatus, entryLine, renderDrafts } from "../lib/friction.mjs";
@@ -79,6 +80,8 @@ import {
  *     (the standing orders docs/plan/orders.md: no sub-command lists the active orders · add/revoke are refused in a lane)
  *   task idea [add --title <text> --problem <text> --who <text> --signal <text> [--source <text>] | reject <I-id> --why <text> | promote <I-id> <M> --said <owner words>]
  *     (the idea bank docs/plan/ideas.md: no sub-command lists open ideas, rejected ones with reasons and the counts · add/reject/promote are refused in a lane · promote also adds one line to the brief of the milestone)
+ *   task log [live <card> --order <O-id>[,…] --dry-run <text> --result <text> --rollback <text> | decision <card> --what <text> --why <text> [--undo <text>] | --check [<M>]]
+ *     (the live-action log docs/plan/live-log.md and the AI decision log docs/plan/decision-log.md: no sub-command lists the last rows of each · live/decision are refused in a lane · --check is read only and exits 1 naming each passed live card without a live row)
  *   task pause [--dry-run]   stop the work cleanly: write docs/plan/notes/resume.md, close the lane worktrees (branches and evidence stay), delete the build outputs named in workflow.pause.clean (exit 0 done · 1 something was kept or refused, the rest went on · 2 usage)
  *   task resume   print the resume note and reopen each paused lane with task start <id> --worktree --resume (exit 0 · 1 a card could not be reopened · 2 usage)
  *     (main folder only · refused while a merge holds the lock · pause refuses while the main folder has uncommitted files · never sets a milestone's status)
@@ -428,6 +431,8 @@ async function task(sub, rest) {
       return order(ctx, rest);
     case "idea":
       return idea(ctx, rest);
+    case "log":
+      return auditLog(ctx, rest);
     case "pause":
     case "resume": {
       const allowed = sub === "pause" ? ["--dry-run"] : [];
@@ -627,7 +632,7 @@ async function task(sub, rest) {
       return r.exit;
     }
     default:
-      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|idea|pause|resume|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
+      err("usage: task start|verify|abandon|merge|review|approve|sync-plan|state|next|probe|env|report|culprit|friction|backlog|order|idea|log|pause|resume|lint|prerun|page|mocks|diff|release — see docs/plan/README.md");
       return 2;
   }
 }
@@ -1017,6 +1022,94 @@ function idea(ctx, rest) {
     return 0;
   } catch (e) {
     if (!(e instanceof IdeaError)) throw e;
+    throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
+  }
+}
+
+/** The options each `task log` sub-command takes (an option of another sub-command is refused). */
+const LOG_FLAGS = { live: ["--order", ...LOG_FIELDS.live.map((f) => f.flag)], decision: LOG_FIELDS.decision.map((f) => f.flag) };
+
+/** `task log` — the live-action log and the AI decision log (docs/specs/audit-logs.md rules 2-6). A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
+function auditLog(ctx, rest) {
+  const { root, config } = ctx;
+  const c = (s, a) => scriptCommand(config.stack.packageManager, s, a);
+  const [sub, ...args] = rest;
+  const plan = loadPlan(root, config);
+  const text = textFor(config.people.docLanguage);
+  const usage = {
+    live: c("task:log", `live <card> --order <O-id>[,…] ${LOG_FIELDS.live.map((f) => `${f.flag} <text>`).join(" ")}`),
+    decision: c("task:log", `decision <card> ${LOG_FIELDS.decision.map((f) => (f.required ? `${f.flag} <text>` : `[${f.flag} <text>]`)).join(" ")}`),
+    check: c("task:log", "--check [<M>]"),
+  };
+  const logs = { live: plan.liveLog, decision: plan.decisionLog };
+  if (sub === undefined) {
+    for (const kind of LOG_KINDS) {
+      for (const i of logs[kind].issues) err(`⚠ ${i}`);
+      const shown = logs[kind].rows.slice(-LOG_LIMITS.list);
+      out(`${text.auditLog[`${kind}Header`]} (${LOG_FILES[kind]}):`);
+      if (!shown.length) out(`  ${text.auditLog.none}`);
+      for (const r of shown) out(`  ${logLine(kind, r)}`);
+    }
+    return 0;
+  }
+  if (sub === "--check") {
+    if (args.length > 1 || args.some((a) => a.startsWith("--"))) {
+      err(`usage: ${usage.check}`);
+      return 2;
+    }
+    const targets = args.length ? plan.milestones.filter((m) => m.id === args[0]) : activeMilestones(plan);
+    if (args.length && !targets.length) throw new TaskError(`no milestone ${args[0]} in the plan — usage: ${usage.check}`);
+    const passed = targets.flatMap((m) => m.cards.filter((id) => plan.cards.get(id)?.live && cardStatus(plan, id) === "done").map((id) => ({ id, m: m.id })));
+    const missing = cardsWithoutLiveRow(passed.map((x) => x.id), plan.liveLog.rows);
+    for (const id of missing) out(text.auditLog.checkMissing(id, passed.find((x) => x.id === id).m));
+    if (missing.length) return 1;
+    out(passed.length ? text.auditLog.checkOk(passed.length) : text.auditLog.checkNone);
+    return 0;
+  }
+  if (!LOG_KINDS.includes(sub)) {
+    err(`usage: ${usage.live} · ${usage.decision} · ${usage.check} · ${c("task:log")}`);
+    return 2;
+  }
+  const lane = laneFolder(root, plan);
+  if (lane) {
+    throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:log ${sub} writes the file in the main folder: run ${usage[sub]} there (here put a "log:" line in your report; the main session records it)`);
+  }
+  const fields = {};
+  const words = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (LOG_FLAGS[sub].includes(a) && args[i + 1] !== undefined && !args[i + 1].startsWith("--")) {
+      if (Object.hasOwn(fields, a)) {
+        err(`✗ ${a} is given twice — usage: ${usage[sub]}`);
+        return 2;
+      }
+      fields[a] = args[++i];
+    } else if (a.startsWith("--")) {
+      err(`✗ ${LOG_FLAGS[sub].includes(a) ? `${a} needs a value (a value cannot start with --)` : `unknown option ${a} for ${sub} (write --option value, not --option=value)`} — usage: ${usage[sub]}`);
+      return 2;
+    } else words.push(a);
+  }
+  if (words.length !== 1) {
+    err(`✗ ${words.length ? `unexpected ${words.slice(1).join(" ")} — put each text after its option, in quotes` : "give the card id"} — usage: ${usage[sub]}`);
+    return 2;
+  }
+  const row = { card: words[0] };
+  for (const f of LOG_FIELDS[sub]) if (fields[f.flag] !== undefined) row[f.key] = fields[f.flag];
+  if (sub === "live" && fields["--order"] !== undefined) row.orders = fields["--order"].split(",").map((o) => o.trim());
+  const opts = {
+    today: formatTime(new Date().toISOString(), config.people.timeZone).slice(0, 10),
+    header: text[`${sub}LogHeader`](LOG_MARKERS[sub], usage[sub]),
+    extraPatterns: config.policies?.secrets?.extraPatterns ?? [],
+    cardOf: (id) => plan.cards.get(id) ?? (plan.milestones.some((m) => m.legacy[id]) ? { live: false, orders: [] } : null),
+    orders: plan.orders.orders,
+  };
+  try {
+    const id = sub === "live" ? appendLive(root, row, opts) : appendDecision(root, row, opts);
+    out(id);
+    err(`  recorded in ${LOG_FILES[sub]} (not committed — commit it alone: git commit -m "chore(plan): log ${id}" -- ${LOG_FILES[sub]})`);
+    return 0;
+  } catch (e) {
+    if (!(e instanceof AuditLogError)) throw e;
     throw new TaskError(`${e.message} — nothing written · usage: ${usage[sub]}`);
   }
 }

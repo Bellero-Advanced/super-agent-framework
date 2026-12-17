@@ -79,7 +79,7 @@ export function renderReport(input, mid) {
   const results = gateResults(plan.gateEvidence.get(m.id));
   for (const g of m.gates) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, results.find((x) => x.id === g.id))} |`);
   for (const g of undeclaredGates(plan, m)) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, g.result)} |`);
-  out.push("", ...frictionRows(plan, r), "", ...backlogRows(plan, r), "", r.matrix, "");
+  out.push("", ...auditRows(plan, m, r), "", ...frictionRows(plan, r), "", ...backlogRows(plan, r), "", r.matrix, "");
   const specs = [...new Set(m.cards.flatMap((id) => plan.cards.get(id)?.spec ?? []))].filter(isSpecFile).sort();
   if (!specs.length) out.push(r.noSpecs(m.id));
   else {
@@ -141,6 +141,13 @@ function riskRows(plan, m, roundsOf, r, unreadable) {
     return `| ${level} | ${ids.length} | ${rounds.filter((x) => x.length).length}${bad ? "?" : ""} | ${rounds.filter((x) => x[0]?.result === "pass").length} | ${rounds.reduce((n, x) => n + x.length, 0)} |`;
   });
   return ["", r.riskTable, "|---|---|---|---|---|", ...rows];
+}
+
+/** The "Live actions and AI decisions" section (spec audit-logs rule 8): the rows of the two logs that name a card of this milestone. */
+function auditRows(plan, m, r) {
+  const live = (plan.liveLog?.rows ?? []).filter((x) => m.cards.includes(x.card));
+  const decisions = (plan.decisionLog?.rows ?? []).filter((x) => m.cards.includes(x.card));
+  return [r.logs, "", ...(live.length ? live.map(r.liveRow) : [r.liveNone]), "", ...(decisions.length ? decisions.map(r.decisionRow) : [r.decisionNone])];
 }
 
 /** The "Friction" section (spec friction-log rule 15): open and carded entries, then the brief for the designer grouped by kind and area. */
