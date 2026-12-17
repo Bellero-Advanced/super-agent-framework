@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-17",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-17T22:32:38.586Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "watch.json link ignored on read (history silently reset) and followed on write (.tmp not wx/lstat); no test",
+      "axis": "spec",
+      "head": "29e92211f168c9c9e0dd3bd18f5c7d1ba72126cc",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-17T22:26:52.791Z"
+    }
+  ]
+}
