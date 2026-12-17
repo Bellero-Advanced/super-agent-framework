@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, card, cleanup, commitAll, fakeCtx, lib, planRepo, write } from "../helpers.mjs";
 
@@ -99,10 +99,10 @@ test("TGATE-AC-02 pass on days 1, 2, fail on 3, pass on 4, 5, 6: not passed afte
   const { root, config } = await project();
   const all = [...results([1, 2]), ...results([3], false), ...results([4, 5, 6])];
   putWatch(root, WATCH({ gates: { clean: all.slice(0, 5) } }));
-  assert.deepEqual(state(root, config), { kind: "days", passed: false, count: 2, need: 3 }, "after day 5 the count is 2");
+  assert.deepEqual(state(root, config), { kind: "days", passed: false, count: 2, best: 2, need: 3 }, "after day 5 the count is 2");
   putWatch(root, WATCH({ gates: { clean: all } }));
-  assert.deepEqual(state(root, config), { kind: "days", passed: true, count: 3, need: 3 }, "after day 6 the count is 3");
-  assert.match(renderState(plan(root, config)), /\| clean \| seven clean days \| ✓ 3 of 3 clean days in a row \|/);
+  assert.deepEqual(state(root, config), { kind: "days", passed: true, count: 3, best: 3, need: 3 }, "after day 6 the count is 3");
+  assert.match(renderState(plan(root, config)), /\| clean \| seven clean days \| ✓ 3 clean days in a row \(needed 3\) \|/);
 });
 
 test("TGATE-AC-02 the plan mirror lists a pending time gate open with no 'manual check' note, and a passed one ticked", async () => {
@@ -276,7 +276,6 @@ const OUTCOME = `  - id: owner-outcome\n    text: did the outcome move\n    afte
 
 test("TGATE-AC-04 task:approve M1 --outcome moved --said passes the gate and task:report shows the answer and the words", async () => {
   const { root, config } = await project({ gates: OUTCOME });
-  const ctx = fakeCtx(root, config, { now: clock("2026-12-05T10:00:00Z") });
   assert.deepEqual(state(root, config, "owner-outcome"), { kind: "outcome", passed: false, pick: null });
   assert.match(renderState(plan(root, config)), /\| owner-outcome \| did the outcome move \| pending: after release \(waiting for the owner's answer\) \|/);
   const out = cli(root, "task", "approve", "M1", "--outcome", "moved", "--said", "ยอดขึ้น");
@@ -288,7 +287,6 @@ test("TGATE-AC-04 task:approve M1 --outcome moved --said passes the gate and tas
   assert.match(report, /## After release/);
   assert.match(report, /\| owner-outcome \| the owner's answer on the outcome \| ✓ answered: moved \|/);
   assert.match(report, /- Outcome: moved on 20\d\d-\d\d-\d\d — "ยอดขึ้น"/);
-  assert.equal(ctx.root, root);
 });
 
 test("TGATE-AC-04 an answer is one of moved, not-moved, unclear; it needs the owner's words and a milestone with an outcome gate; --pick does not go with it", async () => {
@@ -323,7 +321,7 @@ test("TGATE-AC-04 task:watch prints the outcome signal of the brief and the comm
 
 // ── TGATE-AC-05 rule 5: an item that proves itself after the release ─────────────────────────────────────────
 
-const SHOT = `node -e "require('fs').writeFileSync('shot-live.txt','x')"`;
+const SHOT = `node -e "require('fs').appendFileSync('shot-live.txt','x')"`; // appends: a second run would make the file longer
 const POST = `  - id: post-ship\n    text: what only live data proves\n    after: release\n`;
 
 test("TGATE-AC-05 task:verify <id> passes the card with afterRelease recorded and the item not run; task:watch runs it after the tag and records it under post-ship", async () => {
@@ -349,10 +347,10 @@ test("TGATE-AC-05 task:verify <id> passes the card with afterRelease recorded an
   const saved = JSON.parse(readFileSync(join(root, "docs/plan/evidence/M1.watch.json"), "utf8"));
   assert.deepEqual(saved.postShip.map((x) => [x.card, x.cmd, x.who, x.pass, x.exit]), [["T-M1-01", SHOT, "owner", true, 0]]);
   assert.deepEqual(state(root, config, "post-ship"), { kind: "postShip", passed: true, done: 1, total: 1 });
-  writeFileSync(join(root, "shot-live.txt"), "keep");
+  commitAll(root, "the run of the watch"); // the main folder must be clean for the next run
   const again = cli(root, "task", "watch", "M1");
   assert.match(again.stdout, /✓ T-M1-01: .* — passed earlier, not run again/);
-  assert.equal(readFileSync(join(root, "shot-live.txt"), "utf8"), "keep", "a passed item is not run again");
+  assert.equal(readFileSync(join(root, "shot-live.txt"), "utf8"), "x", "a passed item is not run again");
   const report = renderReport({ plan: plan(root, config), files: listRepoFiles(root), read: (rel) => readFileSync(join(root, rel), "utf8") }, "M1");
   assert.match(report, /\| post-ship \| the after-release items of the cards \| ✓ 1 of 1 items passed \|/);
   assert.match(report, /\| T-M1-01 \| .*\| owner \| ✓ 20\d\d-\d\d-\d\d \d\d:\d\d \|/);
@@ -430,6 +428,7 @@ test("TGATE-AC-07 the Thai tables have every key of the English time-gate table,
   assert.deepEqual(shape(TEXT.th.timeGate), shape(TEXT.en.timeGate));
   const gate = { kind: "days", passed: false, count: 1, need: 3 };
   assert.equal(TEXT.th.timeGate.pending(TEXT.th.timeGate.state(gate)), "รอ: หลังปล่อย (สะอาดติดกัน 1 จาก 3 วัน)");
+  assert.equal(TEXT.th.timeGate.state({ ...gate, passed: true, count: 0, best: 4 }), "สะอาดติดกัน 4 วัน (ต้องการ 3)");
 });
 
 test("TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json and the example's package.json name it, and the Commands block of both templates lists it with the outcome line", async () => {
@@ -441,4 +440,117 @@ test("TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json a
     assert.match(tpl, /\{\{cmd\.taskWatch\}\}/, lang);
     assert.match(tpl, /\{\{cmd\.taskApproveOutcome\}\}/, lang);
   }
+});
+
+// ── the watch file is safe to read and to write (review round 1) ─────────────────────────────────────────────
+
+const linkOr = (t, target, path) => {
+  mkdirSync(dirname(path), { recursive: true });
+  try {
+    symlinkSync(target, path);
+    return true;
+  } catch (e) {
+    if (!["EPERM", "EACCES", "ENOSYS", "UNKNOWN"].includes(e.code)) throw e; // only "this machine may not make links" skips
+    t.skip(`this machine cannot make a symbolic link (${e.code})`);
+    return false;
+  }
+};
+
+test("TGATE-AC-02 a link at the watch file is a plan issue naming it: task:watch refuses (exit 1), runs nothing and does not touch the target", async (t) => {
+  const { root, config } = await project();
+  release(root);
+  write(root, "elsewhere.json", WATCH({ gates: { clean: results([1, 2]) } }));
+  if (!linkOr(t, join(root, "elsewhere.json"), join(root, "docs/plan/evidence/M1.watch.json"))) return;
+  assert.deepEqual(plan(root, config).issues, ["docs/plan/evidence/M1.watch.json: is a link — a watch file must be a regular file, remove the link"]);
+  const before = readFileSync(join(root, "elsewhere.json"), "utf8");
+  const ctx = fakeCtx(root, config, { now: clock(NOW) });
+  const r = await tg.watchMilestone(ctx, "M1");
+  assert.equal(r.exit, 1);
+  assert.match(r.errors.join("\n"), /M1\.watch\.json: is a link/);
+  assert.deepEqual(ctx.ran, []);
+  assert.equal(readFileSync(join(root, "elsewhere.json"), "utf8"), before, "the file behind the link is unchanged");
+  const cliRun = cli(root, "task", "watch", "M1");
+  assert.equal(cliRun.status, 1, cliRun.stdout + cliRun.stderr);
+});
+
+test("TGATE-AC-02 a dangling link at the watch file is refused too, and a linked evidence folder is refused before any command", async (t) => {
+  const { root, config } = await project();
+  release(root);
+  if (!linkOr(t, join(root, "missing.json"), join(root, "docs/plan/evidence/M1.watch.json"))) return;
+  assert.match(plan(root, config).issues.join("\n"), /M1\.watch\.json: is a link/);
+  rmSync(join(root, "docs/plan/evidence/M1.watch.json"));
+  const moved = join(root, "docs/plan/evidence-real");
+  renameSync(join(root, "docs/plan/evidence"), moved);
+  if (!linkOr(t, moved, join(root, "docs/plan/evidence"))) return;
+  const ctx = fakeCtx(root, config, { now: clock(NOW) });
+  const r = await tg.watchMilestone(ctx, "M1");
+  assert.equal(r.exit, 1);
+  assert.match(r.errors.join("\n"), /docs\/plan\/evidence is a link — a watch file and its folders must be real, so nothing was run and nothing was written/);
+  assert.deepEqual(ctx.ran, []);
+});
+
+test("TGATE-AC-02 a link at the temporary path is refused: the run says so, nothing is written through it and the watch file is not created", async (t) => {
+  const { root, config } = await project();
+  release(root);
+  const tmp = join(root, `docs/plan/evidence/M1.watch.json.${process.pid}.fixedid.tmp`);
+  write(root, "victim.txt", "keep");
+  commitAll(root, "a file that must stay as it is");
+  if (!linkOr(t, join(root, "victim.txt"), tmp)) return;
+  const r = await tg.watchMilestone(fakeCtx(root, config, { now: clock(NOW), randomId: () => "fixedid" }), "M1");
+  assert.equal(r.exit, 1);
+  assert.match(r.errors.join("\n"), /M1\.watch\.json was not written \(.*already exists\) — the commands ran, but nothing of this run is recorded/);
+  assert.equal(readFileSync(join(root, "victim.txt"), "utf8"), "keep");
+  assert.equal(existsSync(join(root, "docs/plan/evidence/M1.watch.json")), false);
+  assert.ok(lstatSync(tmp).isSymbolicLink(), "the link that was not ours is left alone");
+});
+
+test("TGATE-AC-02 a run leaves no temporary file behind, and two runs use two different temporary names", async () => {
+  const { root, config } = await project();
+  release(root);
+  const names = new Set();
+  for (const id of ["a1", "b2"]) {
+    const r = await tg.watchMilestone(fakeCtx(root, config, { now: clock(NOW), randomId: () => (names.add(id), id) }), "M1");
+    assert.equal(r.exit, 0, r.errors.join("\n"));
+  }
+  assert.equal(names.size, 2);
+  assert.deepEqual(readdirSync(join(root, "docs/plan/evidence")).filter((n) => n.endsWith(".tmp")), []);
+});
+
+// ── a clean main folder, a post-ship gate with items, the final mark ─────────────────────────────────────────
+
+test("TGATE-AC-03 task:watch refuses, naming the files, while the main folder has uncommitted changes — but not for what the watch writes itself", async () => {
+  const { root, config } = await project();
+  release(root);
+  write(root, "src/unfinished.js", "wip\n");
+  write(root, "README.md", "changed\n");
+  const ctx = fakeCtx(root, config, { now: clock(NOW) });
+  const refused = await tg.watchMilestone(ctx, "M1");
+  assert.equal(refused.exit, 1);
+  assert.match(refused.errors.join("\n"), /refused before any command — the main folder has uncommitted changes \(.*README\.md.*src\/unfinished\.js.*\)/);
+  assert.deepEqual(ctx.ran, []);
+  assert.equal(existsSync(join(root, "docs/plan/evidence/M1.watch.json")), false);
+  commitAll(root, "finished");
+  const ok = await tg.watchMilestone(ctx, "M1");
+  assert.equal(ok.exit, 0, ok.errors.join("\n"));
+  const again = await tg.watchMilestone(fakeCtx(root, config, { now: clock("2026-12-04T12:00:00Z") }), "M1");
+  assert.equal(again.exit, 0, "the watch file, STATE.md and the mirror it wrote do not count as unfinished work");
+});
+
+test("TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone", async () => {
+  const { root, config } = await project({ gates: POST });
+  assert.deepEqual(plan(root, config).issues, ['docs/plan/milestones/M1.md: M1 has the gate "post-ship" but no card of it has an after-release item (— after release: <who>) — add one or remove the gate']);
+});
+
+test("TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it", async () => {
+  const marks = (...lines) => lines.map((l) => tg.parseAfterMark(l));
+  assert.deepEqual(marks(" — after release: owner", " - after release: qa-team", "— after release: owner")[0], { who: "owner" });
+  assert.deepEqual(marks(" - after release: qa-team")[0], { who: "qa-team" });
+  assert.equal(tg.parseAfterMark(" — passes by design: it runs after release: nobody"), null);
+  assert.equal(tg.parseAfterMark(" after release: owner"), null, "no dash before the mark");
+  assert.equal(tg.parseAfterMark(" — after release: owner — passes by design: x"), null, "not the final segment");
+  assert.deepEqual(tg.parseAfterMark(" — passes by design: guard — after release: owner"), { who: "owner" });
+  assert.deepEqual(tg.parseAfterMark(" — after release:"), { who: "" }, "a mark without a name is found, so the plan check can refuse it");
+  const { root, config } = await project({ gates: POST, cardText: cardWith(["`echo OK`", "`echo B` — passes by design: it runs after release: nobody", "`echo LIVE` — after release: owner"]) });
+  const c = plan(root, config).cards.get("T-M1-01");
+  assert.deepEqual([c.criteria, c.afterRelease], [["echo OK", "echo B"], [{ cmd: "echo LIVE", who: "owner" }]]);
 });
