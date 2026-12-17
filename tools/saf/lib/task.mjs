@@ -112,6 +112,14 @@ export function pairedAgents(config, card, failed) {
 /** The pairing fields of `started` for a card: what `pairedAgents` says, from the failed rounds on record. */
 const startPairing = (config, plan, card) => pairedAgents(config, card, (plan.reviews?.get(card.id) ?? []).filter((r) => r.result === "fail").length);
 
+/** Warn (once per name) when an agent that `started` names has no file in `.claude/agents/` — the same kind of line as the missing effort variants. */
+function warnMissingStrong(ctx, ev) {
+  const t = textFor(ctx.config.people.docLanguage).pairing;
+  for (const name of new Set([ev.started?.agent, ev.started?.reviewer].filter((n) => typeof n === "string"))) {
+    if (!existsSync(join(ctx.root, ".claude", "agents", `${name}.md`))) ctx.log?.(t.missing(name));
+  }
+}
+
 /** The lines `task:start` prints about the agent: rule 11's line, the pairing line, the legacy-size note and the missing-variants warning. */
 export function effortLines(config, card, ev) {
   const e = ev.started?.effort;
@@ -597,6 +605,7 @@ export function startCard(ctx, id, opts = {}) {
     laneEnvTarget(ctx); // rule 6: refuse before anything is created
     const opened = openLane(ctx, plan, card, opts.restart);
     warn();
+    warnMissingStrong(ctx, opened);
     tasteLine();
     return opened;
   }
@@ -623,6 +632,7 @@ export function startCard(ctx, id, opts = {}) {
   writeJson(ctx.root, evidencePath(id), ev);
   writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   warn();
+  warnMissingStrong(ctx, ev);
   tasteLine();
   return ev;
 }

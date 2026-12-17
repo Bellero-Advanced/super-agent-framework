@@ -11,7 +11,7 @@ const lint = await lib("lint.mjs");
 const { QUESTIONS } = await lib("choices.mjs");
 const { NEW_SETUP_PAIRING, PAIRING, resolveConfig, pairingAgents, validateConfig } = await lib("config.mjs");
 const { RISK_LEVELS, loadPlan } = await lib("plan.mjs");
-const { generate } = await lib("generate.mjs");
+const { generate, refreshKitFiles } = await lib("generate.mjs");
 const { renderReport } = await lib("report.mjs");
 const { listRepoFiles } = await lib("git.mjs");
 after(cleanup);
@@ -63,13 +63,11 @@ test("PAIR-AC-02 generate with models.pairing on writes the strong agents of the
   assert.ok(!existsSync(join(root, ".claude/agents/designer-strong.md")), "a main-lane role gets none");
   assert.deepEqual(pairingAgents(config).map((a) => a.name).sort(), ["db-guardian-strong", "implementer-strong", "qa-runner-strong", "spec-reviewer-strong"]);
   assert.match(read_(root, ".claude/commands/saf.md"), /risk: high` takes the `-strong` builder/);
-  for (const pairing of ["off"]) {
-    const off = gitRepo();
-    const made = generate(off, answers(pairing, []), { now: new Date("2026-01-02T00:00:00Z") });
-    assert.ok(!existsSync(join(off, ".claude/agents/implementer-strong.md")) && !existsSync(join(off, ".claude/agents/spec-reviewer-strong.md")), `${pairing}: none`);
-    assert.deepEqual(pairingAgents(made.config), []);
-    assert.doesNotMatch(read_(off, ".claude/commands/saf.md"), /-strong/);
-  }
+  const off = gitRepo();
+  const made = generate(off, answers("off", []), { now: new Date("2026-01-02T00:00:00Z") });
+  assert.ok(!existsSync(join(off, ".claude/agents/implementer-strong.md")) && !existsSync(join(off, ".claude/agents/spec-reviewer-strong.md")), "off: none");
+  assert.deepEqual(pairingAgents(made.config), []);
+  assert.doesNotMatch(read_(off, ".claude/commands/saf.md"), /-strong/);
   assert.ok(validateConfig({ version: 1, models: { pairing: "maybe" } }).length, "another value is refused");
   assert.ok(validateConfig({ version: 1, roles: { enabled: [], custom: [{ name: "implementer-strong", description: "x", tier: "builder" }] }, models: { pairing: "on" } }).some((e) => e.includes("implementer-strong")), "a custom role may not take a strong name");
 });
@@ -105,12 +103,15 @@ test("PAIR-AC-04 after PAIRING.escalateAfter failed rounds the fail message and 
   const { root, config } = await project([{ id: "T-M1-01" }], { models: { pairing: "on" } });
   const { ctx, logged } = logCtx(root, config);
   await passedCard(ctx, "T-M1-01", "src/a.ts");
+  // before any failed round the started card names no strong agent
+  assert.equal(evidence(root, "T-M1-01").started.agent, undefined);
+  assert.equal(logged.filter((l) => l.includes("implementer-strong")).length, 0, "no failed round: nothing is said");
+  assert.ok(PAIRING.escalateAfter >= 1 && PAIRING.escalateAfter < rv.REVIEW_STOP.fails, "the escalation comes before the hold");
   for (let n = 1; n < PAIRING.escalateAfter; n++) {
     rv.recordReview(ctx, "T-M1-01", "fail", { kinds: ["docs"] });
     await task.verifyCard(ctx, "T-M1-01");
+    assert.equal(logged.filter((l) => l.includes("implementer-strong")).length, 0, "below the limit nothing is said");
   }
-  assert.equal(logged.filter((l) => l.includes("implementer-strong")).length, 0, "below the limit nothing is said");
-  assert.ok(PAIRING.escalateAfter < rv.REVIEW_STOP.fails, "the escalation comes before the hold");
   rv.recordReview(ctx, "T-M1-01", "fail", { kinds: ["docs"] });
   const line = logged.find((l) => l.includes("implementer-strong"));
   assert.ok(line && line.includes(`${PAIRING.escalateAfter} failed review round(s)`) && line.includes("the reviewer must be a new agent"), logged.join("\n"));
@@ -155,8 +156,54 @@ test("B-009 a pass on the commit of the last failed round, with no verify since,
   rv.recordReview(ctx, "T-M1-01", "fail", { kinds: ["docs"] });
   assert.throws(() => rv.recordReview(ctx, "T-M1-01", "pass"), /round 1 failed on this commit .* no .* ran since/);
   assert.equal(rv.readReviews(root, "T-M1-01").rounds.length, 1, "nothing written");
-  // another axis is another review
+  // another axis is another review: the same commit may pass there
   rv.recordReview(ctx, "T-M1-01", "pass", { axis: "ux", page: undefined });
+  // after a new verify and a new commit the spec pass is recorded
+  write(lane, "src/a.ts", "2\n");
+  await task.verifyCard(fakeCtx(lane, config), "T-M1-01");
+  commitAll(lane, "T-M1-01 fix");
+  assert.equal(rv.recordReview(ctx, "T-M1-01", "pass").round, 3);
+});
+
+test("PAIR-AC-02 a re-run, and refreshKitFiles, on a project whose config has no models.pairing write no strong file; on to off removes the unedited ones", () => {
+  const now = new Date("2026-01-02T00:00:00Z");
+  const answers = (pairing) => ({ project: { name: "Demo", type: "api" }, stack: { packageManager: "npm", commands: { test: "npm test" } }, ...(pairing ? { models: { pairing } } : {}) });
+  const strong = (root) => ["implementer", "qa-runner", "spec-reviewer"].map((r) => join(root, ".claude/agents", `${r}-strong.md`));
+  // an older project: set up, then its config loses the key
+  const old = gitRepo();
+  generate(old, answers("off"), { now });
+  const cfg = JSON.parse(read_(old, "saf.config.json"));
+  delete cfg.models.pairing;
+  write(old, "saf.config.json", cfg);
+  const rerun = generate(old, answers(), { now });
+  assert.equal(rerun.config.models.pairing, "off");
+  assert.ok(strong(old).every((f) => !existsSync(f)), "a re-run writes no strong file");
+  refreshKitFiles(old);
+  assert.ok(strong(old).every((f) => !existsSync(f)), "refreshKitFiles writes none");
+  // on, then off: the unedited strong files go
+  const root = gitRepo();
+  generate(root, answers("on"), { now });
+  assert.ok(strong(root).every((f) => existsSync(f)));
+  generate(root, answers("off"), { now });
+  assert.ok(strong(root).every((f) => !existsSync(f)), "unedited strong files are removed");
+  // an edited one stays
+  generate(root, answers("on"), { now });
+  write(root, ".claude/agents/implementer-strong.md", `${read_(root, ".claude/agents/implementer-strong.md")}\nour note\n`);
+  generate(root, answers("off"), { now });
+  assert.ok(existsSync(strong(root)[0]), "an edited strong file is kept");
+});
+
+test("PAIR-AC-03 task:start warns when a strong agent it names has no file", async () => {
+  const { root, config } = await project([{ id: "T-M1-01", extra: ["risk: high"] }], { models: { pairing: "on" } });
+  const { ctx, logged } = logCtx(root, config);
+  task.startCard(ctx, "T-M1-01");
+  assert.ok(logged.some((l) => l.includes("implementer-strong") && l.includes("has no file")), "no agent files in this fixture");
+  assert.ok(logged.some((l) => l.includes("spec-reviewer-strong") && l.includes("has no file")));
+  const again = await project([{ id: "T-M1-01", extra: ["risk: high"] }], { models: { pairing: "on" } });
+  for (const n of ["implementer-strong", "spec-reviewer-strong"]) write(again.root, `.claude/agents/${n}.md`, "x\n");
+  const second = logCtx(again.root, again.config);
+  task.startCard(second.ctx, "T-M1-01");
+  assert.ok(!second.logged.some((l) => l.includes("has no file")));
 });
 
 test("PAIR-AC-05 task:lint warns risk-missing on a live card and on a card touching workflow.riskPaths; risk: high silences both", async () => {

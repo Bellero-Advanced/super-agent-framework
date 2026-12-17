@@ -73,7 +73,7 @@ extra file.
 
 `models.pairing` decides whether setup writes a stronger copy of each code-lane builder role and of `spec-reviewer`
 (`.claude/agents/<role>-strong.md`, the planner model at the efforts of `PAIRING` in `config.mjs`): a card with
-`risk: high`, and the fix after a failed review round, get them. A new setup writes `on` when the person does not
+`risk: high` gets the strong builder and `spec-reviewer-strong`; after `PAIRING.escalateAfter` failed review round(s) the fix goes to the strong builder and the reviewer is a new agent. A new setup writes `on` when the person does not
 say; `off`, or a config without the key, writes none. `workflow.riskPaths` is not asked and keeps its default `[]`.
 
 ## 5. Roles and skills

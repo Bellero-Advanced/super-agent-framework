@@ -53,7 +53,7 @@ Status is never typed by hand — it is computed from three kinds of files:
    (`reviewFailed: <round>`), so `task:verify <id>` runs again without `--restart` and keeps the attempt count; a lane card
    is verified again in its worktree; a merged card is not reopened (start a follow-up card). `fail --kind framework` also
    needs `--area` and appends a `review-bounce` entry to the friction log. `task:start --restart` and `task:abandon` keep the
-   reviews file, and `task:report` shows rounds per card and the totals.
+   reviews file, and `task:report` shows rounds per card and the totals. A `pass` is refused when the last failed round of the same axis was recorded on this very commit and no verify has run since: fix the card, run `task:verify` again, commit the evidence, then record the pass.
 6. `qa-runner` runs real tests when the card touches UI, multiplayer or performance.
 7. Commit (main-folder card) or `task:merge <id>` (lane card).
 8. When all cards pass: `task:verify M<n>` runs the exit gates (gates without commands are manual owner checks) and
@@ -87,6 +87,14 @@ scenarios: [AUTH-AC-04]
 - `pnpm test`
 - `pnpm spec:matrix --check`
 ```
+
+`risk` (optional) is `normal` (the default) or `high` (`RISK_LEVELS` in `lib/plan.mjs`; another value is a plan issue). A
+`risk: high` card on a project with `models.pairing: on` ([config-reference.md](config-reference.md#models)) gets the strong
+builder of its role and `spec-reviewer-strong`: `task:start` names both in its agent line and records them in the evidence
+(`started.agent`, `started.reviewer`). After `PAIRING.escalateAfter` failed review round(s) the fix of any card goes to the
+strong builder and the reviewer is a new agent ([roles.md](roles.md#strong-agent-files)). `task:report` shows review rounds by
+risk when a card of the milestone is `high`. `task:lint` warns `risk-missing` about a card without it that is `live: true` or
+touches `workflow.riskPaths` (see [Card lint](#card-lint)).
 
 Headings accepted for the criteria section: "Done when", "Pass criteria", "Criteria", "เกณฑ์ผ่าน".
 Each list item is one command — a leading backticked command or the whole line.
@@ -540,11 +548,6 @@ An order permits or forbids an action; a decision (`docs/DECISIONS.md`) says how
   names active `allow` orders in `orders: [O-<nnn>, …]`; the plan check, `task:start` and `task:verify` refuse it when it names
   no order, or an order does not exist, was revoked or is a `forbid` order, and `task:lint` warns (`live-order`) about a `release-operator` card that
   is not live
-- the card field `risk` is `normal` (the default) or `high` (`RISK_LEVELS` in `lib/plan.mjs`; another value is a plan issue). With
-  `models.pairing: on` ([config-reference.md](config-reference.md#models)), `task:start` of a `risk: high` card names the
-  strong builder of its role and `spec-reviewer-strong` in its agent line and records them in the evidence (`started.agent`,
-  `started.reviewer`); after a failed review round the fix of any card goes to the strong builder and the reviewer must be a
-  new agent ([roles.md](roles.md#strong-agent-files)). `task:report` shows review rounds by risk when a card of the milestone is `high`
 - the SessionStart summary shows `Standing orders: <n> active` when at least one order is active
 - the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused:
   orders come only from the owner, and the main session records them with the command, in the owner's words
