@@ -128,8 +128,8 @@ The install is the first step that writes pack content into a project, so it tru
 - `PACK_LIMITS`, the name pattern, `readPack`, `packHash`: `kit/tools-saf/lib/packs.mjs`
 - `skills.external`: schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `kit/tools-saf/lib/config.mjs`
 - Core skills and kit packs: `CORE_SKILLS` · `SKILL_PACKS` in `config.mjs`
-- Packs SAF ships: `kit/tools-saf/packs/<name>/` · `PACKS_SHIPPED`, `pack add`, `pack list`: `kit/tools-saf/lib/packs.mjs` and
-  `kit/tools-saf/bin/saf.mjs`
+- Packs SAF ships: `kit/tools-saf/packs/<name>/` · `PACKS_SHIPPED` (read only): `kit/tools-saf/lib/packs.mjs` · `pack add`,
+  `pack list` (they write, and `packs.mjs` never writes — PACK-AC-01): `kit/tools-saf/lib/generate.mjs` and `kit/tools-saf/bin/saf.mjs`
 
 ## 5. Edge cases and errors
 
