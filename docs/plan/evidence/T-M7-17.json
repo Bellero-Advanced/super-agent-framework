@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-17",
   "worktree": ".claude/worktrees/T-M7-17",
   "verified": {
-    "at": "2026-12-17T22:26:52.791Z",
-    "head": "80c48d2b2df8f675af7b55bc164767cc7604e1a8",
+    "at": "2026-12-17T22:35:55.100Z",
+    "head": "51fd2a49b5ced0883149f65560aa7b9f22b0d9d9",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/time-gates.test.mjs",
         "exit": 0,
-        "ms": 2880,
+        "ms": 3356,
         "tail": [
-          "ok 25 - TGATE-AC-07 the Thai tables have every key of the English time-gate table, with the same call shape",
+          "ok 32 - TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone",
           "  ---",
-          "  duration_ms: 0.773432",
+          "  duration_ms: 30.208638",
           "  type: 'test'",
           "  ...",
-          "# Subtest: TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json and the example's package.json name it, and the Commands block of both templates lists it with the outcome line",
-          "ok 26 - TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json and the example's package.json name it, and the Commands block of both templates lists it with the outcome line",
+          "# Subtest: TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
+          "ok 33 - TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
           "  ---",
-          "  duration_ms: 0.438108",
+          "  duration_ms: 27.113867",
           "  type: 'test'",
           "  ...",
-          "1..26",
-          "# tests 26",
+          "1..33",
+          "# tests 33",
           "# suites 0",
-          "# pass 26",
+          "# pass 33",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2847.267642"
+          "# duration_ms 3320.277421"
         ]
       },
       {
         "cmd": "node --test test/unit/approvals.test.mjs test/unit/designer-prerun.test.mjs test/unit/test-mode-gate.test.mjs",
         "exit": 0,
-        "ms": 3628,
+        "ms": 3636,
         "tail": [
           "ok 38 - TMODE-AC-10 no extra gate when the gates already run every full-suite command, or in another mode",
           "  ---",
-          "  duration_ms: 66.763006",
+          "  duration_ms: 71.663177",
           "  type: 'test'",
           "  ...",
           "# Subtest: TMODE-AC-10 the full-suite gate decides pass or fail like any gate",
           "ok 39 - TMODE-AC-10 the full-suite gate decides pass or fail like any gate",
           "  ---",
-          "  duration_ms: 23.029547",
+          "  duration_ms: 23.570169",
           "  type: 'test'",
           "  ...",
           "1..39",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3599.191651"
+          "# duration_ms 3605.610071"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 253,
+        "ms": 238,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 540,
+        "ms": 539,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 210,
+        "ms": 214,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 281,
+        "ms": 286,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/time-gates.test.mjs'",
         "exit": 0,
-        "ms": 2869,
+        "ms": 3378,
         "tail": [
-          "ok 25 - TGATE-AC-07 the Thai tables have every key of the English time-gate table, with the same call shape",
+          "ok 32 - TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone",
           "  ---",
-          "  duration_ms: 0.814008",
+          "  duration_ms: 25.573868",
           "  type: 'test'",
           "  ...",
-          "# Subtest: TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json and the example's package.json name it, and the Commands block of both templates lists it with the outcome line",
-          "ok 26 - TGATE-AC-05 task:watch is an engine script: ENGINE_SCRIPTS, package.json and the example's package.json name it, and the Commands block of both templates lists it with the outcome line",
+          "# Subtest: TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
+          "ok 33 - TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
           "  ---",
-          "  duration_ms: 0.447838",
+          "  duration_ms: 27.756984",
           "  type: 'test'",
           "  ...",
-          "1..26",
-          "# tests 26",
+          "1..33",
+          "# tests 33",
           "# suites 0",
-          "# pass 26",
+          "# pass 33",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2839.351859"
+          "# duration_ms 3348.541827"
         ]
       }
     ],
@@ -186,25 +186,25 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "CHANGELOG.md": "3470931ff626ddf037732e9ccc82b25f1f5ef891",
+        "CHANGELOG.md": "6f4ddf541c02bee82ca9302e2ae92d6caf22b0e6",
         "CLAUDE.md": "da483b9a8280d1e514a3e69fbba7d8f408210f0b",
-        "docs/card-lifecycle.md": "6770f4cc1fed24ec80417425b3c7e057cc49634e",
+        "docs/card-lifecycle.md": "3bf250a5ee5bc62b9e00852efd7f3b93aec376a4",
         "docs/releasing.md": "5d5f9fd7ecca0050661599b501985436f2bcc5c5",
         "examples/todo-api/package.json": "bfd93389aa4ed205fa9a6c7974f729ba56d706aa",
         "kit/tools-saf/bin/saf.mjs": "c9260bd24730856a2aa1fbeeeb67fb34bee9ac42",
         "kit/tools-saf/lib/approvals.mjs": "78fc61ad5576502bec7c0cbf5836d82efbcb68d8",
         "kit/tools-saf/lib/config.mjs": "f8971a8f4d14d53ef3e0dc9ac6e2d7b653bede1f",
-        "kit/tools-saf/lib/generate.mjs": "38728344b662b0367b758a8fd9880caba90496bb",
-        "kit/tools-saf/lib/plan.mjs": "d2f7e70caddef3d29f04e14390d8ef1412e4ed44",
+        "kit/tools-saf/lib/generate.mjs": "3a39ebcbce749ea81b1c975b3d03a6c44241af99",
+        "kit/tools-saf/lib/plan.mjs": "4a5b685a257acca6384b2e935e21b2bcefa25ccd",
         "kit/tools-saf/lib/prerun.mjs": "625db8ce09c66f4522b7a8f743c42767f53466b0",
         "kit/tools-saf/lib/report.mjs": "710b19531a8cfa1024b8ab6ce6e6bff67bbef441",
         "kit/tools-saf/lib/task.mjs": "3072e11ca2f1c5f118e82c8e87ad4a82746c83c7",
-        "kit/tools-saf/lib/text.mjs": "6db5f19c6d1e12cf68c67b1f39c21f0dafb37317",
-        "kit/tools-saf/lib/timegates.mjs": "eb4dea8be4da1e7d543438369dbdddff153eae19",
+        "kit/tools-saf/lib/text.mjs": "f72eb99c157da9dcf61e6e1fb1f897b3e48b6036",
+        "kit/tools-saf/lib/timegates.mjs": "b8d654d97d3d0828602048775076120c9fd2aca9",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "67e814574a58a08f4de40434067808f3360ccf91",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "a75a264c3926006ef6c8c0e005b89123e69d8021",
         "package.json": "5ddc9ee0fecb0a2c0855c75ab91dc2cbdb62d320",
-        "test/unit/time-gates.test.mjs": "af6d7eb6252c9197799eb5a6da73e4a69ddfd723"
+        "test/unit/time-gates.test.mjs": "691c2624297dcd3fe41e09060b6ab0fa92129e68"
       }
     },
     "scenarios": {
@@ -222,12 +222,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 770,
+        "lines": 852,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 444,
+        "lines": 556,
         "cap": 1200,
         "stop": 2400
       },
