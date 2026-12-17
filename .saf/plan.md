@@ -89,7 +89,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one — passed 2026-12-16 04:52 (6 commands) · full suite deferred to gate
 - [x] T-M7-12 saf pause and saf resume close and reopen the work from one resume note — passed 2026-12-17 21:08 (6 commands) · full suite deferred to gate
 - [x] T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round — passed 2026-12-17 21:30 (7 commands) · full suite deferred to gate
-- [ ] T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — started 2026-12-17 21:32 · not verified yet · lane 1 · .claude/worktrees/T-M7-14
+- [x] T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate
 - [ ] T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public
 - [ ] T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence
 - [ ] T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files

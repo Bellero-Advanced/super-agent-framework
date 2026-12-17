@@ -71,6 +71,7 @@
 ไฟล์ milestone มี `status: planned | active | paused | done` · `cards:` (ลำดับ = ลำดับทำ) และ `gates:`
 แต่ละประตูมี `id` · `text` · `run:` (ไม่บังคับ) — ประตูที่ไม่มีคำสั่ง = {{owner}}ตรวจเอง
 `{{cmd.taskVerifyM}}` รันทุกประตูแล้วเขียน `docs/plan/evidence/<M>.json` · `{{cmd.taskReport}}` เขียนรายงาน (`--html` เขียนหน้าเว็บเพิ่มสำหรับคนที่ไม่อ่าน JSON)
+milestone ที่มีการ์ด `live: true` ใส่ `{{cmd.taskLogCheck}}` เป็นคำสั่งของประตูออก: มัน exit 1 และบอกการ์ด live ที่ผ่านแล้วแต่ไม่มีแถวใน live-action log
 
 มีแต่{{owner}}ที่เปลี่ยน milestone เป็น `active` (กด Go) หรือ `done`
 
@@ -157,6 +158,7 @@ exit 75 = กุญแจไม่ว่างและยังไม่ได�
 - คำสั่งเขียนแค่ไฟล์และไม่ commit — ให้ commit แยกต่างหาก `git commit -m "chore(plan): friction F-<nnn>" -- docs/plan/friction.md`
 {{#if lanesOn}}
 - `add` กับ `close` ถูกปฏิเสธในโฟลเดอร์งานของสาย: agent ในสายใส่บรรทัด `friction:` ไว้ในรายงาน แล้ว session หลักเป็นคนบันทึก
+- `{{cmd.taskLog}}` แบบ `live` หรือ `decision` ถูกปฏิเสธในโฟลเดอร์งานของสายเช่นกัน: agent ในสายใส่บรรทัด `log:` ไว้ในรายงาน แล้ว session หลักเป็นคนบันทึก
 {{/if}}
 - ตราบที่ยังมีรายการเปิดหรือออกการ์ดแล้ว สรุปตอนเริ่ม session จะแสดงบรรทัด `Friction: ค้างอยู่ <จำนวน> · ออกการ์ดแล้ว <จำนวน> — ดูด้วย <คำสั่ง>`
 {{#if pmNpm}}

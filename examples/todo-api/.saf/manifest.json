@@ -1,7 +1,7 @@
 {
   "version": "0.5.1",
   "files": {
-    "CLAUDE.md": "de38b3564e7452ea3dbed5db1024d70978951166",
+    "CLAUDE.md": "ccb43db69f9bf6de085ee597d65acdf4722ecc73",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
     "docs/DECISIONS.md": "bed90d01e714d7b17ff810607bc810450f636cfd",
     "docs/plan/README.md": "077d8708cc628502ad58179c59191cbb274a1f1f",
@@ -14,7 +14,7 @@
     ".claude/commands/saf-plan.md": "a81a56b98eb12aa025079659f9f6f3b44cb47409",
     ".claude/agents/designer.md": "b0655cbefd12eb5036086f0a0f3929a492fe97b4",
     ".claude/agents/spec-reviewer.md": "4aadb8655b1b25e849bc89bc46b1148c79932cfc",
-    ".claude/agents/implementer.md": "4f2b74d87bf7886b1d407fa335e45075fe099888",
+    ".claude/agents/implementer.md": "a69a3b22e9c12174ee2158970d5ed092e0580dc6",
     ".claude/agents/qa-runner.md": "bb38472f795d8d944ce58f52fbe03e2b896116e4",
     ".claude/rules/tests.md": "e469fafa2ff7b0d2818f01ebbe5e5a4f36ad4e83",
     ".claude/rules/plan-files.md": "5a28078146e5e28d0345bc6c978e2df0980fdf0d",

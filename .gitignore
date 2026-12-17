@@ -16,3 +16,5 @@ saf.config.local.json
 .env.*.local
 .claude/worktrees/
 docs/plan/friction.md.lock
+docs/plan/live-log.md.lock
+docs/plan/decision-log.md.lock
