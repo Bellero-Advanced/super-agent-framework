@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, ftruncateSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, git, gitRepo, lib, write } from "../helpers.mjs";
@@ -92,7 +92,7 @@ test("PRIV-AC-03 a JPEG with EXIF GPS tags and a PNG with an e-mail text chunk g
   assert.equal(r.status, 1);
   const out = json(r);
   assert.deepEqual(out.findings.map((f) => [f.file, f.kind]), [["img/gps.jpg", "gps"], ["img/mail.png", "email"]]);
-  assert.deepEqual(out.notes, [{ file: "img/broken.png", note: "could not read metadata" }]);
+  assert.deepEqual(out.notes, [{ file: "img/broken.png", note: "could not read metadata", unread: false }]);
   assert.ok(!r.stdout.includes("somchai@gmail.com"));
   assert.ok(run(root).stdout.includes("img/broken.png: could not read metadata"));
 });
@@ -161,7 +161,7 @@ test("PRIV rule 5 usage errors exit 2: another option, a repeated --json, an arg
   }
 });
 
-test("PRIV rule 1 links, folders, large files and a binary that is not an image are skipped; lock files and CRLF lines are handled; a symlink is never followed", () => {
+test("PRIV rule 1 a binary file that is not an image is not read; a lock file and CRLF lines are scanned like any file; nothing else is skipped in silence", () => {
   const root = repo({
     files: {
       "bin.dat": Buffer.concat([Buffer.from("somchai@gmail.com"), Buffer.from([0, 1, 2])]),
@@ -169,19 +169,99 @@ test("PRIV rule 1 links, folders, large files and a binary that is not an image 
       "crlf.txt": "ok\r\nwrite somchai@gmail.com\r\n",
     },
   });
-  mkdirSync(join(root, "outside"), { recursive: true });
-  writeFileSync(join(root, "outside", "secret.txt"), "somchai@gmail.com\n");
-  try {
-    symlinkSync(join(root, "outside", "secret.txt"), join(root, "link.txt"));
-    git(root, "add", "link.txt");
-  } catch {
-    // a platform without symlinks: the other checks still hold
-  }
   const out = json(run(root, "--json"));
-  assert.deepEqual(out.findings.map((f) => [f.file, f.line, f.kind]), [["crlf.txt", 2, "email"]]);
-  const big = priv.scanPrivacy(root, {}, ["crlf.txt", "missing.txt"]);
-  assert.equal(big.scanned, 1, "a listed file that does not exist is passed over");
-  assert.equal(priv.PRIVACY_LIMITS.maxBytes > 0, true);
+  assert.deepEqual(out.findings.map((f) => [f.file, f.line, f.kind]), [["crlf.txt", 2, "email"], ["package-lock.json", 1, "email"]]);
+  assert.deepEqual(out.notes, []);
+  const skipped = repo({ files: { "package-lock.json": "somchai@gmail.com\n" }, config: { workflow: { privacy: { skip: ["package-lock.json"] } } } });
+  assert.equal(run(skipped).status, 0, "a project skips a lock file by naming it in workflow.privacy.skip");
+});
+
+test("PRIV rule 1 a file above PRIVACY_LIMITS.maxBytes, a folder entry, a link and a tracked file that is gone are each named in a note; the large and the gone file exit 1", () => {
+  const root = repo({ files: { "ok.txt": "fine\n", "gone.txt": "bye\n" } });
+  const fd = openSync(join(root, "big.txt"), "w");
+  ftruncateSync(fd, priv.PRIVACY_LIMITS.maxBytes + 1);
+  closeSync(fd);
+  const nested = join(root, "nested");
+  mkdirSync(nested);
+  gitRepo(nested);
+  writeFileSync(join(nested, "a.txt"), "x\n");
+  commitAll(nested, "inner");
+  let link = false;
+  try {
+    symlinkSync(join(root, "ok.txt"), join(root, "link.txt"));
+    link = true;
+  } catch {
+    // a platform without symlinks: the other notes still hold
+  }
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "-m", "more");
+  rmSync(join(root, "gone.txt"));
+  const r = run(root, "--json");
+  assert.equal(r.status, 1);
+  const out = json(r);
+  assert.deepEqual(out.findings, []);
+  const byFile = Object.fromEntries(out.notes.map((n) => [n.file, n]));
+  assert.match(byFile["big.txt"].note, /larger than PRIVACY_LIMITS\.maxBytes/);
+  assert.equal(byFile["big.txt"].unread, true);
+  assert.match(byFile["gone.txt"].note, /^not read/);
+  assert.equal(byFile["gone.txt"].unread, true);
+  assert.match(byFile.nested.note, /a link or a folder/);
+  assert.equal(byFile.nested.unread, false);
+  if (link) assert.match(byFile["link.txt"].note, /a link or a folder/);
+  assert.equal(out.unread, 2);
+  const text = run(root);
+  assert.match(text.stderr, /✗ task:privacy: 2 file\(s\) not read · 0 findings in /);
+  assert.match(text.stdout, /^big\.txt: not read \(larger than/m);
+});
+
+test("PRIV rule 3 a metadata block above PRIVACY_LIMITS.maxChunk and an image with more chunks than PRIVACY_LIMITS.maxChunks are named in a note", () => {
+  const huge = pngChunk("tEXt", Buffer.concat([Buffer.from("k\0"), Buffer.alloc(priv.PRIVACY_LIMITS.maxChunk + 1, 65)]));
+  const many = png(...Array.from({ length: priv.PRIVACY_LIMITS.maxChunks + 1 }, () => pngChunk("tIME", Buffer.alloc(7))));
+  const root = repo({ files: { "huge.png": png(huge), "many.png": many } });
+  const out = json(run(root, "--json"));
+  const notes = Object.fromEntries(out.notes.map((n) => [n.file, n.note]));
+  assert.match(notes["huge.png"], /larger than PRIVACY_LIMITS\.maxChunk was not read/);
+  assert.match(notes["many.png"], /more than PRIVACY_LIMITS\.maxChunks chunks/);
+});
+
+test("PRIV rule 3 a broken image keeps the findings read before the break and adds the note: a truncated PNG with an e-mail in tEXt exits 1", () => {
+  const whole = png(textChunk("Comment", "from somchai@gmail.com"));
+  const root = repo({ files: { "cut.png": whole.subarray(0, whole.length - 9) } });
+  const r = run(root, "--json");
+  assert.equal(r.status, 1);
+  const out = json(r);
+  assert.deepEqual(out.findings.map((f) => [f.file, f.kind]), [["cut.png", "email"]]);
+  assert.deepEqual(out.notes.map((n) => n.note), ["could not read metadata"]);
+});
+
+test("PRIV rule 2 the whole line is read: a value after 10000 characters is found, and a card inside a longer run of digit groups is found", () => {
+  const long = `${"x ".repeat(5000)}somchai@gmail.com`;
+  assert.deepEqual(priv.scanLine(long).map((f) => f.kind), ["email"]);
+  assert.deepEqual(priv.scanLine("card 4111 1111 1111 1111 123").map((f) => f.kind), ["card"]);
+  assert.deepEqual(priv.scanLine("qty 2 4111111111111111").map((f) => f.kind), ["card"]);
+  assert.deepEqual(priv.scanLine("table 4 5 6 7 8 9 1 2 3 4 5 6 7 8").map((f) => f.kind), [], "single digits in a table are not a card");
+  const slow = Date.now();
+  priv.scanLine("1 ".repeat(200000));
+  priv.scanLine(`${"a".repeat(200000)}@${"b.".repeat(50000)}`);
+  assert.ok(Date.now() - slow < 5000, "a very long line is read in linear time");
+});
+
+test("PRIV rule 2 Bangkok phone numbers match with dashes and with spaces; an image suffix and the git SSH user are not e-mail addresses", () => {
+  assert.deepEqual(priv.scanLine("call 02-123-4567 now").map((f) => f.kind), ["phone"]);
+  assert.deepEqual(priv.scanLine("call 02 123 4567 now").map((f) => f.kind), ["phone"]);
+  assert.deepEqual(priv.scanLine("img logo@2x.png and git clone git@github.com:team/repo.git").map((f) => f.kind), []);
+  assert.deepEqual(priv.scanLine("mail somchai@gmail.com").map((f) => f.kind), ["email"]);
+  assert.deepEqual(priv.scanLine("mail sales@gmail.com.png").map((f) => f.kind), [], "the suffix decides, as for logo@2x.png");
+});
+
+test("PRIV rule 5 a bad workflow.privacy exits 2 with the problem named; a skip glob ending in / skips everything below; paths print without bidirectional controls", () => {
+  const bad = repo({ files: { "a.txt": "x\n" }, config: { workflow: { privacy: { allow: ["/(/"] } } } });
+  const r = run(bad);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /workflow\.privacy\.allow\[0\]/);
+  const dir = repo({ files: { "data/x.txt": "somchai@gmail.com\n", "other.txt": "somchai@gmail.com\n" }, config: { workflow: { privacy: { skip: ["data/"] } } } });
+  assert.deepEqual(json(run(dir, "--json")).findings.map((f) => f.file), ["other.txt"]);
+  assert.equal(priv.printable("a\u202eb\u2066c\u0007d"), "a?b?c?d");
 });
 
 test("PRIV rule 4 the config refuses a skip glob that leaves the repository and an allow regex that does not compile; the schema takes only lists of texts", () => {

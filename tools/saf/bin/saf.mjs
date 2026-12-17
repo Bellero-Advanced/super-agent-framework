@@ -26,7 +26,7 @@ import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCard
 import { BRIEF_DIR, CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { pause, resume } from "../lib/pause.mjs";
-import { privacyLines, scanPrivacy, trackedFiles } from "../lib/privacy.mjs";
+import { privacyExit, privacyLines, scanPrivacy, trackedFiles } from "../lib/privacy.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
@@ -83,7 +83,7 @@ import {
  *     (the idea bank docs/plan/ideas.md: no sub-command lists open ideas, rejected ones with reasons and the counts · add/reject/promote are refused in a lane · promote also adds one line to the brief of the milestone)
  *   task log [live <card> --order <O-id>[,…] --dry-run <text> --result <text> --rollback <text> | decision <card> --what <text> --why <text> [--undo <text>] | --check [<M>]]
  *     (the live-action log docs/plan/live-log.md and the AI decision log docs/plan/decision-log.md: no sub-command lists the last rows of each · live/decision are refused in a lane · --check is read only and exits 1 naming each passed live card without a live row)
- *   task privacy [--json]   read only: scan the tracked files for personal data (workflow.privacy.skip · .allow) and print file:line, the kind and a masked value (exit 0 no finding · 1 findings or git cannot list the files · 2 usage)
+ *   task privacy [--json]   read only: scan the tracked files for personal data (workflow.privacy.skip · .allow) and print file:line, the kind and a masked value (exit 0 no finding · 1 findings, a file not read, or git cannot list the files · 2 usage or a bad workflow.privacy)
  *   task pause [--dry-run]   stop the work cleanly: write docs/plan/notes/resume.md, close the lane worktrees (branches and evidence stay), delete the build outputs named in workflow.pause.clean (exit 0 done · 1 something was kept or refused, the rest went on · 2 usage)
  *   task resume   print the resume note and reopen each paused lane with task start <id> --worktree --resume (exit 0 · 1 a card could not be reopened · 2 usage)
  *     (main folder only · refused while a merge holds the lock · pause refuses while the main folder has uncommitted files · never sets a milestone's status)
@@ -459,9 +459,9 @@ async function task(sub, rest) {
         return 1;
       }
       const r = scanPrivacy(root, config.workflow.privacy, files);
-      if (flag("--json")) out(JSON.stringify({ scanned: r.scanned, counts: r.counts, findings: r.findings, notes: r.notes }, null, 2));
+      if (flag("--json")) out(JSON.stringify({ scanned: r.scanned, counts: r.counts, unread: r.unread, findings: r.findings, notes: r.notes }, null, 2));
       else for (const l of privacyLines(r)) (l.startsWith("✗") ? err : out)(l);
-      return r.findings.length ? 1 : 0;
+      return privacyExit(r);
     }
     case "review":
       return review(ctx, rest);
@@ -1400,7 +1400,7 @@ async function main() {
   }
 }
 
-const refusesWith2 = argv[0] === "task" && ["prerun", "diff", "release", "lint"].includes(argv[1]); // lint: exit 1 means a card has an error · prerun: exit 1 means "some command passes" · diff: exit 1 means a git call failed · release: exit 1 means a guard failed
+const refusesWith2 = argv[0] === "task" && ["prerun", "diff", "release", "lint", "privacy"].includes(argv[1]); // privacy: exit 1 means a finding, a file not read or git could not list the files · lint: exit 1 means a card has an error · prerun: exit 1 means "some command passes" · diff: exit 1 means a git call failed · release: exit 1 means a guard failed
 
 main().then(
   (code) => {
