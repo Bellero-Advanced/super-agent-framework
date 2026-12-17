@@ -75,6 +75,22 @@ With today's table those are `implementer-medium` and `designer-medium`.
   change only when setup runs again. `docs:check` accepts `<role>-<effort>.md` of an enabled role when `effort` in its
   frontmatter equals the suffix and `name` equals the file name. A custom role may not be named like a variant.
 
+### Strong agent files
+
+With `models.pairing: on` ([config-reference.md](config-reference.md#models)) setup also writes
+`.claude/agents/<role>-strong.md` for every enabled builder role that works in the code lane, and
+`.claude/agents/spec-reviewer-strong.md` when `spec-reviewer` is enabled. The model and the efforts come from `PAIRING`
+and the planner model in `lib/config.mjs`; the instructions are those of `<role>.md`, and the description starts with
+"Stronger <role> — the planner model at <effort> effort".
+
+- **Who uses them.** `task:start` of a card with `risk: high` names the strong builder of the card's role and
+  `spec-reviewer-strong`, and records them in the evidence (`started.agent`, `started.reviewer`). After `PAIRING.escalateAfter`
+  failed review rounds, the next `task:start --restart` and the fail message of `task:review` name the strong builder for the
+  fix and say the reviewer must be a new agent. The review stop rule is unchanged: a held card stays held.
+- **Always a new reviewer.** The reviewer is never the builder and has not seen the builder's session; `/saf` says so.
+- **No file.** `models.pairing: off` (also when the setting is missing) writes none. A role that is disabled gets none.
+- **Same model.** When the planner model equals the builder model, the strong agent differs only in effort.
+
 ## Custom roles
 
 ```json

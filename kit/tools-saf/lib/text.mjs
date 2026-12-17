@@ -186,6 +186,10 @@ const en = {
     taste: (cmd) => `taste card — show the options side by side and record the owner's pick with ${cmd}`,
     accepted: "owner accepted",
   },
+  pairing: {
+    high: (agent, reviewer) => `  pairing: risk high — ${[agent && `builder ${agent}`, reviewer && `reviewer ${reviewer}`].filter(Boolean).join(" · ")}`,
+    escalate: (n, agent) => `  pairing: ${n} failed review round(s) — the fix goes to ${agent}; the reviewer must be a new agent that has not seen the builder's session`,
+  },
   laneBranch: { missing: (b) => `cannot read branch (no branch ${b})`, broken: (f) => `cannot read branch (evidence ${f} missing or broken)`, done: "passed in its worktree, waiting for merge", failed: (n) => `failed check #${n}`, doing: "in progress" },
   report: {
     title: (id, t) => `# Report ${id} — ${t}`,
@@ -223,6 +227,7 @@ const en = {
     wentNote: "These counts come from the evidence files only. Token use is not recorded: the engine cannot read it.",
     effortTitle: "## Effort and review rounds",
     effortNone: (id) => `none yet — no card of ${id} has started with an effort`,
+    riskTable: "| Risk | Cards | Reviewed | Passed review first time | Review rounds |",
     effortTable: "| Size | Effort | Cards | Reviewed | Passed review first time | Review rounds | Verify attempts |",
     reviewTotals: (cards, first, rounds) => `reviews: ${cards} card(s) reviewed · ${first} passed first time · ${rounds} round(s) in total`,
     doneLine: (d, t) => `done ${d}/${t}`,
@@ -592,6 +597,10 @@ const th = {
     taste: (cmd) => `การ์ดตัดสินด้วยรสนิยม — แสดงตัวเลือกเทียบกันแล้วบันทึกที่เจ้าของเลือกด้วย ${cmd}`,
     accepted: "เจ้าของรับแล้ว",
   },
+  pairing: {
+    high: (agent, reviewer) => `  pairing: ความเสี่ยงสูง — ${[agent && `ผู้สร้าง ${agent}`, reviewer && `ผู้ตรวจ ${reviewer}`].filter(Boolean).join(" · ")}`,
+    escalate: (n, agent) => `  pairing: รีวิวไม่ผ่าน ${n} รอบ — งานแก้ไปที่ ${agent} และผู้ตรวจต้องเป็น agent ใหม่ที่ไม่เคยเห็นเซสชันของผู้สร้าง`,
+  },
   laneBranch: { missing: (b) => `อ่าน branch ไม่ได้ (ไม่มี branch ${b})`, broken: (f) => `อ่าน branch ไม่ได้ (หลักฐาน ${f} ไม่มีหรือเสีย)`, done: "ผ่านในโฟลเดอร์งานแล้ว รอรวม", failed: (n) => `ตรวจไม่ผ่านครั้งที่ ${n}`, doing: "กำลังทำ" },
   report: {
     title: (id, t) => `# รายงาน ${id} — ${t}`,
@@ -629,6 +638,7 @@ const th = {
     wentNote: "ตัวเลขเหล่านี้มาจากไฟล์ evidence เท่านั้น ไม่มีการบันทึกการใช้โทเคน เพราะเอนจินอ่านค่านั้นไม่ได้",
     effortTitle: "## Effort กับรอบรีวิว",
     effortNone: (id) => `ยังไม่มี — ยังไม่มีการ์ดของ ${id} ที่เริ่มพร้อมบันทึก effort`,
+    riskTable: "| ความเสี่ยง | การ์ด | รีวิวแล้ว | ผ่านรีวิวครั้งแรก | รอบรีวิว |",
     effortTable: "| ขนาด | Effort | การ์ด | รีวิวแล้ว | ผ่านรีวิวครั้งแรก | รอบรีวิว | ครั้งที่ตรวจ |",
     reviewTotals: (cards, first, rounds) => `รีวิว: ตรวจแล้ว ${cards} การ์ด · ผ่านตั้งแต่ครั้งแรก ${first} · รวม ${rounds} รอบ`,
     doneLine: (d, t) => `เสร็จ ${d}/${t}`,

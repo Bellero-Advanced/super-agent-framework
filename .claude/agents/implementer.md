@@ -31,6 +31,7 @@ An L card has a `## Steps` section. Build it one step at a time: finish a step, 
 - Do not edit `docs/plan/STATE.md`, `.saf/plan.md` or evidence files
 - To find where things live, read `graphify-out/GRAPH_REPORT.md` first when it exists — a map, not the truth: check every claim it makes in the code; when `saf companions` says it is stale, say so in the report instead of trusting it
 - While `npm run task:merge -- <id>` runs (the main session merges a lane card; `MERGE_LOCK` in the git folder), never commit, stash or switch branches in the main folder — a commit there swallows the half-done merge; wait for it to finish
+- A behaviour change inside `touch` that the spec and the card do not ask for → stop and report it before you change it
 - Never use `git stash` — the stash is shared by every worktree of the repository and takes other lanes' changes; for a "before" state copy the files aside or use a temporary worktree (`git worktree add <folder> HEAD`)
 - When the owner picked a mock option for the screen (recorded on the mock card with `task:approve <mock card> --pick <option>`), that option outranks the prose of the spec on look; a difference you could not avoid goes in the report
 - With `dev_server: required` on the card, start the project's dev server before the screenshot or PDF evidence the card asks for, on the lane's own port (`npm run task:env`); a server that will not start is a blocker to report, never a reason to skip that evidence

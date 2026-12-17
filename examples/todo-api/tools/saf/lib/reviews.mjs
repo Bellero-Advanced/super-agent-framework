@@ -5,7 +5,7 @@ import { scriptCommand } from "./config.mjs";
 import { FRICTION_MARKER, FrictionError, appendEntry } from "./friction.mjs";
 import { EVIDENCE_DIR, SPEC_DIR, formatTime, loadPlan } from "./plan.mjs";
 import { resolveCommit } from "./git.mjs";
-import { TaskError, branchEvidence, laneFolder, reopenCard, writeJson } from "./task.mjs";
+import { TaskError, branchEvidence, laneFolder, pairedAgents, reopenCard, writeJson } from "./task.mjs";
 import { textFor } from "./text.mjs";
 
 /**
@@ -269,6 +269,11 @@ export function recordReview(ctx, id, result, opts = {}) {
   const old = readReviews(root, id);
   if (!old.ok) throw new TaskError(`${old.file}: ${old.why} — fix or remove the file by hand, nothing written`);
 
+  // B-009: a pass on the commit of the last failed round of the same axis, with no verify since, would count the old passed evidence again
+  const lastFail = [...old.rounds].reverse().find((r) => r.axis === axis || (r.axis === undefined && axis === DEFAULT_AXIS));
+  if (result === "pass" && lastFail?.result === "fail" && lastFail.head === head && lastFail.verifyAt === seen.verified.at && lastFail.verifyAttempts === seen.attempts) {
+    throw new TaskError(`round ${lastFail.round} failed on this commit (${String(head).slice(0, 7)}) and no ${verifyCmd} ran since — fix the card, run ${verifyCmd}, commit the evidence, then record the pass`);
+  }
   const page = opts.page === undefined ? null : checkPage(ctx, plan, id, result, opts.page);
   const now = (ctx.now?.() ?? new Date()).toISOString();
   const row = { round: old.rounds.length + 1, at: now, result, kinds, note, axis, ...(page ? { page } : {}), head, verifyAttempts: seen.attempts, verifyAt: seen.verified.at };
@@ -291,6 +296,11 @@ export function recordReview(ctx, id, result, opts = {}) {
   writeJson(root, reviewsPath(id), { id, rounds: all });
   if (result === "fail" && !ev.lane) reopenCard(ctx, id, row.round);
   if (result === "fail" && isHeld(all, plan.approvals, id)) ctx.log?.(heldText(config, id, all));
+  else if (result === "fail") {
+    // spec model-pairing rule 4: after PAIRING.escalateAfter failed rounds the fix goes to the strong builder (never lifts the stop rule above)
+    const paired = pairedAgents(config, plan.cards.get(id) ?? {}, all.filter((r) => r.result === "fail").length);
+    if (paired.agent && paired.failedRounds) ctx.log?.(textFor(config.people.docLanguage).pairing.escalate(paired.failedRounds, paired.agent));
+  }
   const drifted = result === "fail" && branch && ev.worktree ? driftedPlanFiles(root, plan, id, ev.worktree) : [];
   return { round: row.round, friction, worktree: branch ? (ev.worktree ?? null) : null, ...(drifted.length ? { syncPlan: drifted } : {}) };
 }

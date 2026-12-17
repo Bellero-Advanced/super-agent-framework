@@ -25,6 +25,8 @@ You measure. You do not fix. Follow the `test-runner` and `evidence-before-done`
 
 UI work: screenshots of the empty, loading and error states; check long text does not overflow. With `dev_server: required` on the card, start the project's dev server{{#if lanesOn}} on the lane's own port (`{{cmd.taskEnv}}`){{/if}} first; a server that will not start is a blocker to report, never a reason to skip the screenshot or PDF evidence the card asks for.
 
+A behaviour change inside `touch` that the spec and the card do not ask for → stop and report it before you change it.
+
 ## Shells
 
 - Stop every background shell or watcher you started before you report

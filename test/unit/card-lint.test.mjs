@@ -230,7 +230,7 @@ test("live-order: a release-operator card without live: true is a warning, a liv
     write(p.root, file, cardFile({ id }).replace("role: implementer\n", `role: ${role}\n${extra}`));
   };
   withRole("T-M1-01", "release-operator");
-  withRole("T-M1-02", "release-operator", "live: true\norders:\n  - O-001\n");
+  withRole("T-M1-02", "release-operator", "live: true\nrisk: high\norders:\n  - O-001\n"); // a live card also needs risk: high (risk-missing)
   const r = run(p);
   assert.deepEqual(rules(r, "T-M1-01"), ["warn live-order"]);
   assert.deepEqual(rules(r, "T-M1-02"), []);

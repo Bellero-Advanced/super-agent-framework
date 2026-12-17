@@ -4,7 +4,7 @@ import { FLOW_SOURCES_URL, flowOf, flowRows, formatSpan } from "./flow.mjs";
 import { groupFriction } from "./friction.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
-import { EVIDENCE_DIR, PLAN_DIR, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
+import { EVIDENCE_DIR, PLAN_DIR, RISK_LEVELS, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
 import { TEXT, textFor } from "./text.mjs";
 
 /**
@@ -69,7 +69,7 @@ export function renderReport(input, mid) {
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
   out.push("", ...budgetRows(plan, m, r, tz));
   out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r, unreadable));
-  out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r, unreadable));
+  out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r, unreadable), ...riskRows(plan, m, roundsOf, r, unreadable));
   out.push("", r.flowTitle, "", ...flowBody(plan, m.id, r, tz, input.now ?? new Date()));
   const done = m.cards.filter((id) => ["done", "legacy"].includes(cardStatus(plan, id))).length;
   out.push("", r.doneLine(done, m.cards.length), "", r.gates, "");
@@ -128,6 +128,19 @@ function effortRows(plan, m, roundsOf, r, unreadable) {
   const rank = (key) => (key === "—|—" ? 99 : SIZES.indexOf(key[0]) * 10 + EFFORTS.indexOf(key.split("|")[1]));
   const rows = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([key, g]) => `| ${key.split("|").join(" | ")} | ${g.cards} | ${g.reviewed}${g.unreadable ? "?" : ""} | ${g.first} | ${g.rounds} | ${g.attempts} |`);
   return [r.effortTable, "|---|---|---|---|---|---|---|", ...rows];
+}
+
+/** Spec model-pairing rule 8: review rounds by risk, one row per level of `RISK_LEVELS`; only when the milestone has a card above the default level. */
+function riskRows(plan, m, roundsOf, r, unreadable) {
+  const risk = (id) => plan.cards.get(id)?.risk ?? RISK_LEVELS[0];
+  if (!m.cards.some((id) => risk(id) !== RISK_LEVELS[0])) return [];
+  const rows = RISK_LEVELS.map((level) => {
+    const ids = m.cards.filter((id) => risk(id) === level && plan.evidence.get(id));
+    const rounds = ids.map((id) => roundsOf.get(id) ?? []);
+    const bad = ids.filter((id) => unreadable.has(id)).length;
+    return `| ${level} | ${ids.length} | ${rounds.filter((x) => x.length).length}${bad ? "?" : ""} | ${rounds.filter((x) => x[0]?.result === "pass").length} | ${rounds.reduce((n, x) => n + x.length, 0)} |`;
+  });
+  return ["", r.riskTable, "|---|---|---|---|---|", ...rows];
 }
 
 /** The "Friction" section (spec friction-log rule 15): open and carded entries, then the brief for the designer grouped by kind and area. */
