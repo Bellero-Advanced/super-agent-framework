@@ -267,7 +267,7 @@ test("AUDIT-AC-07 the release-operator and implementer agents, written from the 
   assert.equal(JSON.parse(read("examples", "todo-api", "package.json")).scripts["task:log"], "node tools/saf/bin/saf.mjs task log");
 });
 
-test("AUDIT-AC-07 task:report lists the live rows and the decision rows of the milestone's cards only", async () => {
+test("AUDIT rule 8: task:report lists the live rows and the decision rows of the milestone's cards only", async () => {
   const { root, config: cfg } = await repo({
     [LIVE]: `# Live-action log\n\n${audit.LOG_MARKERS.live}\n- L-001 · 2026-01-01 · T-M1-01 · orders: O-001 · dry run: d1 · result: r1 · rollback: b1\n- L-002 · 2026-01-01 · T-M7-01 · orders: O-001 · dry run: d2 · result: r2 · rollback: b2\n`,
     [DECISION]: `# AI decision log\n\n${audit.LOG_MARKERS.decision}\n- A-001 · 2026-01-02 · T-M1-02 · what: w1 · why: y1 · undo: u1\n`,
@@ -280,7 +280,7 @@ test("AUDIT-AC-07 task:report lists the live rows and the decision rows of the m
   assert.match(empty, /## Live actions and AI decisions\n\nno live action was logged for a card of this milestone\n\nno AI decision was logged for a card of this milestone/);
 });
 
-test("AUDIT-AC-07 task:log with no argument lists the last LOG_LIMITS.list rows of each log, oldest first", async () => {
+test("AUDIT rule 6: task:log with no argument lists the last LOG_LIMITS.list rows of each log, oldest first", async () => {
   const rows = Array.from({ length: audit.LOG_LIMITS.list + 3 }, (_, i) => `- A-${String(i + 1).padStart(3, "0")} · 2026-01-01 · T-M1-02 · what: w${i + 1} · why: y · undo: -\n`).join("");
   const { root } = await repo({ [DECISION]: `# AI decision log\n\n${audit.LOG_MARKERS.decision}\n${rows}` });
   const r = cli(root, "task", "log");
@@ -307,11 +307,18 @@ test("AUDIT-AC-08 appendOnlyBroken: an append passes, a rewritten, removed or em
   for (const f of APPEND_ONLY_FILES) {
     assert.deepEqual(bad(new Map(same).set(f, "one\nTWO\nthree\n")), [f], `${f} rewritten`);
     assert.deepEqual(bad(new Map(same).set(f, "two\n")), [f], `${f} cut`);
+    assert.deepEqual(bad(new Map(same).set(f, "")), [f], `${f} emptied`);
   }
   const gone = new Map(same);
   gone.delete(DECISION);
   assert.deepEqual(bad(gone), [DECISION]);
   assert.deepEqual(appendOnlyBroken(() => null, () => "new\n"), [], "a file that was not there at the start");
+  // an old last line without a line break must not be extended; a new line after it is an append
+  const one = (a, b) => appendOnlyBroken((f) => (f === FRICTION ? a : null), (f) => (f === FRICTION ? b : null));
+  assert.deepEqual(one("one\ntwo", "one\ntwo extended\n"), [FRICTION], "last line extended");
+  assert.deepEqual(one("one\ntwo", "one\ntwo\nthree\n"), [], "a line after an unterminated last line");
+  assert.deepEqual(one("one\ntwo", "one\ntwo"), [], "unchanged");
+  assert.deepEqual(one("one\ntwo", "one\r\ntwo\r\nthree"), [], "CRLF");
 });
 
 test("AUDIT-AC-08 task:verify of a card that rewrites an old line of friction.md fails naming the file; one that only appends a line passes", async () => {
@@ -394,10 +401,30 @@ test("AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails nami
   assert.ok(lines.some((l) => l.includes(`${FRICTION} only grows`)), lines.join("\n"));
 });
 
-test("AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines", () => {
+test("AUDIT rule 5: the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines", () => {
   const read = (...p) => readFileSync(join(REPO, ...p), "utf8");
   for (const lang of ["en", "th"]) assert.equal(read("kit", "tools-saf", "templates", lang, "docs", "plan", "README.md").split("{{cmd.taskLogCheck}}").length, 2, `${lang}: named once`);
   for (const f of [["docs", "plan", "README.md"], ["examples", "todo-api", "docs", "plan", "README.md"]]) assert.match(read(...f), /live: true` cards lists `npm run task:log -- --check <M>` as the command of an exit gate/, f.join("/"));
   const ignore = read(".gitignore").split(/\r?\n/);
   for (const f of [LIVE, DECISION]) assert.ok(ignore.includes(`${f}.lock`), f);
+});
+
+test("AUDIT-AC-08 task:merge refuses a lane branch that changes live-log.md or decision-log.md (task:log is refused in a lane, so it was written by hand), exit 3, the file named", async () => {
+  for (const file of [LIVE, DECISION]) {
+    const lane = await verifiedLane();
+    write(lane.lane, file, `# hand written\n\n${audit.LOG_MARKERS[file === LIVE ? "live" : "decision"]}\n`);
+    commitAll(lane.lane, "wrote a log by hand");
+    await assert.rejects(task.mergeCard(lane.ctx, "T-M1-01", { checks: [] }), (e) => {
+      assert.equal(e.exitCode, 3);
+      assert.ok(e.message.includes(`${file} changed on`), e.message);
+      assert.ok(e.message.includes("written by hand"));
+      return true;
+    });
+  }
+});
+
+test("AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report", () => {
+  const read = (...p) => readFileSync(join(REPO, ...p), "utf8");
+  for (const lang of ["en", "th"]) assert.match(read("kit", "tools-saf", "templates", lang, "docs", "plan", "README.md"), /^- `\{\{cmd\.taskLog\}\}` .*`log:`/m, lang);
+  for (const f of [["docs", "plan", "README.md"]]) assert.match(read(...f), /^- `npm run task:log` with `live` or `decision` is refused inside a lane worktree too: .*`log:` line in its report/m, f.join("/"));
 });

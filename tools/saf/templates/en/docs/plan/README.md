@@ -161,6 +161,7 @@ failed, crashed or did the wrong thing) · `doc-drift` (a document, card or temp
 - the commands only write the file and never commit: commit it on its own, `git commit -m "chore(plan): friction F-<nnn>" -- docs/plan/friction.md`
 {{#if lanesOn}}
 - `add` and `close` are refused inside a lane worktree: an agent in a lane puts a `friction:` line in its report and the main session records it
+- `{{cmd.taskLog}}` with `live` or `decision` is refused inside a lane worktree too: an agent in a lane puts a `log:` line in its report and the main session records it
 {{/if}}
 - while an entry is open or carded the session summary shows `Friction: <open> open · <carded> carded`
 {{#if pmNpm}}
