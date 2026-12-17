@@ -8,7 +8,8 @@ import { REPO, cleanup, commitAll, fakeCtx, gitRepo, lib, planRepo, write } from
 const task = await lib("task.mjs");
 const rv = await lib("reviews.mjs");
 const lint = await lib("lint.mjs");
-const { PAIRING, resolveConfig, pairingAgents, validateConfig } = await lib("config.mjs");
+const { QUESTIONS } = await lib("choices.mjs");
+const { NEW_SETUP_PAIRING, PAIRING, resolveConfig, pairingAgents, validateConfig } = await lib("config.mjs");
 const { RISK_LEVELS, loadPlan } = await lib("plan.mjs");
 const { generate } = await lib("generate.mjs");
 const { renderReport } = await lib("report.mjs");
@@ -62,7 +63,7 @@ test("PAIR-AC-02 generate with models.pairing on writes the strong agents of the
   assert.ok(!existsSync(join(root, ".claude/agents/designer-strong.md")), "a main-lane role gets none");
   assert.deepEqual(pairingAgents(config).map((a) => a.name).sort(), ["db-guardian-strong", "implementer-strong", "qa-runner-strong", "spec-reviewer-strong"]);
   assert.match(read_(root, ".claude/commands/saf.md"), /risk: high` takes the `-strong` builder/);
-  for (const pairing of [undefined, "off"]) {
+  for (const pairing of ["off"]) {
     const off = gitRepo();
     const made = generate(off, answers(pairing, []), { now: new Date("2026-01-02T00:00:00Z") });
     assert.ok(!existsSync(join(off, ".claude/agents/implementer-strong.md")) && !existsSync(join(off, ".claude/agents/spec-reviewer-strong.md")), `${pairing}: none`);
@@ -228,4 +229,25 @@ test("PAIR-AC-07 task:report shows review rounds by risk for normal and high car
   rv.recordReview(ctx, "T-M1-01", "pass");
   const md = renderReport({ plan: loadPlan(plain.root, plain.config), files: listRepoFiles(plain.root), read: (rel) => readFileSync(join(plain.root, rel), "utf8") }, "M1");
   assert.ok(!md.includes("| Risk |"));
+});
+
+test("PAIR-AC-02 a new setup that does not answer models.pairing writes on and the strong agents; a re-run keeps what the config says; the interview asks it", () => {
+  const answers = { project: { name: "Demo", type: "api" }, stack: { packageManager: "npm", commands: { test: "npm test" } } };
+  const root = gitRepo();
+  const first = generate(root, answers, { now: new Date("2026-01-02T00:00:00Z") });
+  assert.equal(first.config.models.pairing, NEW_SETUP_PAIRING);
+  assert.equal(NEW_SETUP_PAIRING, "on");
+  assert.equal(JSON.parse(read_(root, "saf.config.json")).models.pairing, "on");
+  assert.ok(existsSync(join(root, ".claude/agents/implementer-strong.md")));
+  assert.deepEqual(first.config.workflow.riskPaths, [], "riskPaths keeps its default");
+  const again = generate(root, { ...answers, models: { pairing: "off" } }, { now: new Date("2026-01-02T00:00:00Z") });
+  assert.equal(again.config.models.pairing, "off", "an explicit answer wins");
+  const rerun = generate(root, answers, { now: new Date("2026-01-02T00:00:00Z") });
+  assert.equal(rerun.config.models.pairing, "off", "a re-run without the answer keeps the config on disk");
+  generate(root, { ...answers, models: { pairing: "on" } }, { now: new Date("2026-01-02T00:00:00Z") });
+  assert.equal(generate(root, answers, { now: new Date("2026-01-02T00:00:00Z") }).config.models.pairing, "on", "…whichever value it holds");
+  const q = QUESTIONS.find((x) => x.id === "pairing");
+  assert.ok(q && q.group === 4 && q.kind === "choice" && q.keys[0] === "models.pairing");
+  assert.deepEqual(q.options, ["off", "on"]);
+  assert.match(read("kit", "claude", "skills", "saf-setup", "questions.md"), /`models\.pairing` \| on · off \| on \|/);
 });

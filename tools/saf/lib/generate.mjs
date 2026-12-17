@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
-import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, pairingAgents, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, NEW_SETUP_PAIRING, PAIRING_MODES, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, pairingAgents, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -1040,7 +1040,10 @@ export function planSetup(root, answers, opts = {}) {
   }
 
   // 2. config + package scripts first (templates need to know which scripts exist)
-  let config = resolveConfig(answers);
+  // models.pairing not answered: a re-run keeps the value of the config on disk, a new setup (no manifest yet) gets NEW_SETUP_PAIRING
+  const kept = readJson(join(root, CONFIG_FILE), null)?.models?.pairing;
+  const pairing = answers.models?.pairing ?? (PAIRING_MODES.includes(kept) ? kept : rerun ? undefined : NEW_SETUP_PAIRING);
+  let config = resolveConfig(pairing === undefined ? answers : { ...answers, models: { ...answers.models, pairing } });
   const gitignore = planGitignore(root, config);
   if (gitignore.text !== null) report.written.push(".gitignore (merged)");
   const packageJson = planPackageJson(root, config, report, opts.repointScripts === true);

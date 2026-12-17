@@ -16,7 +16,7 @@ const skillText = (name, body = "Run {{cmd.taskVerify}} first.") => `---\nname: 
 const read = (root, rel) => readFileSync(at(root, rel), "utf8");
 const manifestOf = (root) => JSON.parse(read(root, ".saf/manifest.json"));
 const entry = (dir, path = dir) => ({ path, sha256: readPack(dir).hash });
-const answers = (...external) => ({ stack: { packageManager: "npm" }, skills: { packs: [], external } });
+const answers = (...external) => ({ stack: { packageManager: "npm" }, models: { pairing: "off" }, skills: { packs: [], external } });
 const project = () => tmp("saf-safety-proj-");
 
 function pack(name = "team-pack", skills = ["alpha", "beta"], body) {

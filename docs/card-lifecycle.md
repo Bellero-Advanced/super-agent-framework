@@ -489,7 +489,7 @@ unless it is named).
   that holds a glob, so a shared helper is not listed, and a very common name such as `package.json` or `CLAUDE.md` is not
   matched) · `backlog-open` (an open review-backlog row on a file in `touch` that the
   card does not name) · `approved-file` (a file in `touch` has a current owner approval — the newest one for that file) · `live-order` (a `release-operator` card
-  without `live: true`) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
+  without `live: true`) · `risk-missing` (a `live: true` card, or one whose `touch` overlaps `workflow.riskPaths`, without `risk: high`; a "Done when" `lint ok` mark cannot silence it — only `risk: high` clears it) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
   item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief)) · `package-unreadable`
   (`package.json` is not valid JSON, so the script checks are skipped) · `ready-scenarios` · `dev-server` · `path-requires` (see
   [Ready checks](#ready-checks))
@@ -540,6 +540,11 @@ An order permits or forbids an action; a decision (`docs/DECISIONS.md`) says how
   names active `allow` orders in `orders: [O-<nnn>, …]`; the plan check, `task:start` and `task:verify` refuse it when it names
   no order, or an order does not exist, was revoked or is a `forbid` order, and `task:lint` warns (`live-order`) about a `release-operator` card that
   is not live
+- the card field `risk` is `normal` (the default) or `high` (`RISK_LEVELS` in `lib/plan.mjs`; another value is a plan issue). With
+  `models.pairing: on` ([config-reference.md](config-reference.md#models)), `task:start` of a `risk: high` card names the
+  strong builder of its role and `spec-reviewer-strong` in its agent line and records them in the evidence (`started.agent`,
+  `started.reviewer`); after a failed review round the fix of any card goes to the strong builder and the reviewer must be a
+  new agent ([roles.md](roles.md#strong-agent-files)). `task:report` shows review rounds by risk when a card of the milestone is `high`
 - the SessionStart summary shows `Standing orders: <n> active` when at least one order is active
 - the commands only write the file, they never commit — commit it on its own; inside a lane worktree they are refused:
   orders come only from the owner, and the main session records them with the command, in the owner's words

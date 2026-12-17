@@ -106,7 +106,7 @@ test("skill packs: recommended from answers, chosen packs installed, dropped pac
   assert.deepEqual(resolveConfig({ project: { type: "game" }, skills: { packs: ["i18n"] } }).skills.packs, ["i18n"], "an explicit choice wins");
 
   const root = gitRepo();
-  const answers = (packs) => ({ project: { type: "web-app" }, people: { uiLanguages: ["en", "th"] }, stack: { packageManager: "none" }, skills: { packs } });
+  const answers = (packs) => ({ project: { type: "web-app" }, people: { uiLanguages: ["en", "th"] }, stack: { packageManager: "none" }, models: { pairing: "off" }, skills: { packs } });
   generate(root, answers(["ui-frontend", "i18n", "game", "db-migrations"]));
   for (const p of ["ui-frontend", "i18n", "game", "db-migrations"]) assert.ok(existsSync(join(root, `.claude/skills/${p}/SKILL.md`)), p);
   assert.match(read(root, ".claude/skills/i18n/SKILL.md"), /UI languages: en, th\./);
