@@ -359,15 +359,21 @@ function openLane(ctx, plan, card, restart) {
   return ev;
 }
 
-/** Steps 3–5 — repeatable, no extra commits, never overwrite work in the worktree. */
-function finishLane(ctx, ev) {
+/**
+ * Steps 3–5 — repeatable, no extra commits, never overwrite work in the worktree.
+ * `opts.sync` false (a paused lane, docs/specs/pause-resume.md rule 6): step 3 is skipped — the lane branch keeps its own commits and is never moved by the pause commit in the main folder.
+ * `opts.reopened`: a failure says the worktree is back but the step failed (not "started").
+ */
+function finishLane(ctx, ev, opts = {}) {
   const root = ctx.root;
   const dir = join(root, ev.worktree);
   let step = 3;
   try {
-    const commit = lastCommitOf(root, evidencePath(ev.id));
-    if (!commit) throw new Error("no commit of the evidence in the main folder");
-    if (!isAncestor(dir, commit, "HEAD")) gitWrite(dir, ["merge", "--ff-only", commit]);
+    if (opts.sync !== false) {
+      const commit = lastCommitOf(root, evidencePath(ev.id));
+      if (!commit) throw new Error("no commit of the evidence in the main folder");
+      if (!isAncestor(dir, commit, "HEAD")) gitWrite(dir, ["merge", "--ff-only", commit]);
+    }
     step = 4;
     if (!existsSync(join(dir, LANE_FILE))) writeFileSync(join(dir, LANE_FILE), `${JSON.stringify({ card: ev.id, lane: ev.lane })}\n`);
     copyLaneEnv(ctx, dir);
@@ -378,6 +384,7 @@ function finishLane(ctx, ev) {
       if (r && r !== 0) throw new Error(`${install} exited ${r}`);
     }
   } catch (e) {
+    if (opts.reopened) throw new StartIncomplete(`${ev.id}: worktree ${ev.worktree} reopened on branch ${ev.branch} but step ${step} failed: ${errText(e)} — it is still marked paused; fix it, then run ${cmd(ctx.config, "task:resume")} again`);
     throw new StartIncomplete(`${ev.id} started (evidence committed · lane ${ev.lane}) but step ${step} failed: ${errText(e)} — fix it, then run ${cmd(ctx.config, "task:start", `${ev.id} --worktree --resume`)}`);
   }
 }
@@ -422,6 +429,39 @@ function copyLaneEnv(ctx, dir) {
   writeFileSync(dest, bytes, { flag: "wx" }); // wx never follows a link
 }
 
+/**
+ * docs/specs/pause-resume.md rules 3 and 6: a lane's worktree path comes from the evidence, so it must stay inside `workflow.worktreeDir` —
+ * relative, no `..`, below the folder, and neither the folder nor its parent a link that leads out. null = fine.
+ */
+export function laneDirProblem(root, config, worktree) {
+  const base = config.workflow.worktreeDir;
+  if (typeof worktree !== "string" || !worktree) return "the evidence names no worktree";
+  const parts = worktree.split(/[\\/]/);
+  if (isAbsolute(worktree) || parts.includes("..") || parts.includes("")) return `${worktree} is not a path inside ${base}`;
+  const rel = normalize(worktree).split(sep).join("/");
+  if (!rel.startsWith(`${normalize(base).split(sep).join("/")}/`)) return `${worktree} is not a path inside ${base}`;
+  const abs = join(root, rel);
+  try {
+    if (lstatSync(abs).isSymbolicLink()) return `${worktree} is a link — not touched`;
+    const parent = realpathSync(dirname(abs));
+    const inside = realpathSync(join(root, base));
+    if (parent !== inside && !parent.startsWith(`${inside}${sep}`)) return `${worktree} resolves outside ${base}`;
+  } catch {
+    // the folder does not exist (yet): nothing to follow
+  }
+  return null;
+}
+
+/** Rule 6: the evidence without `paused` — the key is written last, so removing it gives back the bytes the lane started with. */
+function clearPaused(ctx, id) {
+  const plan = loadPlan(ctx.root, ctx.config);
+  const ev = plan.evidence.get(id);
+  if (!ev) return;
+  const raw = { ...evidenceAsRead(plan, ev) };
+  delete raw.paused;
+  commitPlanFiles(ctx, id, `chore(plan): resume ${id} lane ${ev.lane} (task:resume)`, () => writeJson(ctx.root, evidencePath(id), raw));
+}
+
 function resumeLane(ctx, id) {
   if (!isMainFolder(ctx.root)) throw new TaskError("--worktree runs in the main folder only");
   const plan = loadPlan(ctx.root, ctx.config);
@@ -429,6 +469,25 @@ function resumeLane(ctx, id) {
   requireCard(plan, id);
   const ev = plan.evidence.get(id);
   if (!ev?.lane || !ev.branch || !ev.worktree || ev.status === "done") throw new TaskError(`${id} is not a started, unfinished lane card — --resume is for a --worktree start that failed at steps 3–5`);
+  const paused = typeof ev.paused === "string";
+  if (paused) {
+    const bad = laneDirProblem(ctx.root, ctx.config, ev.worktree);
+    if (bad) throw new TaskError(`${id}: ${bad} — nothing reopened`);
+    if (ev.branch !== `${ctx.config.workflow.branchPrefix}${id}`) throw new TaskError(`${id}: branch ${ev.branch} is not ${ctx.config.workflow.branchPrefix}${id} — nothing reopened`);
+    if (!resolveCommit(ctx.root, `refs/heads/${ev.branch}`)) throw new TaskError(`${id}: branch ${ev.branch} is gone — nothing reopened (its work is not in this repository: the owner decides, ${cmd(ctx.config, "task:abandon", id)} or restore the branch)`);
+    const pending = changedSince(ctx.root, "HEAD").filter(isPlanFile);
+    if (pending.length) throw new TaskError(`plan files are not committed — commit them before resuming a lane: ${list(pending)}`);
+    const dir = join(ctx.root, ev.worktree);
+    if (existsSync(dir)) {
+      if (currentBranch(dir) !== ev.branch) throw new TaskError(`${id}: ${ev.worktree} exists but is not on branch ${ev.branch} — not touched`);
+    } else {
+      gitWrite(ctx.root, ["worktree", "prune"]); // a folder deleted by hand is still in git's list and would refuse the add
+      gitWrite(ctx.root, ["worktree", "add", ev.worktree, ev.branch]); // the branch and its commits come back as they were
+    }
+    finishLane(ctx, ev, { sync: false, reopened: true });
+    clearPaused(ctx, id);
+    return ev;
+  }
   if (!existsSync(join(ctx.root, ev.worktree))) {
     if (resolveCommit(ctx.root, `refs/heads/${ev.branch}`)) {
       throw new TaskError(`branch ${ev.branch} exists but folder ${ev.worktree} does not — open it yourself (git worktree add ${ev.worktree} ${ev.branch}) and --resume again, or ${cmd(ctx.config, "task:abandon", id)}`);

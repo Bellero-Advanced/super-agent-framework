@@ -400,6 +400,48 @@ An idea ("it would be nice if…") waits outside the plan, in `docs/plan/ideas.m
 - the commands never commit — commit the file (and the brief after a promotion) on its own; inside a lane worktree `add`,
   `reject` and `promote` are refused
 
+## Pause and resume
+
+A project that stops for a while keeps its lanes, installs and build outputs on disk and forgets where each card was.
+`task:pause` stops the work cleanly and `task:resume` picks it up from one note. Both run in the main folder only and are
+refused while `task:merge` holds the merge lock.
+
+- `task:pause` is refused while the main folder has uncommitted files (it names them) and when a path in
+  `workflow.pause.clean` is absolute or leaves the repository; nothing is changed in either case. `--dry-run` prints every
+  action and changes nothing; any other option, or `--dry-run` twice, is a usage error (exit 2)
+- it writes `docs/plan/notes/resume.md` (`RESUME_FILE` in `lib/plan.mjs`, overwritten by every pause): the time, each active
+  milestone with its done and total cards, each card in progress with its lane, branch, last verify result and next step (the
+  first step in the card's `## Steps` whose `<id> step <k>/<n>` commit is missing), the open owner asks (budget, slice,
+  held reviews, owner questions) and the facts `task:doctor` prints
+- for each lane card in progress it removes the worktree with `git worktree remove`, never `--force`, and keeps the branch and
+  the evidence; the evidence gets `paused: <time>` as its last key. It keeps the lane open and names the files or the reason
+  (in the output, in `--dry-run` and in the note) when the worktree has uncommitted files, has git-ignored files that resume
+  does not put back, is not on its card branch (a detached HEAD too), is not a worktree of this repository, or when git
+  cannot remove it; the others go on and the exit is 1. What resume puts back does not keep a lane open: the lane label,
+  the `workflow.laneEnv.to` copy while it equals its source, and the lane install output (`PAUSE.installOutput` in
+  `lib/pause.mjs`, by package manager, only when `workflow.laneInstall` is set). A worktree folder deleted by hand is
+  recorded as paused and dropped from git's list with `git worktree prune`; a second pause rewrites the note and lists the
+  closed lanes as closed
+- it deletes only what the globs of `workflow.pause.clean` reach and prints each path with its size and the size freed (a
+  path two globs reach is counted once). It never follows a link, never enters another repository, the worktree folder
+  or a `.git` folder, and deletes no folder that holds the worktree folder. A path git tracks is refused (exit 1); a folder
+  with a tracked file in it is not deleted whole — the walk goes into it and deletes only the untracked paths the glob reaches,
+  refusing each tracked one. A folder it cannot read is named as not readable (exit 1) and the rest goes on. What is deleted
+  is not put back: `task:resume` never restores build outputs, the project builds them again
+- it never changes a milestone's `status`; its last line says the owner may set `paused` in the milestone file
+- the pause holds the merge lock while it runs (`task:merge`, `task:release`, `task:start` and a second pause are refused while it runs, naming it as a `task:pause` run; a lock left by a pause that died is taken over with one line); it refuses, changing nothing, when the note,
+  `STATE.md`, the mirror or the evidence file of a card in progress, or a folder above one, is a link
+- the note and the changed evidence are committed together, alone, with the subject `PAUSE.subject` (`lib/pause.mjs`); when
+  that fails the files are put back and the worktrees closed in this run are reopened from their branches, so the lanes
+  and the evidence agree
+- `task:resume` prints the note, then reopens each card whose evidence has `paused` with `task:start <id> --worktree
+  --resume`: the worktree comes back from the card's own branch (its commits are not moved), the lane install runs, nothing
+  that exists is overwritten, and the commit that clears `paused` leaves the evidence byte for byte as it was before the
+  pause. A card whose branch is gone or is not `workflow.branchPrefix` plus its id, or whose worktree path leaves
+  `workflow.worktreeDir`, is listed with the reason
+  and left for the owner (exit 1); running it again reopens only what is still paused
+- while any evidence has `paused` the SessionStart summary shows `Paused <date> — read docs/plan/notes/resume.md`
+
 ## Problem brief
 
 A milestone starts from one page that says what problem it solves, before any card is written. The brief is

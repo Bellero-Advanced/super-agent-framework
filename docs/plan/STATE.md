@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 17/25
+## M7 Several active milestones, machine room, packs and live work — cards done 18/25
 
-- In progress: **T-M7-12** saf pause and saf resume close and reopen the work from one resume note — started 2026-12-16 04:54 · not verified yet · lane 1 · .claude/worktrees/T-M7-12
+- In progress: none
 - Next: T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round · T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate · T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public
 - budget 25 · planned 25 · added 0
 
@@ -26,7 +26,7 @@
 | [T-M7-19](tasks/M7/T-M7-19.md) | A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env | ✓ passed | [T-M7-19.json](evidence/T-M7-19.json) · passed 2026-12-16 04:26 (7 commands) · full suite deferred to gate |
 | [T-M7-16](tasks/M7/T-M7-16.md) | Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane | ✓ passed | [T-M7-16.json](evidence/T-M7-16.json) · passed 2026-12-16 04:40 (7 commands) · full suite deferred to gate |
 | [T-M7-11](tasks/M7/T-M7-11.md) | Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one | ✓ passed | [T-M7-11.json](evidence/T-M7-11.json) · passed 2026-12-16 04:52 (6 commands) · full suite deferred to gate |
-| [T-M7-12](tasks/M7/T-M7-12.md) | saf pause and saf resume close and reopen the work from one resume note | ▶ in progress | [T-M7-12.json](evidence/T-M7-12.json) · started 2026-12-16 04:54 · not verified yet |
+| [T-M7-12](tasks/M7/T-M7-12.md) | saf pause and saf resume close and reopen the work from one resume note | ✓ passed | [T-M7-12.json](evidence/T-M7-12.json) · passed 2026-12-17 21:08 (6 commands) · full suite deferred to gate |
 | [T-M7-13](tasks/M7/T-M7-13.md) | Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round | · not started | – |
 | [T-M7-14](tasks/M7/T-M7-14.md) | Live-action log and AI decision log: one append-only row each, checked at the gate | · not started | – |
 | [T-M7-15](tasks/M7/T-M7-15.md) | Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public | · not started | – |
@@ -51,7 +51,7 @@
 
 ## Latest evidence
 
-- T-M7-12 saf pause and saf resume close and reopen the work from one resume note — started 2026-12-16 04:54 · not verified yet
+- T-M7-12 saf pause and saf resume close and reopen the work from one resume note — passed 2026-12-17 21:08 (6 commands) · full suite deferred to gate
 - T-M7-11 Idea bank: /saf idea files an idea with fixed criteria, and only the owner promotes one — passed 2026-12-16 04:52 (6 commands) · full suite deferred to gate
 - T-M7-16 Self-driving loop: free lanes are dispatched without waiting for an event, and watch cards hold no lane — passed 2026-12-16 04:40 (7 commands) · full suite deferred to gate
 - T-M7-19 A lane reads the main folder's card and spec during a fix round, and lane tests get a committed test env — passed 2026-12-16 04:26 (7 commands) · full suite deferred to gate

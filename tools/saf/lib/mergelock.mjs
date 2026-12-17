@@ -21,8 +21,19 @@ export const TAKE_ATTEMPTS = 3;
 /** Data, not logic: a lock holder that starts with this is a release (`release <M>`, multi-milestone rule 20), not the merge of a card. */
 export const RELEASE_HOLDER = "release ";
 const byRelease = (card) => String(card).startsWith(RELEASE_HOLDER);
-/** The holder as a sentence part and the command that runs: `a merge of T-M1-01` · `task:merge`, or `a release M1` · `task:release`. */
-const holderOf = (card) => (byRelease(card) ? { what: `a ${card}`, command: "task:release", noun: "release" } : { what: `a merge of ${card}`, command: "task:merge", noun: "merge" });
+/** Data, not logic: the holder name `task:pause` takes the lock under (docs/specs/pause-resume.md rule 1 — the pause holds it while it closes lanes and commits the note). */
+export const PAUSE_HOLDER = "task:pause";
+/**
+ * The holder as a sentence part, the command that runs and whether a dead holder's file may be deleted by hand:
+ * `a merge of T-M1-01` · `task:merge`, `a release M1` · `task:release`, or `a task:pause run` · `task:pause`. A stale lock (its process is gone) is taken over by the next command,
+ * so the pause never tells anyone to delete the file — a pause that is still running owns it.
+ */
+const holderOf = (card) =>
+  card === PAUSE_HOLDER
+    ? { what: "a task:pause run", command: "task:pause", noun: "pause", deletable: false }
+    : byRelease(card)
+      ? { what: `a ${card}`, command: "task:release", noun: "release", deletable: true }
+      : { what: `a merge of ${card}`, command: "task:merge", noun: "merge", deletable: true };
 
 /** Raised when another `task:merge` (or a release) holds the lock. */
 export class MergeLockHeld extends Error {
@@ -113,7 +124,7 @@ export function lockState(root, alive = pidAlive) {
 /** The refusal line of a command that moves the main folder's branch, or null when no merge is running. */
 export function lockedWhy(root, alive = pidAlive) {
   const s = lockState(root, alive);
-  return s.state === "held" ? `${holderOf(s.card).what} is running (${holderOf(s.card).command}, started ${s.at}, process ${s.pid}; lock file ${lockPath(root)} — if that process is not a ${holderOf(s.card).command} any more, delete the file) — wait for it to finish, then run this again` : null;
+  return s.state === "held" ? `${holderOf(s.card).what} is running (${holderOf(s.card).command}, started ${s.at}, process ${s.pid}; lock file ${lockPath(root)}${holderOf(s.card).deletable ? ` — if that process is not a ${holderOf(s.card).command} any more, delete the file` : ""}) — wait for it to finish, then run this again` : null;
 }
 
 function link(path, info) {
@@ -258,7 +269,7 @@ export function preBashDecision(root, rawInput, { alive = pidAlive } = {}) {
   if (held) {
     // the lock reads every line of a heredoc and every comment as commands: text that hid a `git commit` would swallow the merge
     const hit = mainFolderGit(command, cwd, common, commandsOf(command, cwd, { strict: true }));
-    if (hit) return { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the ${holderOf(lock.card).noun} to finish (if that process is not a ${holderOf(lock.card).command} any more, delete the lock file)` };
+    if (hit) return { code: 2, line: `${holderOf(lock.card).what} is running (${holderOf(lock.card).command}, started ${lock.at}, process ${lock.pid}; lock file ${lockPath(root)}) — ${hit} in the main folder would swallow it: wait for the ${holderOf(lock.card).noun} to finish${holderOf(lock.card).deletable ? ` (if that process is not a ${holderOf(lock.card).command} any more, delete the lock file)` : ""}` };
   }
   if (!ruled) return { code: 0 };
   const loaded = loadRules(project);
