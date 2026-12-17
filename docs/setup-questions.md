@@ -10,7 +10,8 @@ answer and is asked for each pack):
 3. **Stack** — package manager (pnpm · npm · yarn · bun · none) · the real typecheck/lint/test/e2e/build commands · database ·
    monorepo · submodules
 4. **Models** — preset (Max · Balanced · Economy · Custom) · default session model ([model-presets.md](model-presets.md)) · effort
-   (`fixed` · `by-size`, recommended `fixed`: `by-size` gives M cards a lower effort and adds agent files — [roles.md](roles.md#variant-agent-files))
+   (`fixed` · `by-size`, recommended `fixed`: `by-size` gives M cards a lower effort and adds agent files — [roles.md](roles.md#variant-agent-files)) ·
+   pairing (`on` · `off`, recommended `on`: a card with `risk: high` gets a stronger builder and reviewer — [roles.md](roles.md#strong-agent-files))
 5. **Roles and skills** — optional library roles · a custom role · report language ([roles.md](roles.md)) · optional skill
    packs (ui-frontend · db-migrations · performance · i18n · mobile · game — [skills.md](skills.md)) · skill packs from
    your own folder: each is shown with `saf pack show` first and installed only after you answer yes, with no

@@ -38,6 +38,7 @@ export const LINT_RULES = {
   "dev-server": { level: "warn", message: (why) => `${why} — add dev_server: required (the agent starts the dev server on the lane's port), allowed or none to the card's frontmatter` },
   "path-requires": { level: "warn", message: (why, need) => `${why} — ${need}` }, // the level is the entry's own (workflow.lintRequires, rule 14)
   "package-unreadable": { level: "warn", message: () => "package.json cannot be read as JSON — the script checks of \"Done when\" are skipped" },
+  "risk-missing": { level: "warn", message: (why) => `${why} — add risk: high to the card's frontmatter (the stronger builder and a fresh reviewer, docs/specs/model-pairing.md)` },
   "lint-mark": { level: "error", message: (text) => text },
   "card-unlisted": { level: "error", message: (file, id) => `no milestone lists this card yet — add the line "  - ${id}" under cards: in ${file}, then run task:state --check` }, // spec parallel-sessions rule 5
 };
@@ -289,7 +290,9 @@ export function lintCard(plan, card, io) {
   let scripts = null;
   if (io.has("package.json")) {
     try {
-      scripts = JSON.parse(read("package.json") ?? "{}").scripts ?? {};
+      const text = read("package.json");
+      if (text === null) throw new Error("package.json cannot be read"); // an unreadable file is not an empty one: no script check at all
+      scripts = JSON.parse(text).scripts ?? {};
     } catch {
       if (pm !== "none") addCard("package-unreadable");
     }
@@ -366,6 +369,14 @@ export function lintCard(plan, card, io) {
   for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!new RegExp(`(?<![\\w-])${row.id}(?!\\d)`).test(src)) add("backlog-open", row);
 
   if (card.role === "release-operator" && !card.live) add("live-order");
+
+  // model-pairing rule 6: a live card, or one touching workflow.riskPaths, that does not say risk: high
+  if (card.risk !== "high") {
+    const riskPaths = plan.config?.workflow?.riskPaths ?? [];
+    const hit = riskPaths.length ? touchOverlaps(card.touch, riskPaths)[0]?.[0] : undefined;
+    if (card.live) add("risk-missing", "the card is live: true");
+    else if (hit) add("risk-missing", `touch ${hit} is in workflow.riskPaths`);
+  }
 
   const m = plan.milestones.find((x) => x.id === card.milestone);
   if (m && (m.status === "planned" || m.status === "active")) {

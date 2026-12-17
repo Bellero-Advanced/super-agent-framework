@@ -43,8 +43,10 @@ Unclear between two routes → ask one short question with a recommendation.
 
 Give the `spec-reviewer` the card id, the review types the card needs (a comma list of `text` · `data` · `security` · `refactor`, as its agent file defines them; none fits → name no type){{#if tokenSaving.reviewerDiff}} and the path `{{cmd.taskDiff}}` prints: the file holds exactly the files `{{cmd.taskVerify}}` counted as the card's — never build a diff by hand{{/if}}.
 
+The reviewer is always a new agent that has not seen the builder's session; the builder never reviews its own card{{#if pairingOn}}. A card with `risk: high` takes the `-strong` builder and `spec-reviewer-strong` that the agent line of `{{cmd.taskStart}}` names{{/if}}.
+
 After every spec review the main session records the result with `{{cmd.taskReview}}` (`pass`, or `fail` with the kinds that
-apply). On `fail` the card is open again: the builder fixes it and runs `{{cmd.taskVerify}}` again, no restart. `task:review` does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone{{#if lanesOn}} (before `{{cmd.taskMerge}}`){{/if}}
+apply). On `fail` the card is open again: the builder fixes it{{#if pairingOn}} (the agent the fail message names, when it names one){{/if}} and runs `{{cmd.taskVerify}}` again, no restart. `task:review` does not commit: commit the round file `docs/plan/evidence/reviews/<id>.json` alone{{#if lanesOn}} (before `{{cmd.taskMerge}}`){{/if}}
 with `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`.
 {{#if lanesOn}}
 After you amend a card or spec of a lane card, run `{{cmd.taskSyncPlan}}` in the main folder before the next fix round: it copies the card, its specs and milestone file into the lane as one plan-only commit that `{{cmd.taskVerify}}` does not count. `{{cmd.taskReview}}` with `fail` prints the same hint when those files differ.

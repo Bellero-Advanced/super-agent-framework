@@ -69,6 +69,14 @@ export const EFFORT_BY_SIZE = {
   "release-operator": { M: "medium", L: "medium" },
 };
 
+/** Builder and reviewer pairing by risk (docs/specs/model-pairing.md, D-041): the setting `models.pairing`, its table and the strong agents it adds. */
+export const PAIRING_MODES = ["off", "on"];
+export const DEFAULT_PAIRING = "off";
+/** What a new setup writes when the answers do not say (a config without the key keeps `DEFAULT_PAIRING`). */
+export const NEW_SETUP_PAIRING = "on";
+/** `builderEffort` · `reviewerEffort`: effort of the `-strong` agents · `escalateAfter`: failed review rounds after which the fix goes to the strong builder · `suffix`: the file-name ending · `reviewer`: the role that gets a strong variant besides the builders. */
+export const PAIRING = { builderEffort: "xhigh", reviewerEffort: "xhigh", escalateAfter: 1, suffix: "strong", reviewer: "spec-reviewer" };
+
 /** Card sizes (docs/specs/card-sizes.md, D-021). S is retired: a card that says S is counted as M. */
 export const SIZES = ["M", "L"];
 /** Per size, the warning caps of changed code lines and of changed test lines — one table for every rigor. */
@@ -156,7 +164,7 @@ const DEFAULTS = {
     database: "none",
     submodules: false,
   },
-  models: { preset: "balanced", planner: "", builder: "", sessionDefault: "", overrides: {}, effort: DEFAULT_EFFORT_MODE },
+  models: { preset: "balanced", planner: "", builder: "", sessionDefault: "", overrides: {}, effort: DEFAULT_EFFORT_MODE, pairing: DEFAULT_PAIRING },
   roles: { enabled: [...CORE_ROLES], custom: [], reportLanguage: "en", lanes: {} },
   skills: { packs: null, external: [] },
   workflow: {
@@ -183,6 +191,7 @@ const DEFAULTS = {
     commandTimeoutMs: 30 * 60 * 1000,
     selfFix: "off",
     editGuard: "warn",
+    riskPaths: [],
     loop: "off",
     lintRequires: [],
     keepDefault: ["^not ok ", "✖ ", "FAIL "],
@@ -322,6 +331,21 @@ export function variantNames(enabled, overrides = {}) {
   return out;
 }
 
+/**
+ * The strong agents of `models.pairing: on` (spec model-pairing rule 2): `<role>-strong` for every enabled code-lane builder role
+ * and for the reviewer role, with the planner model and the effort of `PAIRING`. None when pairing is off.
+ * @returns {{role:string, name:string, model:string, effort:string}[]}
+ */
+export function pairingAgents(c) {
+  if (c.models.pairing !== "on") return [];
+  return roleTable(c)
+    .filter((r) => r.name === PAIRING.reviewer || (r.tier === "builder" && r.lane === "code"))
+    .map((r) => ({ role: r.name, name: strongName(r.name), model: c.models.planner, effort: r.name === PAIRING.reviewer ? PAIRING.reviewerEffort : PAIRING.builderEffort }));
+}
+
+/** The name of the strong agent of a role. */
+export const strongName = (role) => `${role}-${PAIRING.suffix}`;
+
 /** Every enabled role with its model, effort, lane and tools. */
 export function roleTable(c) {
   const out = [];
@@ -389,7 +413,7 @@ function variantNameErrors(raw) {
   if (!Array.isArray(custom)) return [];
   const enabled = [...CORE_ROLES, ...(Array.isArray(raw.roles.enabled) ? raw.roles.enabled : [])];
   const overrides = isObj(raw.models?.overrides) ? raw.models.overrides : {};
-  const taken = new Set(variantNames(enabled, overrides).map((v) => v.name));
+  const taken = new Set([...variantNames(enabled, overrides).map((v) => v.name), ...(raw.models?.pairing === "on" ? enabled.map(strongName) : [])]);
   return custom.filter((r) => taken.has(r?.name)).map((r) => `$.roles.custom: "${r.name}" is the file name of a variant agent of ${r.name.slice(0, r.name.lastIndexOf("-"))} — pick another name`);
 }
 

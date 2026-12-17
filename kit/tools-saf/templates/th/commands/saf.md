@@ -42,8 +42,10 @@ argument-hint: <สิ่งที่คุณต้องการ เป็น
 
 ส่งให้ `spec-reviewer` รหัสการ์ด · ประเภทการรีวิวที่การ์ดต้องใช้ (รายการคั่นจุลภาคจาก `text` · `data` · `security` · `refactor` ตามที่ไฟล์ agent ของมันนิยาม · ไม่มีข้อไหนตรง → ไม่ส่งประเภทใด){{#if tokenSaving.reviewerDiff}} และ path ที่ `{{cmd.taskDiff}}` พิมพ์ออกมา: ไฟล์นั้นมีเฉพาะไฟล์ที่ `{{cmd.taskVerify}}` นับเป็นของการ์ด — ห้ามทำ diff เอง{{/if}}
 
+ผู้ตรวจต้องเป็น agent ใหม่เสมอที่ไม่เคยเห็นเซสชันของผู้สร้าง และผู้สร้างไม่ตรวจการ์ดของตัวเอง{{#if pairingOn}} การ์ดที่ตั้ง `risk: high` ใช้ผู้สร้าง `-strong` และ `spec-reviewer-strong` ที่บรรทัด agent ของ `{{cmd.taskStart}}` ระบุ{{/if}}
+
 หลังเทียบสเปกทุกครั้ง session หลักบันทึกผลด้วย `{{cmd.taskReview}}` (`pass` หรือ `fail` พร้อม kind ที่ตรง) ถ้า `fail` การ์ดจะเปิดอีกครั้ง:
-ผู้ลงมือแก้แล้วรัน `{{cmd.taskVerify}}` ใหม่ ไม่ต้อง restart · `task:review` ไม่ commit ให้
+ผู้ลงมือแก้{{#if pairingOn}} (agent ที่ข้อความ fail ระบุ ถ้ามี){{/if}}แล้วรัน `{{cmd.taskVerify}}` ใหม่ ไม่ต้อง restart · `task:review` ไม่ commit ให้
 commit ไฟล์รอบรีวิว `docs/plan/evidence/reviews/<id>.json` ลำพัง{{#if lanesOn}} (ก่อน `{{cmd.taskMerge}}`){{/if}} ด้วย `git commit -m "chore(plan): review <id> round <n>" -- docs/plan/evidence/reviews/<id>.json`
 {{#if lanesOn}}
 หลังแก้การ์ดหรือสเปกของการ์ดสาย ให้รัน `{{cmd.taskSyncPlan}}` ในโฟลเดอร์หลักก่อนรอบแก้ถัดไป: คำสั่งคัดลอกการ์ด สเปก และไฟล์ milestone เข้า lane เป็น commit เดียวที่มีแต่ไฟล์แผน ซึ่ง `{{cmd.taskVerify}}` ไม่นับ · `{{cmd.taskReview}}` แบบ `fail` พิมพ์คำแนะนำเดียวกันเมื่อไฟล์เหล่านั้นต่างกัน

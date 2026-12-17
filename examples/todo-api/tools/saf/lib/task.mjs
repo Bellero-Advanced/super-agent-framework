@@ -1,7 +1,7 @@
 import { execFile, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, codeCap, countedSize, laneEnvProblem, legacySizeLine, roleTable, scriptCommand } from "./config.mjs";
+import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, PAIRING, codeCap, countedSize, laneEnvProblem, legacySizeLine, pairingAgents, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
@@ -92,12 +92,45 @@ function startEffort(config, card) {
   return { agent, effort, mode, source };
 }
 
-/** The lines `task:start` prints about the agent: rule 11's line, the legacy-size note and the missing-variants warning. */
+/**
+ * Spec model-pairing rules 3-4: the strong agents a card gets — `agent` (the builder) for a `risk: high` card or after `PAIRING.escalateAfter`
+ * failed review rounds, `reviewer` for a `risk: high` card, `failedRounds` when the escalation applies. `{}` when pairing is off or nothing applies.
+ */
+export function pairedAgents(config, card, failed) {
+  const strong = pairingAgents(config);
+  const builder = strong.find((a) => a.role === card.role && a.role !== PAIRING.reviewer);
+  const reviewer = strong.find((a) => a.role === PAIRING.reviewer);
+  const high = card.risk === "high";
+  const escalated = failed >= PAIRING.escalateAfter;
+  return {
+    ...(builder && (high || escalated) ? { agent: builder.name } : {}),
+    ...(reviewer && high ? { reviewer: reviewer.name } : {}),
+    ...(builder && escalated ? { failedRounds: failed } : {}),
+  };
+}
+
+/** The pairing fields of `started` for a card: what `pairedAgents` says, from the failed rounds on record. */
+const startPairing = (config, plan, card) => pairedAgents(config, card, (plan.reviews?.get(card.id) ?? []).filter((r) => r.result === "fail").length);
+
+/** Warn (once per name) when an agent that `started` names has no file in `.claude/agents/` — the same kind of line as the missing effort variants. */
+function warnMissingStrong(ctx, ev) {
+  const t = textFor(ctx.config.people.docLanguage).pairing;
+  for (const name of new Set([ev.started?.agent, ev.started?.reviewer].filter((n) => typeof n === "string"))) {
+    if (!existsSync(join(ctx.root, ".claude", "agents", `${name}.md`))) ctx.log?.(t.missing(name));
+  }
+}
+
+/** The lines `task:start` prints about the agent: rule 11's line, the pairing line, the legacy-size note and the missing-variants warning. */
 export function effortLines(config, card, ev) {
   const e = ev.started?.effort;
   const { size, note } = countedSize(card);
   if (!e) return note ? [`  size ${size} (${note})`] : [];
-  const out = [`  agent ${e.agent} · effort ${e.effort} · size ${size}${note ? ` (${note})` : ""} · models.effort ${e.mode} (${e.source})`];
+  const st = ev.started;
+  const strong = typeof st.agent === "string" ? pairingAgents(config).find((a) => a.name === st.agent) : undefined;
+  const out = [`  agent ${strong?.name ?? e.agent} · effort ${strong?.effort ?? e.effort} · size ${size}${note ? ` (${note})` : ""} · models.effort ${e.mode} (${e.source})`];
+  const t = textFor(config.people.docLanguage).pairing;
+  if (card.risk === "high" && (st.agent || st.reviewer)) out.push(t.high(st.agent, st.reviewer));
+  if (st.agent && Number.isInteger(st.failedRounds)) out.push(t.escalate(st.failedRounds, st.agent));
   const warning = cardEffort(config, card).warning;
   if (warning) out.push(`  warning: ${warning}`);
   return out;
@@ -343,7 +376,7 @@ function openLane(ctx, plan, card, restart) {
   } catch (e) {
     throw new TaskError(`step 1: creating the worktree failed (nothing changed): ${errText(e)}`);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card) }, attempts: 0, ...carryCounters(plan.evidence.get(id), restart), lane, branch, worktree };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(plan.evidence.get(id), restart), lane, branch, worktree };
   try {
     commitPlanFiles(ctx, id, `chore(plan): start ${id} lane ${lane} (task:start --worktree)`, () => writeJson(root, evidencePath(id), ev)); // step 2
   } catch (e) {
@@ -572,6 +605,7 @@ export function startCard(ctx, id, opts = {}) {
     laneEnvTarget(ctx); // rule 6: refuse before anything is created
     const opened = openLane(ctx, plan, card, opts.restart);
     warn();
+    warnMissingStrong(ctx, opened);
     tasteLine();
     return opened;
   }
@@ -586,7 +620,7 @@ export function startCard(ctx, id, opts = {}) {
     if (!base) throw new TaskError("the repo has no commit yet — commit first (git add -A && git commit)");
     dirty = dirtySnapshot(ctx.root);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card) }, attempts: 0, ...carryCounters(prev, opts.restart) };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, opts.restart) };
   if (card.repo !== ROOT_REPO) {
     const sub = join(ctx.root, card.repo);
     if (!submoduleReady(ctx.root, card.repo)) throw new TaskError(`submodule ${card.repo} is not checked out (git submodule update --init ${card.repo})`);
@@ -598,6 +632,7 @@ export function startCard(ctx, id, opts = {}) {
   writeJson(ctx.root, evidencePath(id), ev);
   writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   warn();
+  warnMissingStrong(ctx, ev);
   tasteLine();
   return ev;
 }

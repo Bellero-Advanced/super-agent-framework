@@ -75,6 +75,8 @@ export const OWNER_QUESTION_HEADINGS = ["Owner questions", "คำถามถ�
 export const OWNER_WAIT_RULES = ["ready-pick", "ready-question"];
 /** Rule 12: the values of `dev_server:` — whether the card's agent starts the project's dev server. */
 export const DEV_SERVER = ["required", "allowed", "none"];
+/** Spec model-pairing rule 1: the values of a card's `risk:` (the first is the default). */
+export const RISK_LEVELS = ["normal", "high"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
@@ -215,9 +217,13 @@ export function parseCard(src, file, roles) {
   // spec sdlc-artifacts rule 12: `dev_server` is one of DEV_SERVER
   const devServer = data.dev_server === undefined ? undefined : str(data.dev_server);
   if (devServer !== undefined && !DEV_SERVER.includes(devServer)) stepIssues.push(`${file}: dev_server must be one of ${DEV_SERVER.join(", ")}, not "${devServer}"`);
+  // spec model-pairing rule 1: `risk` is one of RISK_LEVELS
+  const risk = data.risk === undefined ? RISK_LEVELS[0] : str(data.risk);
+  if (!RISK_LEVELS.includes(risk)) stepIssues.push(`${file}: risk must be one of ${RISK_LEVELS.join(", ")} (RISK_LEVELS), not "${risk}"`);
   return {
     card: {
       id,
+      risk: RISK_LEVELS.includes(risk) ? risk : RISK_LEVELS[0],
       devServer: DEV_SERVER.includes(devServer) ? devServer : undefined,
       openQuestions: openQuestions(findSection(parts, OWNER_QUESTION_HEADINGS)),
       kind: CARD_KINDS.includes(kind) ? kind : "build",
