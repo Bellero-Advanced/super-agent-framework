@@ -6,6 +6,7 @@ import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
 import { EVIDENCE_DIR, PLAN_DIR, RISK_LEVELS, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
 import { TEXT, textFor } from "./text.mjs";
+import { POST_SHIP_KEY, TIME_GATE, dayList, latestPostShip, postShipItems } from "./timegates.mjs";
 
 /**
  * Milestone report — task:report <M> writes docs/plan/reports/<M>.md from files only:
@@ -79,6 +80,7 @@ export function renderReport(input, mid) {
   const results = gateResults(plan.gateEvidence.get(m.id));
   for (const g of m.gates) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, results.find((x) => x.id === g.id))} |`);
   for (const g of undeclaredGates(plan, m)) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, g.result)} |`);
+  out.push(...afterReleaseRows(plan, m, t, tz));
   out.push("", ...auditRows(plan, m, r), "", ...frictionRows(plan, r), "", ...backlogRows(plan, r), "", r.matrix, "");
   const specs = [...new Set(m.cards.flatMap((id) => plan.cards.get(id)?.spec ?? []))].filter(isSpecFile).sort();
   if (!specs.length) out.push(r.noSpecs(m.id));
@@ -93,6 +95,42 @@ export function renderReport(input, mid) {
   }
   out.push("", `${r.raw} \`${EVIDENCE_DIR}/\``, "");
   return out.join("\n");
+}
+
+/**
+ * The "After release" section (spec time-gates rule 7): each time gate with its days, the scheduled-run check, the owner's outcome answer and the post-ship items.
+ * Nothing when the milestone has no time gate. Starts with a blank line.
+ */
+function afterReleaseRows(plan, m, t, tz) {
+  const gates = m.gates.filter((g) => g.after);
+  if (!gates.length) return [];
+  const x = t.timeGate;
+  const r = x.report;
+  const need = (g) => (g.outcome ? r.needOutcome : g.id === TIME_GATE.postShipId ? r.needPostShip : [r.needDays(g.days ?? 1), g.expect ? r.needExpect(g.expect.workflow, g.expect.everyHours) : ""].filter(Boolean).join(" · "));
+  const rows = ["", r.title, "", r.gatesTable, "|---|---|---|", ...gates.map((g) => `| ${g.id} | ${cell(need(g))} | ${cell(g.state ? (g.state.passed ? x.passed(x.state(g.state)) : x.pending(x.state(g.state))) : r.notWatched)} |`), ""];
+  for (const g of gates.filter((y) => !y.outcome && y.id !== TIME_GATE.postShipId)) {
+    const days = dayList(plan, m, g);
+    rows.push(days.length ? r.days(g.id, days.map((d) => `${d.day} ${d.pass ? "✓" : "✗"}`).join(" · ")) : r.daysNone(g.id));
+    if (g.expect && days.length) {
+      const last = days.at(-1).result;
+      const line = last.pass === null ? r.scheduleUnchecked(last.note ?? "?") : last.schedule?.newest ? r.scheduleSeen(shownTime(last.schedule.newest, tz), shownTime(last.at, tz)) : r.scheduleNone(shownTime(last.at, tz));
+      rows.push(r.scheduleRow(g.id, g.expect.workflow, line));
+    }
+  }
+  for (const g of gates.filter((y) => y.outcome)) {
+    const a = (plan.approvals?.targets.get(m.id) ?? []).filter((y) => y.kind === "outcome").at(-1);
+    rows.push(a ? r.outcome(shownTime(a.at, tz).slice(0, 10), a.pick, a.said) : r.outcomeNone);
+  }
+  const items = postShipItems(plan, m);
+  if (items.length) {
+    const latest = latestPostShip(plan.watch?.get(m.id));
+    rows.push("", r.itemsTable, "|---|---|---|---|");
+    for (const it of items) {
+      const got = latest.get(POST_SHIP_KEY(it.card, it.cmd));
+      rows.push(`| ${it.card} | ${cell(it.cmd)} | ${cell(it.who)} | ${got ? (got.pass ? r.itemPass(shownTime(got.at, tz)) : r.itemFail(shownTime(got.at, tz), got.exit)) : r.itemNone} |`);
+    }
+  }
+  return rows;
 }
 
 /** The files that were not counted against a card, per card with the reason (spec verify-evidence rule 6) — nothing when there are none. */

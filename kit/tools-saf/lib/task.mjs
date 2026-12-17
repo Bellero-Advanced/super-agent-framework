@@ -76,6 +76,7 @@ import {
 import { EXIT_BUSY } from "./measure.mjs";
 import { FIX_ROUNDS, IS_WINDOWS, RUN_LIMITS, quoteWindowsArg, stopRunning, taskRunner } from "./run.mjs";
 import { findScenarioTests, isTestFile } from "./scenarios.mjs";
+import { TIME_GATE } from "./timegates.mjs";
 import { FILES_PLACEHOLDER, defersAtVerify, gatesWithFullSuite, isFullSuite, mergeChecksFor, targetedCommand, targetedFiles } from "./testmode.mjs";
 import { textFor } from "./text.mjs";
 
@@ -1091,6 +1092,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   else if (deferred.length) ctx.log?.(`  ! full suite deferred to gate (test mode ${mode.mode} from ${mode.source}): ${deferred.join(" · ")}`);
   else if (targeted?.fallback) ctx.log?.(`  ! full suite runs at verify (test mode ${mode.mode} from ${mode.source}): ${targeted.fallback}`);
   await runPendingCleanup(ctx); // rule 5: the previous verify was interrupted
+  for (const x of card.afterRelease ?? []) ctx.log?.(`  · after release (${x.who}) — not run now, task:watch runs it once the milestone is released: ${x.cmd}`); // time-gates rule 5
   const commands = await runAll(ctx, run, card.keep);
   const infra = infraMatch(ctx.config, commands);
   if (infra) return writeRound(ctx, lane, stored, { at: nowIso(ctx), head, pass: false, commands }, { ...(quick ? { quick: true } : {}), infra }); // rule 6: not measured
@@ -1113,7 +1115,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = withoutRound(stored); // the marker only lasts until this verify; a counted verify drops the marks of a quick or not-measured run
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
@@ -1165,7 +1167,14 @@ export async function verifyMilestone(ctx, mid) {
   const running = lockedWhy(ctx.root);
   if (running) throw new TaskError(`${cmd(ctx.config, "task:verify", mid)} refused before any gate command — ${running}`);
   const gates = [];
-  for (const g of gatesWithFullSuite(ctx.config, m.gates)) {
+  // time-gates rule 1: a time gate is skipped here and recorded as pending; the extra full-suite gate is worked out from the gates that do run
+  const runnable = gatesWithFullSuite(ctx.config, m.gates.filter((g) => !g.after));
+  for (const g of [...m.gates, ...runnable.filter((x) => !m.gates.includes(x))]) {
+    if (g.after) {
+      ctx.log?.(`■ gate ${g.id} ${g.text} — ${TIME_GATE.pendingWord} (task:watch runs it)`);
+      gates.push({ id: g.id, pass: null, pending: TIME_GATE.pendingWord, commands: [] });
+      continue;
+    }
     const look = g.slice === undefined ? null : (plan.approvals?.targets?.get(m.id) ?? []).filter((r) => r.kind === "slice" && r.gate === g.id).at(-1);
     if (look) {
       ctx.log?.(`■ gate ${g.id} ${g.text} — the owner's look, approval ${look.n}`);

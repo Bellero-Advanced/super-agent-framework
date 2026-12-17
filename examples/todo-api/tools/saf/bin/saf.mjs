@@ -28,11 +28,12 @@ import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { pause, resume } from "../lib/pause.mjs";
 import { privacyExit, privacyLines, scanPrivacy, trackedFiles } from "../lib/privacy.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
+import { TIME_GATE, watchMilestone } from "../lib/timegates.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
 import { RetroError, writeRetro } from "../lib/retro.mjs";
 import { writeReviewDiff } from "../lib/reviewdiff.mjs";
-import { ApprovalError, approvalLines, approvalsPath, checkApprovals, readApprovals, recordApproval } from "../lib/approvals.mjs";
+import { APPROVAL_KINDS, ApprovalError, approvalLines, approvalsPath, checkApprovals, readApprovals, recordApproval } from "../lib/approvals.mjs";
 import { REVIEW_AXES, kindList, listRounds, recordReview, reviewsPath } from "../lib/reviews.mjs";
 import { htmlPath, renderEvidencePage } from "../lib/viewer.mjs";
 import { taskRunner } from "../lib/run.mjs";
@@ -91,9 +92,11 @@ import {
  *     (the friction log docs/plan/friction.md: no sub-command lists open and carded entries · add/close are refused in a lane · draft prints card drafts and writes nothing)
  *   task review <id> [pass|fail] [--kind <k>[,<k>…]] [--note <text>] [--area <area>] [--axis <spec|ux>] [--page <file>]   record one review round (no result lists the rounds · --page: the review file of task:page, its verdict must equal the result)
  *     (docs/plan/evidence/reviews/<id>.json · fail reopens the card for verify · main folder only · exit 0 recorded · 1 refused · 2 usage)
- *   task approve <target> --said <owner words> (--files <p>[,<p>…] [--pick <t>] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>)   record one owner approval
+ *   task approve <target> --said <owner words> (--files <p>[,<p>…] [--pick <t>] | --slice <gate> | --budget <continue|cut|split> | --stop <more|accept|defer|cut> | --outcome <moved|not-moved|unclear>)   record one owner approval
  *   task approve <target> lists its records · task approve --check compares every approved file (exit 1 changed or missing)
  *     (docs/plan/evidence/approvals/<target>.json · main folder only · exit 0 · 1 refused · 2 usage)
+ *   task watch <M>   the gates that need time after a release (docs/specs/time-gates.md): run each time gate's commands once, check the scheduled run with gh, run the after-release items of the cards, append the day to docs/plan/evidence/<M>.watch.json
+ *     (main folder only · never starts a workflow · exit 0 ran and nothing failed · 1 refused, a day failed or a check could not be made · 2 usage)
  *   task culprit <M> [--cmd "<command>"]   which card broke the full suite (exit 0 found · 2 fails before the first card · 3 passes at HEAD)
  *   task lint [<id>…]   static checks of cards before they start (no id: cards without evidence of the active and planned milestones and card files no milestone lists yet) (exit 0 no error · 1 an error · 2 usage or refused)
  *     (reads the card, the files it names and the plan; runs no command and writes nothing · task start runs it first and refuses a card with an error)
@@ -221,7 +224,7 @@ async function task(sub, rest) {
         if (flag("--quick")) throw new TaskError(`--quick is for one card — ${c("task:verify", id)} runs the exit gates in full`);
         const r = await verifyMilestone(ctx, id);
         out(r.pass ? `✓ exit gates of ${id}: every machine-checked gate passed · all cards done` : `✗ exit gates of ${id} not passed`);
-        for (const g of r.evidence.verified.gates) out(`  ${g.pass === null ? "·" : g.pass ? "✓" : "✗"} ${g.id}${g.pass === null ? " manual check" : ""}`);
+        for (const g of r.evidence.verified.gates) out(`  ${g.pass === null ? "·" : g.pass ? "✓" : "✗"} ${g.id}${g.pass === null ? (g.pending ? ` pending: ${g.pending}` : " manual check") : ""}`);
         if (r.openCards.length) out(`  cards not done: ${r.openCards.join(", ")}`);
         out(`  evidence: ${evidencePath(id)}`);
         return r.pass ? 0 : 1;
@@ -445,6 +448,29 @@ async function task(sub, rest) {
       }
       const r = sub === "pause" ? pause(ctx, { dryRun: flag("--dry-run") }) : resume(ctx);
       for (const l of r.lines) out(l);
+      return r.exit;
+    }
+    case "watch": {
+      const text = textFor(config.people.docLanguage).timeGate;
+      const usage = text.usage(c("task:watch", "<M>"));
+      const bad = rest.find((a) => a.startsWith("-"));
+      const words = rest.filter((a) => !a.startsWith("-"));
+      if (bad || words.length !== 1 || !MILESTONE_ID.test(words[0])) {
+        err(`✗ ${bad ? text.usageWhy.option(bad) : words.length > 1 ? text.usageWhy.extra(words[1]) : words.length ? text.usageWhy.extra(words[0]) : text.usageWhy.none} — ${usage}`);
+        return 2;
+      }
+      refuseInLane(ctx, "task:watch");
+      // GitHub is asked through the `gh` program with an argument array (no shell); a missing program is reported as such, never skipped
+      const gh = (args) => {
+        const r = spawnSync("gh", args, { cwd: root, encoding: "utf8", shell: false, stdio: ["ignore", "pipe", "pipe"], timeout: TIME_GATE.ghTimeoutMs, maxBuffer: TIME_GATE.ghMaxBuffer });
+        if (r.error?.code === "ENOENT") return { missing: true };
+        if (r.error) return { code: 1, out: "", err: r.error.message };
+        return { code: r.status ?? 1, out: r.stdout ?? "", err: r.stderr ?? "" };
+      };
+      const r = await watchMilestone({ ...ctx, gh }, words[0]);
+      for (const l of r.lines) out(l);
+      for (const l of r.errors) err(l);
+      if (r.wrote) writeGenerated(root, loadPlan(root, config));
       return r.exit;
     }
     case "privacy": {
@@ -692,12 +718,12 @@ function review(ctx, args) {
   return 0;
 }
 
-const APPROVE_FLAGS = ["--said", "--pick", "--files", "--slice", "--budget", "--stop"];
+const APPROVE_FLAGS = ["--said", "--pick", "--files", "--slice", "--budget", "--stop", "--outcome"];
 
 /** `task approve` — docs/specs/owner-approvals.md. A refused value exits 1 (nothing written) · a wrong shape of arguments exits 2 with the usage line. */
 function approve(ctx, args) {
   const c = (s, a) => scriptCommand(ctx.config.stack.packageManager, s, a);
-  const usage = `${c("task:approve", '<target> --said "<owner words>" (--files <path>[,<path>…] [--pick <text>] | --slice <gate id> | --budget <continue|cut|split> | --stop <more|accept|defer|cut>)')} · ${c("task:approve", "<target>")} · ${c("task:approve", "--check")}`;
+  const usage = `${c("task:approve", '<target> --said "<owner words>" (--files <path>[,<path>…] [--pick <text>] | --slice <gate id> | --budget <continue|cut|split> | --stop <more|accept|defer|cut> | --outcome <${APPROVAL_KINDS.outcome.picks.join("|")}>)')} · ${c("task:approve", "<target>")} · ${c("task:approve", "--check")}`;
   const bad = (why) => {
     err(`✗ ${why} — usage: ${usage}`);
     return 2;
@@ -732,7 +758,7 @@ function approve(ctx, args) {
   }
   const lane = laneFolder(ctx.root, loadPlan(ctx.root, ctx.config));
   if (lane) throw new TaskError(`this folder is the worktree of lane ${lane.lane}, card ${lane.card} — task:approve runs in the main folder: run ${c("task:approve", `${target} …`)} there (the main session records what the owner approved)`);
-  const kinds = { files: fields.files === undefined ? undefined : fields.files.split(",").map((p) => p.trim()), slice: fields.slice, budget: fields.budget, stop: fields.stop };
+  const kinds = { files: fields.files === undefined ? undefined : fields.files.split(",").map((p) => p.trim()), slice: fields.slice, budget: fields.budget, stop: fields.stop, outcome: fields.outcome };
   let done;
   try {
     done = recordApproval(ctx, target, { kinds, said: fields.said, pick: fields.pick });

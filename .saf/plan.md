@@ -91,7 +91,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round — passed 2026-12-17 21:30 (7 commands) · full suite deferred to gate
 - [x] T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate
 - [x] T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
-- [ ] T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — started 2026-12-17 22:12 · not verified yet · lane 1 · .claude/worktrees/T-M7-17
+- [x] T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
 - [ ] T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files
 - [ ] T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page
 - [ ] T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration

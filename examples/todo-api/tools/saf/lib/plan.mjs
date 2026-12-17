@@ -17,6 +17,7 @@ import { stripComment } from "./yaml.mjs";
 import { parseYaml } from "./yaml.mjs";
 import { FULL_SUITE_GATE } from "./testmode.mjs";
 import { textFor } from "./text.mjs";
+import { TIME_GATE, parseAfterMark, parseTimeGateFields, parseWatch, postShipItems, releasesOf, timeGateState, watchPath, afterReleaseOf } from "./timegates.mjs";
 
 /**
  * Card-based plan — reads docs/plan/ and computes status from evidence only.
@@ -34,6 +35,7 @@ export const PLAN_DIR = "docs/plan";
 export const MILESTONE_DIR = `${PLAN_DIR}/milestones`;
 export const TASK_DIR = `${PLAN_DIR}/tasks`;
 export const EVIDENCE_DIR = `${PLAN_DIR}/evidence`;
+const RELEASE_LOG_FILE = `${PLAN_DIR}/releases.md`; // the release log task:release writes (same file as RELEASE_LOG in release.mjs, which imports this module)
 export const STATE_FILE = `${PLAN_DIR}/STATE.md`;
 export const MIRROR_FILE = ".saf/plan.md";
 export const SPEC_DIR = "docs/specs/";
@@ -108,8 +110,11 @@ const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : typeof v === "string" && v.trim() ? [v.trim()] : []);
 
-/** Criteria items: a backticked command at the start of the item, or the whole item (`#` comment removed). */
-export function criteriaCommands(lines) {
+/**
+ * Criteria items: a backticked command at the start of the item, or the whole item (`#` comment removed).
+ * `after` is the time-gates rule 5 mark read after a backticked command (`{ who }`, `who` empty when the name is missing), else `null`.
+ */
+export function criteriaItems(lines) {
   const out = [];
   for (const l of lines) {
     if (l.inFence) continue;
@@ -117,10 +122,13 @@ export function criteriaCommands(lines) {
     if (!item) continue;
     const first = codeSpans(item)[0];
     const cmd = first && first.start === 0 ? first.content.trim() : stripComment(item).trim();
-    if (cmd) out.push(cmd);
+    if (cmd) out.push({ cmd, after: first && first.start === 0 ? parseAfterMark(item.slice(first.end)) : null });
   }
   return out;
 }
+
+/** The commands of the criteria items (see `criteriaItems`). */
+export const criteriaCommands = (lines) => criteriaItems(lines).map((x) => x.cmd);
 
 /** Options: the list items (`- text`, `* text`, `1. text`) of the options section, outside code fences, top level only. */
 export function cardOptions(sectionLines) {
@@ -191,8 +199,12 @@ export function parseCard(src, file, roles) {
   const parts = sections(src);
   const crit = findSection(parts, CRITERIA_HEADINGS);
   const steps = cardSteps(findSection(parts, STEPS_HEADINGS));
-  const criteria = crit ? criteriaCommands(crit) : [];
-  if (!criteria.length) issues.push(`${file}: the "## ${CRITERIA_HEADINGS[0]}" section needs at least one command`);
+  const items = crit ? criteriaItems(crit) : [];
+  // time-gates rule 5: an item marked `— after release: <who>` does not run at verify; the card needs one command that does
+  const criteria = items.filter((x) => !x.after).map((x) => x.cmd);
+  const afterRelease = items.filter((x) => x.after?.who).map((x) => ({ cmd: x.cmd, who: x.after.who }));
+  for (const x of items.filter((y) => y.after && (!y.after.who || y.after.who.length > TIME_GATE.whoMax))) issues.push(`${file}: the item \`${x.cmd.slice(0, 40)}\` has "after release:" ${x.after.who ? `with a name longer than ${TIME_GATE.whoMax} characters (TIME_GATE.whoMax)` : "without a name — write who proves it: — after release: <who>"}`);
+  if (!criteria.length) issues.push(`${file}: the "## ${CRITERIA_HEADINGS[0]}" section needs at least one command${items.length ? " that runs at verify (an item marked after release does not count)" : ""}`);
   if (issues.length) return { issues };
   // rule 19: too few steps is a plan issue, but the card itself still reads (the rest of the plan stays checkable)
   const stepIssues = size === "L" && steps.length < L_MIN_STEPS ? [`${file}: an L card needs a "## ${STEPS_HEADINGS[0]}" section with at least ${L_MIN_STEPS} numbered steps`] : [];
@@ -269,6 +281,7 @@ export function parseCard(src, file, roles) {
       selfFix: str(data.self_fix) || undefined,
       added: added && addedOk ? added : undefined,
       criteria,
+      afterRelease,
       steps,
     },
     issues: stepIssues,
@@ -299,7 +312,12 @@ export function parseMilestone(src, file) {
     const rec = asRecord(g);
     if (!str(rec.id) || !str(rec.text)) issues.push(`${file}: every gate needs id and text`);
     else if (str(rec.id) === FULL_SUITE_GATE.id) issues.push(`${file}: gate id "${FULL_SUITE_GATE.id}" is reserved for the extra exit gate (test mode) — rename it`);
-    else gates.push({ id: str(rec.id), text: str(rec.text), run: strList(rec.run), ...(rec.slice === undefined ? {} : { slice: rec.slice }) });
+    else {
+      const gate = { id: str(rec.id), text: str(rec.text), run: strList(rec.run), ...(rec.slice === undefined ? {} : { slice: rec.slice }) };
+      const timed = parseTimeGateFields(rec, file, gate); // time-gates rules 1-4: after · days · expect · outcome
+      issues.push(...timed.issues);
+      gates.push({ ...gate, ...timed.fields });
+    }
   }
   // spec owner-progress rule 9: a slice gate has a positive whole `slice` not above the card count (a draft with no cards yet is not checked), no `run`, and is the only one of its milestone
   const cardCount = strList(data.cards).length;
@@ -328,6 +346,7 @@ export function parseMilestone(src, file) {
 export const diskIo = (root) => ({
   has: (rel) => existsSync(join(root, rel)),
   read: (rel) => readFileSync(join(root, rel), "utf8"),
+  links: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isSymbolicLink()).map((e) => e.name) : []), // the names `list` leaves out
   list: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isDirectory() || e.isFile()).map((e) => ({ name: e.name, isDirectory: e.isDirectory() })) : []),
 });
 
@@ -362,7 +381,18 @@ export function loadPlan(root, config, io = diskIo(root)) {
   const evidence = new Map();
   const evidenceRaw = new Map(); // what the file holds, as read: the map above holds a copy without a wrong-shaped `started` or `verified` (B-140)
   const gateEvidence = new Map();
+  const watch = new Map();
+  // time-gates rule 2: a link where a watch file should be is never skipped (it would reset the history of the days): it is a plan issue naming the file
+  for (const name of io.links?.(EVIDENCE_DIR) ?? []) if (name.endsWith(TIME_GATE.watchSuffix)) issues.push(`${EVIDENCE_DIR}/${name}: is a link — a watch file must be a regular file, remove the link`);
   for (const f of listFiles(io, EVIDENCE_DIR, ".json", false)) {
+    if (f.endsWith(TIME_GATE.watchSuffix)) {
+      // time-gates rule 2: `<M>.watch.json` is the watch results of a milestone, not card or gate evidence (the file is real: `list` leaves links out, the lines above name them)
+      const mid = f.slice(EVIDENCE_DIR.length + 1, -TIME_GATE.watchSuffix.length);
+      const got = parseWatch(read(f), mid);
+      if (got.ok) watch.set(mid, got.watch);
+      else issues.push(`${got.file}: ${got.why}`);
+      continue;
+    }
     let data;
     try {
       data = JSON.parse(read(f));
@@ -425,7 +455,9 @@ export function loadPlan(root, config, io = diskIo(root)) {
     unlisted.set(id, c);
     cards.delete(id);
   }
-  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
+  const releases = io.has(RELEASE_LOG_FILE) ? milestones.flatMap((m) => releasesOf(read(RELEASE_LOG_FILE), m.id)) : [];
+  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, watch, releases, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
+  for (const m of milestones) for (const g of m.gates) if (g.after) g.state = timeGateState(plan, m, g); // time-gates rules 2-6: what the files say about each time gate
   issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...liveLog.issues, ...decisionLog.issues, ...promotedIssues(plan, io));
   return plan;
 }
@@ -616,6 +648,13 @@ export function validatePlan(plan) {
   }
   for (const id of plan.evidence.keys()) if (!plan.cards.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: card ${id} does not exist`);
   for (const id of plan.gateEvidence.keys()) if (!ids.has(id)) issues.push(`${EVIDENCE_DIR}/${id}.json: milestone ${id} does not exist`);
+  for (const id of plan.watch?.keys() ?? []) if (!ids.has(id)) issues.push(`${watchPath(id)}: milestone ${id} does not exist`);
+  // time-gates rule 5: a milestone whose cards have after-release items has the time gate `post-ship` to list them under
+  for (const m of plan.milestones) {
+    const first = postShipItems(plan, m)[0];
+    if (!first && m.gates.some((g) => g.id === TIME_GATE.postShipId && g.after)) issues.push(`${m.file}: ${m.id} has the gate "${TIME_GATE.postShipId}" but no card of it has an after-release item (— after release: <who>) — add one or remove the gate`);
+    if (first && !m.gates.some((g) => g.id === TIME_GATE.postShipId && g.after)) issues.push(`${m.file}: card ${first.card} has an after-release item but ${m.id} has no gate "${TIME_GATE.postShipId}" with after: ${TIME_GATE.after}`);
+  }
   return issues;
 }
 
@@ -774,6 +813,7 @@ export const gateResults = (gateEvidence) =>
  * `gate.run` = the commands of the gate (declared: its `run`; undeclared: the commands the evidence recorded). `at` (optional) adds the time to "passed".
  */
 export function gateWord(t, gate, result, at) {
+  if (gate?.after) return gate.state?.passed ? t.timeGate.passed(t.timeGate.state(gate.state)) : t.timeGate.pending(gate.state ? t.timeGate.state(gate.state) : ""); // time-gates rule 1: pending until the files say it passed
   if (gate?.slice !== undefined) return result?.pass === true ? (at === undefined ? "✓" : t.gatePass(at)) : t.gateManual; // owner-progress rule 11: a slice gate passes by the owner's recorded look
   if (!Array.isArray(gate?.run) || !gate.run.length) return t.gateManual;
   if (!result || result.pass === null) return t.gateNotRun;
@@ -815,6 +855,12 @@ function stateBlock(plan, m, heading, side = false) {
   return out;
 }
 
+/** Time-gates rule 6: `after release: <k> of <n> time gates passed` for a released milestone with time gates until all pass, else `""` (the `task:watch` command follows). */
+function afterReleaseLine(plan, m) {
+  const a = afterReleaseOf(plan, m);
+  return a.released && a.total && a.passed < a.total ? T(plan).timeGate.summary(m.id, a.passed, a.total, cmdOf(plan)("task:watch", m.id)) : "";
+}
+
 export function renderState(plan) {
   const t = T(plan);
   const c = cmdOf(plan);
@@ -832,6 +878,8 @@ export function renderState(plan) {
       for (const g of m.gates) out.push(`| ${g.id} | ${cell(g.text)} | ${word(g, results.find((x) => x.id === g.id))} |`);
       for (const g of extra) out.push(`| ${g.id} | ${cell(g.text)} | ${word(g, g.result)} |`);
     }
+    const after = afterReleaseLine(plan, m);
+    if (after) out.push("", after);
     out.push("");
   }
   for (const tr of sideTracks(plan)) out.push(...stateBlock(plan, { ...tr.m, cards: tr.cards }, t.sideHeading(tr.m.id, tr.m.title), true), "");
@@ -845,7 +893,7 @@ export function renderState(plan) {
   const others = plan.milestones.filter((x) => !actives.includes(x));
   if (others.length) {
     out.push("", t.others, "");
-    for (const x of others) out.push(`- ${x.id} ${x.title} — ${x.status}`);
+    for (const x of others) out.push(`- ${x.id} ${x.title} — ${x.status}${afterReleaseLine(plan, x) ? ` — ${afterReleaseLine(plan, x)}` : ""}`);
   }
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
 }
@@ -876,7 +924,7 @@ function mirrorSection(plan, m, out, withSide) {
   out.push("## Done When");
   const results = gateResults(plan.gateEvidence.get(m.id));
   // a gate that needs a person is marked "manual" — unless the owner's recorded look already passed it (B-083)
-  const line = (g, r) => `- [${gateWord(t, g, r) === "✓" ? "x" : " "}] ${g.id} ${g.text}${g.run.length || (g.slice !== undefined && r?.pass === true) ? "" : t.manualSuffix}`;
+  const line = (g, r) => `- [${gateWord(t, g, r).startsWith("✓") ? "x" : " "}] ${g.id} ${g.text}${g.run.length || g.after || (g.slice !== undefined && r?.pass === true) ? "" : t.manualSuffix}`;
   for (const g of m.gates) out.push(line(g, results.find((x) => x.id === g.id)));
   for (const g of undeclaredGates(plan, m)) out.push(line(g, g.result));
   const tasks = (x, ids) => {
@@ -945,6 +993,10 @@ export function sessionContext(plan, laneStatus = () => "-") {
     if (sideAsk) out.push(sideAsk);
     const sideSlice = sliceAsk(plan, tr.m.id);
     if (sideSlice) out.push(`⚠ ${sideSlice}`);
+  }
+  for (const m of plan.milestones) {
+    const after = afterReleaseLine(plan, m);
+    if (after) out.push(after);
   }
   for (const id of plan.cards.keys()) if (cardHeld(plan, id)) out.push(t.stop.summary(id, failedCount(plan, id)));
   // B-090: a card whose reviews file cannot be read is not counted as held — say why the held line is missing
