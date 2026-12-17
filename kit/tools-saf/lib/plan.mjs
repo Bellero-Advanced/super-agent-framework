@@ -87,7 +87,7 @@ export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRR
 export const APPEND_ONLY_FILES = [FRICTION_FILE, BACKLOG_FILE, ORDERS_FILE, IDEAS_FILE, LOG_FILES.live, LOG_FILES.decision];
 
 /**
- * Audit-logs rule 9: the append-only files whose earlier content is not a prefix of the content now.
+ * Audit-logs rule 9: the append-only files whose earlier content is not still the start of the content now, ending at a line end.
  * `thenOf(file)` / `nowOf(file)` give the text at the start of the card / now, or null when the file is not there (a file that was not there then is fine).
  * Line ends are compared as `\n`, so a checkout that turned them into CRLF is not a rewrite.
  */
@@ -97,7 +97,10 @@ export function appendOnlyBroken(thenOf, nowOf) {
     const then = thenOf(f);
     if (then === null || then === undefined || then === "") return false;
     const now = nowOf(f);
-    return now === null || now === undefined || !lf(now).startsWith(lf(then));
+    if (now === null || now === undefined) return true;
+    const [a, b] = [lf(then), lf(now)];
+    // the old text is the start of the new one, and it ends a line: otherwise its last line could have been extended
+    return !(b === a || (b.startsWith(a) && (a.endsWith("\n") || b[a.length] === "\n")));
   });
 }
 

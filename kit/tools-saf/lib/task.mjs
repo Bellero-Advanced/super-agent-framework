@@ -33,6 +33,7 @@ import {
   topLevel,
   unionOfStages,
 } from "./git.mjs";
+import { LOG_FILES } from "./auditlog.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { planDrift, readInside, stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
@@ -1277,6 +1278,9 @@ function precheck(ctx, id) {
   const rewritten = appendOnlyBroken((f) => showFile(root, base, f), (f) => showFile(root, `refs/heads/${branch}`, f));
   if (rewritten.length) refuse(rewritten.map((f) => appendOnlyText(f, base)).join("; "));
   const changedOnBranch = diffNames(root, base, `refs/heads/${branch}`);
+  // task:log refuses in a lane, so a lane branch that changes a log of audit-logs rule 1 was written by hand
+  const handLogs = Object.values(LOG_FILES).filter((f) => changedOnBranch.includes(f));
+  if (handLogs.length) refuse(`${handLogs.join(", ")} changed on ${branch} — task:log is refused in a lane, so that edit was written by hand: take it out of the branch and put a "log:" line in the report`);
   // the lane verified with its own always-allowed list: count the branch's globs only when its config is the verified one
   const verifiedConfig = !changedOnBranch.includes(CONFIG_FILE) || (v.files.changed.includes(CONFIG_FILE) && v.files.hashes[CONFIG_FILE] === fileHash(dir, CONFIG_FILE));
   const branchGlobs = verifiedConfig ? branchAllowed(root, branch) : [];

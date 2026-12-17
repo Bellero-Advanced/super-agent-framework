@@ -149,6 +149,7 @@ failed, crashed or did the wrong thing) · `doc-drift` (a document, card or temp
 - lines are never edited or removed: a mistake is closed with `dropped` (and, if needed, a new entry). A line that breaks the format is a plan problem — `npm run task:state -- --check` names its line number
 - the commands only write the file and never commit: commit it on its own, `git commit -m "chore(plan): friction F-<nnn>" -- docs/plan/friction.md`
 - `add` and `close` are refused inside a lane worktree: an agent in a lane puts a `friction:` line in its report and the main session records it
+- `npm run task:log` with `live` or `decision` is refused inside a lane worktree too: an agent in a lane puts a `log:` line in its report and the main session records it
 - while an entry is open or carded the session summary shows `Friction: <open> open · <carded> carded`
 
 npm passes arguments after `--`: `npm run task:start -- T-M1-01`.
