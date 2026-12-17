@@ -393,3 +393,11 @@ test("AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails nami
   assert.equal(r.status, "failed");
   assert.ok(lines.some((l) => l.includes(`${FRICTION} only grows`)), lines.join("\n"));
 });
+
+test("AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines", () => {
+  const read = (...p) => readFileSync(join(REPO, ...p), "utf8");
+  for (const lang of ["en", "th"]) assert.equal(read("kit", "tools-saf", "templates", lang, "docs", "plan", "README.md").split("{{cmd.taskLogCheck}}").length, 2, `${lang}: named once`);
+  for (const f of [["docs", "plan", "README.md"], ["examples", "todo-api", "docs", "plan", "README.md"]]) assert.match(read(...f), /live: true` cards lists `npm run task:log -- --check <M>` as the command of an exit gate/, f.join("/"));
+  const ignore = read(".gitignore").split(/\r?\n/);
+  for (const f of [LIVE, DECISION]) assert.ok(ignore.includes(`${f}.lock`), f);
+});

@@ -238,6 +238,7 @@ export function templateData(config, detected, opts = {}) {
       taskIdea: c("task:idea"),
       taskIdeaAdd: c("task:idea", `add --title "<text>" --problem "<text>" --who "<text>" --signal "<text>" [--source <text>]`),
       taskLog: c("task:log"),
+      taskLogCheck: c("task:log", "--check <M>"),
       taskLogLive: c("task:log", `live <card> --order <O-id>[,…] --dry-run "<text>" --result "<text>" --rollback "<text>"`),
       taskLogDecision: c("task:log", `decision <card> --what "<text>" --why "<text>" [--undo "<text>"]`),
       taskLint: c("task:lint", "<id>"),

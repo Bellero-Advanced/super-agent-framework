@@ -70,6 +70,7 @@ An L card also has a "Steps" section (`## Steps`, in Thai `## ขั้นตอ
 A milestone file has `status: planned | active | paused | done`, a `cards:` list (order = work order) and `gates:`.
 Each gate has `id`, `text` and optional `run:` commands — a gate without commands is a manual check by the owner.
 `npm run task:verify -- <M>` runs every gate and writes `docs/plan/evidence/<M>.json`; `npm run task:report -- <M>` writes the report (`--html` also writes a page for people who do not read JSON).
+A milestone that has `live: true` cards lists `npm run task:log -- --check <M>` as the command of an exit gate: it exits 1 naming each passed live card that has no row in the live-action log.
 
 Only the owner moves a milestone to `active` ("Go") or `done`.
 
