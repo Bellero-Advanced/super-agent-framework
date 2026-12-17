@@ -21,6 +21,7 @@ export const APPROVAL_KINDS = {
   slice: { target: "milestone", picks: null, text: "the owner has seen the milestone's slice gate" },
   budget: { target: "milestone", picks: ["continue", "cut", "split"], text: "the owner's answer when the card budget asks" },
   stop: { target: "card", picks: ["more", "accept", "defer", "cut"], text: "the owner's answer when a card's reviews stopped" },
+  outcome: { target: "milestone", picks: ["moved", "not-moved", "unclear"], text: "the owner's answer on whether the outcome moved (time-gates rule 4)" },
 };
 export const APPROVAL_LIMITS = { said: 300, pick: 100 };
 
@@ -54,6 +55,7 @@ export function parseApprovals(text, target) {
           clean(r.said) &&
           (r.pick === undefined || (str(r.pick) && clean(r.pick))) &&
           (r.kind !== "slice" || (str(r.gate) && clean(r.gate))) &&
+          (r.kind !== "outcome" || APPROVAL_KINDS.outcome.picks.includes(r.pick)) &&
           (r.seen === undefined || (Number.isInteger(r.seen) && r.seen >= 0)) &&
           (r.kind !== "files" || (r.files && typeof r.files === "object" && Object.entries(r.files).every(([p, h]) => pathProblem(p) === null && clean(p) && SHA256.test(h)))),
       );
@@ -187,7 +189,7 @@ export function recordApproval(ctx, target, input = {}) {
   const spec = APPROVAL_KINDS[kind];
   if (spec.target === "milestone" && !isMilestone) throw new ApprovalError(`--${kind} is recorded on a milestone, "${target}" is a card`);
   if (spec.target === "card" && isMilestone) throw new ApprovalError(`--${kind} is recorded on a card, "${target}" is a milestone`);
-  if (input.pick !== undefined && (kind === "budget" || kind === "stop")) throw new ApprovalError(`--pick goes with --files or --slice; the answer of --${kind} is its value`);
+  if (input.pick !== undefined && (kind === "budget" || kind === "stop" || kind === "outcome")) throw new ApprovalError(`--pick goes with --files or --slice; the answer of --${kind} is its value`);
   const bad = wordsProblem("--said", input.said, APPROVAL_LIMITS.said) ?? (input.pick === undefined ? null : wordsProblem("--pick", input.pick, APPROVAL_LIMITS.pick));
   if (bad) throw new ApprovalError(bad);
 
@@ -212,6 +214,7 @@ export function recordApproval(ctx, target, input = {}) {
   } else {
     if (!spec.picks.includes(value)) throw new ApprovalError(`--${kind} is one of ${spec.picks.join(", ")}, not "${value}"`);
     record.pick = value;
+    if (kind === "outcome" && !plan.milestones.find((m) => m.id === target).gates.some((g) => g.outcome)) throw new ApprovalError(`milestone ${target} has no gate with outcome: true — only a milestone with an outcome gate takes this answer`);
     if (kind === "budget") record.seen = budgetOf(plan, target, { targets: new Map() }).added; // owner-progress rule 4: the added count the owner has now seen
   }
   record.head = resolveCommit(root, "HEAD") ?? "";
