@@ -14,9 +14,9 @@
     ".claude/commands/saf-plan.md": "acf59109a9742c4bd5868fd8738baeeef3772109",
     ".claude/agents/designer.md": "f5fca8d2eaee5370405f0f035d8c943d2062c668",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",
-    ".claude/agents/implementer.md": "517881334c67e46241e567daf1677f6ce99659f8",
+    ".claude/agents/implementer.md": "8636c209e370ee1df0454ded0474fe95d1e07030",
     ".claude/agents/qa-runner.md": "eef54f05ca70795616f2b38fcd344c287d4137e4",
-    ".claude/agents/release-operator.md": "6e35c2c961cdfc7db2c94da2a45946113551c354",
+    ".claude/agents/release-operator.md": "da57ee45ede7db8ec6226195ce9d2d595559e779",
     ".claude/rules/tests.md": "e469fafa2ff7b0d2818f01ebbe5e5a4f36ad4e83",
     ".claude/rules/plan-files.md": "732c8c205563c814e07d989145940731f8570b6f",
     ".claude/rules/secrets-config.md": "42a0c172b240b4c3f68357dc26acdd9bca208520",
@@ -31,6 +31,6 @@
     "docs/plan/evidence/.gitkeep": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
     "docs/plan/STATE.md": "c342caf41cb3a425825ca369291a727ea4ddb4e5",
     ".claude/agents/designer-medium.md": "fc6cd957663c21265bdf9359cc186e1027d54383",
-    ".claude/agents/implementer-medium.md": "4b1438a0dc6a510f669a46c011b8cc6b5f29528a"
+    ".claude/agents/implementer-medium.md": "d213db629b07062d0ff39bb6d037e8ba5d677c09"
   }
 }

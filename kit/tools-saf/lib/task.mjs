@@ -57,6 +57,7 @@ import {
   isSideCard,
   sideLaneMax,
   alwaysAllowed,
+  appendOnlyBroken,
   diskIo,
   isPlanPath,
   cardStatus,
@@ -1102,7 +1103,10 @@ export async function verifyCard(ctx, id, opts = {}) {
   for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
   const outputs = outputProblems(ctx.root, card);
   for (const o of outputs) ctx.log?.(textFor(ctx.config.people.docLanguage).output[o.problem](o.file));
-  const pass = commands.every((c) => c.exit === 0) && !outputs.length && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
+  // audit-logs rule 9: an always-allowed append-only file only grew since the card started
+  const rewritten = appendOnlyBroken((f) => showFile(ctx.root, filesBase, f), (f) => (existsSync(join(ctx.root, f)) ? readFileSync(join(ctx.root, f), "utf8") : null));
+  for (const f of rewritten) ctx.log?.(`  ✗ ${appendOnlyText(f, filesBase)}`);
+  const pass = commands.every((c) => c.exit === 0) && !rewritten.length && !outputs.length && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
   const at = nowIso(ctx);
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
@@ -1120,6 +1124,9 @@ export async function verifyCard(ctx, id, opts = {}) {
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   return next;
 }
+
+/** Audit-logs rule 9: the failure line of an append-only file whose earlier lines changed or went (`base` = the commit it is compared with). */
+const appendOnlyText = (file, base) => `${file} only grows (append-only), but a line that was there at ${String(base).slice(0, 7)} was changed or removed — put the old lines back and add a new line instead`;
 
 /** The evidence of a card as committed on its lane branch, or null when it is missing or broken (broken = not passed). */
 export function branchEvidence(root, branch, id) {
@@ -1267,6 +1274,8 @@ function precheck(ctx, id) {
   if (laneDirty.length) refuse(`worktree ${worktree} has uncommitted files — commit work + evidence on ${branch} first: ${list(laneDirty)}`);
   const skip = [...alwaysAllowed(ctx.config), card.file].map((g) => globToRegExp(g));
   const base = mergeBase(root, "HEAD", `refs/heads/${branch}`) ?? refuse(`${branch} shares no history with HEAD`);
+  const rewritten = appendOnlyBroken((f) => showFile(root, base, f), (f) => showFile(root, `refs/heads/${branch}`, f));
+  if (rewritten.length) refuse(rewritten.map((f) => appendOnlyText(f, base)).join("; "));
   const changedOnBranch = diffNames(root, base, `refs/heads/${branch}`);
   // the lane verified with its own always-allowed list: count the branch's globs only when its config is the verified one
   const verifiedConfig = !changedOnBranch.includes(CONFIG_FILE) || (v.files.changed.includes(CONFIG_FILE) && v.files.hashes[CONFIG_FILE] === fileHash(dir, CONFIG_FILE));

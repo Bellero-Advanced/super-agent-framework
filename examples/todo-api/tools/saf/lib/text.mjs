@@ -94,6 +94,18 @@ const en = {
     none: "no active orders",
     counts: (a, r) => `active ${a} · revoked ${r}`,
   },
+  liveLogHeader: (marker, cmd) =>
+    `# Live-action log\n\nWhat a live action did: the dry run, the result and how to roll back. One row per action, with the standing orders it ran under. Record one with \`${cmd}\`. Lines below the marker are append-only: never edit or remove one — a mistake is corrected with a new row.\n\n${marker}`,
+  decisionLogHeader: (marker, cmd) =>
+    `# AI decision log\n\nA choice the spec did not settle that an agent took on its own: what it chose, why, and how to undo it. Record one with \`${cmd}\`. Lines below the marker are append-only: never edit or remove one — a mistake is corrected with a new row. Decisions of the owner stay in docs/DECISIONS.md.\n\n${marker}`,
+  auditLog: {
+    none: "no row",
+    liveHeader: "live-action log",
+    decisionHeader: "AI decision log",
+    checkOk: (n) => `every passed live card has a row in the live-action log (${n} checked)`,
+    checkMissing: (id, m) => `${id} (${m}) passed but has no row in the live-action log`,
+    checkNone: "no passed live card to check",
+  },
   ideasHeader: (marker, cmd) =>
     `# Ideas\n\nIdeas wait here, outside the plan, until the owner promotes one. Every idea has the same criteria: the problem, who has it, and the signal that would show it matters. An agent may add an idea (\`${cmd}\`) and reject one with a reason; only the owner's words move an idea into the brief of a milestone, and a card is never written from an idea that is not promoted. Lines below the marker are append-only: never edit or remove one — an idea is closed with a new line.\n\n${marker}`,
   ideas: {
@@ -240,6 +252,11 @@ const en = {
     backlogTable: "| Id | From | File | Lintable | Note |",
     backlogCleanup: "one cleanup card at milestone end: the designer folds the open rows into one card with added: cleanup, or drops each with a reason",
     backlogLintable: "Open lintable rows (a tool could catch these — build a check):",
+    logs: "## Live actions and AI decisions",
+    liveNone: "no live action was logged for a card of this milestone",
+    liveRow: (x) => `- ${x.id} (${x.card}, ${x.date}) orders ${x.orders.join(", ")} · dry run: ${x.dryRun} · result: ${x.result} · rollback: ${x.rollback}`,
+    decisionNone: "no AI decision was logged for a card of this milestone",
+    decisionRow: (x) => `- ${x.id} (${x.card}, ${x.date}) what: ${x.what} · why: ${x.why} · undo: ${x.undo}`,
     friction: "## Friction",
     frictionNone: "no friction recorded",
     frictionTable: "| Id | Status | Kind | Card | Area | Summary |",
@@ -509,6 +526,18 @@ const th = {
     none: "ไม่มีคำสั่งที่มีผล",
     counts: (a, r) => `มีผล ${a} · ยกเลิกแล้ว ${r}`,
   },
+  liveLogHeader: (marker, cmd) =>
+    `# Live-action log\n\nสิ่งที่การกระทำบนระบบจริงทำไป: dry run ผลลัพธ์ และวิธีย้อนกลับ หนึ่งแถวต่อหนึ่งการกระทำ พร้อมคำสั่งถาวรที่ใช้ บันทึกด้วย \`${cmd}\` บรรทัดใต้เส้น marker เพิ่มได้อย่างเดียว: ห้ามแก้หรือลบ — ถ้าผิดให้เพิ่มแถวใหม่แก้\n\n${marker}`,
+  decisionLogHeader: (marker, cmd) =>
+    `# AI decision log\n\nสิ่งที่ spec ไม่ได้กำหนดและเอเจนต์ตัดสินใจเอง: เลือกอะไร เพราะอะไร และย้อนกลับอย่างไร บันทึกด้วย \`${cmd}\` บรรทัดใต้เส้น marker เพิ่มได้อย่างเดียว: ห้ามแก้หรือลบ — ถ้าผิดให้เพิ่มแถวใหม่แก้ การตัดสินใจของเจ้าของยังอยู่ใน docs/DECISIONS.md\n\n${marker}`,
+  auditLog: {
+    none: "ไม่มีแถว",
+    liveHeader: "live-action log",
+    decisionHeader: "AI decision log",
+    checkOk: (n) => `การ์ด live ที่ผ่านแล้วทุกใบมีแถวใน live-action log (ตรวจ ${n} ใบ)`,
+    checkMissing: (id, m) => `${id} (${m}) ผ่านแล้วแต่ไม่มีแถวใน live-action log`,
+    checkNone: "ไม่มีการ์ด live ที่ผ่านแล้วให้ตรวจ",
+  },
   ideasHeader: (marker, cmd) =>
     `# Ideas\n\nไอเดียรออยู่ที่นี่ นอกแผน จนกว่าเจ้าของงานจะเลื่อนขั้นให้ทีละอัน ทุกไอเดียมีเกณฑ์ชุดเดียวกัน: ปัญหา · ใครเจอปัญหานี้ · สัญญาณที่บอกว่าสำคัญ เอเจนต์เพิ่มไอเดียได้ (\`${cmd}\`) และปฏิเสธได้พร้อมเหตุผล เฉพาะถ้อยคำของเจ้าของงานเท่านั้นที่ย้ายไอเดียเข้า brief ของ milestone และห้ามเขียนการ์ดจากไอเดียที่ยังไม่ได้เลื่อนขั้น บรรทัดใต้เครื่องหมายด้านล่างเพิ่มต่อท้ายอย่างเดียว: ห้ามแก้หรือลบบรรทัดเดิม ปิดไอเดียด้วยบรรทัดใหม่\n\n${marker}`,
   ideas: {
@@ -652,6 +681,11 @@ const th = {
     backlogTable: "| รหัส | จากการ์ด | ไฟล์ | lintable | ข้อสังเกต |",
     backlogCleanup: "การ์ดเก็บกวาดหนึ่งใบตอนจบ milestone: designer รวมแถวที่ค้างเข้าการ์ดเดียวที่มี added: cleanup หรือทิ้งแต่ละแถวพร้อมเหตุผล",
     backlogLintable: "แถว lintable ที่ค้างอยู่ (เครื่องมือจับได้ — ควรสร้างเป็นการตรวจ):",
+    logs: "## การกระทำบนระบบจริงและการตัดสินใจของ AI",
+    liveNone: "ไม่มีการกระทำบนระบบจริงที่บันทึกไว้สำหรับการ์ดของ milestone นี้",
+    liveRow: (x) => `- ${x.id} (${x.card}, ${x.date}) คำสั่งถาวร ${x.orders.join(", ")} · dry run: ${x.dryRun} · ผลลัพธ์: ${x.result} · วิธีย้อนกลับ: ${x.rollback}`,
+    decisionNone: "ไม่มีการตัดสินใจของ AI ที่บันทึกไว้สำหรับการ์ดของ milestone นี้",
+    decisionRow: (x) => `- ${x.id} (${x.card}, ${x.date}) เลือก: ${x.what} · เพราะ: ${x.why} · ย้อนกลับ: ${x.undo}`,
     friction: "## Friction (จุดที่ workflow ขวาง)",
     frictionNone: "ยังไม่มี friction ที่บันทึกไว้",
     frictionTable: "| รหัส | สถานะ | ชนิด | การ์ด | ส่วนที่เกี่ยวข้อง | สรุป |",

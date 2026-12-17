@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
+import { LOG_FILES, parseLog } from "./auditlog.mjs";
 import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
 import { IDEAS_FILE, countByStatus as ideaCounts, parseIdeas } from "./ideas.mjs";
 import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./orders.mjs";
@@ -80,7 +81,25 @@ export const RISK_LEVELS = ["normal", "high"];
 /** Rule 8: the word that opens the trigger of a risk, in each document language. */
 export const RISK_TRIGGER = { en: "Trigger", th: "สัญญาณเตือน" };
 
-export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, IDEAS_FILE, `${IDEAS_FILE}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
+export const alwaysAllowed = (config) => [`${EVIDENCE_DIR}/**`, STATE_FILE, MIRROR_FILE, ".saf/memory/**", FRICTION_FILE, `${FRICTION_FILE}.lock`, BACKLOG_FILE, `${BACKLOG_FILE}.lock`, ORDERS_FILE, `${ORDERS_FILE}.lock`, IDEAS_FILE, `${IDEAS_FILE}.lock`, LOG_FILES.live, `${LOG_FILES.live}.lock`, LOG_FILES.decision, `${LOG_FILES.decision}.lock`, `${PLAN_DIR}/retros/**`, ...(config?.workflow?.alwaysAllowed ?? [])];
+
+/** Audit-logs rule 9: the always-allowed files that only grow — the friction log, the review backlog, the orders, the ideas and both logs. */
+export const APPEND_ONLY_FILES = [FRICTION_FILE, BACKLOG_FILE, ORDERS_FILE, IDEAS_FILE, LOG_FILES.live, LOG_FILES.decision];
+
+/**
+ * Audit-logs rule 9: the append-only files whose earlier content is not a prefix of the content now.
+ * `thenOf(file)` / `nowOf(file)` give the text at the start of the card / now, or null when the file is not there (a file that was not there then is fine).
+ * Line ends are compared as `\n`, so a checkout that turned them into CRLF is not a rewrite.
+ */
+export function appendOnlyBroken(thenOf, nowOf) {
+  const lf = (t) => String(t).replace(/\r\n/g, "\n");
+  return APPEND_ONLY_FILES.filter((f) => {
+    const then = thenOf(f);
+    if (then === null || then === undefined || then === "") return false;
+    const now = nowOf(f);
+    return now === null || now === undefined || !lf(now).startsWith(lf(then));
+  });
+}
 
 const asRecord = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === "string" ? v.trim() : "");
@@ -392,6 +411,8 @@ export function loadPlan(root, config, io = diskIo(root)) {
   const friction = io.has(FRICTION_FILE) ? parseFriction(read(FRICTION_FILE)) : { entries: [], issues: [], hasMarker: false };
   const backlog = io.has(BACKLOG_FILE) ? parseBacklog(read(BACKLOG_FILE)) : { rows: [], issues: [], hasMarker: false };
   const ideas = io.has(IDEAS_FILE) ? parseIdeas(read(IDEAS_FILE)) : { ideas: [], issues: [], hasMarker: false };
+  const liveLog = io.has(LOG_FILES.live) ? parseLog("live", read(LOG_FILES.live)) : { rows: [], issues: [], hasMarker: false };
+  const decisionLog = io.has(LOG_FILES.decision) ? parseLog("decision", read(LOG_FILES.decision)) : { rows: [], issues: [], hasMarker: false };
   const orders = io.has(ORDERS_FILE) ? parseOrders(read(ORDERS_FILE)) : { orders: [], issues: [], hasMarker: false };
   // spec parallel-sessions rule 5: a card file that no milestone lists yet and that has no evidence (task:new wrote it, the designer has not added its line to `cards:`) is not a plan error — it is left out of `cards` and kept in `unlisted`
   const listedIds = new Set(milestones.flatMap((m) => m.cards));
@@ -401,8 +422,8 @@ export function loadPlan(root, config, io = diskIo(root)) {
     unlisted.set(id, c);
     cards.delete(id);
   }
-  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, submodules: submodulePaths(root), issues };
-  issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...promotedIssues(plan, io));
+  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
+  issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...liveLog.issues, ...decisionLog.issues, ...promotedIssues(plan, io));
   return plan;
 }
 

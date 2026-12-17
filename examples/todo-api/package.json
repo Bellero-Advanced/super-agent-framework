@@ -27,6 +27,7 @@
     "task:backlog": "node tools/saf/bin/saf.mjs task backlog",
     "task:order": "node tools/saf/bin/saf.mjs task order",
     "task:idea": "node tools/saf/bin/saf.mjs task idea",
+    "task:log": "node tools/saf/bin/saf.mjs task log",
     "task:pause": "node tools/saf/bin/saf.mjs task pause",
     "task:resume": "node tools/saf/bin/saf.mjs task resume",
     "task:review": "node tools/saf/bin/saf.mjs task review",
