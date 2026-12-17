@@ -54,6 +54,7 @@ npm needs `--` before arguments (`npm run task:verify -- T-M1-01`); the generate
 | Custom only: planner model · builder model | `models.planner` · `models.builder` | full model ids | — |
 | Model for sessions opened without `--model`? | `models.sessionDefault` | builder model · planner model | builder model |
 | Effort for every card, or lower for M cards? | `models.effort` | fixed · by-size | fixed |
+| Stronger builder and reviewer for risky cards? | `models.pairing` | on · off | on |
 
 | Preset | Planner roles (designer · spec-reviewer · security-auditor) | Builder roles (implementer · qa-runner · others) |
 |---|---|---|
@@ -69,6 +70,11 @@ table (`EFFORT_BY_SIZE` in `config.mjs`, SAF's decision D-016) and setup then wr
 lower effort may bounce more in review; `task:report` shows review rounds by size and effort. Per-role changes go in
 `models.overrides` (`{"qa-runner": {"effort": "low"}}`) and win over both modes; a role with an effort override gets no
 extra file.
+
+`models.pairing` decides whether setup writes a stronger copy of each code-lane builder role and of `spec-reviewer`
+(`.claude/agents/<role>-strong.md`, the planner model at the efforts of `PAIRING` in `config.mjs`): a card with
+`risk: high`, and the fix after a failed review round, get them. A new setup writes `on` when the person does not
+say; `off`, or a config without the key, writes none. `workflow.riskPaths` is not asked and keeps its default `[]`.
 
 ## 5. Roles and skills
 

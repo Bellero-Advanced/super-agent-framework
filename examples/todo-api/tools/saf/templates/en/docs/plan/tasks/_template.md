@@ -7,6 +7,7 @@ spec:
 depends: []
 size: M
 role: implementer
+risk: normal  # normal or high. high = a live system, auth, a migration or a change in many parts: with models.pairing on the card gets the stronger builder and a fresh stronger reviewer. task:lint warns (risk-missing) about a live: true card, or one touching workflow.riskPaths, that does not say risk: high
 live: false  # true = the card acts on a live system (deploy, publish, production data, real users, money); then name the active allow orders of docs/plan/orders.md in orders:
 orders: []
 touch:

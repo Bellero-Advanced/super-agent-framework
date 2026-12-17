@@ -72,6 +72,8 @@ export const EFFORT_BY_SIZE = {
 /** Builder and reviewer pairing by risk (docs/specs/model-pairing.md, D-041): the setting `models.pairing`, its table and the strong agents it adds. */
 export const PAIRING_MODES = ["off", "on"];
 export const DEFAULT_PAIRING = "off";
+/** What a new setup writes when the answers do not say (a config without the key keeps `DEFAULT_PAIRING`). */
+export const NEW_SETUP_PAIRING = "on";
 /** `builderEffort` · `reviewerEffort`: effort of the `-strong` agents · `escalateAfter`: failed review rounds after which the fix goes to the strong builder · `suffix`: the file-name ending · `reviewer`: the role that gets a strong variant besides the builders. */
 export const PAIRING = { builderEffort: "xhigh", reviewerEffort: "xhigh", escalateAfter: 1, suffix: "strong", reviewer: "spec-reviewer" };
 

@@ -88,7 +88,7 @@ and the planner model in `lib/config.mjs`; the instructions are those of `<role>
   failed review rounds, the next `task:start --restart` and the fail message of `task:review` name the strong builder for the
   fix and say the reviewer must be a new agent. The review stop rule is unchanged: a held card stays held.
 - **Always a new reviewer.** The reviewer is never the builder and has not seen the builder's session; `/saf` says so.
-- **No file.** `models.pairing: off` (also when the setting is missing) writes none. A role that is disabled gets none.
+- **No file.** `models.pairing: off` (also when the setting is missing) writes none; a new setup writes `on` unless the person answers otherwise. A role that is disabled gets none.
 - **Same model.** When the planner model equals the builder model, the strong agent differs only in effort.
 
 ## Custom roles
