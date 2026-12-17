@@ -23,7 +23,7 @@ can refuse to go public while a finding is open.
    `iTXt`) matching the patterns of rule 2. A PNG mock written by `task:mocks` carries no such chunk.
 4. Allowed values: `workflow.privacy.allow` (list of exact values or `/regex/`) and the documentation ranges built into
    `PRIVACY_PATTERNS` (`example.com`, `example.org`, `555-01xx`-style test numbers, `192.0.2.0/24`) never count.
-5. Exit 0 with no finding, 1 with findings (count per kind on the last line), 2 on a usage error. `--json` prints the
+5. Exit 0 with no finding, 1 with findings or a tracked file that was not read (too large, unreadable, gone — each named) (count per kind on the last line), 2 on a usage error. `--json` prints the
    findings with masked values.
 6. Before going public: the setup skill and `docs/releasing.md` say to run `npm run task:privacy` before a repository
    is made public, and the plan README template (en, th) says a milestone
