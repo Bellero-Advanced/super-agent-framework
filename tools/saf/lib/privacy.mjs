@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, lstatSync, openSync, readSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
-import { globToRegExp } from "./glob.mjs";
+import { globToRegExp, toGlob } from "./glob.mjs";
 
 /**
  * Privacy lint (docs/specs/privacy-lint.md): personal data in tracked files is found before a repository goes public.
@@ -13,8 +13,6 @@ import { globToRegExp } from "./glob.mjs";
 export const PRIVACY_LIMITS = {
   /** Files above this many bytes are skipped (rule 1). */
   maxBytes: 16 * 1024 * 1024,
-  /** Only this many characters of one line are read. */
-  maxLine: 5000,
   /** A metadata block (one PNG chunk, one EXIF block) above this many bytes is not read. */
   maxChunk: 256 * 1024,
   /** At most this many chunks / segments of one image are walked. */
@@ -23,12 +21,18 @@ export const PRIVACY_LIMITS = {
   sniffBytes: 8192,
   /** A `workflow.privacy` entry longer than this many characters is refused. */
   maxEntryChars: 200,
-  /** Characters of a value left visible on each side of the mask. */
   /** A value shorter than this many characters is hidden entirely. */
   maskMin: 10,
+  /** Characters of a longer value left visible at its start and at its end. */
   maskHead: 1,
   maskTail: 2,
   maskFill: "***",
+  /** Card numbers: digits of one number (13-19), and the fewest digits of each group of a number written in groups. */
+  cardDigits: [13, 19],
+  cardGroupMin: 4,
+  /** Thai national id: digits, and the group sizes of the written form 1-4-5-2-1 (a single group of 13 digits is read too). */
+  thaiIdDigits: 13,
+  thaiIdGroups: [1, 4, 5, 2, 1],
   /** Tracked files are listed through git with at most this many bytes of output. */
   maxListBytes: 256 * 1024 * 1024,
 };
@@ -36,8 +40,21 @@ export const PRIVACY_LIMITS = {
 /** Image extensions whose metadata is read (rule 3). */
 export const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
 
-/** Files that hold generated numbers and hashes, not people. */
-export const PRIVACY_SKIP_NAMES = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"];
+/** What task:privacy says about a file it did not read or read only in part (the text after the file name). */
+export const PRIVACY_NOTES = {
+  unread: "not read (the file could not be opened or read)",
+  large: "not read (larger than PRIVACY_LIMITS.maxBytes)",
+  notPlain: "not read (a link or a folder, not a plain file)",
+  metadata: "could not read metadata",
+  chunk: "a metadata block larger than PRIVACY_LIMITS.maxChunk was not read",
+  chunks: "more than PRIVACY_LIMITS.maxChunks chunks: the rest was not read",
+};
+
+/** Shapes that look like an e-mail address and are not personal: an image file suffix (`name@2x.png`), the SSH user `git` (`git@host`). */
+export const EMAIL_NOT_PERSONAL = {
+  tlds: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "ico", "bmp"],
+  locals: ["git"],
+};
 
 /** The kind printed for GPS tags in image metadata. */
 export const GPS_KIND = "gps";
@@ -94,6 +111,48 @@ export function validLuhn(digits) {
   return sum % 10 === 0;
 }
 
+/** Runs of digit groups: groups joined by one space or dash, not touching a letter, and not starting after a dash. */
+function digitRuns(text) {
+  const runs = [];
+  let run = [];
+  let prevEnd = -1;
+  const close = () => {
+    if (run.length) runs.push(run);
+    run = [];
+  };
+  for (const m of text.matchAll(/\d+/g)) {
+    const s = m.index;
+    const e = s + m[0].length;
+    const joined = run.length > 0 && s - prevEnd === 1 && (text[prevEnd] === " " || text[prevEnd] === "-");
+    if (!joined) close();
+    if (/[A-Za-z_]/.test(text[s - 1] ?? "") || /[A-Za-z_]/.test(text[e] ?? "") || (!run.length && text[s - 1] === "-")) {
+      close();
+      continue;
+    }
+    run.push({ s, e, len: e - s });
+    prevEnd = e;
+  }
+  close();
+  return runs;
+}
+
+/** Every stretch of whole digit groups holding between `min` and `max` digits that `shape` accepts, the longest first among those starting at the same place. */
+function digitWindows(text, min, max, shape) {
+  const found = [];
+  for (const run of digitRuns(text)) {
+    for (let i = 0; i < run.length; i++) {
+      let n = 0;
+      const ends = [];
+      for (let j = i; j < run.length && n + run[j].len <= max; j++) {
+        n += run[j].len;
+        if (n >= min && shape(run.slice(i, j + 1))) ends.push(j);
+      }
+      for (const j of ends.reverse()) found.push({ index: run[i].s, text: text.slice(run[i].s, run[j].e) });
+    }
+  }
+  return found;
+}
+
 const inRange = (n, [a, b]) => n >= ip4(a) && n <= ip4(b);
 
 /**
@@ -103,8 +162,12 @@ const inRange = (n, [a, b]) => n >= ip4(a) && n <= ip4(b);
 export const PRIVACY_PATTERNS = [
   {
     kind: "email",
-    re: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
-    ok: () => true,
+    re: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g,
+    ok: (v) => {
+      const at = v.lastIndexOf("@");
+      const tld = v.slice(v.lastIndexOf(".") + 1).toLowerCase();
+      return /^[A-Za-z]{2,}$/.test(tld) && !EMAIL_NOT_PERSONAL.tlds.includes(tld) && !EMAIL_NOT_PERSONAL.locals.includes(v.slice(0, at));
+    },
     doc: (v) => {
       const domain = v.slice(v.lastIndexOf("@") + 1).toLowerCase();
       return DOC_RANGES.emailTlds.includes(domain.slice(domain.lastIndexOf(".") + 1)) || DOC_RANGES.emailDomains.some((d) => domain === d || domain.endsWith(`.${d}`));
@@ -112,13 +175,14 @@ export const PRIVACY_PATTERNS = [
   },
   {
     kind: "thai-id",
-    re: /(?<![\w-])\d(?:[ -]?\d){12}(?!\w|-\d)/g,
+    find: (text) =>
+      digitWindows(text, PRIVACY_LIMITS.thaiIdDigits, PRIVACY_LIMITS.thaiIdDigits, (g) => g.length === 1 || g.map((x) => x.len).join() === PRIVACY_LIMITS.thaiIdGroups.join()),
     ok: (v) => validThaiId(digitsOf(v)),
     doc: () => false,
   },
   {
     kind: "card",
-    re: /(?<![\w-])\d(?:[ -]?\d){12,18}(?!\w|-\d)/g,
+    find: (text) => digitWindows(text, ...PRIVACY_LIMITS.cardDigits, (g) => g.length === 1 || g.every((x) => x.len >= PRIVACY_LIMITS.cardGroupMin)),
     ok: (v) => {
       const d = digitsOf(v);
       return /^[3-6]/.test(d) && validLuhn(d);
@@ -127,7 +191,7 @@ export const PRIVACY_PATTERNS = [
   },
   {
     kind: "phone",
-    re: /(?<![\w.+])(?:\+\d{1,3}[ .-]?(?:\(\d{1,4}\)[ .-]?)?\d{1,4}(?:[ .-]?\d{2,4}){1,4}|0[2-9]\d[ -]?\d{3}[ -]?\d{3,4})(?![\w-])/g,
+    re: /(?<![\w.+])(?:\+\d{1,3}[ .-]?(?:\(\d{1,4}\)[ .-]?)?\d{1,4}(?:[ .-]?\d{2,4}){1,4}|0[2-9]\d[ -]?\d{3}[ -]?\d{3,4}|0[2-9][ -]\d{3}[ -]?\d{4})(?![\w-])/g,
     ok: (v) => {
       const n = digitsOf(v).length;
       return n >= 9 && n <= 15;
@@ -149,8 +213,8 @@ export function maskValue(value) {
   return `${value.slice(0, maskHead)}${maskFill}${value.slice(-maskTail)}`;
 }
 
-/** A text safe to print: control characters become `?`. */
-export const printable = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, "?");
+/** A text safe to print: control characters and bidirectional controls become `?`. */
+export const printable = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "?");
 
 /** `workflow.privacy.allow` entries as testers: `/regex/` or an exact value. */
 export function allowTesters(allow) {
@@ -194,20 +258,19 @@ export function privacyProblems(privacy) {
   return problems;
 }
 
-/** Findings of one line of text: `{kind, value}` for each personal value that is not allowed. Allowed and documentation values keep their place so no other pattern re-reads them. */
+/** Findings of one line of text: `{kind, value}` for each personal value that is not allowed. Allowed and documentation values keep their place so no other pattern re-reads them. The whole line is read. */
 export function scanLine(line, testers = []) {
-  const text = line.length > PRIVACY_LIMITS.maxLine ? line.slice(0, PRIVACY_LIMITS.maxLine) : line;
   const taken = [];
   const found = [];
   for (const p of PRIVACY_PATTERNS) {
-    for (const m of text.matchAll(p.re)) {
-      const start = m.index;
-      const end = start + m[0].length;
+    const candidates = p.find ? p.find(line) : Array.from(line.matchAll(p.re), (m) => ({ index: m.index, text: m[0] }));
+    for (const { index: start, text: value } of candidates) {
+      const end = start + value.length;
       if (taken.some(([a, b]) => start < b && end > a)) continue;
-      if (!p.ok(m[0])) continue;
+      if (!p.ok(value)) continue;
       taken.push([start, end]);
-      if (p.doc(m[0]) || testers.some((t) => t(m[0]))) continue;
-      found.push({ kind: p.kind, value: m[0], at: start });
+      if (p.doc(value) || testers.some((t) => t(value))) continue;
+      found.push({ kind: p.kind, value, at: start });
     }
   }
   return found.sort((a, b) => a.at - b.at);
@@ -247,90 +310,98 @@ export function exifHasGps(buf) {
 
 const EXIF_HEAD = Buffer.from("Exif\0\0", "latin1");
 
-/** @returns {{texts:string[], gps:boolean}} the text values and whether GPS tags exist; throws on a file that is not the image it claims to be */
-function readPng(fd, size) {
+/** What an image reader collects: text values, whether GPS tags exist, and the notes of what it did not read. A reader that throws leaves what it read so far in `meta`. */
+const newMeta = () => ({ texts: [], gps: false, notes: [] });
+const note = (meta, key) => {
+  if (!meta.notes.includes(key)) meta.notes.push(key);
+};
+
+/** Throws on a file that is not the image it claims to be or is cut off. */
+function readPng(fd, size, meta) {
   const sig = readAt(fd, 0, 8);
   if (!sig || !sig.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) throw new Error("not a PNG");
-  const texts = [];
-  let gps = false;
   let pos = 8;
-  let cut = false;
-  for (let n = 0; n < PRIVACY_LIMITS.maxChunks; n++) {
+  for (let n = 0; ; n++) {
     if (pos + 12 > size) {
-      cut = pos < size; // bytes left that are too few for a chunk: the file is cut off
-      break;
+      if (pos < size) throw new Error("cut off");
+      return;
     }
+    if (n >= PRIVACY_LIMITS.maxChunks) return void note(meta, "chunks");
     const head = readAt(fd, pos, 8);
     if (!head) throw new Error("short chunk");
     const len = head.readUInt32BE(0);
     const type = head.toString("latin1", 4, 8);
     if (pos + 12 + len > size) throw new Error("chunk past the end");
-    if (type === "IEND") break;
-    if ((type === "tEXt" || type === "iTXt" || type === "eXIf") && len <= PRIVACY_LIMITS.maxChunk) {
-      const data = readAt(fd, pos + 8, len);
-      if (!data) throw new Error("short chunk");
-      if (type === "eXIf") gps = gps || exifHasGps(data);
-      else if (type === "tEXt") texts.push(data.toString("latin1"));
+    if (type === "IEND") return;
+    if (type === "tEXt" || type === "iTXt" || type === "eXIf") {
+      if (len > PRIVACY_LIMITS.maxChunk) note(meta, "chunk");
       else {
-        // iTXt: keyword \0 compressionFlag compressionMethod language \0 translatedKeyword \0 text — a compressed text is not read
-        const k = data.indexOf(0);
-        const l = k >= 0 ? data.indexOf(0, k + 3) : -1;
-        const t = l >= 0 ? data.indexOf(0, l + 1) : -1;
-        if (t >= 0 && data[k + 1] === 0) texts.push(data.toString("utf8", 0, k), data.toString("utf8", t + 1));
+        const data = readAt(fd, pos + 8, len);
+        if (!data) throw new Error("short chunk");
+        if (type === "eXIf") meta.gps = meta.gps || exifHasGps(data);
+        else if (type === "tEXt") meta.texts.push(data.toString("latin1"));
+        else {
+          // iTXt: keyword \0 compressionFlag compressionMethod language \0 translatedKeyword \0 text — a compressed text is not read
+          const k = data.indexOf(0);
+          const l = k >= 0 ? data.indexOf(0, k + 3) : -1;
+          const t = l >= 0 ? data.indexOf(0, l + 1) : -1;
+          if (t >= 0 && data[k + 1] === 0) meta.texts.push(data.toString("utf8", 0, k), data.toString("utf8", t + 1));
+        }
       }
     }
     pos += 12 + len;
   }
-  if (cut) throw new Error("cut off");
-  return { texts, gps };
 }
 
-function readJpeg(fd, size) {
+function readJpeg(fd, size, meta) {
   const soi = readAt(fd, 0, 2);
   if (!soi || soi[0] !== 0xff || soi[1] !== 0xd8) throw new Error("not a JPEG");
-  let gps = false;
   let pos = 2;
-  for (let n = 0; n < PRIVACY_LIMITS.maxChunks && pos + 4 <= size; n++) {
+  for (let n = 0; pos + 4 <= size; n++) {
+    if (n >= PRIVACY_LIMITS.maxChunks) return void note(meta, "chunks");
     const head = readAt(fd, pos, 4);
     if (!head || head[0] !== 0xff) throw new Error("bad segment");
     const marker = head[1];
-    if (marker === 0xd9 || marker === 0xda) break; // end of image · start of scan: metadata comes before
+    if (marker === 0xd9 || marker === 0xda) return; // end of image · start of scan: metadata comes before
     if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
       pos += 2;
       continue;
     }
     const len = head.readUInt16BE(2);
     if (len < 2 || pos + 2 + len > size) throw new Error("segment past the end");
-    if (marker === 0xe1 && len - 2 <= PRIVACY_LIMITS.maxChunk) {
-      const data = readAt(fd, pos + 4, len - 2);
-      if (data && data.subarray(0, 6).equals(EXIF_HEAD)) gps = gps || exifHasGps(data.subarray(6));
+    if (marker === 0xe1) {
+      if (len - 2 > PRIVACY_LIMITS.maxChunk) note(meta, "chunk");
+      else {
+        const data = readAt(fd, pos + 4, len - 2);
+        if (data && data.subarray(0, 6).equals(EXIF_HEAD)) meta.gps = meta.gps || exifHasGps(data.subarray(6));
+      }
     }
     pos += 2 + len;
   }
-  return { texts: [], gps };
 }
 
-function readWebp(fd, size) {
+function readWebp(fd, size, meta) {
   const head = readAt(fd, 0, 12);
   if (!head || head.toString("latin1", 0, 4) !== "RIFF" || head.toString("latin1", 8, 12) !== "WEBP") throw new Error("not a WebP");
-  const texts = [];
-  let gps = false;
   let pos = 12;
-  for (let n = 0; n < PRIVACY_LIMITS.maxChunks && pos + 8 <= size; n++) {
+  for (let n = 0; pos + 8 <= size; n++) {
+    if (n >= PRIVACY_LIMITS.maxChunks) return void note(meta, "chunks");
     const h = readAt(fd, pos, 8);
     if (!h) throw new Error("short chunk");
     const type = h.toString("latin1", 0, 4);
     const len = h.readUInt32LE(4);
     if (pos + 8 + len > size) throw new Error("chunk past the end");
-    if ((type === "EXIF" || type === "XMP ") && len <= PRIVACY_LIMITS.maxChunk) {
-      const data = readAt(fd, pos + 8, len);
-      if (!data) throw new Error("short chunk");
-      if (type === "XMP ") texts.push(data.toString("utf8"));
-      else gps = gps || exifHasGps(data.subarray(data.subarray(0, 6).equals(EXIF_HEAD) ? 6 : 0));
+    if (type === "EXIF" || type === "XMP ") {
+      if (len > PRIVACY_LIMITS.maxChunk) note(meta, "chunk");
+      else {
+        const data = readAt(fd, pos + 8, len);
+        if (!data) throw new Error("short chunk");
+        if (type === "XMP ") meta.texts.push(data.toString("utf8"));
+        else meta.gps = meta.gps || exifHasGps(data.subarray(data.subarray(0, 6).equals(EXIF_HEAD) ? 6 : 0));
+      }
     }
     pos += 8 + len + (len % 2);
   }
-  return { texts, gps };
 }
 
 const IMAGE_READERS = { ".png": readPng, ".jpg": readJpeg, ".jpeg": readJpeg, ".webp": readWebp };
@@ -353,36 +424,44 @@ export function trackedFiles(root) {
  * @param {string} root
  * @param {{skip?:string[], allow?:string[]}} privacy `workflow.privacy`
  * @param {string[]} [files] the files to scan (default: the tracked files)
- * @returns {{findings:{file:string,line:number|null,kind:string,masked:string}[], notes:{file:string,note:string}[], scanned:number, counts:Record<string,number>}}
+ * @returns {{findings:{file:string,line:number|null,kind:string,masked:string}[], notes:{file:string,note:string,unread:boolean}[], scanned:number, counts:Record<string,number>, unread:number}}
+ *   `unread`: files that were not read at all because they could not be opened, read or were too large (the run then exits 1)
  */
 export function scanPrivacy(root, privacy = {}, files = trackedFiles(root) ?? []) {
-  const skip = (privacy.skip ?? []).map((g) => globToRegExp(g));
+  const skip = (privacy.skip ?? []).map((g) => globToRegExp(toGlob(g)));
   const testers = allowTesters(privacy.allow);
   const findings = [];
   const notes = [];
+  const addNote = (file, key, unread = false) => notes.push({ file, note: PRIVACY_NOTES[key], unread });
   let scanned = 0;
   for (const file of files) {
-    const name = file.split("/").pop() ?? file;
-    if (PRIVACY_SKIP_NAMES.includes(name) || skip.some((re) => re.test(file))) continue;
+    if (skip.some((re) => re.test(file))) continue;
     const abs = join(root, file);
     let fd;
     try {
       const st = lstatSync(abs);
-      if (!st.isFile() || st.size > PRIVACY_LIMITS.maxBytes) continue; // links, folders (submodules) and large files are not read
+      if (!st.isFile()) {
+        addNote(file, "notPlain");
+        continue;
+      }
+      if (st.size > PRIVACY_LIMITS.maxBytes) {
+        addNote(file, "large", true);
+        continue;
+      }
       fd = openSync(abs, "r");
       const size = fstatSync(fd).size;
       const ext = extOf(file);
       if (IMAGE_EXTENSIONS.includes(ext)) {
         scanned++;
-        let meta;
+        const meta = newMeta();
         try {
-          meta = IMAGE_READERS[ext](fd, size);
+          IMAGE_READERS[ext](fd, size, meta);
         } catch {
-          notes.push({ file, note: "could not read metadata" });
-          continue;
+          note(meta, "metadata");
         }
         if (meta.gps) findings.push({ file, line: null, kind: GPS_KIND, masked: "(location tags)" });
         for (const text of meta.texts) for (const f of scanLine(text.replace(/[\r\n]+/g, " "), testers)) findings.push({ file, line: null, kind: f.kind, masked: maskValue(f.value) });
+        for (const key of meta.notes) addNote(file, key);
         continue;
       }
       const sniff = readAt(fd, 0, Math.min(PRIVACY_LIMITS.sniffBytes, size)) ?? Buffer.alloc(0);
@@ -402,21 +481,27 @@ export function scanPrivacy(root, privacy = {}, files = trackedFiles(root) ?? []
           for (const f of scanLine(line, testers)) findings.push({ file, line: i + 1, kind: f.kind, masked: maskValue(f.value) });
         });
     } catch {
-      continue;
+      addNote(file, "unread", true);
     } finally {
       if (fd !== undefined) closeSync(fd);
     }
   }
   const counts = {};
   for (const f of findings) counts[f.kind] = (counts[f.kind] ?? 0) + 1;
-  return { findings, notes, scanned, counts };
+  return { findings, notes, scanned, counts, unread: notes.filter((n) => n.unread).length };
 }
 
-/** The lines `task:privacy` prints for a result (exit 0 / 1). */
+/** The exit code of a result: 1 with a finding or a file not read, else 0. */
+export const privacyExit = (r) => (r.findings.length || r.unread ? 1 : 0);
+
+/** The lines `task:privacy` prints for a result. */
 export function privacyLines(r) {
   const lines = r.findings.map((f) => printable(`${f.file}${f.line ? `:${f.line}` : ""} ${f.kind} ${f.masked}`));
   for (const n of r.notes) lines.push(printable(`${n.file}: ${n.note}`));
   const kinds = Object.entries(r.counts).map(([k, n]) => `${n} ${k}`).join(", ");
-  lines.push(r.findings.length ? `✗ task:privacy: ${r.findings.length} finding(s) (${kinds}) in ${r.scanned} scanned file(s)` : `✓ task:privacy: 0 findings in ${r.scanned} scanned file(s)`);
+  const unread = r.unread ? `${r.unread} file(s) not read` : "";
+  if (r.findings.length) lines.push(`✗ task:privacy: ${r.findings.length} finding(s) (${kinds})${unread ? ` · ${unread}` : ""} in ${r.scanned} scanned file(s)`);
+  else if (r.unread) lines.push(`✗ task:privacy: ${unread} · 0 findings in ${r.scanned} scanned file(s)`);
+  else lines.push(`✓ task:privacy: 0 findings in ${r.scanned} scanned file(s)`);
   return lines;
 }

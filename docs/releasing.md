@@ -35,7 +35,7 @@ entry of `policies.protectedBranches`, `main` when empty). To stop every release
 
 Run `npm run task:privacy` first. It reads the tracked files (never git history) and lists personal data — e-mail addresses,
 phone numbers, Thai national ids, payment card numbers, public IPv4 addresses, and in images the GPS tags and text chunks —
-as `file:line`, the kind and a masked value. It exits 1 while a finding is open. Remove the data, or list a known test value
+as `file:line`, the kind and a masked value (a finding in an image has `file` and no line). It exits 1 while a finding is open or a file could not be read. Remove the data, or list a known test value
 in `workflow.privacy.allow` or a file in `workflow.privacy.skip` ([config-reference.md](config-reference.md#workflow)).
 A milestone can run it as an exit gate (`run: npm run task:privacy`).
 

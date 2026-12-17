@@ -71,7 +71,7 @@ npm run task:mocks -- <card> --shots   # check the 2–3 mock options of a card 
 npm run docs:check                     # links · commands · paths in agent docs · agents · settings
 npm run spec:matrix                    # acceptance scenarios ↔ tests (--check = started cards must have tests)
 npm run check-secrets                  # no secret values in tracked files
-npm run task:privacy               # read only: scan the tracked files for personal data (e-mail addresses, phone numbers, Thai national ids, card numbers, public IPv4 addresses; in images only GPS tags and text chunks) — prints file:line, the kind and a masked value, never the whole value; skips workflow.privacy.skip and workflow.privacy.allow values (--json prints the findings · exit 0 none · 1 findings · 2 usage) — run it before a repository goes public
+npm run task:privacy               # read only: scan the tracked files for personal data (e-mail addresses, phone numbers, Thai national ids, card numbers, public IPv4 addresses; in images only GPS tags and text chunks) — prints file:line, the kind and a masked value, never the whole value; does not scan paths in workflow.privacy.skip, never reports workflow.privacy.allow values, does not read a binary file that is not an image, and names a link, a too large file or a file it could not read in a note (--json prints the findings · exit 0 none · 1 findings, a file not read, or git cannot list the files · 2 usage or a bad workflow.privacy) — run it before a repository goes public
 ```
 
 npm passes arguments after `--`: `npm run task:verify -- T-M1-01`.
