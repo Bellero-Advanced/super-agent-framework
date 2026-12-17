@@ -144,6 +144,9 @@ test("PRIV rule 2 the checks: Thai id check digit, Luhn, ranges, masks and overl
   assert.deepEqual(kinds("mail x@sub.example.org"), []);
   assert.deepEqual(kinds("id 1-1017-00230-70-8"), ["thai-id"], "a formatted id is read once, not again as a phone or card");
   assert.deepEqual(kinds("v 1101700230708", ["1101700230708"]), [], "an allowed value keeps its place and is not re-read");
+  assert.deepEqual(kinds('"sha": "a8127542155169aa2fe926424a9ced6f3349c480"'), [], "digits inside a hex hash are not an id or a card");
+  assert.deepEqual(kinds('"head": "02a909a2fb16a8f467fb0a8653f5015237746811"'), []);
+  assert.deepEqual(kinds("mail test@example.invalid and a@b.test"), [], "reserved test top-level names never count");
   assert.equal(priv.maskValue("somchai@gmail.com").includes("somchai"), false);
   assert.equal(priv.maskValue("123456789"), "***", "a short value hides entirely");
 });

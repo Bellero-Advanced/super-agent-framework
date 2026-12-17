@@ -72,6 +72,7 @@ Each gate has `id`, `text` and optional `run:` commands — a gate without comma
 `npm run task:verify -- <M>` runs every gate and writes `docs/plan/evidence/<M>.json`; `npm run task:report -- <M>` writes the report (`--html` also writes a page for people who do not read JSON).
 A milestone that has `live: true` cards lists `npm run task:log -- --check <M>` as the command of an exit gate: it exits 1 naming each passed live card that has no row in the live-action log.
 A milestone may list `npm run task:privacy` as the command of an exit gate: it exits 1 while a tracked file holds personal data, so the milestone cannot pass with a finding open.
+A milestone may list `npm run task:privacy` as the command of an exit gate: it exits 1 while a tracked file holds personal data, so the milestone cannot pass with a finding open.
 
 Only the owner moves a milestone to `active` ("Go") or `done`.
 
