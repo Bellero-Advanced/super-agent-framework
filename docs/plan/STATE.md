@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 21/25
+## M7 Several active milestones, machine room, packs and live work — cards done 22/25
 
-- In progress: **T-M7-17** Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — started 2026-12-17 22:12 · not verified yet · lane 1 · .claude/worktrees/T-M7-17
+- In progress: none
 - Next: T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files
 - budget 25 · planned 25 · added 0
 
@@ -30,7 +30,7 @@
 | [T-M7-13](tasks/M7/T-M7-13.md) | Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round | ✓ passed | [T-M7-13.json](evidence/T-M7-13.json) · passed 2026-12-17 21:30 (7 commands) · full suite deferred to gate |
 | [T-M7-14](tasks/M7/T-M7-14.md) | Live-action log and AI decision log: one append-only row each, checked at the gate | ✓ passed | [T-M7-14.json](evidence/T-M7-14.json) · passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate |
 | [T-M7-15](tasks/M7/T-M7-15.md) | Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public | ✓ passed | [T-M7-15.json](evidence/T-M7-15.json) · passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate |
-| [T-M7-17](tasks/M7/T-M7-17.md) | Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence | ▶ in progress | [T-M7-17.json](evidence/T-M7-17.json) · started 2026-12-17 22:12 · not verified yet |
+| [T-M7-17](tasks/M7/T-M7-17.md) | Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence | ✓ passed | [T-M7-17.json](evidence/T-M7-17.json) · passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate |
 | [T-M7-22](tasks/M7/T-M7-22.md) | saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files | · not started | – |
 | [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | · not started | – |
 | [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
@@ -51,7 +51,7 @@
 
 ## Latest evidence
 
-- T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — started 2026-12-17 22:12 · not verified yet
+- T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
 - T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
 - T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate
 - T-M7-13 Builder and reviewer pairing by risk: never the same model and context, a stronger second fix round — passed 2026-12-17 21:30 (7 commands) · full suite deferred to gate

@@ -55,6 +55,15 @@ A milestone can run it as an exit gate (`run: npm run task:privacy`).
 The version comes from `CHANGELOG.md`: a `### Breaking` section under `## Unreleased` is a major bump (minor while the
 major is 0), any other filled section except `### Fixed` is minor, only `### Fixed` is patch.
 
+## After the release: gates that need time
+
+A milestone can keep gates open until days after its tag: seven clean days, a scheduled job that really ran, a screenshot of live
+data, the owner's answer on whether the outcome moved. Give such a gate `after: release` (with `days`, `expect` or `outcome`) in
+the milestone file; `task:verify <M>` records it as `pending: after release` and `task:release` does not wait for it. After the
+tag, run `npm run task:watch -- <M>` every day (from CI or by hand): it counts the days, asks `gh` whether the scheduled run
+happened (it never starts one) and runs the after-release items of the cards. SAF runs nothing in the background. The fields and
+exit codes are in [card-lifecycle.md](card-lifecycle.md#time-gates-after-a-release).
+
 ## The guards
 
 - **G-switch** — the kill switch is on, at your checkout and on `origin/<release branch>`

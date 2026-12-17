@@ -4,6 +4,7 @@ import { scriptCommand } from "./config.mjs";
 import { codeSpans, findSection, maskCodeSpans, sections } from "./markdown.mjs";
 import { CRITERIA_HEADINGS, cardStatus, criteriaCommands, loadPlan } from "./plan.mjs";
 import { redactSecrets } from "./run.mjs";
+import { parseAfterMark } from "./timegates.mjs";
 import { isFullSuite } from "./testmode.mjs";
 
 /**
@@ -31,7 +32,8 @@ export const PRERUN_EXIT = { ok: 0, passes: 1, refused: 2 };
  * The "Done when" items of a card file with their raw text. The command is the one `criteriaCommands` finds (so it can
  * never differ from what `task:verify` runs); the mark is looked for only in the text that follows a backticked
  * command — never inside it, and never on a line whose command is not backticked.
- * @returns {{cmd:string, mark:string|null}[]} `mark` = the reason, or null (no mark, or a mark without a reason)
+ * `after` = who proves it after the release (the time-gates rule 5 mark `— after release: <who>`).
+ * @returns {{cmd:string, mark:string|null, after?:string}[]} `mark` = the reason, or null (no mark, or a mark without a reason); `after` only when the item has the mark
  */
 export function doneWhenItems(src) {
   const sec = findSection(sections(src), CRITERIA_HEADINGS);
@@ -43,7 +45,8 @@ export function doneWhenItems(src) {
     const item = l.text.match(/^\s*[-*]\s+(.+)$/)?.[1]?.trim() ?? "";
     const first = codeSpans(item)[0];
     const rest = first && first.start === 0 ? item.slice(first.end) : "";
-    out.push({ cmd, mark: rest.match(MARK)?.[1].trim() ?? null });
+    const after = parseAfterMark(rest)?.who;
+    out.push({ cmd, mark: rest.match(MARK)?.[1].trim() ?? null, ...(after ? { after } : {}) });
   }
   return out;
 }
@@ -102,9 +105,13 @@ export async function prerunCard(ctx, id, say = () => {}) {
   const safe = (s) => redactSecrets(s);
   say(`task:prerun ${id} — runs the Done-when commands as task:verify does (same runner, folder and time limit; guards are not run) · writes no evidence, STATE.md or mirror — the commands themselves may write, as at task:verify`);
   for (const line of strayMarks(src)) say(`  ⚠ "${safe(line)}" — passes by design is only read after a backticked command, with a reason: \`cmd\` — passes by design: <reason>`);
-  items.forEach((it, i) => say(`  ${i + 1}. ${safe(it.cmd)} — ${kinds[i] ? `guard — not run (${kinds[i]})` : "will run"}`));
+  items.forEach((it, i) => say(`  ${i + 1}. ${safe(it.cmd)} — ${it.after ? `after release (${safe(it.after)}) — not run` : kinds[i] ? `guard — not run (${kinds[i]})` : "will run"}`));
   const results = [];
   for (const [i, it] of items.entries()) {
+    if (it.after) {
+      results.push({ cmd: it.cmd, verdict: "after-release", who: it.after }); // time-gates rule 5: task:watch runs it once the milestone is released
+      continue;
+    }
     if (kinds[i]) {
       results.push({ cmd: it.cmd, verdict: "guard" });
       continue;
@@ -123,7 +130,7 @@ export async function prerunCard(ctx, id, say = () => {}) {
       results.push({ cmd: it.cmd, verdict: "passes" });
     }
   }
-  const warning = results.every((r) => r.verdict === "guard") ? "no command proves this card — every Done-when command is a guard" : undefined;
+  const warning = results.filter((r) => r.verdict !== "after-release").every((r) => r.verdict === "guard") ? "no command proves this card — every Done-when command is a guard" : undefined;
   if (warning) say(`  ⚠ ${warning}`);
   const bad = results.filter((r) => r.verdict === "passes").length;
   say(bad ? `✗ ${bad} command(s) pass already` : "✓ no unmarked command passes already");

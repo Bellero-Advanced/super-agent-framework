@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, NEW_SETUP_PAIRING, PAIRING_MODES, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, pairingAgents, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
+import { APPROVAL_KINDS } from "./approvals.mjs";
 import { BACKLOG_FILE } from "./backlog.mjs";
 import { detectProject } from "./detect.mjs";
 import { unifiedDiff } from "./diff.mjs";
@@ -230,6 +231,8 @@ export function templateData(config, detected, opts = {}) {
       taskEnv: c("task:env"),
       taskReport: c("task:report", "<M>"),
       taskRetro: c("task:retro", "<M>"),
+      taskWatch: c("task:watch", "<M>"),
+      taskApproveOutcome: c("task:approve", `<M> --outcome ${APPROVAL_KINDS.outcome.picks.join("|")} --said "<owner words>"`),
       taskCulprit: c("task:culprit", "<M>"),
       taskRelease: c("task:release", "<M>"),
       taskReleasePrepare: c("task:release", "<M> --prepare"),
@@ -586,6 +589,7 @@ function safEvidence(abs, rel) {
   }
   try {
     const data = JSON.parse(text);
+    if (rel.endsWith(".watch.json")) return data?.milestone === basename(abs, ".watch.json") && data.gates !== null && typeof data.gates === "object"; // time-gates rule 2: the watch results of a milestone are SAF's own file
     if (data === null || typeof data !== "object" || Array.isArray(data) || data.id !== basename(abs, ".json")) return false;
     return data.kind === "milestone" || typeof data.status === "string";
   } catch {
