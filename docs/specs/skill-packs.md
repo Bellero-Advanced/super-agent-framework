@@ -77,7 +77,8 @@ prompts still apply). So:
 
 ### Packs SAF ships (T-M7-22, [D-040](../DECISIONS.md) decided)
 
-18. SAF's own packs live in `kit/packs/<name>/` (shipped in the npm package) in the format of rules 1–5; `PACKS_SHIPPED`
+18. SAF's own packs live in `kit/tools-saf/packs/<name>/` (shipped in the npm package; the engine copy carries them to
+    `tools/saf/packs/` on init, upgrade and `saf:refresh` — this refines D-040's `kit/packs/` path, the choice is unchanged) in the format of rules 1–5; `PACKS_SHIPPED`
     (`packs.mjs`) lists their names. They are never installed by themselves.
 19. `saf pack add <name>` (the CLI, like `saf pack show`: `node tools/saf/bin/saf.mjs pack add <name>`; no npm script) prints
     the `pack show` output of that pack first, then — only with `--yes` — copies the pack folder to `packs/<name>/` in
@@ -127,7 +128,7 @@ The install is the first step that writes pack content into a project, so it tru
 - `PACK_LIMITS`, the name pattern, `readPack`, `packHash`: `kit/tools-saf/lib/packs.mjs`
 - `skills.external`: schema `kit/tools-saf/schema/saf.config.schema.json` · defaults `kit/tools-saf/lib/config.mjs`
 - Core skills and kit packs: `CORE_SKILLS` · `SKILL_PACKS` in `config.mjs`
-- Packs SAF ships: `kit/packs/<name>/` · `PACKS_SHIPPED`, `pack add`, `pack list`: `kit/tools-saf/lib/packs.mjs` and
+- Packs SAF ships: `kit/tools-saf/packs/<name>/` · `PACKS_SHIPPED`, `pack add`, `pack list`: `kit/tools-saf/lib/packs.mjs` and
   `kit/tools-saf/bin/saf.mjs`
 
 ## 5. Edge cases and errors
@@ -152,7 +153,7 @@ The install is the first step that writes pack content into a project, so it tru
 | PACK-AC-09 | (a) a `skills.external` path whose real folder is the project's `.claude`; (b) a hand-written `.claude/skills/team-review/SKILL.md` with no manifest entry and a pack that lists `team-review`; (c) an installed pack whose destination `SKILL.md` was replaced by a symbolic link to a file outside the project with the **same** text (so its hash still equals the manifest), then the pack's `SKILL.md` changes and its entry gets the new hash | setup; upgrade for (c) | (a) and (b) install nothing and warn naming the reason (inside `.claude` · the hand-written skill); the hand-written file is byte-identical; (c) the outside file is byte-identical (today upgrade writes the new text through the link), the warning names the link | unit |
 | PACK-AC-10 | a pack named `alpha` after an earlier pack that has a skill named `alpha`; a pack named like an earlier pack | setup | the first warning says the name is used by a skill of the earlier pack; the second says it is used by another pack | unit |
 | PACK-AC-11 | pack A installed with its manifest record broken (`skills` not a list); entry B (hash mismatch) lists the same skill folder as A | setup, setup again, then `upgrade` | every run keeps the folder's files byte-equal, records them under A again and warns that the record was rebuilt; B installs nothing and owns nothing | unit |
-| PACK-AC-12 | `kit/packs/creative/` shipped | `saf pack add creative` without `--yes`; then with `--yes` | the first prints the `pack show` output and the `--yes` line, nothing written; the second writes `packs/creative/` byte-equal and one `skills.external` entry whose hash equals `packHash` | unit |
+| PACK-AC-12 | `kit/tools-saf/packs/creative/` shipped | `saf pack add creative` without `--yes`; then with `--yes` | the first prints the `pack show` output and the `--yes` line, nothing written; the second writes `packs/creative/` byte-equal and one `skills.external` entry whose hash equals `packHash` | unit |
 | PACK-AC-13 | `packs/creative/` exists and differs; an unknown pack name | `saf pack add creative --yes`; `saf pack add nope` | refused naming the folder / listing the shipped names; nothing written | unit |
 | PACK-AC-14 | a project with an entry for `creative` only | `saf pack list` | every shipped pack with its description; `creative` marked as added | unit |
 | PACK-AC-15 | `packs/creative/` added, then the shipped pack changes | `saf pack add creative --update`; then with `--yes` | the difference listed, nothing written; then the folder and the hash replaced | unit |

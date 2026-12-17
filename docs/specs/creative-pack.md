@@ -38,7 +38,7 @@ an `art-reviewer` role and an `art` review page come with the engine, the image 
 
 ### The pack
 
-8. `kit/packs/creative/` is a pack in the format of [skill-packs.md](skill-packs.md) rules 1–5 with three skills:
+8. `kit/tools-saf/packs/creative/` is a pack in the format of [skill-packs.md](skill-packs.md) rules 1–5 with three skills:
    `art-brief` (how to write an image brief; reference images first; sizes and states), `art-ledger` (the ledger line
    format, the budget, the shared-append setting for the ledger), `art-review` (the five axes with pass/fail examples,
    the order: art review → owner).
@@ -50,7 +50,7 @@ an `art-reviewer` role and an `art` review page come with the engine, the image 
 - `ROLE_LIBRARY`: `kit/tools-saf/lib/config.mjs` · template: `kit/tools-saf/templates/agents/art-reviewer.md` (new),
   `art-producer.md` · `REVIEW_PAGES`: `kit/tools-saf/lib/design.mjs` · ledger and budget: `kit/tools-saf/lib/images.mjs`
   (new), called from `kit/tools-saf/lib/task.mjs` · `workflow.images`: schema, `config.mjs`, `choices.mjs` · the pack:
-  `kit/packs/creative/`
+  `kit/tools-saf/packs/creative/`
 
 ## 4. Edge cases and errors
 
@@ -67,7 +67,7 @@ an `art-reviewer` role and an `art` review page come with the engine, the image 
 | ART-AC-03 | `workflow.images` set; a card adds `art/hero.png` with a ledger line of the right hash, then one with a wrong hash, then none | `task:verify` | pass · fail naming the image · fail naming the image | unit |
 | ART-AC-04 | budget 2, two ledger lines of M1 already, a card adds a third image | `task:verify` | fail "image budget of M1 reached (2)" | unit |
 | ART-AC-05 | `workflow.images` set, 1 line of 3 | `sessionContext`; `task:report` | `images: 1/3` in both | unit |
-| ART-AC-06 | `kit/packs/creative/` | `readPack`, `packHash` | valid, three skills, only `.md` files | unit |
+| ART-AC-06 | `kit/tools-saf/packs/creative/` | `readPack`, `packHash` | valid, three skills, only `.md` files | unit |
 | ART-AC-07 | the art-producer and art-reviewer templates, the pack skills | the docs test runs | name the ledger, the budget, reference-images-first, the approval rule, the review-before-owner order, and say no key is written | unit |
 
 Every row fails on today's code: no `art-reviewer`, no `art` kind, no `workflow.images`, no pack.

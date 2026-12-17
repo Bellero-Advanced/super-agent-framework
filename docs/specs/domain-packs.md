@@ -14,7 +14,7 @@ that are checklists — and a project that needs none gets nothing extra.
 
 ## 2. Rules
 
-1. `kit/packs/` holds these packs, each valid under [skill-packs.md](skill-packs.md) rules 1–5 and listed in
+1. `kit/tools-saf/packs/` holds these packs, each valid under [skill-packs.md](skill-packs.md) rules 1–5 and listed in
    `PACKS_SHIPPED`:
    - `mobile-release` — store releases: EAS or the platform build, TestFlight, Play staged rollout percentages, store
      listings, the owner's sign-off before each step
@@ -37,7 +37,7 @@ that are checklists — and a project that needs none gets nothing extra.
 
 ## 3. Data
 
-- `kit/packs/<name>/` · `PACKS_SHIPPED`: `kit/tools-saf/lib/packs.mjs`
+- `kit/tools-saf/packs/<name>/` · `PACKS_SHIPPED`: `kit/tools-saf/lib/packs.mjs`
 
 ## 4. Edge cases and errors
 
@@ -48,13 +48,13 @@ that are checklists — and a project that needs none gets nothing extra.
 
 | id | given | when | then | test layer |
 |---|---|---|---|---|
-| DOM-AC-01 | every folder of `kit/packs/` | `readPack`, `packHash` | each valid; the seven names of rule 1 present and in `PACKS_SHIPPED`; no skill name used twice across packs or by a core skill | unit |
+| DOM-AC-01 | every folder of `kit/tools-saf/packs/` | `readPack`, `packHash` | each valid; the seven names of rule 1 present and in `PACKS_SHIPPED`; no skill name used twice across packs or by a core skill | unit |
 | DOM-AC-02 | every pack skill | the docs test runs | each names at least one SAF command or field; every `npm run <script>` it names is in `ENGINE_SCRIPTS` or marked as the project's own | unit |
 | DOM-AC-03 | every pack folder | file listing | only `.md` files and `saf-pack.json` | unit |
 | DOM-AC-04 | `db-migration` and `security-scanners` | the docs test runs | the runbook steps of rule 1 in order; the scanners pinned by version and sha256 and run by the project | unit |
 | DOM-AC-05 | `docs/packs.md` | the docs test runs | one line per shipped pack with its `pack add` command | unit |
 
-Every row fails on today's code: `kit/packs/` does not exist.
+Every row fails on today's code: `kit/tools-saf/packs/` does not exist.
 
 ## 6. Out of scope
 
