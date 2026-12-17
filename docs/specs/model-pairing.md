@@ -9,8 +9,8 @@ checked against D-016, D-020, D-021 (effort by size) and D-025 (the review stop 
 Field data from two projects: same-model fix rounds kept failing with new defects (E9); risky cards (live systems,
 auth, migrations, multi-part changes) needed a stronger builder and a fresh reviewer at a higher effort (G17); misses
 were spec-reading misses, including behaviour changes the spec did not ask for (G21). SAF picks the agent by card size
-only. After this spec a card can say `risk: high`; it then gets the stronger builder and reviewer, a second failed
-review round moves the fix to the stronger builder, and every builder stops before a behaviour change its spec does not
+only. After this spec a card can say `risk: high`; it then gets the stronger builder and reviewer, a failed
+review round moves the next fix round to the stronger builder, and every builder stops before a behaviour change its spec does not
 ask for.
 
 ## 2. Rules
