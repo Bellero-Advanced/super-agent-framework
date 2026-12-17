@@ -2,7 +2,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { doctorProbe, doctorReport } from "./capacity.mjs";
 import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, showFile } from "./git.mjs";
-import { MergeLockHeld, takeMergeLock } from "./mergelock.mjs";
+import { MergeLockHeld, PAUSE_HOLDER, takeMergeLock } from "./mergelock.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { MIRROR_FILE, RESUME_FILE, STATE_FILE, activeCards, activeMilestones, budgetAsk, cardStatus, doneCount, formatTime, loadPlan, sliceAsk, verifySummary } from "./plan.mjs";
 import { cardHeld, heldText, readInside } from "./reviews.mjs";
@@ -105,8 +105,16 @@ export function cleanProblems(patterns) {
 function folderBytes(abs) {
   let sum = 0;
   let hasGit = false;
+  let unreadable = false;
   const walk = (d) => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
+    let entries = [];
+    try {
+      entries = readdirSync(d, { withFileTypes: true });
+    } catch {
+      unreadable = true;
+      return;
+    }
+    for (const e of entries) {
       const f = join(d, e.name);
       if (PAUSE.keepNames.includes(e.name)) hasGit = true;
       try {
@@ -117,12 +125,8 @@ function folderBytes(abs) {
       }
     }
   };
-  try {
-    walk(abs);
-  } catch {
-    /* unreadable */
-  }
-  return { bytes: sum, hasGit };
+  walk(abs);
+  return { bytes: sum, hasGit, unreadable };
 }
 
 /**
@@ -184,7 +188,8 @@ export function planClean(root, config, patterns) {
           if (existsSync(join(abs2, ".git"))) continue; // another repository
           const hit = re.test(path) || re.test(`${path}/`);
           const holdsWorktrees = wtDir === path || wtDir.startsWith(`${path}/`);
-          if (hit && !holdsWorktrees && !trackedDirs.has(path) && !tracked.has(path) && !folderBytes(abs2).hasGit) addUnit(path, abs2, false);
+          const inside = hit ? folderBytes(abs2) : null; // a folder with a part git cannot read is looked at piece by piece, so that part is named
+          if (hit && !holdsWorktrees && !trackedDirs.has(path) && !tracked.has(path) && !inside.hasGit && !inside.unreadable) addUnit(path, abs2, false);
           else walk(path);
         } else if (re.test(path)) {
           if (tracked.has(path)) refused.push({ pattern, path });
@@ -289,13 +294,16 @@ export function pause(ctx, opts = {}) {
   let lock = null; // the main folder's branch is ours until the commit is done (a merge or a second pause waits)
   if (!dry) {
     try {
-      lock = takeMergeLock(root, "task:pause");
+      lock = takeMergeLock(root, PAUSE_HOLDER);
     } catch (e) {
       throw e instanceof MergeLockHeld ? new TaskError(e.message) : e;
     }
   }
   try {
-    return applyPause(ctx, plan, patterns, dry);
+    const r = applyPause(ctx, plan, patterns, dry);
+    const was = lock?.tookOver;
+    if (was) r.lines.unshift(`stale merge lock of ${was.card} (started ${was.at}, process ${was.pid} is not running) — taken over`); // the same line a merge or a release prints
+    return r;
   } finally {
     lock?.release();
   }
@@ -456,7 +464,9 @@ function applyPause(ctx, plan, patterns, dry) {
     files.forEach((f, i) => {
       try {
         if (saved[i] === null) {
-          if (!linkProblem(root, f)) rmSync(join(root, f), { force: true });
+          const bad = linkProblem(root, f);
+          if (bad) notRestored.push(`${f}: ${bad}`);
+          else rmSync(join(root, f), { force: true });
         } else safeWrite(root, f, saved[i]);
       } catch (w) {
         notRestored.push(`${f}: ${errText(w)}`);

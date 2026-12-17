@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { lockPath } from "../../kit/tools-saf/lib/mergelock.mjs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, tmp, write } from "../helpers.mjs";
@@ -446,6 +447,8 @@ test("PAUSE-AC-04 a folder git cannot read is named as not readable (exit 1), no
   try {
     const r = pause(ctxOf(root, config), {});
     assert.equal(r.exit, 1, r.lines.join("\n"));
+    assert.ok(r.lines.includes("✗ dist/locked is not readable — skipped"), r.lines.join("\n"));
+    assert.equal(planClean(root, config, ["dist/**"]).unreadable[0], "dist/locked");
   } finally {
     chmodSync(join(root, "dist/locked"), 0o755);
   }
@@ -471,4 +474,49 @@ test("PAUSE-AC-06 a card that is done no longer counts as paused", async () => {
   write(p.root, evFile("T-M1-01"), { ...evOf(p.root, "T-M1-01"), status: "done" });
   write(p.root, evFile("T-M2-01"), { ...evOf(p.root, "T-M2-01"), status: "done" });
   assert.equal(sessionContext(loadPlan(p.root, p.config)).includes("Paused"), false);
+});
+
+test("PAUSE-AC-02 a failing pre-commit hook rolls the pause back: files restored, evidence not paused, the closed worktrees reopened on their branches, the lock released", async () => {
+  const p = await project();
+  const hook = join(p.root, ".git", "hooks", "pre-commit");
+  writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+  chmodSync(hook, 0o755);
+  const before = { head: heads(p.root), a: readFileSync(join(p.root, evFile("T-M1-01")), "utf8") };
+  assert.throws(() => pause(p.ctx, {}), (e) => e instanceof task.TaskError && /writing the note failed/.test(e.message) && /worktrees reopened from their branches: T-M1-01, T-M2-01/.test(e.message));
+  assert.equal(heads(p.root), before.head);
+  assert.equal(readFileSync(join(p.root, evFile("T-M1-01")), "utf8"), before.a);
+  assert.equal(existsSync(join(p.root, RESUME_FILE)), false);
+  assert.equal(git(p.root, "status", "--porcelain"), "");
+  for (const [dir, b] of [[p.laneA, "card/T-M1-01"], [p.laneB, "card/T-M2-01"]]) assert.equal(git(dir, "branch", "--show-current"), b);
+  assert.equal(existsSync(lockPath(p.root)), false, "the lock is released after the throw");
+});
+
+test("PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line", async () => {
+  const p = await project();
+  let seen = null;
+  const spy = { ...probe, machine: () => {
+    seen = JSON.parse(readFileSync(lockPath(p.root), "utf8"));
+    return probe.machine();
+  } };
+  pause({ ...p.ctx, probe: spy }, {});
+  assert.equal(seen?.card, "task:pause");
+  assert.equal(seen?.pid, process.pid);
+  assert.equal(existsSync(lockPath(p.root)), false, "released after the run");
+  const q = await project();
+  const dead = spawnSync(process.execPath, ["-e", "0"], { stdio: "ignore" }).pid;
+  writeFileSync(lockPath(q.root), `${JSON.stringify({ card: "T-M9-09", pid: dead, at: "2026-12-13T10:00:00.000Z", token: "old" })}\n`);
+  const r = pause(q.ctx, {});
+  assert.equal(r.lines.filter((l) => /stale merge lock of T-M9-09 .*is not running\) — taken over/.test(l)).length, 1, r.lines.join("\n"));
+});
+
+test("PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it", async () => {
+  const p = await project();
+  const outside = tmp();
+  const hook = join(p.root, ".git", "hooks", "pre-commit");
+  // the hook swaps docs/plan/notes for a link after the note was written, then fails the commit
+  writeFileSync(hook, `#!/bin/sh\nrm -rf docs/plan/notes && ln -s "${outside}" docs/plan/notes || exit 1\nexit 1\n`);
+  chmodSync(hook, 0o755);
+  if (process.platform === "win32") return;
+  assert.throws(() => pause(p.ctx, {}), (e) => e instanceof task.TaskError && /not restored: .*is a link/.test(e.message));
+  assert.deepEqual(readdirSync(outside), [], "nothing was written through the link");
 });
