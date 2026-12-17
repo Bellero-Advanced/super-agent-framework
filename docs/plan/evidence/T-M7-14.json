@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M7-14",
   "worktree": ".claude/worktrees/T-M7-14",
   "verified": {
-    "at": "2026-12-17T21:39:57.218Z",
-    "head": "f291d25e5c162368678db837bead7d44683fb12c",
+    "at": "2026-12-17T21:41:34.249Z",
+    "head": "c595461406b4a1ef224efcddf207df61cd5a3e1d",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/audit-logs.test.mjs",
         "exit": 0,
-        "ms": 5112,
+        "ms": 5124,
         "tail": [
-          "ok 20 - AUDIT-AC-08 task:merge of a lane card that rewrote an old line of friction.md is refused naming the file; one that only appended merges",
-          "  ---",
-          "  duration_ms: 384.888452",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails naming the file",
           "ok 21 - AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails naming the file",
           "  ---",
-          "  duration_ms: 107.967831",
+          "  duration_ms: 108.241728",
           "  type: 'test'",
           "  ...",
-          "1..21",
-          "# tests 21",
+          "# Subtest: AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines",
+          "ok 22 - AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines",
+          "  ---",
+          "  duration_ms: 0.594105",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
           "# suites 0",
-          "# pass 21",
+          "# pass 22",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 5080.349818"
+          "# duration_ms 5092.655984"
         ]
       },
       {
         "cmd": "node --test test/unit/friction.test.mjs test/unit/review-backlog.test.mjs test/unit/standing-orders.test.mjs",
         "exit": 0,
-        "ms": 2921,
+        "ms": 2947,
         "tail": [
           "ok 24 - ORDER-AC-05 the session summary shows the active-orders line, and no line when none is active",
           "  ---",
-          "  duration_ms: 53.000104",
+          "  duration_ms: 53.132235",
           "  type: 'test'",
           "  ...",
           "# Subtest: ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "ok 25 - ORDER-AC-06 in a lane worktree add and revoke are refused with the main-folder command and nothing is written; the listing still works",
           "  ---",
-          "  duration_ms: 372.396537",
+          "  duration_ms: 372.205986",
           "  type: 'test'",
           "  ...",
           "1..25",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2890.010198"
+          "# duration_ms 2916.657942"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 232,
+        "ms": 231,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 500,
+        "ms": 515,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 207,
+        "ms": 217,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 274,
+        "ms": 275,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/audit-logs.test.mjs'",
         "exit": 0,
-        "ms": 5099,
+        "ms": 5432,
         "tail": [
-          "ok 20 - AUDIT-AC-08 task:merge of a lane card that rewrote an old line of friction.md is refused naming the file; one that only appended merges",
-          "  ---",
-          "  duration_ms: 369.045935",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails naming the file",
           "ok 21 - AUDIT-AC-08 task:verify of a lane card that rewrote an old line fails naming the file",
           "  ---",
-          "  duration_ms: 104.390391",
+          "  duration_ms: 107.334312",
           "  type: 'test'",
           "  ...",
-          "1..21",
-          "# tests 21",
+          "# Subtest: AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines",
+          "ok 22 - AUDIT-AC-07 the plan README templates (en, th), this repository's README and the example's say a milestone with live cards lists task:log --check as an exit gate command; .gitignore holds both lock lines",
+          "  ---",
+          "  duration_ms: 0.602172",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
           "# suites 0",
-          "# pass 21",
+          "# pass 22",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 5070.090642"
+          "# duration_ms 5403.063094"
         ]
       }
     ],
@@ -166,9 +166,12 @@
         ".claude/agents/implementer-medium.md",
         ".claude/agents/implementer.md",
         ".claude/agents/release-operator.md",
+        ".gitignore",
         "CHANGELOG.md",
         "CLAUDE.md",
         "docs/card-lifecycle.md",
+        "docs/plan/README.md",
+        "examples/todo-api/docs/plan/README.md",
         "examples/todo-api/package.json",
         "kit/tools-saf/bin/saf.mjs",
         "kit/tools-saf/lib/auditlog.mjs",
@@ -181,7 +184,9 @@
         "kit/tools-saf/templates/agents/implementer.md",
         "kit/tools-saf/templates/agents/release-operator.md",
         "kit/tools-saf/templates/en/CLAUDE.template.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
         "kit/tools-saf/templates/th/CLAUDE.template.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
         "package.json",
         "test/unit/audit-logs.test.mjs"
       ],
@@ -191,14 +196,17 @@
         ".claude/agents/implementer-medium.md": "d213db629b07062d0ff39bb6d037e8ba5d677c09",
         ".claude/agents/implementer.md": "8636c209e370ee1df0454ded0474fe95d1e07030",
         ".claude/agents/release-operator.md": "da57ee45ede7db8ec6226195ce9d2d595559e779",
+        ".gitignore": "3951c2a7adeaaca32866a3dcc077eb18c368a516",
         "CHANGELOG.md": "9b60f8e7f81fde591c82d67a0f975249669e89dc",
         "CLAUDE.md": "7373dcb5d29f56ad6bcbfb0890fb0517f1ae758a",
         "docs/card-lifecycle.md": "604246bc610d2047929f4f225a8c8b78f8f0673c",
+        "docs/plan/README.md": "ef7c3ab2362b36d7f996517ed2085945c450b4d7",
+        "examples/todo-api/docs/plan/README.md": "a57ba2cf5dea83406a18158fd7550e457bd88f90",
         "examples/todo-api/package.json": "56cb9114a179cdd7d41fa0691ba3b2e2b23c24f0",
         "kit/tools-saf/bin/saf.mjs": "07c582a62f621a9f2ae6492a4d5b3d259debf430",
         "kit/tools-saf/lib/auditlog.mjs": "55ff634f418c930d80636dac4cbdbd626a311431",
         "kit/tools-saf/lib/config.mjs": "658f40c78a0a4bc3aab99ce04dd946afc09a61b0",
-        "kit/tools-saf/lib/generate.mjs": "313c0abc4b67cfbd38de5d75fe28e452ebdb5605",
+        "kit/tools-saf/lib/generate.mjs": "fd2f27ea137feb826c35eab6c1f1d9269127ad29",
         "kit/tools-saf/lib/plan.mjs": "91e5e10407de084aeaee63d3b4340307a1a6b01d",
         "kit/tools-saf/lib/report.mjs": "edb375ac8ecc8807bf25d2b30cd8e0b987a9eea5",
         "kit/tools-saf/lib/task.mjs": "1f967f01e1bd559513827c03741c8dea7e22f8fe",
@@ -206,11 +214,23 @@
         "kit/tools-saf/templates/agents/implementer.md": "ad4d9acd00f6a303a124b3ca6a44d5b45ba0ac6a",
         "kit/tools-saf/templates/agents/release-operator.md": "1da794847d4d2d59c7150832cf12c96c56569216",
         "kit/tools-saf/templates/en/CLAUDE.template.md": "3fc0e6fcfb7f1725c3ad16d818299dc8c8cd03e1",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "58a97b873ad532cdd1fe697a582a6568d74802d1",
         "kit/tools-saf/templates/th/CLAUDE.template.md": "50a2eaab9e037e91eb5789da24fcba4fc7bb5955",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "0a420cd1be0eb55451898ae8f8608dd578227469",
         "package.json": "a8af384f7f628a69e38668b4b7169b9dd73f27ac",
-        "test/unit/audit-logs.test.mjs": "d2fec13928fff8fedb5cd3b507d6533297013dc5"
+        "test/unit/audit-logs.test.mjs": "d232d4d7dd0f6773d23d1824d8bd801028ebf11f"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/audit-logs.md",
+        "reason": "plan-only",
+        "commits": [
+          "56e566e46ef26c57b7f98e2af3416bc74eaeb69f"
+        ],
+        "hash": "be37d937724cf7a01fab8da43cb2836e8d13dac4"
+      }
+    ],
     "scenarios": {
       "required": [
         "AUDIT-AC-01",
@@ -227,12 +247,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 500,
+        "lines": 507,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 395,
+        "lines": 403,
         "cap": 600,
         "stop": 1200
       },
