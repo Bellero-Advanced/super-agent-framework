@@ -1,7 +1,7 @@
 {
   "id": "T-M7-13",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-17T21:10:56.810Z",
     "base": "0ec1a57891be901477969559b59498652e0387be",
@@ -13,8 +13,249 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M7-13",
-  "worktree": ".claude/worktrees/T-M7-13"
+  "worktree": ".claude/worktrees/T-M7-13",
+  "verified": {
+    "at": "2026-12-17T21:17:44.848Z",
+    "head": "0f0056f39bfa9653dcad88a53dc6525f9f085dc3",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/model-pairing.test.mjs",
+        "exit": 0,
+        "ms": 986,
+        "tail": [
+          "ok 10 - PAIR-AC-06 the implementer and qa-runner templates and agents carry the behaviour-change stop line; /saf (en, th) carries the fresh-reviewer line",
+          "  ---",
+          "  duration_ms: 0.829988",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAIR-AC-07 task:report shows review rounds by risk for normal and high cards (en and th); a milestone without a high card has no such table",
+          "ok 11 - PAIR-AC-07 task:report shows review rounds by risk for normal and high cards (en and th); a milestone without a high card has no such table",
+          "  ---",
+          "  duration_ms: 316.733723",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 952.522848"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/effort-by-size.test.mjs test/unit/review-rounds.test.mjs",
+        "exit": 0,
+        "ms": 2419,
+        "tail": [
+          "ok 13 - REVIEW-AC-07 task:start --restart and task:abandon leave the reviews file unchanged",
+          "  ---",
+          "  duration_ms: 70.221199",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "ok 14 - REVIEW-AC-01 the CLI exits 0 when recorded, 1 when refused, 2 for a wrong shape; no result lists the rounds; a CRLF reviews file is read, an unreadable one refused",
+          "  ---",
+          "  duration_ms: 856.116026",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2390.16148"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 221,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 488,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "434 scenario(s) in 46 spec(s) · with test 395 · gaps 39 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 207,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 393 markdown file(s) · 718 local link(s) · 182 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 277,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 986 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/card-lint.test.mjs' 'test/unit/model-pairing.test.mjs'",
+        "exit": 0,
+        "ms": 1520,
+        "tail": [
+          "ok 22 - PAIR-AC-06 the implementer and qa-runner templates and agents carry the behaviour-change stop line; /saf (en, th) carries the fresh-reviewer line",
+          "  ---",
+          "  duration_ms: 0.924618",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAIR-AC-07 task:report shows review rounds by risk for normal and high cards (en and th); a milestone without a high card has no such table",
+          "ok 23 - PAIR-AC-07 task:report shows review rounds by risk for normal and high cards (en and th); a milestone without a high card has no such table",
+          "  ---",
+          "  duration_ms: 330.95526",
+          "  type: 'test'",
+          "  ...",
+          "1..23",
+          "# tests 23",
+          "# suites 0",
+          "# pass 23",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1492.635664"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/implementer-medium.md",
+        ".claude/agents/implementer.md",
+        ".claude/agents/qa-runner.md",
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/config-reference.md",
+        "docs/model-presets.md",
+        "docs/roles.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/reviews.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/agents/implementer.md",
+        "kit/tools-saf/templates/agents/qa-runner.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "test/unit/card-lint.test.mjs",
+        "test/unit/model-pairing.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/implementer-medium.md": "4b1438a0dc6a510f669a46c011b8cc6b5f29528a",
+        ".claude/agents/implementer.md": "517881334c67e46241e567daf1677f6ce99659f8",
+        ".claude/agents/qa-runner.md": "eef54f05ca70795616f2b38fcd344c287d4137e4",
+        ".claude/commands/saf.md": "b331536af4076d13ab2676842ee4af5c98d068da",
+        "CHANGELOG.md": "e7e96572d3c9e955066b3ff8fdb2a86040841974",
+        "docs/config-reference.md": "a07a7440c469e54a1e38c0ae3b6f02f9fd66c95a",
+        "docs/model-presets.md": "7583d878fef0bc5a741c2fa10dfb6f49b3765859",
+        "docs/roles.md": "42aeefa7b788933c5277a7a744d2c8660fe396ea",
+        "kit/tools-saf/lib/choices.mjs": "e2e67b7b4d71170bc8048dfb14d03e72c98ab70a",
+        "kit/tools-saf/lib/config.mjs": "00aee7dc4202fa72d74e43649ea649d8f46d7018",
+        "kit/tools-saf/lib/generate.mjs": "ab6341e8dfccab5c283066a28248e2e239f961ca",
+        "kit/tools-saf/lib/lint.mjs": "3558a11e0b04427d02db49421740a82662bf34f0",
+        "kit/tools-saf/lib/plan.mjs": "298e3c7fc48c8d7c842560653eb19d6fa51878de",
+        "kit/tools-saf/lib/report.mjs": "a4b391082f1dfd1fbed4f1a257b619b2aeb94576",
+        "kit/tools-saf/lib/reviews.mjs": "0f3a9491bdd80afe1c4b7fcafac4a20b4d830fa3",
+        "kit/tools-saf/lib/task.mjs": "984c0f3ce5e36edac9ac8462cc0004a0054f28f0",
+        "kit/tools-saf/lib/text.mjs": "694753e0f6b4ad7c8a2ebcb87e692441e6eed8d8",
+        "kit/tools-saf/schema/saf.config.schema.json": "a88fc5bf643506190d67c6555038e37c8fbe8273",
+        "kit/tools-saf/templates/agents/implementer.md": "3c1ff3ab65bf5739eca2f81df76c4dce405090e3",
+        "kit/tools-saf/templates/agents/qa-runner.md": "cdf85f7cc0de0b782f08c3c00cd693174a328813",
+        "kit/tools-saf/templates/en/commands/saf.md": "2854ad417da1b4f0327d0782ed4659bcf56726af",
+        "kit/tools-saf/templates/th/commands/saf.md": "1e811c01c79c8f78ebeb1c314c4efb20a65a7cde",
+        "test/unit/card-lint.test.mjs": "671a6a17faf0adb9ca356558be08a397a428cc29",
+        "test/unit/model-pairing.test.mjs": "36ea6b326f9662faafef133abb6ca2cd9871eff9"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PAIR-AC-01",
+        "PAIR-AC-02",
+        "PAIR-AC-03",
+        "PAIR-AC-04",
+        "PAIR-AC-05",
+        "PAIR-AC-06",
+        "PAIR-AC-07"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 188,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 233,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/card-lint.test.mjs",
+        "test/unit/model-pairing.test.mjs"
+      ]
+    }
+  }
 }
