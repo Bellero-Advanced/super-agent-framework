@@ -1,7 +1,7 @@
 {
   "id": "T-M7-25",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T11:57:07.849Z",
     "base": "53c695e04a8b5bdd9408b33d486313bb315c282b",
@@ -13,8 +13,211 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M7-25",
-  "worktree": ".claude/worktrees/T-M7-25"
+  "worktree": ".claude/worktrees/T-M7-25",
+  "verified": {
+    "at": "2026-12-19T11:59:47.450Z",
+    "head": "ac1521c563bc6894894427cc7e88dcbb2b6b7279",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/domain-packs.test.mjs",
+        "exit": 0,
+        "ms": 119,
+        "tail": [
+          "ok 5 - DOM-AC-04 the project's scanner policy pins versions and sha256",
+          "  ---",
+          "  duration_ms: 0.597401",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "ok 6 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "  ---",
+          "  duration_ms: 0.347877",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 82.115013"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 256,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 586,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "441 scenario(s) in 48 spec(s) · with test 440 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 234,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 436 markdown file(s) · 739 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 317,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1129 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/domain-packs.test.mjs'",
+        "exit": 0,
+        "ms": 110,
+        "tail": [
+          "ok 5 - DOM-AC-04 the project's scanner policy pins versions and sha256",
+          "  ---",
+          "  duration_ms: 0.587631",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "ok 6 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "  ---",
+          "  duration_ms: 0.334532",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 79.715733"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "README.md",
+        "docs/packs.md",
+        "kit/tools-saf/lib/packs.mjs",
+        "kit/tools-saf/packs/README.md",
+        "kit/tools-saf/packs/db-migration/saf-pack.json",
+        "kit/tools-saf/packs/db-migration/skills/migration-rehearsal-checklist/SKILL.md",
+        "kit/tools-saf/packs/hardware/saf-pack.json",
+        "kit/tools-saf/packs/hardware/skills/hardware-quirk-log/SKILL.md",
+        "kit/tools-saf/packs/mobile-release/saf-pack.json",
+        "kit/tools-saf/packs/mobile-release/skills/store-release-checklist/SKILL.md",
+        "kit/tools-saf/packs/ops-runbooks/saf-pack.json",
+        "kit/tools-saf/packs/ops-runbooks/skills/maintenance-restore-checklist/SKILL.md",
+        "kit/tools-saf/packs/owner-switches/saf-pack.json",
+        "kit/tools-saf/packs/owner-switches/skills/regulated-switch-checklist/SKILL.md",
+        "kit/tools-saf/packs/security-scanners/saf-pack.json",
+        "kit/tools-saf/packs/security-scanners/skills/scanner-pin-policy/SKILL.md",
+        "kit/tools-saf/packs/submodule-deploy/saf-pack.json",
+        "kit/tools-saf/packs/submodule-deploy/skills/submodule-push-release/SKILL.md",
+        "test/unit/domain-packs.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "8d3eba6579b1784704c075e308e5c59b2fa947c5",
+        "README.md": "19a6214a233076cb1c924122184b9d9e964a3a1a",
+        "docs/packs.md": "f0542d1f3bd84dcf028530fa91fd662269584f6d",
+        "kit/tools-saf/lib/packs.mjs": "8c9236c0b2a8cc966e96a67c6912f048963a8dff",
+        "kit/tools-saf/packs/README.md": "94a1ed404c0ae8da2b499c05a0a7cf4553ceaf03",
+        "kit/tools-saf/packs/db-migration/saf-pack.json": "bbb5f3373141dbc1c6df67207f064989f9700dc1",
+        "kit/tools-saf/packs/db-migration/skills/migration-rehearsal-checklist/SKILL.md": "22df3cd575f48457e0e17f5a7bf8945aac7c63df",
+        "kit/tools-saf/packs/hardware/saf-pack.json": "6cc1b7def3534282e68bbe7288ba673343df1e5c",
+        "kit/tools-saf/packs/hardware/skills/hardware-quirk-log/SKILL.md": "4f03533689871cdb4359ca07488fc5b1bdeefe1f",
+        "kit/tools-saf/packs/mobile-release/saf-pack.json": "d5131eeab87fb9ea64bcf00461eb77da143b0457",
+        "kit/tools-saf/packs/mobile-release/skills/store-release-checklist/SKILL.md": "f5c9820fd89693ffdd1702ecddd7d0b0d1e505ab",
+        "kit/tools-saf/packs/ops-runbooks/saf-pack.json": "b06c68e7a7239120b6af65d3e84c9e2cba233d1e",
+        "kit/tools-saf/packs/ops-runbooks/skills/maintenance-restore-checklist/SKILL.md": "e70c12888aebc085efb26d3e3c302c2c70ff65e0",
+        "kit/tools-saf/packs/owner-switches/saf-pack.json": "5713254338360db0ad9c63636dceeafa1cfab10a",
+        "kit/tools-saf/packs/owner-switches/skills/regulated-switch-checklist/SKILL.md": "ad8ebd79b269bd623bc7d4415e6ebbf5994418a4",
+        "kit/tools-saf/packs/security-scanners/saf-pack.json": "7deb66c335a01364be0acec8d00a805171dcf0b3",
+        "kit/tools-saf/packs/security-scanners/skills/scanner-pin-policy/SKILL.md": "daf5d1de2561b645e12781b3914eb0a9143cac5c",
+        "kit/tools-saf/packs/submodule-deploy/saf-pack.json": "ffdaf9ac2ffbf39dcd32a36d1030fa0232368e1e",
+        "kit/tools-saf/packs/submodule-deploy/skills/submodule-push-release/SKILL.md": "0050e0c13c247d2cd1b6e30111dd5e277414dd54",
+        "test/unit/domain-packs.test.mjs": "97e0bc36c63895cc9158a58bfd3b0b8839e50357"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "DOM-AC-01",
+        "DOM-AC-02",
+        "DOM-AC-03",
+        "DOM-AC-04",
+        "DOM-AC-05"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 191,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 105,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/domain-packs.test.mjs"
+      ]
+    }
+  }
 }
