@@ -1,7 +1,7 @@
 {
   "id": "T-M7-31",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T12:24:52.101Z",
     "base": "f5d6796d4d7c4af820ff7c8a2fc386577d156625",
@@ -13,8 +13,186 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M7-31",
-  "worktree": ".claude/worktrees/T-M7-31"
+  "worktree": ".claude/worktrees/T-M7-31",
+  "verified": {
+    "at": "2026-12-19T12:27:33.171Z",
+    "head": "ea3b14e4e6c56c2e01bbd2038d5e20c5521a9b7b",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/pause-resume.test.mjs test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 9699,
+        "tail": [
+          "ok 38 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 221.153922",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 39 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 214.174147",
+          "  type: 'test'",
+          "  ...",
+          "1..39",
+          "# tests 39",
+          "# suites 0",
+          "# pass 39",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 9661.202502"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 254,
+        "tail": [
+          "> super-agent-framework@0.6.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 593,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "441 scenario(s) in 48 spec(s) · with test 440 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 232,
+        "tail": [
+          "> super-agent-framework@0.6.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 440 markdown file(s) · 747 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 323,
+        "tail": [
+          "> super-agent-framework@0.6.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1139 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/merge-lock.test.mjs' 'test/unit/pause-resume.test.mjs' 'test/unit/provider-handoff.test.mjs'",
+        "exit": 0,
+        "ms": 9054,
+        "tail": [
+          "ok 53 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 191.667653",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 54 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 156.831644",
+          "  type: 'test'",
+          "  ...",
+          "1..54",
+          "# tests 54",
+          "# suites 0",
+          "# pass 54",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 9021.52277"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/pause.mjs",
+        "kit/tools-saf/lib/providers.mjs",
+        "test/unit/pause-resume.test.mjs",
+        "test/unit/provider-handoff.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "7ffd357652a16812bd14a0a642bf7e390fc1e6d0",
+        "kit/tools-saf/lib/pause.mjs": "cbe58f0da5a8f54869edd814d3629d2d1b9c0f6a",
+        "kit/tools-saf/lib/providers.mjs": "ead61c90835bee4174bb14a94351d671d474b48b",
+        "test/unit/pause-resume.test.mjs": "48fc478153c0c4882051088de5d98d4e8542a542",
+        "test/unit/provider-handoff.test.mjs": "3b98dc58ddf73bd0c5e8e6d4dd55b96a6f5aad6a"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PAUSE-AC-01",
+        "PAUSE-AC-02",
+        "PAUSE-AC-03",
+        "PAUSE-AC-04",
+        "PAUSE-AC-05",
+        "PAUSE-AC-06",
+        "BRIDGE-AC-03",
+        "BRIDGE-AC-04"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 33,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 75,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/merge-lock.test.mjs",
+        "test/unit/pause-resume.test.mjs",
+        "test/unit/provider-handoff.test.mjs"
+      ]
+    }
+  }
 }
