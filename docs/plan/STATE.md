@@ -43,9 +43,9 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | Each M9 card passed verification and independent review or has an explicit owner resolution of a held review. | manual check |
-| owner-slice | Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment. | ✓ passed 2026-12-19 13:14 |
-| proof | The decision and build holds have coverage and current approvals. | ✓ passed 2026-12-19 13:14 |
-| quality | The installed copies match the kit and the project checks pass. | ✓ passed 2026-12-19 13:14 |
+| owner-slice | Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment. | ✓ passed 2026-12-19 14:03 |
+| proof | The decision and build holds have coverage and current approvals. | ✓ passed 2026-12-19 14:03 |
+| quality | The installed copies match the kit and the project checks pass. | ✓ passed 2026-12-19 14:03 |
 | owner | The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. | manual check |
 | outcome | The owner reports whether the brief's decision walkthrough worked on a real proposal. | pending: after release (waiting for the owner's answer) |
 
