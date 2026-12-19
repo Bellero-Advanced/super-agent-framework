@@ -1,0 +1,16 @@
+{
+  "id": "T-M8-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:37:02.511Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed all five product evidence scenarios, scope and behavior checks.",
+      "axis": "spec",
+      "head": "1278ff9d2b643d563a7292909a2e42e0f61dae44",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:34:38.217Z"
+    }
+  ]
+}
