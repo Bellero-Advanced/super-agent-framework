@@ -1,0 +1,16 @@
+{
+  "id": "T-M11-05",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:41:29.328Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (text, refactor): rules 15-17 as worded; touch-tests output unchanged; tests fail on old code. Long lists come from spec wording (copies).",
+      "axis": "spec",
+      "head": "a0bdc2741dbfabacdcdba069072099f8e560da76",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:36:50.679Z"
+    }
+  ]
+}
