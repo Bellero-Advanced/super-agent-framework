@@ -11,6 +11,20 @@
       "head": "1278ff9d2b643d563a7292909a2e42e0f61dae44",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T12:34:38.217Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T12:37:58.484Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Browser QA found product summary overflow in both languages on narrow and wide screens with unbroken measurement text. Wrap long content and test it.",
+      "axis": "spec",
+      "head": "1278ff9d2b643d563a7292909a2e42e0f61dae44",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:34:38.217Z"
     }
   ]
 }
