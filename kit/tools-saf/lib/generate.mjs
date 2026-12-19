@@ -631,19 +631,31 @@ function packFiles(root, config, data, packs) {
     candidates.push({ writable, prior, pack });
     installs.push(() => {
       const previous = confirmedSkills(prior?.[1]);
+      const stillRecovering = [];
+      if (prior && !files.some((f) => packs.written.has(f.dest) || packs.unchanged.has(f.dest))) {
+        carry();
+        return;
+      }
       const skills = pack.skills.map((x) => x.name).filter((name) => {
-        if (previous.includes(name)) return true;
         const prefix = `.claude/skills/${name}/`;
         const paths = files.filter((f) => f.dest.startsWith(prefix)).map((f) => f.dest);
         if (paths.some((rel) => packs.written.has(rel))) return true;
-        // Identical bytes prove nothing about who installed this folder. Only
-        // renew an unchanged install with independent evidence for this path.
-        if (Object.values(packs.before).some((r) => confirmedSkills(r).includes(name))) return false;
-        return folders.has(name) && history.get(name) === abs;
+        // A skipped link or edit cannot finish recovery for this folder,
+        // even if another skill in the same pack installed successfully.
+        if (previous.includes(name) || history.get(name) === abs) {
+          if (!paths.some((rel) => packs.unchanged.has(rel)) && keepSkill(name)
+            && (prior?.[1]?.rebuilt || !ownsSkills(prior?.[1]))) stillRecovering.push(name);
+          return folders.has(name);
+        }
+        return false;
       });
       if (skills.length) {
         packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
-        for (const skill of skills) packs.owners.set(skill, entry.path);
+        if (stillRecovering.length) {
+          packs.record[pack.name].rebuilt = true;
+          packs.warnings.push(PACK_TEXT.rebuilt(who, stillRecovering.map((x) => safe(x, 200))));
+        }
+        for (const skill of skills) if (!stillRecovering.includes(skill)) packs.owners.set(skill, entry.path);
       } else if (prior && ownsSkills(prior[1])) carry();
       // A write to gamma settles only gamma. A legacy beta in the very
       // same pack still needs a candidate until its history is resolved.
@@ -943,6 +955,7 @@ const packState = (manifest) => ({
   owners: new Map(Object.entries(isObject(manifest.skillOwners) ? manifest.skillOwners : {})
     .filter(([, path]) => typeof path === "string" && path.length > 0)),
   written: new Set(),
+  unchanged: new Set(),
   record: {},
   carried: new Set(),
   warnings: [],
@@ -1541,7 +1554,7 @@ export function planSetup(root, answers, opts = {}) {
       report.warnings.push(asked.has(f.dest) ? `${f.dest} kept as you asked (--keep) — the new settings did not reach it` : `${f.dest} has your edits — kept, the new settings did not reach it`);
       continue;
     }
-    if (f.pack && action !== "same") packs.written.add(f.dest);
+    if (f.pack) (action === "same" ? packs.unchanged : packs.written).add(f.dest);
     next.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
   }
@@ -1750,6 +1763,7 @@ export function refreshKitFiles(root) {
     if (existsSync(abs)) {
       const cur = readText(abs);
       if (cur === f.content && !f.reinstall && (!f.pack || manifest.files[f.dest] === sha(cur))) {
+        if (f.pack) packs.unchanged.add(f.dest);
         manifest.files[f.dest] = sha(f.content);
         continue;
       }
