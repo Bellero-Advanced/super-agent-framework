@@ -98,6 +98,20 @@
       "head": "af33dd6eda5bfd2f6a1eac1ed5820011292f6119",
       "verifyAttempts": 7,
       "verifyAt": "2026-12-19T11:32:46.967Z"
+    },
+    {
+      "round": 8,
+      "at": "2026-12-19T11:37:45.868Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "A legacy recovered folder whose only destination is skipped must retain notes and warnings across repeated runs until successful installation or removal.",
+      "axis": "spec",
+      "head": "e56c69c8ca7f7a75960097915a41a33820f375ea",
+      "verifyAttempts": 8,
+      "verifyAt": "2026-12-19T11:35:52.406Z"
     }
   ]
 }
