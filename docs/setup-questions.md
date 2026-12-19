@@ -14,8 +14,8 @@ answer and is asked for each pack):
    pairing (`on` · `off`, recommended `on`: a card with `risk: high` gets a stronger builder and reviewer — [roles.md](roles.md#strong-agent-files))
 5. **Roles and skills** — optional library roles · a custom role · report language ([roles.md](roles.md)) · optional skill
    packs (ui-frontend · db-migrations · performance · i18n · mobile · game — [skills.md](skills.md)) · skill packs from
-   your own folder: each is shown with `saf pack show` first and installed only after you answer yes, with no
-   recommended answer
+   your own folder, and the packs SAF ships (`saf pack list`): each is shown with `saf pack show` or `saf pack add` first and
+   installed only after you answer yes, with no recommended answer
 6. **Workflow** — parallel lanes and caps · side lanes (on/off, how many at a time) · moving a role to the other lane
    (only with lanes on) · solo paths · ports and test database per lane · test mode (how often the full suite runs —
    `every-card` · `targeted` · `milestone`, recommended `milestone`) and the command that runs only some test files ·

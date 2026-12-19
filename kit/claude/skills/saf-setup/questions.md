@@ -86,7 +86,7 @@ Core roles are always on: `designer` · `spec-reviewer` (read only) · `implemen
 | A custom role? (name · what it does · planner or builder · focus) | `roles.custom` | — | none |
 | Language of agent reports? | `roles.reportLanguage` | the languages `choices --group 5` lists | en (fewer tokens) |
 | Optional skill packs? (multi-select) | `skills.packs` | ui-frontend · db-migrations · performance · i18n · mobile · game | by answers: web-app/mobile/game/erp → ui-frontend · a database → db-migrations · game → performance + game · several UI languages → i18n · mobile → mobile |
-| Skill packs from a folder? (one path at a time; each is shown with `pack show` first) | `skills.external` | a list of `{ path, sha256 }` | none |
+| Skill packs from a folder, or packs SAF ships? (one path or name at a time; each is shown with `pack show` or `pack add <name>` first, the names come from `pack list`) | `skills.external` | a list of `{ path, sha256 }` | none |
 
 Core skills are always installed and load by themselves when the work matches: `debug-protocol` · `tdd` · `code-review` ·
 `security-review` · `writing-for-agents` · `handoff` · `evidence-before-done` · `test-runner`. Each pack adds one skill of
