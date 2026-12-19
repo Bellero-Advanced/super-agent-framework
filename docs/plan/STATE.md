@@ -2,7 +2,32 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 0/8
+
+- In progress: none
+- Next: T-M11-01 Codex sessions start with the SAF status block
+- budget 8 · planned 8 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M11-01](tasks/M11/T-M11-01.md) | Codex sessions start with the SAF status block | · not started | – |
+| [T-M11-02](tasks/M11/T-M11-02.md) | A release is prepared only on a green CI run | · not started | – |
+| [T-M11-03](tasks/M11/T-M11-03.md) | Handoff shows a release in flight | · not started | – |
+| [T-M11-04](tasks/M11/T-M11-04.md) | Refresh keeps the example plan docs and the root commands block in step | · not started | – |
+| [T-M11-05](tasks/M11/T-M11-05.md) | Lint names the docs that describe a card's touch files | · not started | – |
+| [T-M11-06](tasks/M11/T-M11-06.md) | Checks for copied values, duplicate exports and unused imports | · not started | – |
+| [T-M11-07](tasks/M11/T-M11-07.md) | Discovery: what fix rounds cost and how to cut it | · not started | – |
+| [T-M11-08](tasks/M11/T-M11-08.md) | Cards write changelog fragments that the release folds in | · not started | – |
+
+### Exit gates of M11 (checked with `npm run task:verify -- M11`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | Every card that started passed task:verify and an independent spec review; T-M11-08 only after the owner decided D-045 (cut or rewritten when the answer is not option a). | manual check |
+| owner-slice | Show the owner, after the first two cards: a Codex session in this repository that opens with the SAF status block (hook completed, not Failed), and a release dry run that refuses with ✗ G-ci naming the red job while the commit's CI is not green. | manual check |
+| proof | The new scenarios of cards 1–6 have passing tests, every started card names tested scenarios, lint and owner approvals hold. | not checked |
+| discovery | The fix-round cost note exists and the discovery card's Outcome names a verdict (build an option, or do not build). | not checked |
+| quality | The installed copies match the kit and the project checks pass. | not checked |
 
 ## Latest evidence
 
@@ -25,4 +50,3 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M8 Gemini handoff, trustworthy reviews and product decisions — done
 - M9 Decide what deserves a build — done
 - M10 Keep active work when adding SAF — done
-- M11 Field upgrades: safer releases, provider parity, cheaper cards — planned
