@@ -344,7 +344,7 @@ function commitPlanFiles(ctx, id, message, write) {
 function carryCounters(prev, restart) {
   if (!restart || !prev) return {};
   const before = { starts: (prev.before?.starts ?? 0) + 1, attempts: (prev.before?.attempts ?? 0) + (prev.attempts ?? 0) };
-  return { before, ...(prev.merges ? { merges: prev.merges } : {}), ...decisionMarker(prev) };
+  return { before, ...(prev.merges ? { merges: prev.merges } : {}) };
 }
 
 const decisionMarker = (ev) => previouslyOptedIn(ev) ? { decisionRecorded: true } : {};
@@ -384,7 +384,8 @@ function openLane(ctx, plan, card, restart) {
   } catch (e) {
     throw new TaskError(`step 1: creating the worktree failed (nothing changed): ${errText(e)}`);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(plan.evidence.get(id), restart), lane, branch, worktree };
+  const prev = plan.evidence.get(id);
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, restart), ...decisionMarker(prev), lane, branch, worktree };
   try {
     commitPlanFiles(ctx, id, `chore(plan): start ${id} lane ${lane} (task:start --worktree)`, () => writeJson(root, evidencePath(id), ev)); // step 2
   } catch (e) {
@@ -646,7 +647,7 @@ export function startCard(ctx, id, opts = {}) {
     if (!base) throw new TaskError("the repo has no commit yet — commit first (git add -A && git commit)");
     dirty = dirtySnapshot(ctx.root);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, opts.restart) };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, opts.restart), ...decisionMarker(prev) };
   if (card.repo !== ROOT_REPO) {
     const sub = join(ctx.root, card.repo);
     if (!submoduleReady(ctx.root, card.repo)) throw new TaskError(`submodule ${card.repo} is not checked out (git submodule update --init ${card.repo})`);
@@ -1148,7 +1149,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   if (plan.evidence.get(id)?.status !== "done") requireLiveOrders(ctx, plan, card);
   requireValid(plan);
   const ev = plan.evidence.get(id);
-  if (!ev) throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
+  if (!ev || ev.status === "todo") throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
   if (!lane && ev.lane && ev.status !== "done") throw new TaskError(`${id} is a lane ${ev.lane} card — verify it in its worktree: cd ${ev.worktree ?? "-"} && ${cmd(ctx.config, "task:verify", id)}`);
   if (ev.status === "done" && !lane) throw new TaskError(`${id} already passed (${verifySummary(plan, ev)}) — to check again start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
   if (quick && ev.status === "done") throw new TaskError(fix.quickDone(id));

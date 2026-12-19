@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, card, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
 
-const { loadPlan } = await lib("plan.mjs");
-const { loopDispatch } = await lib("parallel.mjs");
+const { loadPlan, verifySummary } = await lib("plan.mjs");
+const { loopDispatch, loopStop } = await lib("parallel.mjs");
+const { REVIEW_STOP } = await lib("reviews.mjs");
 const { pause, resume } = await lib("pause.mjs");
 const { abandonCard, mergeCard, startCard, verifyCard, writeGenerated } = await lib("task.mjs");
 const DISC = "T-M1-01";
@@ -191,6 +192,55 @@ test("DISC-AC-07 a lane cannot edit or create a discovery-targeted approval", as
     await assert.rejects(mergeCard(ctx, FIX, { checks: [] }), new RegExp(`${DISC}.*approval|approval.*${DISC}`, "i"));
     assert.deepEqual(snapshot(root), before);
   }
+});
+
+for (const worktree of [false, true]) {
+  test(`DISC-AC-07 verified stop survives restart, abandonment and ordinary ${worktree ? "worktree" : "main-folder"} start`, async () => {
+    const { root, config, ctx } = await project("stop");
+    const declaration = readFileSync(join(root, cardFile(DISC)), "utf8");
+    startCard(ctx, DISC, { restart: true });
+    abandonCard(ctx, DISC);
+    commitAll(root, "abandon the restarted discovery");
+    const started = startCard(ctx, DISC, { worktree });
+    const folder = started.worktree ? join(root, started.worktree) : root;
+    write(folder, cardFile(DISC), declaration.replace(/^decision_output: .*\r?\n/m, ""));
+    const before = snapshot(folder);
+    await assert.rejects(verifyCard(fakeCtx(folder, config), DISC), /Restore decision_output/);
+    assert.deepEqual(snapshot(folder), before);
+    assert.ok(!next(root).startable.includes(BUILD));
+  });
+}
+
+test("DISC-AC-07 an abandoned previously verified discovery displays as unstarted", async () => {
+  const { root, config, ctx } = await project("stop");
+  startCard(ctx, DISC, { restart: true });
+  abandonCard(ctx, DISC);
+  const plan = loadPlan(root, config);
+  assert.equal(verifySummary(plan, plan.evidence.get(DISC)), "not started");
+  await assert.rejects(verifyCard(ctx, DISC), /has not started/);
+});
+
+test("DISC-AC-08 regular owner waits and held reviews still stop the loop beside a discovery hold", async () => {
+  const { root, config } = await project("stop", { extra: [build(FIX), build(FOLLOW)] });
+  const plan = loadPlan(root, config);
+  assert.deepEqual(loopDispatch(plan), [FIX, FOLLOW]);
+
+  const fix = plan.cards.get(FIX);
+  fix.openQuestions = 1;
+  assert.match(loopStop(plan), new RegExp(`${FIX}.*ready-question`));
+  assert.deepEqual(loopDispatch(plan), []);
+  fix.openQuestions = 0;
+
+  fix.depends = [DISC];
+  plan.cards.get(DISC).taste = true;
+  assert.match(loopStop(plan), /ready-pick/);
+  assert.deepEqual(loopDispatch(plan), []);
+  fix.depends = [];
+  plan.cards.get(DISC).taste = false;
+
+  plan.reviews.set(FIX, Array.from({ length: REVIEW_STOP.fails }, () => ({ result: "fail" })));
+  assert.match(loopStop(plan), new RegExp(`${FIX}.*held after failed review rounds`));
+  assert.deepEqual(loopDispatch(plan), []);
 });
 
 test("DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible", async () => {

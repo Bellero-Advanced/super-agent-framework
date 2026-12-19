@@ -802,7 +802,7 @@ const REVIEW_FAILED = {
 
 export function verifySummary(plan, ev) {
   const t = T(plan);
-  if (!ev) return t.notStarted;
+  if (!ev || (ev.status === "todo" && !ev.started)) return t.notStarted;
   if (Number.isInteger(ev.reviewFailed) && ev.reviewFailed > 0) return (REVIEW_FAILED[plan.config.people.docLanguage] ?? REVIEW_FAILED.en)(ev.reviewFailed);
   const v = ev.verified;
   if (!v) return t.startedNotVerified(timeOf(plan, startedAt(ev)));
