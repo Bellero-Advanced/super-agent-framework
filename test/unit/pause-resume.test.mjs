@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import childProcess, { spawnSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { lockPath } from "../../kit/tools-saf/lib/mergelock.mjs";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -91,6 +92,35 @@ test("PAUSE-AC-01 --dry-run lists every action and changes no file, branch or wo
   assert.deepEqual({ head: heads(p.root), branches: branches(p.root), trees: trees(p.root), a: evOf(p.root, "T-M1-01"), status: git(p.root, "status", "--porcelain", "--ignored") }, before);
   assert.equal(existsSync(join(p.root, RESUME_FILE)), false);
   assert.equal(existsSync(join(p.root, "dist/out.js")), true);
+});
+
+test("PAUSE-AC-01 recognizes a short Git path and keeps a different directory separate", async (t) => {
+  const { root, ctx, laneA, laneB } = await project();
+  const other = tmp("saf-different-worktree-");
+  const short = join(root, "SAFLAN~1").replaceAll("\\", "/");
+  const native = realpathSync.native;
+  const exec = childProcess.execFileSync;
+  t.mock.method(realpathSync, "native", (path) => path === short ? native(laneA) : native(path));
+  t.mock.method(childProcess, "execFileSync", (file, args, options) => {
+    const output = exec(file, args, options);
+    if (file !== "git" || args[0] !== "worktree" || args[1] !== "list" || options.cwd !== root) return output;
+    return output.replace(/(^|\0)worktree ([^\r\n\0]+)/gm, (line, prefix, path) => {
+      if (native(path) === native(laneA)) return `${prefix}worktree ${short}`;
+      if (native(path) === native(laneB)) return `${prefix}worktree ${other}`;
+      return line;
+    });
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+
+  const { lines, exit } = pause(ctx, { dryRun: true });
+  const out = lines.join("\n");
+  assert.match(out, /would close .*T-M1-01/);
+  assert.match(out, /T-M2-01 is not a worktree of this repository/);
+  assert.equal(exit, 1);
 });
 
 test("PAUSE-AC-02 pause writes the note (milestone counts, three cards with lane and next step, the budget ask), closes both worktrees, keeps branches, marks the evidence", async () => {
