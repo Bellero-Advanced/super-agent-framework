@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M7-26",
   "worktree": ".claude/worktrees/T-M7-26",
   "verified": {
-    "at": "2026-12-19T10:06:30.512Z",
-    "head": "6e220cd47f8589b9fcccb394e70587c3121f6095",
+    "at": "2026-12-19T10:08:47.681Z",
+    "head": "7c10ae8062d7eb75c4848216c1bb2e730247c009",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/provider-handoff.test.mjs",
         "exit": 0,
-        "ms": 1167,
+        "ms": 1638,
         "tail": [
-          "ok 3 - BRIDGE-AC-03 both directions see the same interrupted work without reading file contents",
+          "ok 6 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
           "  ---",
-          "  duration_ms: 109.1846",
+          "  duration_ms: 167.340514",
           "  type: 'test'",
           "  ...",
-          "# Subtest: BRIDGE-AC-04 stale and failed evidence never suggests a review pass",
-          "ok 4 - BRIDGE-AC-04 stale and failed evidence never suggests a review pass",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 7 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
           "  ---",
-          "  duration_ms: 214.872903",
+          "  duration_ms: 137.212331",
           "  type: 'test'",
           "  ...",
-          "1..4",
-          "# tests 4",
+          "1..7",
+          "# tests 7",
           "# suites 0",
-          "# pass 4",
+          "# pass 7",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1133.991641"
+          "# duration_ms 1604.645007"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 235,
+        "ms": 239,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 515,
+        "ms": 526,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 205,
+        "ms": 208,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 281,
+        "ms": 285,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -109,28 +109,28 @@
       {
         "cmd": "node --test 'test/unit/provider-handoff.test.mjs'",
         "exit": 0,
-        "ms": 1141,
+        "ms": 1622,
         "tail": [
-          "ok 3 - BRIDGE-AC-03 both directions see the same interrupted work without reading file contents",
+          "ok 6 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
           "  ---",
-          "  duration_ms: 105.845552",
+          "  duration_ms: 167.655583",
           "  type: 'test'",
           "  ...",
-          "# Subtest: BRIDGE-AC-04 stale and failed evidence never suggests a review pass",
-          "ok 4 - BRIDGE-AC-04 stale and failed evidence never suggests a review pass",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 7 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
           "  ---",
-          "  duration_ms: 213.65231",
+          "  duration_ms: 140.370431",
           "  type: 'test'",
           "  ...",
-          "1..4",
-          "# tests 4",
+          "1..7",
+          "# tests 7",
           "# suites 0",
-          "# pass 4",
+          "# pass 7",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1112.568382"
+          "# duration_ms 1592.43821"
         ]
       }
     ],
@@ -156,8 +156,8 @@
         "README.th.md": "7da548b89d84ef61db4a0bcffe57eeaa87942f1f",
         "bin/cli.mjs": "854e715dc2b0c33e206d62371a9ba09a93adc855",
         "kit/tools-saf/bin/handoff.mjs": "db859ae7aeef22cbbd5e3be67c0aaa028ac92c18",
-        "kit/tools-saf/lib/providers.mjs": "51dae1b324115d7c0327eceb8638b98c71d2248c",
-        "test/unit/provider-handoff.test.mjs": "dcb90617553229b197db847bbc31dcddfc172e40"
+        "kit/tools-saf/lib/providers.mjs": "0aac54f02bdc13c0e0dc56c744b55d43d6100fbf",
+        "test/unit/provider-handoff.test.mjs": "5704e40627cc9a3a113a25646f300c1daf172055"
       }
     },
     "scenarios": {
@@ -172,12 +172,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 196,
+        "lines": 198,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 87,
+        "lines": 107,
         "cap": 1200,
         "stop": 2400
       },
