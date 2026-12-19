@@ -12,9 +12,9 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 
 ## Done When
 - [ ] cards Every M8 card passed verification and independent review or has an explicit owner resolution of a held review. (manual check)
-- [ ] owner-slice Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence. (manual check)
-- [ ] proof Acceptance coverage, card lint and owner approvals are current.
-- [ ] quality The installed copies match the kit and all project checks pass.
+- [x] owner-slice Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence.
+- [x] proof Acceptance coverage, card lint and owner approvals are current.
+- [x] quality The installed copies match the kit and all project checks pass.
 - [ ] owner The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. (manual check)
 - [ ] outcome The owner records whether the cross-provider walkthrough in the brief worked.
 
