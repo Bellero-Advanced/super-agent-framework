@@ -8,6 +8,14 @@
       "said": "ทำต่อเลยงานของ SAF",
       "pick": "more",
       "head": "98637a3da985d4230907be0e8e496fc0f1a12d15"
+    },
+    {
+      "n": 2,
+      "at": "2026-12-19T10:48:34.828Z",
+      "kind": "stop",
+      "said": "more",
+      "pick": "more",
+      "head": "add96e048a9bd99db0201473b29025b9ead6995d"
     }
   ]
 }
