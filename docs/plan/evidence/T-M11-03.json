@@ -13,56 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M11-03",
   "worktree": ".claude/worktrees/T-M11-03",
   "verified": {
-    "at": "2026-12-19T23:19:57.583Z",
-    "head": "885fab8c9feca5f9f95b01c76af98f0d1065aeb1",
+    "at": "2026-12-19T23:24:31.165Z",
+    "head": "0a0feb18491bdaf6bcda293576c8e94352a7392d",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/handoff-release.test.mjs",
         "exit": 0,
-        "ms": 1057,
+        "ms": 2189,
         "tail": [
-          "ok 5 - BRIDGE-AC-05 (5) without the origin remote the same lines appear",
+          "ok 8 - BRIDGE-AC-05 an unreadable release log means no release in flight",
           "  ---",
-          "  duration_ms: 225.835921",
+          "  duration_ms: 30.103821",
           "  type: 'test'",
           "  ...",
-          "# Subtest: BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
-          "ok 6 - BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "# Subtest: BRIDGE-AC-05 active cards are printed after the release lines",
+          "ok 9 - BRIDGE-AC-05 active cards are printed after the release lines",
           "  ---",
-          "  duration_ms: 116.133383",
-          "  type: 'test'",
-          "  ...",
-          "1..6",
-          "# tests 6",
-          "# suites 0",
-          "# pass 6",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 1022.101075"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/provider-handoff.test.mjs",
-        "exit": 0,
-        "ms": 2185,
-        "tail": [
-          "ok 8 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
-          "  ---",
-          "  duration_ms: 196.641446",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "ok 9 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "  ---",
-          "  duration_ms: 162.514171",
+          "  duration_ms: 199.558441",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -73,13 +46,40 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2153.52441"
+          "# duration_ms 2148.208325"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 2315,
+        "tail": [
+          "ok 8 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 216.908648",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 9 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 173.063215",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2278.446903"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 278,
+        "ms": 287,
         "tail": [
           "> super-agent-framework@0.7.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 697,
+        "ms": 695,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 252,
+        "ms": 259,
         "tail": [
           "> super-agent-framework@0.7.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 363,
+        "ms": 355,
         "tail": [
           "> super-agent-framework@0.7.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/handoff-release.test.mjs'",
         "exit": 0,
-        "ms": 1083,
+        "ms": 2142,
         "tail": [
-          "ok 5 - BRIDGE-AC-05 (5) without the origin remote the same lines appear",
+          "ok 8 - BRIDGE-AC-05 an unreadable release log means no release in flight",
           "  ---",
-          "  duration_ms: 214.075259",
+          "  duration_ms: 29.179021",
           "  type: 'test'",
           "  ...",
-          "# Subtest: BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
-          "ok 6 - BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "# Subtest: BRIDGE-AC-05 active cards are printed after the release lines",
+          "ok 9 - BRIDGE-AC-05 active cards are printed after the release lines",
           "  ---",
-          "  duration_ms: 106.7871",
+          "  duration_ms: 196.896946",
           "  type: 'test'",
           "  ...",
-          "1..6",
-          "# tests 6",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 6",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1049.117827"
+          "# duration_ms 2107.566297"
         ]
       }
     ],
@@ -177,8 +177,8 @@
         "README.md": "e5084f72965ee441ee7004b8de3bb7e649725279",
         "README.th.md": "5700060faa2bd170a0e19713124ef3b905a744cc",
         "kit/tools-saf/bin/handoff.mjs": "35cbd55ef77dd86b77cac3e0b61dc656744c184d",
-        "kit/tools-saf/lib/providers.mjs": "e6b76c3dd7236b0eab7b340836873e657ed3d177",
-        "test/unit/handoff-release.test.mjs": "b9097fb896d0124514ccf44a43826e67d3ca9aa2"
+        "kit/tools-saf/lib/providers.mjs": "8b2220cf8a451548216b064566917c27d1b3c6a2",
+        "test/unit/handoff-release.test.mjs": "ab743a0c3a95291976a35cc96fb52e74c4056639"
       }
     },
     "scenarios": {
@@ -190,12 +190,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 42,
+        "lines": 49,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 71,
+        "lines": 103,
         "cap": 600,
         "stop": 1200
       },
