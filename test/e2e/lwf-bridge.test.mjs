@@ -1,0 +1,187 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const bridge = fileURLToPath(new URL("../../scripts/lwf-bridge.mjs", import.meta.url));
+const engine = "tools/saf/bin/saf.mjs";
+const handoff = ".agents/skills/lwf/scripts/handoff.mjs";
+const legacy = "docs/plan/evidence/T-M1-01.json";
+const id = "T-M101-01";
+
+function run(dir, bin, args, status = 0) {
+  const r = spawnSync(bin, args, { cwd: dir, encoding: "utf8" });
+  if (status === null) assert.notEqual(r.status, 0, r.stdout + r.stderr);
+  else assert.equal(r.status, status, r.stdout + r.stderr);
+  return r.stdout + r.stderr;
+}
+
+const git = (dir, ...args) => run(dir, "git", ["--no-optional-locks", ...args]);
+const saf = (dir, ...args) => run(dir, process.execPath, [engine, ...args]);
+const install = (dir, flag, status = 0) => run(dir, process.execPath, [bridge, "--dir", dir, ...(flag ? [flag] : [])], status);
+const read = (dir, path) => readFileSync(join(dir, path), "utf8").replaceAll("\r\n", "\n");
+
+function write(dir, path, data) {
+  const file = join(dir, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, data);
+}
+
+function snapshot(dir, root = dir) {
+  return Object.fromEntries(readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === ".git") return [];
+    const file = join(dir, entry.name);
+    return entry.isDirectory() ? Object.entries(snapshot(file, root)) : [[relative(root, file), readFileSync(file)]];
+  }));
+}
+
+function fixture(t, { keep = false } = {}) {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "saf-lwf-"));
+  if (!keep) t.after(() => rmSync(dir, { recursive: true, force: true }));
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "config", "user.name", "Fixture");
+  git(dir, "config", "user.email", "fixture" + "@" + "example.invalid");
+  for (const policy of ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]) write(dir, policy, "Existing project policy.");
+  write(dir, "package.json", '{"scripts":{"task:state":"node tools/workflow/legacy.mjs"}}\n');
+  write(dir, "tools/workflow/legacy.mjs", 'console.log("LWF script");\n');
+  write(dir, "docs/plan/STATE.md", "LWF active card T-M1-01\n");
+  write(dir, ".lwf/plan.md", "LWF mirror\n");
+  write(dir, legacy, JSON.stringify({ id: "T-M1-01", status: "in_progress", worktree: ".claude/worktrees/T-M1-01", branch: "card/T-M1-01", legacyProof: true }));
+  write(dir, "docs/plan/evidence/unknown.json", "[]");
+  write(dir, "app.txt", "original\n");
+  write(dir, ".gitignore", "/.claude/worktrees/\n*.json\n!package.json\n!docs/plan/evidence/*.json\n");
+  write(dir, handoff, 'console.log("LWF lane .claude/worktrees/T-M1-01 review held");\n');
+  git(dir, "add", ".");
+  git(dir, "commit", "-qm", "Initial fixture");
+  git(dir, "worktree", "add", "-qb", "card/T-M1-01", ".claude/worktrees/T-M1-01");
+  write(dir, ".claude/worktrees/T-M1-01/app.txt", "LWF draft\n");
+  return dir;
+}
+
+test("LWF-AC-01 preview and repeat preserve active LWF and working changes", (t) => {
+  const dir = fixture(t);
+  write(dir, "app.txt", "dirty application\n");
+  write(dir, "AGENTS.md", "Existing project policy.\r\nDirty policy.\r\n");
+  const before = snapshot(dir);
+  const head = git(dir, "rev-parse", "HEAD");
+  assert.match(install(dir), /preview/i);
+  assert.match(install(dir, "--dry-run"), /docs\/saf-plan\/STATE.md/);
+  assert.deepEqual(snapshot(dir), before);
+  install(dir, "--apply");
+  assert.match(saf(dir, "config", "--check"), /valid/);
+  saf(dir, "task", "state", "--check");
+  assert.equal(saf(dir, "version").trim(), read(dirname(dirname(bridge)), "kit/tools-saf/VERSION").trim());
+  const after = snapshot(dir);
+  for (const [file, data] of Object.entries(before)) assert.deepEqual(after[file].subarray(0, data.length), data, file);
+  assert.equal(git(dir, "rev-parse", "HEAD"), head);
+  assert.match(install(dir, "--apply"), /no changes/i);
+  assert.deepEqual(snapshot(dir), after);
+});
+
+test("LWF-AC-02 handoff runs LWF first and retains its output and failure", (t) => {
+  const dir = fixture(t);
+  install(dir, "--apply");
+  const args = ["tools/saf/bin/handoff.mjs"];
+  const output = run(dir, process.execPath, args);
+  assert.match(output, /^LWF lane .*review held\s+[\s\S]*SAF[\s\S]*No active SAF cards/);
+  assert.doesNotMatch(output, /Run task:next from main/i);
+  for (const path of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/skills/saf/SKILL.md", ".claude/commands/saf.md"]) {
+    assert.match(read(dir, path), /node tools\/saf\/bin\/handoff\.mjs/);
+    assert.match(read(dir, path), /binding/);
+  }
+  write(dir, handoff, 'console.log("LWF STOP: review held");\nprocess.exitCode = 7;\n');
+  assert.match(run(dir, process.execPath, args, 7), /^LWF STOP: review held/);
+});
+
+test("LWF-AC-03 local diagnostics label legacy data and leave files unchanged", (t) => {
+  const dir = fixture(t);
+  install(dir, "--apply");
+  const before = snapshot(dir);
+  const output = run(dir, process.execPath, ["tools/saf/bin/lwf-status.mjs"]);
+  assert.match(output, /docs\/plan\/evidence\/T-M1-01.json[\s\S]*in_progress[\s\S]*legacyProof/);
+  assert.match(output, /unknown.json[\s\S]*unsupported/i);
+  assert.match(output, /LWF remains authoritative/);
+  assert.match(output, /SAF verification/);
+  saf(dir, "config", "--check");
+  saf(dir, "task", "state", "--check");
+  saf(dir, "task", "lint");
+  assert.deepEqual(snapshot(dir), before);
+});
+
+test("LWF-AC-04 native worktree, verification, independent review gate and reporting coexist", (t) => {
+  const keep = process.env.SAF_BRIDGE_KEEP_FIXTURE === "1";
+  const dir = fixture(t, { keep });
+  install(dir, "--apply");
+  const protectedPaths = [legacy, ".lwf/plan.md", "docs/plan/STATE.md", "package.json", "tools/workflow/legacy.mjs", ".claude/worktrees/T-M1-01/app.txt"];
+  const before = protectedPaths.map((path) => read(dir, path));
+  write(dir, "docs/saf-plan/milestones/M101.md", `---\nid: M101\ntitle: Fixture native milestone\nstatus: planned\nbudget: 1\ncards: []\n---\n# Milestone\n`);
+  assert.match(saf(dir, "task", "new", "M101", "--title", "Fixture native card"), new RegExp(id));
+  assert.match(read(dir, `docs/saf-plan/tasks/M101/${id}.md`), /docs\/saf-specs\/example.md/);
+  const milestone = "docs/saf-plan/milestones/M101.md";
+  write(dir, milestone, read(dir, milestone).replace("status: planned", "status: active").replace("cards: []", `cards: [${id}]`));
+  write(dir, "docs/saf-specs/fixture.md", "# Fixture spec\n\nSet the fixture application text.\n");
+  write(dir, `docs/saf-plan/tasks/M101/${id}.md`, `---\nid: ${id}\nmilestone: M101\ntitle: Fixture native card\nspec: [docs/saf-specs/fixture.md]\ndepends: []\nsize: M\nrole: implementer\ntouch: [app.txt]\ndont_touch: []\nscenarios: []\n---\n# Native card\n\n## Done when\n\n- \`node --version\` — passes by design: fixture runtime preflight\n- \`node check-app.mjs\`\n`);
+  write(dir, "check-app.mjs", 'import assert from "node:assert/strict";\nimport { readFileSync } from "node:fs";\nassert.equal(readFileSync("app.txt", "utf8").trim(), "native work");\n');
+  saf(dir, "task", "state");
+  git(dir, "add", ".");
+  git(dir, "add", "-f", "saf.config.json", ".saf/lwf-bridge.json", "tools/saf");
+  git(dir, "commit", "-qm", "Install bridge and plan fixture card");
+  saf(dir, "task", "start", id, "--worktree");
+  const lane = join(dir, ".saf", "worktrees", id);
+  assert.equal(git(lane, "branch", "--show-current").trim(), `saf-card/${id}`);
+  assert.match(run(dir, process.execPath, ["tools/saf/bin/handoff.mjs"]), new RegExp(id));
+  write(lane, "app.txt", "native work\n");
+  git(lane, "add", "app.txt");
+  git(lane, "commit", "-qm", "Change fixture application");
+  assert.match(saf(lane, "task", "verify", id), /passed/);
+  const evidence = `docs/saf-plan/evidence/${id}.json`;
+  assert.equal(JSON.parse(read(lane, evidence)).verified.pass, true);
+  git(lane, "add", evidence);
+  git(lane, "commit", "-qm", "Record native verification");
+  saf(dir, "task", "diff", id);
+  assert.match(read(lane, `.saf/memory/review/${id}.diff`), /native work/);
+  assert.match(run(dir, process.execPath, [engine, "task", "merge", id], 3), /review/i);
+  if (keep) console.log(`Bridge demo fixture: ${dir}`);
+  else {
+    // Synthetic review record exercises engine integration. No human or agent review is asserted.
+    saf(dir, "task", "review", id, "pass", "--note", "Synthetic fixture review gate");
+    const review = `docs/saf-plan/evidence/reviews/${id}.json`;
+    git(dir, "add", review);
+    git(dir, "commit", "-qm", "Record fixture-only review");
+    saf(dir, "task", "merge", id);
+    assert.equal(read(dir, "app.txt"), "native work\n");
+  }
+  saf(dir, "task", "report", "M101");
+  assert.match(read(dir, "docs/saf-plan/reports/M101.md"), new RegExp(id));
+  assert.deepEqual(protectedPaths.map((path) => read(dir, path)), before);
+});
+
+test("LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writing", (t) => {
+  const dir = fixture(t);
+  rmSync(join(dir, handoff));
+  const missing = snapshot(dir);
+  assert.match(install(dir, "--apply", 1), /handoff\.mjs/);
+  assert.deepEqual(snapshot(dir), missing);
+  write(dir, handoff, 'console.log("LWF");\n');
+  write(dir, "tools/saf/bin/saf.mjs", "conflicting content");
+  const conflict = snapshot(dir);
+  assert.match(install(dir, "--apply", 1), /conflict/i);
+  assert.deepEqual(snapshot(dir), conflict);
+  rmSync(join(dir, "tools/saf"), { recursive: true });
+  const outside = mkdtempSync(join(realpathSync(tmpdir()), "saf-lwf-outside-"));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  symlinkSync(outside, join(dir, ".saf"), "junction");
+  assert.match(install(dir, "--apply", 1), /linked/i);
+  assert.deepEqual(readdirSync(outside), []);
+  rmSync(join(dir, ".saf"));
+  const clean = snapshot(dir);
+  install(dir, "--apply");
+  write(dir, "tools/saf/bin/saf.mjs", "modified after install");
+  const edited = snapshot(dir);
+  assert.match(install(dir, "--apply", 1), /conflict/i);
+  assert.deepEqual(snapshot(dir), edited);
+  assert.deepEqual(edited["package.json"], clean["package.json"]);
+});

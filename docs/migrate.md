@@ -1,8 +1,104 @@
-# Moving a project from another tool onto SAF
+# Adding SAF to a project with another workflow
 
-For a project that already runs its own workflow tool with the same `task:*` script names (for example a folder like
-`tools/workflow/` behind `npm run task:verify`). SAF will not convert that tool's cards or evidence; this guide says what
-it does with them and how to check the result. For a project with no such tool, [install.md](install.md) is enough.
+Use the side-by-side bridge when a trusted local project has active LWF work. The full adoption procedure below is for
+projects ready to switch their workflow. For a project without an existing workflow tool, see [installation](install.md).
+
+## Keep LWF active and add SAF
+
+Run this from a trusted local SAF source checkout, with Node 20 or later and Git installed.
+
+```bash
+node scripts/lwf-bridge.mjs --dir ../example-project --dry-run
+node scripts/lwf-bridge.mjs --dir ../example-project --apply
+```
+
+Preview is the default. Preview and apply both check the destinations before any write. The target must be the LWF main Git
+checkout and have `tools/workflow/`, `docs/plan/STATE.md`, `docs/plan/evidence/`, `.lwf/plan.md` and
+`.agents/skills/lwf/scripts/handoff.mjs`. Review the preview and back up any working and staged policy changes before
+applying. Coordinate with anyone editing those policy files in the main checkout while you apply.
+You can apply with dirty application files and active LWF worktrees. The installer runs no project scripts and makes no Git
+changes. Repeating the same install produces no changes. Conflicts and linked paths are refused before writing.
+
+| Work | LWF | SAF |
+|---|---|---|
+| Engine and commands | `tools/workflow/` and existing package scripts | `node tools/saf/bin/saf.mjs` |
+| Plan and evidence | `docs/plan/` and `.lwf/plan.md` | `docs/saf-plan/` and `.saf/plan.md` |
+| Specs and other documents | Existing project paths | `docs/saf-specs/`, `docs/saf-design/`, `docs/saf-discovery/`, `docs/SAF-DECISIONS.md` and `docs/SAF-INDEX.md` |
+| Lanes | Existing worktrees and branches | `.saf/worktrees/` and `saf-card/` branches |
+
+The bridge copies the current local kit and redirects its built-in paths to the SAF destinations above. SAF keeps its lane
+label in `.saf/lane.json` and review diffs under `.saf/memory/review/`. The installed merge command requires a passing spec
+review of the current lane head and verification. Both workflows share the application Git checkout, so coordinate use of
+main before merging. SAF starts with an empty plan, built-in config and secret checks for merge, and no automatic dependency
+installation. Add the application's applicable checks to your native cards.
+
+Existing project policies, hooks, LWF evidence and package scripts stay in place. The bridge adds a marked block to
+`AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, plus a Claude command and Codex skill. Review the additions and stage the
+installation explicitly before creating a SAF lane. If the project ignores JSON globally, inspect `.saf/lwf-bridge.json`
+and use `git add -f --` for individual ignored bridge files you intend to track. The SAF plan includes scoped exceptions for
+evidence and brief JSON files.
+
+### Switch providers or check status
+
+From the trusted project, run the same entry point when opening Claude Code, Codex or Gemini.
+
+```bash
+node tools/saf/bin/handoff.mjs
+node tools/saf/bin/lwf-status.mjs
+node tools/saf/bin/saf.mjs config --check
+node tools/saf/bin/saf.mjs task state --check
+node tools/saf/bin/saf.mjs task lint
+```
+
+Handoff executes the project's LWF handoff script first with the permissions of your local account. Review that script
+and its commands before running it in a checkout you did not prepare. Its output and exit status are retained and SAF
+lanes appear separately. Resume using the owning engine, check `git status`, `git diff` and `git diff --cached` in the
+reported worktree, and honor existing approvals and review holds. Check both plans and worktree occupancy before dispatch.
+
+The LWF evidence summary reads JSON directly and labels the source, compatible fields, unsupported records and unavailable
+inputs. It establishes facts about the record shape only. LWF remains authoritative for its evidence, and SAF counts
+only native cards in its checks and reports. The three native check commands read the SAF config and plan without writing
+them or running the cards' commands.
+
+### Run a new native card
+
+Use the instructions in the installed `docs/saf-plan/README.md`. Have the designer pick unused milestone and card
+numbers across both plans, use the installed spec and card templates, and check scopes and lanes across both engines.
+Get the owner's Go for the milestone, rebuild the native state with `task state`, and commit the plan. For a fictional
+SAF card `T-M101-01`, use these commands from the project root and its native lane.
+
+```bash
+node tools/saf/bin/saf.mjs task start T-M101-01 --worktree
+cd .saf/worktrees/T-M101-01
+# Implement and commit the card's change in this lane.
+node tools/saf/bin/saf.mjs task verify T-M101-01
+# Commit the lane evidence and return to the main checkout.
+cd ../../..
+node tools/saf/bin/saf.mjs task diff T-M101-01
+```
+
+Give the diff, card and specs to a fresh read-only reviewer. Record and commit the review actually received. Once all gates
+pass and the main checkout is ready, run the merge and write the native report.
+
+```bash
+node tools/saf/bin/saf.mjs task review T-M101-01 pass
+node tools/saf/bin/saf.mjs task merge T-M101-01
+node tools/saf/bin/saf.mjs task report M101
+```
+
+Reports go under `docs/saf-plan/reports/`. The two workflows have separate schedulers, so compare affected paths and
+shared resources, such as dev server ports, yourself. Legacy card conversion, ordinary setup or provider sync over the bridge,
+and release or deployment are outside the side-by-side procedure.
+
+### Undo the bridge
+
+Compare the preview and the recorded paths in `.saf/lwf-bridge.json` with `git status` and `git diff`, including staged
+changes. Preserve any native SAF work and close any lanes through their owning engine before uninstalling. Remove only the
+bridge additions you can identify, and remove the marked `SAF alongside LWF` block and its added blank lines from each
+existing provider file. If a provider file was created by the bridge and has no later edits, remove that file. Use your backup
+to check the original policy bytes. Keep later local changes and LWF files in place, and avoid a reset of the project.
+
+## Full adoption
 
 ## 1. Put SAF in, look before anything is written
 
