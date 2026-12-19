@@ -28,6 +28,20 @@
       "head": "597dd40fb4bb663b244d825faccb6874eb665403",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-19T11:11:05.176Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-19T11:21:50.569Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Legacy missing packs and owner history: A unavailable gets B’s unchanged beta. Restore A first and B loses beta. Keep candidates together and test both orders.",
+      "axis": "spec",
+      "head": "a2950dc8c93849420b252189fdc385dca23a5470",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-19T11:20:27.792Z"
     }
   ]
 }
