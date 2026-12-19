@@ -13,83 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M8-05",
   "worktree": ".claude/worktrees/T-M8-05",
   "verified": {
-    "at": "2026-12-19T21:28:28.499Z",
-    "head": "dab617582ba2cafbac53fcbbc9e74981bece012a",
+    "at": "2026-12-19T21:33:12.826Z",
+    "head": "60c48a423d8d84c9293138c4069edfbb09497b6d",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/codex-parity.test.mjs",
         "exit": 0,
-        "ms": 158,
+        "ms": 170,
         "tail": [
-          "ok 6 - NATIVE-AC-09 sync brings old generated files forward, keeps customized files and links, and a second run writes nothing",
+          "ok 8 - NATIVE-AC-09 a parent link is reported once without directing removal through it",
           "  ---",
-          "  duration_ms: 12.141355",
+          "  duration_ms: 4.075347",
           "  type: 'test'",
           "  ...",
-          "# Subtest: NATIVE-AC-10 this repository carries the generator output for its own sources and the README states the reviewer limit",
-          "ok 7 - NATIVE-AC-10 this repository carries the generator output for its own sources and the README states the reviewer limit",
+          "# Subtest: NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
+          "ok 9 - NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
           "  ---",
-          "  duration_ms: 9.756975",
-          "  type: 'test'",
-          "  ...",
-          "1..7",
-          "# tests 7",
-          "# suites 0",
-          "# pass 7",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 126.382459"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/codex-native.test.mjs",
-        "exit": 0,
-        "ms": 788,
-        "tail": [
-          "ok 3 - NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permissions",
-          "  ---",
-          "  duration_ms: 502.277091",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
-          "ok 4 - NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
-          "  ---",
-          "  duration_ms: 4.787515",
-          "  type: 'test'",
-          "  ...",
-          "1..4",
-          "# tests 4",
-          "# suites 0",
-          "# pass 4",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 760.372851"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/provider-handoff.test.mjs",
-        "exit": 0,
-        "ms": 1847,
-        "tail": [
-          "ok 8 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
-          "  ---",
-          "  duration_ms: 172.681531",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "ok 9 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "  ---",
-          "  duration_ms: 140.44709",
+          "  duration_ms: 4.354535",
           "  type: 'test'",
           "  ...",
           "1..9",
@@ -100,13 +46,67 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1819.227716"
+          "# duration_ms 138.35739"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/codex-native.test.mjs",
+        "exit": 0,
+        "ms": 774,
+        "tail": [
+          "ok 3 - NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permissions",
+          "  ---",
+          "  duration_ms: 492.037158",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "ok 4 - NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "  ---",
+          "  duration_ms: 4.762868",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 746.538488"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 1832,
+        "tail": [
+          "ok 8 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 170.963241",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 9 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 139.263102",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1804.567816"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 240,
+        "ms": 243,
         "tail": [
           "> super-agent-framework@0.6.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 591,
+        "ms": 601,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 215,
+        "ms": 211,
         "tail": [
           "> super-agent-framework@0.6.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 312,
+        "ms": 299,
         "tail": [
           "> super-agent-framework@0.6.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,28 +163,28 @@
       {
         "cmd": "node --test 'test/unit/codex-parity.test.mjs'",
         "exit": 0,
-        "ms": 156,
+        "ms": 168,
         "tail": [
-          "ok 6 - NATIVE-AC-09 sync brings old generated files forward, keeps customized files and links, and a second run writes nothing",
+          "ok 8 - NATIVE-AC-09 a parent link is reported once without directing removal through it",
           "  ---",
-          "  duration_ms: 12.437435",
+          "  duration_ms: 4.085987",
           "  type: 'test'",
           "  ...",
-          "# Subtest: NATIVE-AC-10 this repository carries the generator output for its own sources and the README states the reviewer limit",
-          "ok 7 - NATIVE-AC-10 this repository carries the generator output for its own sources and the README states the reviewer limit",
+          "# Subtest: NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
+          "ok 9 - NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
           "  ---",
-          "  duration_ms: 9.183591",
+          "  duration_ms: 3.761493",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 7",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 128.653924"
+          "# duration_ms 140.584881"
         ]
       }
     ],
@@ -228,14 +228,24 @@
         ".codex/agents/designer.toml": "72db0b63bb39bd4e954ab9f3ff48b8b826b28440",
         ".codex/agents/implementer-medium.toml": "2ad31af49ca9ca08ff01f94b84f91f6e279f89f5",
         ".codex/agents/implementer.toml": "d65617c72e902803765587fb06a7bf36e0c6cf4c",
-        ".codex/agents/qa-runner.toml": "faf3c03780e700d841fccdd45b85d76493e612ba",
+        ".codex/agents/qa-runner.toml": "54b1373aa4cfc9b2e8f953c3204c20d432ece27e",
         ".codex/agents/release-operator.toml": "0698c04224cdffd4325925fa746c5e47c1377f75",
         ".codex/agents/spec-reviewer.toml": "086e17a7baa2744ff34bfd8cd8e5fa6bed91d9d4",
-        "README.md": "403abfcbaa532588b6334a207ac0cdc125496274",
-        "kit/tools-saf/lib/codex.mjs": "6ab5d4f1043f0fa046143adfe5b1d1fb0d9cfc7b",
-        "test/unit/codex-parity.test.mjs": "54798442f608d7e1a262460c22c5445b48d9662f"
+        "README.md": "5ab2c15e4966d1a0ec41d668fc554551b3818aa5",
+        "kit/tools-saf/lib/codex.mjs": "f72c0c1506694d38f4f3a4d41b152098f533b144",
+        "test/unit/codex-parity.test.mjs": "1ad261296f21a0462d0b423520222742e912ab54"
       }
     },
+    "ignored": [
+      {
+        "file": "docs/specs/codex-native.md",
+        "reason": "plan-only",
+        "commits": [
+          "27091eb8dfbe7c477b290987984d91a2b22e9f3a"
+        ],
+        "hash": "7a73d9ce8fbefeeaebb466217253802cb3eb60ed"
+      }
+    ],
     "scenarios": {
       "required": [
         "NATIVE-AC-04",
@@ -251,12 +261,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 263,
+        "lines": 279,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 207,
+        "lines": 236,
         "cap": 600,
         "stop": 1200
       },
