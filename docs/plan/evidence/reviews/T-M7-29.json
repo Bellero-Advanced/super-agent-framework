@@ -70,6 +70,20 @@
       "head": "6866f66606e9582d8519dd67069300f6bda5ebdb",
       "verifyAttempts": 5,
       "verifyAt": "2026-12-19T11:26:20.491Z"
+    },
+    {
+      "round": 6,
+      "at": "2026-12-19T11:31:44.165Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Scope successor blockers and mismatch removals by folder, including unrelated missing C and two damaged records with known history.",
+      "axis": "spec",
+      "head": "d9b59fb25e28cf46240b5f5bd04a74a4a42e4a31",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-19T11:30:16.048Z"
     }
   ]
 }
