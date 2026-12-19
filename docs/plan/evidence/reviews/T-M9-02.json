@@ -14,6 +14,17 @@
       "head": "892d5cd37344c9163762f8ead1e0fdb6ddf2a22b",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T13:07:34.346Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T13:13:31.415Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh review confirmed discovery holds through restart, abandonment and ordinary starts alongside unaffected dispatch and approval checks.",
+      "axis": "spec",
+      "head": "3030097f70c74cb1fe829d654ac4c0bd732369b4",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T13:12:12.168Z"
     }
   ]
 }
