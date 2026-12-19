@@ -344,3 +344,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-247 · 2026-12-19 · T-M7-28 · kit/claude/skills/saf-setup/SKILL.md · lintable · Explicitly retain entries added after init before the first setup interview as well as on reruns.
 - B-248 · 2026-12-19 · T-M7-29 · kit/tools-saf/lib/generate.mjs · lintable · Keep recovered skill lists in consistent source order when partial installation appends a skipped folder. Assert manifest equality across repeated setup.
 - B-249 · 2026-12-19 · T-M7-23 · kit/tools-saf/lib/reviews.mjs · lintable · Require the UX kind for a UX-axis review so an art page with the same card and verdict cannot substitute.
+- B-250 · 2026-12-19 · T-M7-23 · test/unit/creative-pack.test.mjs · lintable · Test an unreadable ledger using a directory at the configured path. Verify must fail and usage should show ? instead of zero.
