@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M7-25",
   "worktree": ".claude/worktrees/T-M7-25",
   "verified": {
-    "at": "2026-12-19T11:59:47.450Z",
-    "head": "ac1521c563bc6894894427cc7e88dcbb2b6b7279",
+    "at": "2026-12-19T12:02:06.833Z",
+    "head": "3b12e57e67ba8d085740ad526d75bdaaa85a34d6",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/domain-packs.test.mjs",
         "exit": 0,
-        "ms": 119,
+        "ms": 127,
         "tail": [
-          "ok 5 - DOM-AC-04 the project's scanner policy pins versions and sha256",
+          "ok 7 - DOM-AC-04 the project's scanner policy pins versions and sha256",
           "  ---",
-          "  duration_ms: 0.597401",
+          "  duration_ms: 1.211401",
           "  type: 'test'",
           "  ...",
           "# Subtest: DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
-          "ok 6 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "ok 8 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
           "  ---",
-          "  duration_ms: 0.347877",
+          "  duration_ms: 0.462114",
           "  type: 'test'",
           "  ...",
-          "1..6",
-          "# tests 6",
+          "1..8",
+          "# tests 8",
           "# suites 0",
-          "# pass 6",
+          "# pass 8",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 82.115013"
+          "# duration_ms 85.992139"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 256,
+        "ms": 270,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 586,
+        "ms": 610,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 317,
+        "ms": 313,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -109,28 +109,28 @@
       {
         "cmd": "node --test 'test/unit/domain-packs.test.mjs'",
         "exit": 0,
-        "ms": 110,
+        "ms": 114,
         "tail": [
-          "ok 5 - DOM-AC-04 the project's scanner policy pins versions and sha256",
+          "ok 7 - DOM-AC-04 the project's scanner policy pins versions and sha256",
           "  ---",
-          "  duration_ms: 0.587631",
+          "  duration_ms: 0.610204",
           "  type: 'test'",
           "  ...",
           "# Subtest: DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
-          "ok 6 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
+          "ok 8 - DOM-AC-05 docs list each shipped pack on one line with its preview command and audience",
           "  ---",
-          "  duration_ms: 0.334532",
+          "  duration_ms: 0.330115",
           "  type: 'test'",
           "  ...",
-          "1..6",
-          "# tests 6",
+          "1..8",
+          "# tests 8",
           "# suites 0",
-          "# pass 6",
+          "# pass 8",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 79.715733"
+          "# duration_ms 81.486626"
         ]
       }
     ],
@@ -179,7 +179,7 @@
         "kit/tools-saf/packs/security-scanners/skills/scanner-pin-policy/SKILL.md": "daf5d1de2561b645e12781b3914eb0a9143cac5c",
         "kit/tools-saf/packs/submodule-deploy/saf-pack.json": "ffdaf9ac2ffbf39dcd32a36d1030fa0232368e1e",
         "kit/tools-saf/packs/submodule-deploy/skills/submodule-push-release/SKILL.md": "0050e0c13c247d2cd1b6e30111dd5e277414dd54",
-        "test/unit/domain-packs.test.mjs": "97e0bc36c63895cc9158a58bfd3b0b8839e50357"
+        "test/unit/domain-packs.test.mjs": "4294091af682c1dc62b0a01dd0bb4ff0cf222775"
       }
     },
     "scenarios": {
@@ -200,7 +200,7 @@
         "stop": 1600
       },
       "test": {
-        "lines": 105,
+        "lines": 129,
         "cap": 600,
         "stop": 1200
       },
