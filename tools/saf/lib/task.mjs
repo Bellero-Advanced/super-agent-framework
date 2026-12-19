@@ -2,8 +2,8 @@ import { execFile, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, PAIRING, codeCap, countedSize, laneEnvProblem, legacySizeLine, pairingAgents, roleTable, scriptCommand } from "./config.mjs";
-import { changedApproved } from "./approvals.mjs";
-import { decisionPathError, discoveryErrorLine, readDiscoveryDecision, readDiscoveryOutput } from "./discovery.mjs";
+import { approvalsDir, changedApproved } from "./approvals.mjs";
+import { decisionPathError, discoveryErrorLine, discoveryHold, discoveryText, optedInDiscovery, previouslyOptedIn, readDiscoveryDecision, readDiscoveryOutput } from "./discovery.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
@@ -347,6 +347,8 @@ function carryCounters(prev, restart) {
   return { before, ...(prev.merges ? { merges: prev.merges } : {}) };
 }
 
+const decisionMarker = (ev) => previouslyOptedIn(ev) ? { decisionRecorded: true } : {};
+
 /** B-140: the evidence of `id` as its file holds it. `plan.evidence` holds a copy without a wrong-shaped `started` or `verified`; every write-back starts from this one, so such a field is never erased by a write. */
 const evidenceAsRead = (plan, ev) => plan.evidenceRaw?.get(ev.id) ?? ev;
 
@@ -382,7 +384,8 @@ function openLane(ctx, plan, card, restart) {
   } catch (e) {
     throw new TaskError(`step 1: creating the worktree failed (nothing changed): ${errText(e)}`);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(plan.evidence.get(id), restart), lane, branch, worktree };
+  const prev = plan.evidence.get(id);
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base: head, dirty: {}, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, restart), ...decisionMarker(prev), lane, branch, worktree };
   try {
     commitPlanFiles(ctx, id, `chore(plan): start ${id} lane ${lane} (task:start --worktree)`, () => writeJson(root, evidencePath(id), ev)); // step 2
   } catch (e) {
@@ -505,7 +508,9 @@ function resumeLane(ctx, id) {
   if (!isMainFolder(ctx.root)) throw new TaskError("--worktree runs in the main folder only");
   const plan = loadPlan(ctx.root, ctx.config);
   requireValid(plan);
-  requireCard(plan, id);
+  const card = requireCard(plan, id);
+  const hold = discoveryHold(plan, card);
+  if (hold) throw new TaskError(`${id} · ${hold}`);
   const ev = plan.evidence.get(id);
   if (!ev?.lane || !ev.branch || !ev.worktree || ev.status === "done") throw new TaskError(`${id} is not a started, unfinished lane card — --resume is for a --worktree start that failed at steps 3–5`);
   const paused = typeof ev.paused === "string";
@@ -581,6 +586,11 @@ export function startCard(ctx, id, opts = {}) {
     const running = activeSideCards(plan).filter((c) => c.id !== id && !c.watch);
     if (running.length >= sideLaneMax(plan)) throw new TaskError(`side lanes are full (${sideLaneMax(plan)} at a time${ctx.config.workflow.localKeys?.includes("workflow.sideLanes.max") ? `, this machine: ${LOCAL_CONFIG_FILE}` : ""}): ${running.map((c) => c.id).join(", ")} in progress — pass or abandon it first`);
   }
+  const hold = discoveryHold(plan, card);
+  if (hold) throw new TaskError(`${id} · ${hold}`);
+  if (card.decisionOutput === undefined && previouslyOptedIn(plan.evidence.get(id))) {
+    throw new TaskError(`${id} · ${discoveryText(ctx.config.people.docLanguage).holdDeclaration}`);
+  }
   if (card.decisionOutput !== undefined) {
     for (const file of card.output) {
       const error = decisionPathError(ctx.root, outputPath(file));
@@ -637,7 +647,7 @@ export function startCard(ctx, id, opts = {}) {
     if (!base) throw new TaskError("the repo has no commit yet — commit first (git add -A && git commit)");
     dirty = dirtySnapshot(ctx.root);
   }
-  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, opts.restart) };
+  const ev = { id, milestone: card.milestone, status: "in_progress", started: { at: nowIso(ctx), base, dirty, effort: startEffort(ctx.config, card), ...startPairing(ctx.config, plan, card) }, attempts: 0, ...carryCounters(prev, opts.restart), ...decisionMarker(prev) };
   if (card.repo !== ROOT_REPO) {
     const sub = join(ctx.root, card.repo);
     if (!submoduleReady(ctx.root, card.repo)) throw new TaskError(`submodule ${card.repo} is not checked out (git submodule update --init ${card.repo})`);
@@ -664,8 +674,12 @@ export function abandonCard(ctx, id) {
   if (status === "todo") throw new TaskError(`${id} has not started`);
   if (status === "done") throw new TaskError(`${id} already passed — cannot abandon (use ${cmd(ctx.config, "task:start", `${id} --restart`)} to redo it)`);
   const ev = plan.evidence.get(id);
+  const reset = () => {
+    if (previouslyOptedIn(ev)) writeJson(ctx.root, evidencePath(id), { id, milestone: ev.milestone, status: "todo", ...decisionMarker(ev) });
+    else rmSync(join(ctx.root, evidencePath(id)));
+  };
   if (!ev?.lane) {
-    rmSync(join(ctx.root, evidencePath(id)));
+    reset();
     writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
     return null;
   }
@@ -674,7 +688,7 @@ export function abandonCard(ctx, id) {
   const branch = ev.branch ?? `${ctx.config.workflow.branchPrefix}${id}`;
   const worktree = ev.worktree ?? `${ctx.config.workflow.worktreeDir}/${id}`;
   try {
-    commitPlanFiles(ctx, id, `chore(plan): abandon ${id} lane ${ev.lane} (task:abandon)`, () => rmSync(join(ctx.root, evidencePath(id))));
+    commitPlanFiles(ctx, id, `chore(plan): abandon ${id} lane ${ev.lane} (task:abandon)`, reset);
   } catch (e) {
     throw new TaskError(`committing the abandon failed — files restored: ${errText(e)}`);
   }
@@ -947,7 +961,7 @@ function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) 
   const { reviewFailed: _reopened, ...kept } = withoutRound(ev);
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
-  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...extra } };
+  const next = { ...kept, ...decisionMarker(ev), status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...extra } };
   writeJson(ctx.root, evidencePath(ev.id), next);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   return next;
@@ -1135,7 +1149,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   if (plan.evidence.get(id)?.status !== "done") requireLiveOrders(ctx, plan, card);
   requireValid(plan);
   const ev = plan.evidence.get(id);
-  if (!ev) throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
+  if (!ev || ev.status === "todo") throw new TaskError(`${id} has not started — run ${cmd(ctx.config, "task:start", id)} first (the start commit is needed to compare files)`);
   if (!lane && ev.lane && ev.status !== "done") throw new TaskError(`${id} is a lane ${ev.lane} card — verify it in its worktree: cd ${ev.worktree ?? "-"} && ${cmd(ctx.config, "task:verify", id)}`);
   if (ev.status === "done" && !lane) throw new TaskError(`${id} already passed (${verifySummary(plan, ev)}) — to check again start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
   if (quick && ev.status === "done") throw new TaskError(fix.quickDone(id));
@@ -1143,6 +1157,9 @@ export async function verifyCard(ctx, id, opts = {}) {
   const heldWhy = lane ? null : stopRefusal(plan, id); // a lane cannot see the rounds: task:merge refuses there
   if (heldWhy) throw new TaskError(heldWhy);
   if (ev.started === undefined) throw new TaskError(`${id} has evidence whose "started" cannot be read (see the plan problems: ${cmd(ctx.config, "task:state", "--check")}) — fix ${evidencePath(id)} or start counting anew: ${cmd(ctx.config, "task:start", `${id} --restart`)}`);
+  if (card.decisionOutput === undefined && previouslyOptedIn(ev)) {
+    throw new TaskError(`${id} · ${discoveryText(ctx.config.people.docLanguage).holdDeclaration}`);
+  }
   const stored = evidenceAsRead(plan, ev); // what every write below starts from (B-140)
   const filesBase = lane ? laneFilesBase(ctx.root, ev) : ev.started.base;
   const head = resolveCommit(ctx.root, "HEAD") ?? "";
@@ -1191,7 +1208,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = withoutRound(stored); // the marker only lasts until this verify; a counted verify drops the marks of a quick or not-measured run
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...outputRecord, ...(pass && decision ? { decision } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, ...decisionMarker(stored), status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...outputRecord, ...(pass && decision ? { decision } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
@@ -1342,6 +1359,8 @@ function precheck(ctx, id) {
     refuse(`the plan has ${plan.issues.length} problem(s) (task:state --check):${shown.join("")}${more > 0 ? `\n  …and ${more} more` : ""}`);
   }
   const card = plan.cards.get(id) ?? refuse(`no card ${id} in ${TASK_DIR}/`);
+  const hold = discoveryHold(plan, card);
+  if (hold) refuse(`${id} · ${hold}`);
   const ev = plan.evidence.get(id);
   if (!ev?.lane || !ev.branch || !ev.worktree) refuse(`${id} is not an open lane card (never opened, or abandoned) — task:merge merges lane cards only`);
   const heldWhy = stopRefusal(plan, id);
@@ -1363,6 +1382,17 @@ function precheck(ctx, id) {
   const rewritten = appendOnlyBroken((f) => showFile(root, base, f), (f) => showFile(root, `refs/heads/${branch}`, f));
   if (rewritten.length) refuse(rewritten.map((f) => appendOnlyText(f, base)).join("; "));
   const changedOnBranch = diffNames(root, base, `refs/heads/${branch}`);
+  const approvalDir = approvalsDir();
+  const approvalEdits = changedOnBranch.filter((file) => dirname(file).split(sep).join("/") === approvalDir && file.endsWith(".json"));
+  if (approvalEdits.length) {
+    const incoming = loadPlan(dir, ctx.config);
+    for (const file of approvalEdits) {
+      const target = basename(file, ".json");
+      if ([plan, incoming].some((p) => optedInDiscovery(p.cards.get(target), p.evidence.get(target)))) {
+        refuse(discoveryText(ctx.config.people.docLanguage).holdLaneApproval(file));
+      }
+    }
+  }
   // task:log refuses in a lane, so a lane branch that changes a log of audit-logs rule 1 was written by hand
   const handLogs = Object.values(LOG_FILES).filter((f) => changedOnBranch.includes(f));
   if (handLogs.length) refuse(`${handLogs.join(", ")} changed on ${branch} — task:log is refused in a lane, so that edit was written by hand: take it out of the branch and put a "log:" line in the report`);

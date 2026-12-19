@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
-import { decisionDeclarationError, discoveryErrorLine } from "./discovery.mjs";
+import { decisionDeclarationError, discoveryErrorLine, discoveryHold } from "./discovery.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { LOG_FILES, parseLog } from "./auditlog.mjs";
 import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
@@ -465,7 +465,7 @@ export function loadPlan(root, config, io = diskIo(root)) {
   }
   const releases = io.has(RELEASE_LOG_FILE) ? milestones.flatMap((m) => releasesOf(read(RELEASE_LOG_FILE), m.id)) : [];
   const images = readImageLedger(root, config.workflow.images, config.people.docLanguage);
-  const plan = { config, images, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, watch, releases, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
+  const plan = { root, config, images, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, watch, releases, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
   for (const m of milestones) for (const g of m.gates) if (g.after) g.state = timeGateState(plan, m, g); // time-gates rules 2-6: what the files say about each time gate
   issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...liveLog.issues, ...decisionLog.issues, ...promotedIssues(plan, io));
   return plan;
@@ -747,9 +747,10 @@ export const unmetDepends = (plan, id) => (plan.cards.get(id)?.depends ?? []).fi
 export const tastePicked = (plan, id) => (plan.approvals?.targets?.get(id) ?? []).some((r) => (r.kind === "files" || r.kind === "slice") && r.pick);
 
 /** Rules 9-10: the ready rule that keeps a card waiting for the owner (`ready-pick` first), or null. */
-export function ownerWait(plan, card) {
+export function ownerWait(plan, card, { discovery = true } = {}) {
   if (card.depends.some((d) => plan.cards.get(d)?.taste && !tastePicked(plan, d))) return OWNER_WAIT_RULES[0];
-  return card.openQuestions ? OWNER_WAIT_RULES[1] : null;
+  if (card.openQuestions) return OWNER_WAIT_RULES[1];
+  return discovery ? discoveryHold(plan, card) : null;
 }
 
 const waitsForOwner = (plan, id) => (plan.cards.has(id) ? ownerWait(plan, plan.cards.get(id)) : null);
@@ -801,7 +802,7 @@ const REVIEW_FAILED = {
 
 export function verifySummary(plan, ev) {
   const t = T(plan);
-  if (!ev) return t.notStarted;
+  if (!ev || (ev.status === "todo" && !ev.started)) return t.notStarted;
   if (Number.isInteger(ev.reviewFailed) && ev.reviewFailed > 0) return (REVIEW_FAILED[plan.config.people.docLanguage] ?? REVIEW_FAILED.en)(ev.reviewFailed);
   const v = ev.verified;
   if (!v) return t.startedNotVerified(timeOf(plan, startedAt(ev)));

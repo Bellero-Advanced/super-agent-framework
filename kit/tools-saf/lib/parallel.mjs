@@ -86,11 +86,11 @@ export const startableCards = (plan, m) => nextCards(plan, { ...m, cards: walkOr
 
 /** Rules 9-10: the cards of the walk that could start but wait for the owner — `[{ id, reason }]`, reason `waits for the owner: <rule>`. */
 /** `m` given → that milestone's walk, else every active milestone's (rule 4). */
-export function ownerWaiting(plan, m) {
+export function ownerWaiting(plan, m, opts) {
   return walkOrder(plan, m)
     .filter((id) => cardStatus(plan, id) === "todo" && !unmetDepends(plan, id).length && plan.cards.has(id))
     .flatMap((id) => {
-      const rule = ownerWait(plan, plan.cards.get(id));
+      const rule = ownerWait(plan, plan.cards.get(id), opts);
       return rule ? [{ id, reason: `waits for the owner: ${rule}` }] : [];
     });
 }
@@ -204,7 +204,8 @@ export function pickParallel(plan, m, room) {
  */
 export function loopStop(plan) {
   if (plan.issues.length) return `the plan has ${plan.issues.length} problem(s)`;
-  const owner = ownerWaiting(plan);
+  // A discovery hold stays local; pickParallel still filters it out of loop dispatch.
+  const owner = ownerWaiting(plan, undefined, { discovery: false });
   if (owner.length) return `${owner[0].id} ${owner[0].reason}`;
   const held = [...plan.cards.keys()].find((id) => cardHeld(plan, id));
   if (held) return `${held} is held after failed review rounds`;
