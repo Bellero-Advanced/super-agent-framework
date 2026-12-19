@@ -78,10 +78,30 @@ test("BRIDGE-AC-04 stale and failed evidence never suggests a review pass", asyn
   assert.match(handoff(root)[0].next, /task:verify/);
   commitAll(lane, "stale");
   assert.match(handoff(root)[0].next, /task:verify/);
-  const { recordReview } = await lib("reviews.mjs");
   assert.ok(ev.verified.pass);
-  recordReview(fakeCtx(root, config), id, "fail", { kinds: ["missing-test"], note: "missing case" });
-  const [state] = handoff(root);
-  assert.equal(state.reviews.at(-1).result, "fail");
-  assert.match(state.next, /task:verify/);
+});
+
+for (const axis of ["ux", "spec"]) {
+  test(`BRIDGE-AC-04 a failed ${axis} round blocks review even on a clean verified lane`, async () => {
+    const { root, config, lane } = await fixture();
+    write(lane, "src/build.ts", "build");
+    commitAll(lane, "build");
+    await verifyCard(fakeCtx(lane, config), id);
+    commitAll(lane, "evidence");
+    assert.match(handoff(root)[0].next, /independent reviewer/);
+    const { recordReview } = await lib("reviews.mjs");
+    recordReview(fakeCtx(root, config), id, "fail", { axis, kinds: ["missing-test"], note: "missing case" });
+    assert.match(handoff(root)[0].next, /task:verify/);
+  });
+}
+
+test("BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence", async () => {
+  const { root, config, lane } = await fixture();
+  write(lane, "src/work.ts", "before");
+  commitAll(lane, "before");
+  write(lane, "src/work.ts", "tested");
+  await verifyCard(fakeCtx(lane, config), id);
+  write(lane, "src/work.ts", "before");
+  commitAll(lane, "evidence only");
+  assert.match(handoff(root)[0].next, /task:verify/);
 });
