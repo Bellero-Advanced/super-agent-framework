@@ -1,0 +1,20 @@
+{
+  "id": "T-M11-01",
+  "milestone": "M11",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-19T23:03:12.837Z",
+    "base": "02c2062e9d034f608dddb96469b844a983c554c8",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 2,
+  "branch": "card/T-M11-01",
+  "worktree": ".claude/worktrees/T-M11-01"
+}

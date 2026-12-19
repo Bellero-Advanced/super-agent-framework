@@ -39,7 +39,7 @@ command beside `task:lint`, the legacy workflow bridge's output, and any release
 - [ ] quality The installed copies match the kit and the project checks pass.
 
 ## Task List
-- [ ] T-M11-01 Codex sessions start with the SAF status block
+- [ ] T-M11-01 Codex sessions start with the SAF status block — started 2026-12-19 23:03 · not verified yet · lane 2 · .claude/worktrees/T-M11-01
 - [ ] T-M11-02 A release is prepared only on a green CI run
 - [ ] T-M11-03 Handoff shows a release in flight
 - [ ] T-M11-04 Refresh keeps the example plan docs and the root commands block in step
