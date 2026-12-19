@@ -1,7 +1,7 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { doctorProbe, doctorReport } from "./capacity.mjs";
-import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, showFile } from "./git.mjs";
+import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, samePath, showFile } from "./git.mjs";
 import { MergeLockHeld, PAUSE_HOLDER, takeMergeLock } from "./mergelock.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { MIRROR_FILE, RESUME_FILE, STATE_FILE, activeCards, activeMilestones, budgetAsk, cardStatus, doneCount, formatTime, loadPlan, sliceAsk, verifySummary } from "./plan.mjs";
@@ -59,15 +59,9 @@ function restorable(ctx, rel, laneDir) {
   return names.some((n) => path === n || path.startsWith(`${n}/`));
 }
 
-/** The realpaths git lists as worktrees; an entry whose folder is gone (deleted by hand) keeps its plain path instead of failing. */
 function listedWorktrees(root) {
-  return git(root, ["worktree", "list", "--porcelain"]).split("\n").filter((l) => l.startsWith("worktree ")).map((l) => {
-    try {
-      return realpathSync(l.slice(9));
-    } catch {
-      return resolve(l.slice(9));
-    }
-  });
+  return git(root, ["worktree", "list", "--porcelain", "-z"]).split("\0")
+    .filter((entry) => entry.startsWith("worktree ")).map((entry) => entry.slice(9));
 }
 
 /** A file or one of its folders that is a link (or a folder that is a file): the problem text, else null. A missing path is fine. */
@@ -341,7 +335,7 @@ function applyPause(ctx, plan, patterns, dry) {
       row.action = typeof ev.paused === "string" ? "already" : "gone";
       continue;
     }
-    if (!listedWorktrees(root).includes(realpathSync(dir))) {
+    if (!listedWorktrees(root).some((path) => samePath(path, dir))) {
       row.action = "keep";
       row.why = `${worktree} is not a worktree of this repository`;
       continue;
