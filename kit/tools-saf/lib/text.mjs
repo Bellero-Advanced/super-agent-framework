@@ -450,6 +450,7 @@ const en = {
     findings: "Findings",
     noFindings: "No findings.",
     severity: (n) => `Severity ${n}`,
+    fallbackFile: "the review file",
     note: (file) => `Generated from ${file} — a plain file: no scripts, nothing is loaded from the internet.`,
   },
   mocks: {
@@ -936,6 +937,7 @@ const th = {
     findings: "ข้อพบ",
     noFindings: "ไม่มีข้อพบ",
     severity: (n) => `ความรุนแรง ${n}`,
+    fallbackFile: "ไฟล์รีวิว",
     note: (file) => `สร้างจาก ${file} — เป็นไฟล์ธรรมดา ไม่มีสคริปต์ ไม่โหลดอะไรจากอินเทอร์เน็ต`,
   },
   mocks: {
