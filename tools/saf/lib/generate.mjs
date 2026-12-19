@@ -496,7 +496,8 @@ function packFiles(root, config, data, packs) {
     const active = new Set();
     const queue = waiting.filter((w) => {
       if (!w.partial && Object.values(packs.record).some((r) => typeof r.path === "string" && resolve(root, r.path) === w.abs)) return false;
-      if (active.has(w.abs) || (!w.prior && !packs.unknownRecord && !orphans.length)) return false;
+      w.historyOnly = !w.prior && !packs.unknownRecord && !orphans.length;
+      if (active.has(w.abs) || (w.historyOnly && ![...history.values()].includes(w.abs))) return false;
       active.add(w.abs);
       return true;
     });
@@ -505,7 +506,8 @@ function packFiles(root, config, data, packs) {
     if (orphans.length === 1 && unmatched.length === 1) unmatched[0].prior = orphans[0];
 
     const given = new Set([...Object.values(packs.record), ...Object.values(packs.before)].flatMap(confirmedSkills));
-    const wanted = (x) => queue.some((w) => !w.installing || w.pack.skills.some((sk) => sk.name === x));
+    const wanted = (x) => queue.some((w) => (!w.historyOnly || history.get(x) === w.abs)
+      && (!w.installing || w.pack.skills.some((sk) => sk.name === x)));
     const available = [...folders].filter((x) => !shipped.has(x) && !given.has(x) && wanted(x) && keepSkill(x)).sort();
     if (!available.length) return;
     // No failed entry can settle ownership. Keep every plausible path in the
@@ -1521,6 +1523,8 @@ export function planSetup(root, answers, opts = {}) {
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
       const stays = !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
       action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && (f.pack || isLiving(f.dest)) ? "keep-edited" : "replace-edited";
+      // Equal incoming bytes do not turn a local edit into a managed file.
+      if (action === "same" && f.pack && manifest.files[f.dest] !== sha(cur)) action = "keep-edited";
       if (action === "same" && f.reinstall) action = "update";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
@@ -1745,7 +1749,7 @@ export function refreshKitFiles(root) {
     const abs = join(root, f.dest);
     if (existsSync(abs)) {
       const cur = readText(abs);
-      if (cur === f.content && !f.reinstall) {
+      if (cur === f.content && !f.reinstall && (!f.pack || manifest.files[f.dest] === sha(cur))) {
         manifest.files[f.dest] = sha(f.content);
         continue;
       }
