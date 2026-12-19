@@ -2,7 +2,7 @@
 # Plan: Super Agent Framework — M7 Several active milestones, machine room, packs and live work
 Status: active
 Source: `docs/plan/milestones/M7.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
-budget 25 · planned 24 · added 5 (scope 2, self-fix 1, split 2)
+budget 25 · planned 24 · added 7 (scope 2, self-fix 3, split 2)
 
 ## Goal
 Owner orders of 2026-12-15 ([D-036](../../DECISIONS.md), [D-037](../../DECISIONS.md), both decided): the planned M7
@@ -100,6 +100,8 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-26 Shared Claude Code and Codex setup, handoff and independent review — passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate
 - [x] T-M7-27 Native Codex roles, skills and hooks for SAF projects — passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate
 - [x] T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test — passed 2026-12-19 12:19 (5 commands) · full suite deferred to gate
+- [ ] T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff
+- [ ] T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows
 
 ## Risks
 - **The largest milestone so far (25 cards).** Trigger: added cards reach the budget step (5 of 25), or the discovery
