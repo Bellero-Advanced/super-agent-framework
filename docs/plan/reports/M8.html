@@ -13,9 +13,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0;padding:.5rem
 code{overflow-wrap:anywhere}.muted{color:#666}.over,.bad,.failed{color:#b00020;font-weight:600}.ok,.done,.legacy{color:#176b2c}.in_progress{color:#8a5a00}.todo{color:#666}
 @media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8}th{background:#262626}details{background:#1e1e1e;border-color:#444}th,td,h2{border-color:#444}pre{background:#262626}.muted,.todo{color:#aaa}.bad,.over,.failed{color:#ff8a80}.ok,.done,.legacy{color:#7bd88f}}</style></head>
 <body><main>
-<header><h1>Evidence M8 — Gemini handoff, trustworthy reviews and product decisions</h1><p>milestone status: active</p><p>Cards done 4 of 4</p><p class="muted">Newest evidence: 2026-12-19 12:41</p></header>
+<header><h1>Evidence M8 — Gemini handoff, trustworthy reviews and product decisions</h1><p>milestone status: active</p><p>Cards done 4 of 4</p><p class="muted">Newest evidence: 2026-12-19 13:15</p></header>
 <section class="product-summary"><h2>Product evidence</h2><p>Outcome signal: The owner can resume a real lane from another provider and use the report plus review diagnostics to identify a repeat failure and the next product decision without opening raw evidence.</p><p>Waiting for release.</p><p>Next action: Collect the baseline before release.</p><h3>Measurement</h3><ul><li>Baseline: The M7 report cuts off the signal before its success condition. Its 27 reviewed cards with a failed round show up alongside zero added rework cards.</li><li>Target: The owner can name the full success condition, the evidence still needed and one repeated review issue after a provider switch.</li><li>Source: The owner&#39;s walkthrough of the M7 evidence and a cross-provider handoff after M8 ships.</li><li>Decision rule: Keep the workflow if the walkthrough succeeds. Investigate the first missed step before expanding it if the result is negative or unclear.</li></ul></section>
-<section><h2>Exit gates</h2><p>last checked 2026-12-19 12:41 (commit c9797c6)</p><table><thead><tr><th>Gate</th><th>Criterion</th><th>Result</th></tr></thead><tbody><tr><td>cards</td><td>Every M8 card passed verification and independent review or has an explicit owner resolution of a held review.</td><td>manual check</td></tr><tr><td>owner-slice</td><td>Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence.</td><td>✓</td></tr><tr><td>proof</td><td>Acceptance coverage, card lint and owner approvals are current.</td><td>✓</td></tr><tr><td>quality</td><td>The installed copies match the kit and all project checks pass.</td><td>✓</td></tr><tr><td>owner</td><td>The owner can inspect M7&#39;s full signal, the missing outcome evidence and repeated review causes, and accepts M8.</td><td>manual check</td></tr><tr><td>outcome</td><td>The owner records whether the cross-provider walkthrough in the brief worked.</td><td>pending: after release (waiting for the owner&#39;s answer)</td></tr></tbody></table><details class="gate"><summary>proof — ✓</summary><p>Commands run</p><div><code>npm run spec:matrix -- --check</code> <span class="ok">exit 0</span> · 616 ms</div><pre>| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
+<section><h2>Exit gates</h2><p>last checked 2026-12-19 13:15 (commit d1c3d53)</p><table><thead><tr><th>Gate</th><th>Criterion</th><th>Result</th></tr></thead><tbody><tr><td>cards</td><td>Every M8 card passed verification and independent review or has an explicit owner resolution of a held review.</td><td>manual check</td></tr><tr><td>owner-slice</td><td>Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence.</td><td>✓</td></tr><tr><td>proof</td><td>Acceptance coverage, card lint and owner approvals are current.</td><td>✓</td></tr><tr><td>quality</td><td>The installed copies match the kit and all project checks pass.</td><td>✓</td></tr><tr><td>owner</td><td>The owner can inspect M7&#39;s full signal, the missing outcome evidence and repeated review causes, and accepts M8.</td><td>manual check</td></tr><tr><td>outcome</td><td>The owner records whether the cross-provider walkthrough in the brief worked.</td><td>pending: after release (waiting for the owner&#39;s answer)</td></tr></tbody></table><details class="gate"><summary>proof — ✓</summary><p>Commands run</p><div><code>npm run spec:matrix -- --check</code> <span class="ok">exit 0</span> · 652 ms</div><pre>| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
 | UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
 | UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |
 | UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |
@@ -34,38 +34,36 @@ code{overflow-wrap:anywhere}.muted{color:#666}.over,.bad,.failed{color:#b00020;f
 | VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
 | VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
 | VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
-464 scenario(s) in 53 spec(s) · with test 455 · gaps 9 · gaps of started cards 0</pre><div><code>npm run task:lint</code> <span class="ok">exit 0</span> · 287 ms</div><pre>&gt; super-agent-framework@0.6.0 task:lint
+464 scenario(s) in 53 spec(s) · with test 463 · gaps 1 · gaps of started cards 0</pre><div><code>npm run task:lint</code> <span class="ok">exit 0</span> · 219 ms</div><pre>&gt; super-agent-framework@0.6.1 task:lint
 &gt; node tools/saf/bin/saf.mjs task lint
-T-M9-01 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/approvals.test.mjs, test/unit/audit-logs.test.mjs, test/unit/budget.test.mjs, test/unit/card-lint.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/cli-strict.test.mjs, and 63 more
-T-M9-02 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/approvals.test.mjs, test/unit/audit-logs.test.mjs, test/unit/budget.test.mjs, test/unit/card-lint.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/cli-strict.test.mjs, and 61 more
-2 cards · 0 errors · 2 warnings</pre><div><code>npm run task:approve -- --check</code> <span class="ok">exit 0</span> · 162 ms</div><pre>&gt; super-agent-framework@0.6.0 task:approve
+0 cards · 0 errors · 0 warnings</pre><div><code>npm run task:approve -- --check</code> <span class="ok">exit 0</span> · 164 ms</div><pre>&gt; super-agent-framework@0.6.1 task:approve
 &gt; node tools/saf/bin/saf.mjs task approve --check
-no approved files</pre></details><details class="gate"><summary>quality — ✓</summary><p>Commands run</p><div><code>npm run saf:refresh -- --check</code> <span class="ok">exit 0</span> · 261 ms</div><pre>&gt; super-agent-framework@0.6.0 saf:refresh
+no approved files</pre></details><details class="gate"><summary>quality — ✓</summary><p>Commands run</p><div><code>npm run saf:refresh -- --check</code> <span class="ok">exit 0</span> · 274 ms</div><pre>&gt; super-agent-framework@0.6.1 saf:refresh
 &gt; node scripts/refresh-copies.mjs --check
-check: 3 copies equal kit/</pre><div><code>npm test</code> <span class="ok">exit 0</span> · 29309 ms</div><pre>ok 1324 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs
+check: 3 copies equal kit/</pre><div><code>npm test</code> <span class="ok">exit 0</span> · 30457 ms</div><pre>ok 1345 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs
   ---
-  duration_ms: 56.721939
+  duration_ms: 55.380441
   type: &#39;test&#39;
   ...
 # Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines
-ok 1325 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines
+ok 1346 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines
   ---
-  duration_ms: 143.678592
+  duration_ms: 144.5709
   type: &#39;test&#39;
   ...
-1..1325
-# tests 1325
+1..1346
+# tests 1346
 # suites 0
-# pass 1324
+# pass 1345
 # fail 0
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 29116.613065</pre><div><code>npm run docs:check</code> <span class="ok">exit 0</span> · 231 ms</div><pre>&gt; super-agent-framework@0.6.0 docs:check
+# duration_ms 30264.797367</pre><div><code>npm run docs:check</code> <span class="ok">exit 0</span> · 232 ms</div><pre>&gt; super-agent-framework@0.6.1 docs:check
 &gt; node tools/saf/bin/saf.mjs docs-check
-✓ docs:check passed — 460 markdown file(s) · 713 local link(s) · 194 command(s) in agent docs · 5 agent(s)</pre><div><code>npm run check-secrets</code> <span class="ok">exit 0</span> · 317 ms</div><pre>&gt; super-agent-framework@0.6.0 check-secrets
+✓ docs:check passed — 463 markdown file(s) · 717 local link(s) · 194 command(s) in agent docs · 5 agent(s)</pre><div><code>npm run check-secrets</code> <span class="ok">exit 0</span> · 345 ms</div><pre>&gt; super-agent-framework@0.6.1 check-secrets
 &gt; node tools/saf/bin/saf.mjs check-secrets
-✓ check-secrets: &lt;redacted&gt; findings in 1190 scanned file(s)</pre></details></section>
+✓ check-secrets: &lt;redacted&gt; findings in 1211 scanned file(s)</pre></details></section>
 <section><h2>Cards</h2><table><thead><tr><th>Card</th><th>Work</th><th>Status</th><th>Passed at</th><th>Checks</th><th>Test mode</th><th>Code lines</th><th>Test lines</th></tr></thead><tbody><tr><td>T-M8-01</td><td>Resume SAF work in Google Gemini with the same gates</td><td><span class="done">✓ passed</span></td><td>2026-12-19 12:27</td><td>3</td><td>targeted</td><td>272 / 800</td><td>235 / 600</td></tr><tr><td>T-M8-02</td><td>Require a UX page for UX review evidence</td><td><span class="done">✓ passed</span></td><td>2026-12-19 12:19</td><td>1</td><td>targeted</td><td>10 / 800</td><td>116 / 600</td></tr><tr><td>T-M8-03</td><td>Show the product decision and complete outcome signal in milestone reports</td><td><span class="done">✓ passed</span></td><td>2026-12-19 12:38</td><td>2</td><td>targeted</td><td>303 / 800</td><td>156 / 600</td></tr><tr><td>T-M8-04</td><td>Explain repeated review failures and rework by card</td><td><span class="done">✓ passed</span></td><td>2026-12-19 12:34</td><td>2</td><td>targeted</td><td>224 / 800</td><td>131 / 600</td></tr></tbody></table><h2>Evidence per card</h2><details class="card"><summary>T-M8-01 Resume SAF work in Google Gemini with the same gates — <span class="done">✓ passed</span></summary><p>Started 2026-12-19 12:18 · base commit 7d9e86b</p><p>Last check 2026-12-19 12:27 · commit 532ca91 · passed</p><h3>Commands</h3><div><code>node --test test/unit/gemini-provider.test.mjs</code> <span class="ok">exit 0</span> · 4998 ms</div><pre>ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order
   ---
   duration_ms: 556.415972
