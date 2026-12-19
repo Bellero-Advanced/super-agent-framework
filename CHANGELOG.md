@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- `task:release --prepare` and its dry run now refuse unless every CI job of the commit the release starts from is finished and green, so a version number is no longer spent on a commit that CI has not cleared.
+
 ### Fixed
 
 - Codex sessions now start with the SAF status block: the session text is handed to Codex as JSON context instead of plain text that Codex rejected.

@@ -413,8 +413,8 @@ export function releaseGuards(ctx, mid, { step = "prepare" } = {}) {
     plan = { error: oneLine(e?.message) };
   }
   const d = describe(ctx, step);
-  const guards = [guardSwitch(ctx, s, fetched), guardBranch(ctx, s, fetched, plan, step, d, mid), guardMilestone(ctx, s, plan, mid, d), guardVersion(ctx, d, step)];
-  if (step === "tag") guards.push(guardCi(ctx, s), guardLog(ctx, d, mid));
+  const guards = [guardSwitch(ctx, s, fetched), guardBranch(ctx, s, fetched, plan, step, d, mid), guardMilestone(ctx, s, plan, mid, d), guardVersion(ctx, d, step), guardCi(ctx, s)]; // G-ci reads HEAD: the commit the release starts from (prepare, rule 28) or the release commit (tag)
+  if (step === "tag") guards.push(guardLog(ctx, d, mid));
   return guards;
 }
 

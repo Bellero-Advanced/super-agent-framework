@@ -42,12 +42,12 @@ A milestone can run it as an exit gate (`run: npm run task:privacy`).
 ## The steps
 
 1. Close the milestone (`status: done`) and run `npm run task:verify -- <M>`.
-2. `npm run task:release -- <M>` — a **dry run**: prints every guard with ✓ or ✗, the next version and what the next step
-   would do. It writes nothing.
+2. Wait until every CI job of HEAD — the commit you release from — has finished green. Then `npm run task:release -- <M>` — a **dry run**: prints every guard with ✓ or ✗, the next version and what the next step
+   would do. It writes nothing, and it refuses (G-ci) while CI of HEAD is red, still running or missing.
 3. `npm run task:release -- <M> --prepare` — sets the version everywhere, moves `## Unreleased` to the new version in
    `CHANGELOG.md`, appends one line to `docs/plan/releases.md`, commits as `chore(release): v<version> (<M>)` and pushes only
    that commit to the release branch: `git push --no-follow-tags origin <release commit>:refs/heads/<branch>` (never `--force`).
-4. Wait for CI on that commit.
+4. Wait for CI on the release commit.
 5. `npm run task:release -- <M> --tag` — creates the annotated tag `v<version>` and pushes only that tag
    (`git push --no-follow-tags origin refs/tags/v<version>`).
 6. Your tag workflow publishes (next section). SAF never runs `npm publish` itself.
@@ -72,7 +72,7 @@ exit codes are in [card-lifecycle.md](card-lifecycle.md#time-gates-after-a-relea
   files changed (`CHANGELOG.md`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
 - **G-version** — `Unreleased` has content, all packages share one version, the next version is above everything on the npm
   registry, and the tag `v<version>` exists nowhere yet
-- **G-ci** (tag step) — the newest CI run of that exact commit succeeded, every job
+- **G-ci** (prepare step and tag step) — the newest CI run of HEAD succeeded, every job: checked before the bump, on the commit you release from, and again on the release commit
 - **G-log** (tag step) — the release log has the entry `--prepare` wrote
 
 A guard that cannot read what it needs (no network, `gh` not logged in) fails — it never counts as a pass.

@@ -45,8 +45,19 @@ function fixture({ auto = "on", unreleased = ADDED, protectedBranches } = {}) {
 }
 
 const verbOf = (args) => args.find((a) => !a.startsWith("-"));
+/** A `gh` fake that reports one finished, green run for the commit asked about (rule 28: --prepare reads CI of HEAD). */
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
 /** Real git; fake registry and `gh`; `intercept(cmd, args)` may answer a call itself. `run.calls` records every call. */
-function runner(root, { gh, intercept } = {}) {
+function runner(root, opts = {}) {
+  const { intercept } = opts;
+  const gh = "gh" in opts ? opts.gh : greenGh(); // no `gh` key: CI is green for HEAD; `gh: undefined` = gh is not installed
   const real = rel.commandRunner(root);
   const run = (cmd, args) => {
     run.calls.push([cmd, ...args]);

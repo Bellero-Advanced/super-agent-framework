@@ -110,17 +110,27 @@ const push = (root, msg) => {
   commitAll(root, msg);
   git(root, "push", "-q", "origin", "main");
 };
-function runner(root, onCall) {
+/** A `gh` fake that reports one finished, green run for the commit asked about (rule 28: --prepare reads CI of HEAD). */
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
+function runner(root, onCall, { noGh = false } = {}) {
   const real = rel.commandRunner(root);
+  const gh = greenGh();
   const run = (cmd, args) => {
     onCall?.(cmd, args);
     if (cmd === "npm") return { code: 1, out: "", err: "npm error code E404" };
-    if (cmd === "gh") return { code: 127, out: "", err: "gh: not found" };
+    if (cmd === "gh") return noGh ? { code: 127, out: "", err: "gh: not found" } : gh(args);
     return real(cmd, args);
   };
   return run;
 }
-const ctxOf = (f, onCall) => ({ root: f.root, config: f.config, run: runner(f.root, onCall), now: () => new Date("2026-02-03T10:00:00Z") });
+const ctxOf = (f, onCall, opts) => ({ root: f.root, config: f.config, run: runner(f.root, onCall, opts), now: () => new Date("2026-02-03T10:00:00Z") });
 const lines = (fn, ctx, mid = "M1") => {
   const l = [];
   const code = fn(ctx, mid, { out: (s) => l.push(s) });
@@ -176,7 +186,7 @@ test("MMS-AC-16 --prepare and --tag hold the merge lock as `release M1` for thei
 
   // --tag: a guard fails (no `gh`), the lock is still held during the guards and gone after
   const tagSeen = [];
-  const t = lines(rel.tagRelease, ctxOf(f, () => tagSeen.push(lock.lockState(f.root))));
+  const t = lines(rel.tagRelease, ctxOf(f, () => tagSeen.push(lock.lockState(f.root)), { noGh: true }));
   assert.equal(t.code, 1, t.text);
   assert.ok(tagSeen.length && tagSeen.every((s) => s.state === "held" && s.card === "release M1"));
   assert.ok(!existsSync(lock.lockPath(f.root)), "released after a refused --tag");
