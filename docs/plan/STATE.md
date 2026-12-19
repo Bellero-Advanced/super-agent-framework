@@ -66,3 +66,4 @@
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
 - M7 Several active milestones, machine room, packs and live work — done
+- M10 Keep active work when adding SAF — planned
