@@ -21,9 +21,9 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | Every M8 card passed verification and independent review or has an explicit owner resolution of a held review. | manual check |
-| owner-slice | Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence. | ✓ passed 2026-12-19 13:15 |
-| proof | Acceptance coverage, card lint and owner approvals are current. | ✓ passed 2026-12-19 13:15 |
-| quality | The installed copies match the kit and all project checks pass. | ✓ passed 2026-12-19 13:15 |
+| owner-slice | Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence. | ✓ passed 2026-12-19 21:37 |
+| proof | Acceptance coverage, card lint and owner approvals are current. | ✓ passed 2026-12-19 21:37 |
+| quality | The installed copies match the kit and all project checks pass. | ✓ passed 2026-12-19 21:37 |
 | owner | The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. | manual check |
 | outcome | The owner records whether the cross-provider walkthrough in the brief worked. | pending: after release (waiting for the owner's answer) |
 
