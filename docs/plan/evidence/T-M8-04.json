@@ -1,0 +1,20 @@
+{
+  "id": "T-M8-04",
+  "milestone": "M8",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-19T12:30:04.630Z",
+    "base": "ba4c42306f9e2759fed726d2c6a01bde2773c313",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 2,
+  "branch": "card/T-M8-04",
+  "worktree": ".claude/worktrees/T-M8-04"
+}
