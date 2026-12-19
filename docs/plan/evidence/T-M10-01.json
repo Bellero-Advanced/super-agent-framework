@@ -1,7 +1,7 @@
 {
   "id": "T-M10-01",
   "milestone": "M10",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T13:20:15.767Z",
     "base": "8e1aff09681199c4c1373a3152c4f7278862d4e3",
@@ -13,8 +13,168 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M10-01",
-  "worktree": ".claude/worktrees/T-M10-01"
+  "worktree": ".claude/worktrees/T-M10-01",
+  "verified": {
+    "at": "2026-12-19T13:30:47.042Z",
+    "head": "538c86bfda8879cd6644dcd854642f2044184d32",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/e2e/lwf-bridge.test.mjs",
+        "exit": 0,
+        "ms": 4983,
+        "tail": [
+          "ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes",
+          "  ---",
+          "  duration_ms: 360.297478",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "  ---",
+          "  duration_ms: 409.205386",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4948.828794"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 665,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "469 scenario(s) in 54 spec(s) · with test 468 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 248,
+        "tail": [
+          "> super-agent-framework@0.6.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 467 markdown file(s) · 724 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 557,
+        "tail": [
+          "> super-agent-framework@0.6.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1218 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/e2e/lwf-bridge.test.mjs'",
+        "exit": 0,
+        "ms": 9519,
+        "tail": [
+          "ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes",
+          "  ---",
+          "  duration_ms: 645.615987",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "  ---",
+          "  duration_ms: 737.97531",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 9465.830702"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "docs/migrate.md",
+        "scripts/lwf-bridge.mjs",
+        "test/e2e/lwf-bridge.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "docs/migrate.md": "044e552606a09d4d5b5c7d695d42f8191435fed5",
+        "scripts/lwf-bridge.mjs": "4ed20c8ec8206732e096176b05d3a5c2b0c929c7",
+        "test/e2e/lwf-bridge.test.mjs": "6f8773576efb4c5842ea72aa6205d9d08c224673"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "LWF-AC-01",
+        "LWF-AC-02",
+        "LWF-AC-03",
+        "LWF-AC-04",
+        "LWF-AC-05"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 494,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 234,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/e2e/lwf-bridge.test.mjs"
+      ]
+    }
+  }
 }

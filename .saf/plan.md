@@ -78,7 +78,7 @@ One local installer, an integration fixture and migration guidance. External app
 - [ ] demo A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build. (manual check)
 
 ## Task List
-- [ ] T-M10-01 Install current SAF beside active LWF work without moving cards — started 2026-12-19 13:20 · not verified yet · lane 2 · .claude/worktrees/T-M10-01
+- [x] T-M10-01 Install current SAF beside active LWF work without moving cards — passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate
 
 ## Risks
 - Trigger: A target path has local edits or an unexpected owner. What we do: Refuse a conflicting install and preserve the files.

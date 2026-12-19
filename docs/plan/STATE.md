@@ -48,15 +48,15 @@
 | owner | The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. | manual check |
 | outcome | The owner reports whether the brief's decision walkthrough worked on a real proposal. | pending: after release (waiting for the owner's answer) |
 
-## Active milestone M10 Keep active work when adding SAF — cards done 0/1
+## Active milestone M10 Keep active work when adding SAF — cards done 1/1
 
-- In progress: **T-M10-01** Install current SAF beside active LWF work without moving cards — started 2026-12-19 13:20 · not verified yet · lane 2 · .claude/worktrees/T-M10-01
-- Next: none — only cards in progress remain
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M10
 - budget 1 · planned 1 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | ▶ in progress | [T-M10-01.json](evidence/T-M10-01.json) · started 2026-12-19 13:20 · not verified yet |
+| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | ✓ passed | [T-M10-01.json](evidence/T-M10-01.json) · passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate |
 
 ### Exit gates of M10 (checked with `npm run task:verify -- M10`)
 
@@ -71,7 +71,7 @@
 
 ## Latest evidence
 
-- T-M10-01 Install current SAF beside active LWF work without moving cards — started 2026-12-19 13:20 · not verified yet
+- T-M10-01 Install current SAF beside active LWF work without moving cards — passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate
 - T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
 - T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
