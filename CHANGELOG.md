@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-19
+
 ### Added
 
 - Seven optional [domain packs](docs/packs.md) add project checklists for mobile store releases, hardware quirks, owner-only switches, maintenance and disaster recovery, submodule deployments, database migrations, and scanner version and checksum policy.
