@@ -10,3 +10,4 @@ One line per release, added by `task:release --prepare`. Append only: never edit
 - v0.5.1 · 2026-12-15 · M6 · gate 61f15d5 · from v0.5.0 · bump patch (Fixed)
 - v0.6.0 · 2026-12-19 · M7 · gate 8f4b205 · from v0.5.1 · bump minor (Added)
 - v0.6.1 · 2026-12-19 · M7 · gate 8e229f9 · from v0.6.0 · bump patch (Fixed)
+- v0.7.0 · 2026-12-19 · M10 · gate a854a2e · from v0.6.1 · bump minor (Added) · also released T-M8-01, T-M8-02, T-M8-03, T-M8-04, T-M8-05, T-M9-01, T-M9-02, T-M9-03
