@@ -63,9 +63,9 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | The bridge card passed verification and independent review. | manual check |
-| owner-slice | Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout. | manual check |
-| proof | Bridge tests pass with coverage and current approvals. | not checked |
-| quality | The installed copies match the kit and the project checks pass. | not checked |
+| owner-slice | Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout. | ✓ passed 2026-12-19 13:36 |
+| proof | Bridge tests pass with coverage and current approvals. | ✓ passed 2026-12-19 13:36 |
+| quality | The installed copies match the kit and the project checks pass. | ✓ passed 2026-12-19 13:36 |
 | rollout | Each of the three target projects has its own authorized rollout record, successful local dry run, matching before and after LWF lanes and changes, intact policies and a working SAF check. | manual check |
 | demo | A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build. | manual check |
 

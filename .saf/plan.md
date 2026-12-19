@@ -71,9 +71,9 @@ One local installer, an integration fixture and migration guidance. External app
 
 ## Done When
 - [ ] cards The bridge card passed verification and independent review. (manual check)
-- [ ] owner-slice Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout. (manual check)
-- [ ] proof Bridge tests pass with coverage and current approvals.
-- [ ] quality The installed copies match the kit and the project checks pass.
+- [x] owner-slice Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout.
+- [x] proof Bridge tests pass with coverage and current approvals.
+- [x] quality The installed copies match the kit and the project checks pass.
 - [ ] rollout Each of the three target projects has its own authorized rollout record, successful local dry run, matching before and after LWF lanes and changes, intact policies and a working SAF check. (manual check)
 - [ ] demo A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build. (manual check)
 
