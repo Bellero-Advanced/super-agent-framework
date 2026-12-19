@@ -1,0 +1,19 @@
+{
+  "id": "T-M8-05",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T21:32:03.365Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Name the obstructing parent link once, never suggest removing a file through it. Test directory links and retained targets.",
+      "axis": "spec",
+      "head": "1a7cda375f12ff0a929d40a8ad5581c27c0f2547",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T21:28:28.499Z"
+    }
+  ]
+}
