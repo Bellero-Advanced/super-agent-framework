@@ -162,3 +162,6 @@ If several damaged records could refer to the same installed folders, SAF lists 
 record's `pending` field. A failed pack's current skill list alone cannot establish ownership. Setup and upgrade
 keep the files and check again as each pack is restored or removed. This can keep an extra folder until the last
 possible owner is resolved.
+
+A missing `packs` field also triggers recovery. A skipped edit or link cannot claim a folder. When SAF rebuilds
+a single record, it repeats the warning on setup and upgrade until the pack installs again or you remove its entry.

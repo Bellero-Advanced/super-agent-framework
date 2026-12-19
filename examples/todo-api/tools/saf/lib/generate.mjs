@@ -457,10 +457,15 @@ function packFiles(root, config, data, packs) {
   const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
   const configured = new Set(entries.map((entry) => resolve(root, entry.path)));
   const deferred = []; // entries whose record is unreadable: handled after the loop (rule 11 "owns")
-  const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
+  const installs = [];
+  const carries = [];
   const keepSkill = (skill) => {
     let any = false;
-    for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && keep(rel) !== false) any = true;
+    for (const rel of Object.keys(packs.files)) {
+      if (!rel.startsWith(`.claude/skills/${skill}/`)) continue;
+      any = true;
+      if (!out.some((f) => f.dest === rel)) packs.carried.add(rel);
+    }
     return any;
   };
   /** A record under `key` for `skills` — under a key no pack can have (`~`) when `key` is already used this run, so kept files always keep a record. */
@@ -506,6 +511,7 @@ function packFiles(root, config, data, packs) {
       const key = w.prior?.[0] ?? w.pack.name ?? `unreadable:${w.entry.path}`;
       const base = { path: w.entry.path };
       if (pending) base.pending = available;
+      else base.rebuilt = true;
       if (typeof old.version === "string") base.version = old.version;
       if (typeof old.sha256 === "string") base.sha256 = old.sha256;
       addRecord(key, base, w.mine);
@@ -518,16 +524,18 @@ function packFiles(root, config, data, packs) {
     const abs = resolve(root, entry.path);
     let prior; // known once the pack is read (its name can match the record too)
     let pack;
-    const carry = () => {
+    const carry = () => carries.push(() => {
       if (prior && ownsSkills(prior[1])) {
         const claimed = Object.values(packs.record);
         // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
         if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
         const taken = new Set(claimed.flatMap(skillsOf));
         const own = skillsOf(prior[1]).filter((x) => !taken.has(x));
-        addRecord(prior[0], prior[1], own.filter(keepSkill));
+        const kept = own.filter(keepSkill);
+        addRecord(prior[0], prior[1], kept);
+        if (prior[1].rebuilt && kept.length) packs.warnings.push(PACK_TEXT.rebuilt(`"${given}"`, kept.map((k) => safe(k, 200))));
       } else deferred.push({ abs, entry, prior, pack, given });
-    };
+    });
     const skip = (who, why) => {
       packs.warnings.push(PACK_TEXT.skipped(who, why));
       carry();
@@ -577,17 +585,31 @@ function packFiles(root, config, data, packs) {
       packs.carried.add(f.dest);
       packs.warnings.push(PACK_TEXT.linked(who, safe(f.dest, 200)));
     }
-    // Skipping a symlink keeps the file in the manifest, but it cannot give
-    // this entry ownership of a folder that only another pack installed.
+    // Setup and upgrade decide later which destinations they can actually write.
     const writable = files.filter((f) => !linked.includes(f));
-    const written = new Set(writable.map((f) => f.dest.split("/")[2]));
-    const previous = ownsSkills(prior?.[1]) ? skillsOf(prior[1]) : [];
-    const skills = pack.skills.map((x) => x.name).filter((x) => written.has(x) || previous.includes(x));
-    if (skills.length) packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
-    else if (prior || packs.unknownRecord) carry();
     out.push(...writable);
+    installs.push(() => {
+      const previous = ownsSkills(prior?.[1]) ? skillsOf(prior[1]) : [];
+      const skills = pack.skills.map((x) => x.name).filter((name) => {
+        if (previous.includes(name)) return true;
+        const prefix = `.claude/skills/${name}/`;
+        const paths = files.filter((f) => f.dest.startsWith(prefix)).map((f) => f.dest);
+        if (paths.some((rel) => packs.written.has(rel))) return true;
+        // An unchanged installation can renew its record only for a complete
+        // match. A matching subset must never retire another pack's notes.
+        if (Object.values(packs.before).some((r) => ownsSkills(r) ? skillsOf(r).includes(name) : !prior)) return false;
+        return paths.length && paths.every((rel) => packs.same.has(rel))
+          && Object.keys(packs.files).every((rel) => !rel.startsWith(prefix) || paths.includes(rel));
+      });
+      if (skills.length) packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
+      else if (prior) carry();
+    });
   }
-  rebuildRecords(deferred);
+  packs.finish = () => {
+    for (const install of installs) install();
+    for (const carry of carries) carry();
+    rebuildRecords(deferred);
+  };
   return out;
 }
 
@@ -853,7 +875,16 @@ export function packList(root, { dir = PACKS_DIR, shipped = PACKS_SHIPPED } = {}
 }
 
 /** The pack bookkeeping of one run: what the manifest recorded before (`packs`, `files`), and what the run adds. */
-const packState = (manifest) => ({ before: isObject(manifest.packs) ? manifest.packs : {}, unknownRecord: manifest.packs !== undefined && !isObject(manifest.packs), files: manifest.files, record: {}, carried: new Set(), warnings: [] });
+const packState = (manifest) => ({
+  before: isObject(manifest.packs) ? manifest.packs : {},
+  unknownRecord: !isObject(manifest.packs),
+  files: { ...manifest.files },
+  written: new Set(),
+  same: new Set(),
+  record: {},
+  carried: new Set(),
+  warnings: [],
+});
 
 /** The reasons shown next to each action (data, so the dry run and the report say the same words). */
 const REASONS = {
@@ -1390,7 +1421,6 @@ export function planSetup(root, answers, opts = {}) {
       if (f.dest === "docs/INDEX.md") f.content = f.content.replace(/^.*\]\(\.\.\/CLAUDE\.md\) \|[ \t]*$/m, (line) => [line, ...projectRules.map((p) => adoptText.indexRow(p))].join("\n"));
     }
   }
-  report.warnings.push(...packs.warnings);
   for (const f of files) if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));
   const asked = resolveKeep(root, keepAsked, files);
   const next = { version: SAF_VERSION(), files: {} };
@@ -1418,7 +1448,7 @@ export function planSetup(root, answers, opts = {}) {
       current = cur;
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
       const stays = !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
-      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && isLiving(f.dest) ? "keep-edited" : "replace-edited";
+      action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && (f.pack || isLiving(f.dest)) ? "keep-edited" : "replace-edited";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
@@ -1434,9 +1464,12 @@ export function planSetup(root, answers, opts = {}) {
       report.warnings.push(asked.has(f.dest) ? `${f.dest} kept as you asked (--keep) — the new settings did not reach it` : `${f.dest} has your edits — kept, the new settings did not reach it`);
       continue;
     }
+    if (f.pack) (action === "same" ? packs.same : packs.written).add(f.dest);
     next.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
   }
+  packs.finish();
+  report.warnings.push(...packs.warnings);
   for (const rel of packs.carried) if (manifest.files[rel]) next.files[rel] = manifest.files[rel]; // an entry that did not install: what it installed before stays as it is
   if (Object.keys(packs.record).length) next.packs = packs.record;
   const retire = planRetire(root, manifest.files, new Set([...files.map((f) => f.dest), ...packs.carried])).filter((e) => e.action !== "forget");
@@ -1633,13 +1666,13 @@ export function refreshKitFiles(root) {
   const inKit = (rel) => kitDirs.some((d) => rel.startsWith(d)) || isVariantDest(rel, config);
   const packs = packState(manifest);
   const planned = plannedFiles(config, data, detected, root, packs).filter((f) => !isExtensionPath(f.dest));
-  report.warnings.push(...packs.warnings);
   for (const f of planned.filter((x) => inKit(x.dest))) {
     if (f.fallback) report.warnings.push(fallbackWarning(f, config.people.docLanguage));
     const abs = join(root, f.dest);
     if (existsSync(abs)) {
       const cur = readText(abs);
       if (cur === f.content) {
+        if (f.pack) packs.same.add(f.dest);
         manifest.files[f.dest] = sha(f.content);
         continue;
       }
@@ -1651,9 +1684,12 @@ export function refreshKitFiles(root) {
     }
     mkdirSync(dirname(abs), { recursive: true });
     writeFileSync(abs, f.content);
+    if (f.pack) packs.written.add(f.dest);
     manifest.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
   }
+  packs.finish();
+  report.warnings.push(...packs.warnings);
   const scoped = { files: Object.fromEntries(Object.entries(manifest.files).filter(([rel]) => inKit(rel))) };
   const before = Object.keys(scoped.files);
   applyRetire(root, planRetire(root, scoped.files, new Set([...planned.map((x) => x.dest), ...packs.carried])), scoped.files, report);
