@@ -13,56 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M8-01",
   "worktree": ".claude/worktrees/T-M8-01",
   "verified": {
-    "at": "2026-12-19T12:23:15.484Z",
-    "head": "accc7bc0737cc85b9488416c2e00038d5bf71ced",
+    "at": "2026-12-19T12:27:41.175Z",
+    "head": "532ca917c195f25c558493bf2fc05a2397ea50af",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/gemini-provider.test.mjs",
         "exit": 0,
-        "ms": 3329,
+        "ms": 4998,
         "tail": [
-          "ok 3 - GEM-AC-03 linked instruction destinations are refused and linked skill sources are skipped",
+          "ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order",
           "  ---",
-          "  duration_ms: 388.15729",
+          "  duration_ms: 556.415972",
           "  type: 'test'",
           "  ...",
-          "# Subtest: GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verified and held states",
-          "ok 4 - GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verified and held states",
+          "# Subtest: GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "ok 7 - GEM-AC-03 installation refuses linked core skill directories or files before writing",
           "  ---",
-          "  duration_ms: 1464.020684",
-          "  type: 'test'",
-          "  ...",
-          "1..4",
-          "# tests 4",
-          "# suites 0",
-          "# pass 4",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 3294.853181"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/provider-handoff.test.mjs",
-        "exit": 0,
-        "ms": 1719,
-        "tail": [
-          "ok 6 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
-          "  ---",
-          "  duration_ms: 170.35684",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "ok 7 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
-          "  ---",
-          "  duration_ms: 139.22139",
+          "  duration_ms: 636.295635",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -73,23 +46,50 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1691.104024"
+          "# duration_ms 4963.122471"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 1849,
+        "tail": [
+          "ok 6 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 187.027152",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 7 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 149.527883",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1819.18129"
         ]
       },
       {
         "cmd": "node --test test/unit/codex-native.test.mjs",
         "exit": 0,
-        "ms": 793,
+        "ms": 781,
         "tail": [
           "ok 3 - NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permissions",
           "  ---",
-          "  duration_ms: 497.566853",
+          "  duration_ms: 493.045593",
           "  type: 'test'",
           "  ...",
           "# Subtest: NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
           "ok 4 - NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
           "  ---",
-          "  duration_ms: 4.227202",
+          "  duration_ms: 4.397371",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 761.12857"
+          "# duration_ms 751.395276"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 239,
+        "ms": 249,
         "tail": [
           "> super-agent-framework@0.6.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 568,
+        "ms": 600,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 214,
+        "ms": 221,
         "tail": [
           "> super-agent-framework@0.6.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 299,
+        "ms": 311,
         "tail": [
           "> super-agent-framework@0.6.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,34 +163,34 @@
       {
         "cmd": "node --test 'test/unit/gemini-provider.test.mjs'",
         "exit": 0,
-        "ms": 4800,
+        "ms": 4698,
         "tail": [
-          "ok 3 - GEM-AC-03 linked instruction destinations are refused and linked skill sources are skipped",
+          "ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order",
           "  ---",
-          "  duration_ms: 397.806834",
+          "  duration_ms: 522.837518",
           "  type: 'test'",
           "  ...",
-          "# Subtest: GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verified and held states",
-          "ok 4 - GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verified and held states",
+          "# Subtest: GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "ok 7 - GEM-AC-03 installation refuses linked core skill directories or files before writing",
           "  ---",
-          "  duration_ms: 2655.314692",
+          "  duration_ms: 612.639446",
           "  type: 'test'",
           "  ...",
-          "1..4",
-          "# tests 4",
+          "1..7",
+          "# tests 7",
           "# suites 0",
-          "# pass 4",
+          "# pass 7",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4757.88991"
+          "# duration_ms 4666.830217"
         ]
       }
     ],
     "files": {
       "changed": [
-        ".agents/skills/saf-gemini/SKILL.md",
+        ".agents/skills/safgemini/SKILL.md",
         "GEMINI.md",
         "README.md",
         "README.th.md",
@@ -204,16 +204,16 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        ".agents/skills/saf-gemini/SKILL.md": "8de0448f9ecf5b09bee4cfd71c98390c99551913",
+        ".agents/skills/safgemini/SKILL.md": "b6c4326bc3cfd6bf63f0c6da5ac801210bcdb2f3",
         "GEMINI.md": "65a3bbe8d4c3ebd55cfa46d109b101e50e152a79",
         "README.md": "1bab78029d41b727f1c57a379aa57016ce2a7743",
         "README.th.md": "ce15eb6ad6459a15636f0e0e5b9aea1d64d5e501",
-        "bin/cli.mjs": "70ee43aa001df3eb1316a3c0a12a88ed22776cef",
+        "bin/cli.mjs": "401a41e132147701a1867903675e4f9b88bb110c",
         "kit/tools-saf/bin/gemini.mjs": "7c78d5c6c9125c6421225bba27c1a92c2101d8e5",
         "kit/tools-saf/lib/codex.mjs": "35253cce97a4c279f0773846306e175b5821ab15",
-        "kit/tools-saf/lib/gemini.mjs": "2fd233e2b056fe864040c30472b6775dc0de0e02",
+        "kit/tools-saf/lib/gemini.mjs": "c7d3ffe6b5d1b5b8d534f869a2cbb8f43d9b7d6d",
         "kit/tools-saf/lib/providers.mjs": "ec9bdbfe6bda3a6ee4e6eae7f48bfc2e7583dc43",
-        "test/unit/gemini-provider.test.mjs": "4b599f218218e2b7190fdc105a6abb934ed05bbe"
+        "test/unit/gemini-provider.test.mjs": "da19c72cf278417f3d252a43104a972c00b96f1e"
       }
     },
     "scenarios": {
@@ -228,12 +228,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 258,
+        "lines": 272,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 182,
+        "lines": 235,
         "cap": 600,
         "stop": 1200
       },
