@@ -1,0 +1,8 @@
+{
+  "name": "ops-runbooks",
+  "version": "1.0.0",
+  "description": "Plan maintenance windows, backups and disaster-recovery drills.",
+  "skills": [
+    "maintenance-restore-checklist"
+  ]
+}
