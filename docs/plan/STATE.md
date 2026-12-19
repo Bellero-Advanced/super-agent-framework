@@ -26,16 +26,17 @@
 | owner | The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. | manual check |
 | outcome | The owner records whether the cross-provider walkthrough in the brief worked. | pending: after release (waiting for the owner's answer) |
 
-## Active milestone M9 Decide what deserves a build — cards done 2/2
+## Active milestone M9 Decide what deserves a build — cards done 2/3
 
 - In progress: none
-- Next: none — all cards done, check the exit gates with npm run task:verify -- M9
-- budget 2 · planned 2 · added 0
+- Next: T-M9-03 Check how a paying customer can be reached profitably
+- budget 2 · planned 2 · added 1 (scope 1)
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M9-01](tasks/M9/T-M9-01.md) | Check a discovery decision before committing to a feature | ✓ passed | [T-M9-01.json](evidence/T-M9-01.json) · passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate |
 | [T-M9-02](tasks/M9/T-M9-02.md) | Hold dependent builds until the owner approves the evidence | ✓ passed | [T-M9-02.json](evidence/T-M9-02.json) · passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate |
+| [T-M9-03](tasks/M9/T-M9-03.md) | Check how a paying customer can be reached profitably | · not started | – |
 
 ### Exit gates of M9 (checked with `npm run task:verify -- M9`)
 

@@ -33,7 +33,7 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 # Plan: Super Agent Framework — M9 Decide what deserves a build
 Status: active
 Source: `docs/plan/milestones/M9.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
-budget 2 · planned 2 · added 0
+budget 2 · planned 2 · added 1 (scope 1)
 
 ## Goal
 Test the case for a feature before spending a delivery lane on it. Preserve the option to learn something useful and stop.
@@ -52,10 +52,12 @@ Extend existing discovery cards and file approvals. Keep legacy plans working, p
 ## Task List
 - [x] T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - [x] T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
+- [ ] T-M9-03 Check how a paying customer can be reached profitably
 
 ## Risks
 - Trigger: An agent fills gaps with assumptions. What we do: Allow explicit unknowns, require sourced observations for build and leave the judgment to the owner.
 - Trigger: The experiment misses its threshold. What we do: Accept a useful iterate or stop result and hold the dependent build.
+- Trigger: Sales work consumes the contribution from paying customers. What we do: Count human time and cash, compare routes to buyers and test the cheapest plausible one before expanding.
 - Trigger: A direct start or a stale approval changes which work can proceed. What we do: Use one readiness check and test each entry point against the current file.
 
 # Plan: Super Agent Framework — M10 Keep active work when adding SAF
