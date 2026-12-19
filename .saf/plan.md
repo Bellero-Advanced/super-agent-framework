@@ -99,7 +99,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate
 - [x] T-M7-26 Shared Claude Code and Codex setup, handoff and independent review — passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate
 - [x] T-M7-27 Native Codex roles, skills and hooks for SAF projects — passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate
-- [ ] T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test
+- [ ] T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test — started 2026-12-19 12:18 · not verified yet · lane 2 · .claude/worktrees/T-M7-30
 
 ## Risks
 - **The largest milestone so far (25 cards).** Trigger: added cards reach the budget step (5 of 25), or the discovery
