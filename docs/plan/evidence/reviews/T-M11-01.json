@@ -1,0 +1,16 @@
+{
+  "id": "T-M11-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:05:37.027Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (text, data): rule 11 met for real, empty, failed and escaped text; Claude output unchanged; copies equal; npm test deferred to merge.",
+      "axis": "spec",
+      "head": "51119c90742eb4d941f61405bd580cc273e06451",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:03:53.168Z"
+    }
+  ]
+}
