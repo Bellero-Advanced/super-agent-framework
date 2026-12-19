@@ -112,6 +112,17 @@
       "head": "e56c69c8ca7f7a75960097915a41a33820f375ea",
       "verifyAttempts": 8,
       "verifyAt": "2026-12-19T11:35:52.406Z"
+    },
+    {
+      "round": 9,
+      "at": "2026-12-19T11:40:41.159Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent reviewer passed rules 10, 11 and 17 including the legacy skipped-link regression. Track ordering note separately.",
+      "axis": "spec",
+      "head": "94794f88e7dda80fbb51fbc92a8e5555c1748612",
+      "verifyAttempts": 9,
+      "verifyAt": "2026-12-19T11:38:44.283Z"
     }
   ]
 }
