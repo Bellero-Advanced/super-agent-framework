@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 1,
   "branch": "card/T-M9-02",
   "worktree": ".claude/worktrees/T-M9-02",
   "verified": {
-    "at": "2026-12-19T13:07:34.346Z",
-    "head": "b9d1f0b8dfc4fbbfb82c11f1e1712049bf6cf7b1",
+    "at": "2026-12-19T13:12:12.168Z",
+    "head": "c51b32e5700864a8ed00cfc09cdcb063827626b2",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/discovery-hold.test.mjs",
         "exit": 0,
-        "ms": 8705,
+        "ms": 18398,
         "tail": [
-          "ok 4 - DISC-AC-07 a lane cannot edit or create a discovery-targeted approval",
+          "ok 8 - DISC-AC-08 regular owner waits and held reviews still stop the loop beside a discovery hold",
           "  ---",
-          "  duration_ms: 804.895664",
+          "  duration_ms: 109.389445",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
-          "ok 5 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "ok 9 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
           "  ---",
-          "  duration_ms: 1292.296468",
+          "  duration_ms: 1287.59539",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 5",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 8669.845574"
+          "# duration_ms 18361.57179"
         ]
       },
       {
         "cmd": "node --test test/unit/ready-lint.test.mjs",
         "exit": 0,
-        "ms": 1320,
+        "ms": 1304,
         "tail": [
           "ok 20 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
           "  ---",
-          "  duration_ms: 67.929261",
+          "  duration_ms: 69.790186",
           "  type: 'test'",
           "  ...",
           "# Subtest: SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "ok 21 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
           "  ---",
-          "  duration_ms: 41.371264",
+          "  duration_ms: 44.564194",
           "  type: 'test'",
           "  ...",
           "1..21",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1287.780273"
+          "# duration_ms 1269.831893"
         ]
       },
       {
         "cmd": "node --test test/unit/approvals.test.mjs",
         "exit": 0,
-        "ms": 2171,
+        "ms": 2158,
         "tail": [
           "ok 13 - APPR-AC-03 a linked file and a file behind a linked folder are refused (skipped where links cannot be made)",
           "  ---",
-          "  duration_ms: 24.437027",
+          "  duration_ms: 22.861251",
           "  type: 'test'",
           "  ...",
           "# Subtest: APPR-AC-01 a slice approval of a slice gate is recorded with its gate and read back",
           "ok 14 - APPR-AC-01 a slice approval of a slice gate is recorded with its gate and read back",
           "  ---",
-          "  duration_ms: 24.493164",
+          "  duration_ms: 26.283661",
           "  type: 'test'",
           "  ...",
           "1..14",
@@ -100,23 +100,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2140.084756"
+          "# duration_ms 2125.276764"
         ]
       },
       {
         "cmd": "node --test test/unit/pause-resume.test.mjs",
         "exit": 0,
-        "ms": 11607,
+        "ms": 11348,
         "tail": [
           "ok 32 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
           "  ---",
-          "  duration_ms: 786.306213",
+          "  duration_ms: 856.948755",
           "  type: 'test'",
           "  ...",
           "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
           "ok 33 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
           "  ---",
-          "  duration_ms: 421.55266",
+          "  duration_ms: 435.889549",
           "  type: 'test'",
           "  ...",
           "1..33",
@@ -127,13 +127,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 11573.147554"
+          "# duration_ms 11313.970451"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 270,
+        "ms": 408,
         "tail": [
           "> super-agent-framework@0.6.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 660,
+        "ms": 724,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -170,7 +170,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 249,
+        "ms": 283,
         "tail": [
           "> super-agent-framework@0.6.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -180,7 +180,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 353,
+        "ms": 395,
         "tail": [
           "> super-agent-framework@0.6.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -190,28 +190,28 @@
       {
         "cmd": "node --test 'test/unit/discovery-hold.test.mjs'",
         "exit": 0,
-        "ms": 8713,
+        "ms": 9947,
         "tail": [
-          "ok 4 - DISC-AC-07 a lane cannot edit or create a discovery-targeted approval",
+          "ok 8 - DISC-AC-08 regular owner waits and held reviews still stop the loop beside a discovery hold",
           "  ---",
-          "  duration_ms: 764.014665",
+          "  duration_ms: 110.803959",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
-          "ok 5 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "ok 9 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
           "  ---",
-          "  duration_ms: 1287.455994",
+          "  duration_ms: 1247.262552",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 5",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 8680.588369"
+          "# duration_ms 9912.573264"
         ]
       }
     ],
@@ -230,9 +230,9 @@
         "docs/discovery.md": "37bac388a4713cd5caa5f2eef456d9b5114aea7f",
         "kit/tools-saf/lib/discovery.mjs": "502a372e9a6fedb0b71bcc7e06b8c637cf868e74",
         "kit/tools-saf/lib/parallel.mjs": "56b110572c42321cc3273c845cf759cf5e3aa4ee",
-        "kit/tools-saf/lib/plan.mjs": "7336acc6a96df38c54f688bb39e0ff483b457ba1",
-        "kit/tools-saf/lib/task.mjs": "f65d4e3059a3c4e8a1c8f317fed0772497c18eea",
-        "test/unit/discovery-hold.test.mjs": "feddbbaf552bf1f4e71f8bc4bb71057cd965adaf"
+        "kit/tools-saf/lib/plan.mjs": "d5e774e161075e8c25e96e457716c44afc845ab3",
+        "kit/tools-saf/lib/task.mjs": "ff0826d223782075e117f85585df23e29681cf84",
+        "test/unit/discovery-hold.test.mjs": "65b2e0804451044b95a96d726bc498114b181477"
       }
     },
     "scenarios": {
@@ -247,12 +247,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 175,
+        "lines": 182,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 223,
+        "lines": 273,
         "cap": 600,
         "stop": 1200
       },
