@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-28",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T11:02:27.805Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Rule 19 command for no-op preview, isolate CLI fixture from shipped registry, keep arbitrary config data out of diagnostics.",
+      "axis": "spec",
+      "head": "79c271330432ce1a05fd7e5afc5e53df8c1b4a3e",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T11:01:02.578Z"
+    }
+  ]
+}
