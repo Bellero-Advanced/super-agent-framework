@@ -28,6 +28,20 @@
       "head": "b8977939df46d4fab29c084d96e7bb7fb16320c0",
       "verifyAttempts": 5,
       "verifyAt": "2026-12-19T09:50:59.533Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-19T10:33:00.056Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Missing source with null record retires active skill. Overlapping failed pack takes another missing pack’s folder when both records are damaged. Update drops unlisted .git metadata.",
+      "axis": "spec",
+      "head": "a24fb4e95c9858c8dc922855b8aea2e84511d868",
+      "verifyAttempts": 6,
+      "verifyAt": "2026-12-19T10:19:30.719Z"
     }
   ]
 }
