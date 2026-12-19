@@ -2,8 +2,8 @@
   "id": "M7",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T12:22:18.480Z",
-    "head": "59e11facf8e85f56c579d9bc9741f5a5c2a8840d",
+    "at": "2026-12-19T12:33:19.456Z",
+    "head": "8e229f9991678243082d89ca609c8e36b5032cd0",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -36,7 +36,9 @@
       "T-M7-24",
       "T-M7-26",
       "T-M7-27",
-      "T-M7-30"
+      "T-M7-30",
+      "T-M7-31",
+      "T-M7-32"
     ],
     "gates": [
       {
@@ -57,7 +59,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 583,
+            "ms": 592,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -90,7 +92,7 @@
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 210,
+            "ms": 214,
             "tail": [
               "> super-agent-framework@0.6.0 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
@@ -106,7 +108,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 158,
+            "ms": 161,
             "tail": [
               "> super-agent-framework@0.6.0 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
@@ -152,28 +154,28 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 33439,
+            "ms": 28480,
             "tail": [
-              "ok 1295 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 1301 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 61.746299",
+              "  duration_ms: 58.779147",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 1296 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1302 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 157.671294",
+              "  duration_ms: 146.117162",
               "  type: 'test'",
               "  ...",
-              "1..1296",
-              "# tests 1296",
+              "1..1302",
+              "# tests 1302",
               "# suites 0",
-              "# pass 1295",
+              "# pass 1301",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 33258.395112"
+              "# duration_ms 28282.59343"
             ]
           }
         ]
