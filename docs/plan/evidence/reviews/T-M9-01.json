@@ -14,6 +14,20 @@
       "head": "9345763e14c4538ecb6159160d3639d51915064a",
       "verifyAttempts": 3,
       "verifyAt": "2026-12-19T12:51:51.955Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T12:57:07.399Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Embedded angle placeholders in English and Thai sources still pass when using ellipsis or Thai combining marks. Add both regressions.",
+      "axis": "spec",
+      "head": "719eb75392bc1c8cc624d78be56863713c5f686f",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-19T12:55:45.093Z"
     }
   ]
 }
