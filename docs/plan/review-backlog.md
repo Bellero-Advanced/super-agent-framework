@@ -355,3 +355,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-252 · 2026-12-19 · T-M8-01 · kit/tools-saf/lib/gemini.mjs · lintable · Test adoption with pre-existing CLAUDE.md and docs/plan/README.md. Check a generated SAF marker for setup guidance.
 - B-253 · 2026-12-19 · T-M8-04 · test/unit/factory-review.test.mjs · lintable · Compare all seven localized factory totals with JSON results for FACT-AC-03.
 - B-254 · 2026-12-19 · T-M8-03 · kit/tools-saf/lib/viewer.mjs · - · Existing lower report tables overflow narrow screens on M8 at 320 and 390px in Chrome. Keep tables readable without widening the full page.
+- B-255 · 2026-12-19 · T-M8-03 · kit/tools-saf/lib/product.mjs · lintable · Use the plan reader for ignored discovery cards to show an existing outcome even when Git inventory omits the card. Add a regression test.
