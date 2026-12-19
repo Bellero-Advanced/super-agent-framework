@@ -73,6 +73,28 @@ export const REVIEW_PAGES = {
     blocking: 3,
     maxSeverity: 3,
   },
+  art: {
+    axes: ["brief", "reference", "quality", "consistency", "rights"],
+    kindLabel: { en: "Art review", th: "รีวิวงานภาพ" },
+    labels: {
+      en: {
+        brief: "Brief — meets the purpose, size, format and states",
+        reference: "Reference — matches the approved reference images",
+        quality: "Quality — clean edges, legible details and no visible artifacts",
+        consistency: "Consistency — fits the visual style of the set and existing art",
+        rights: "Rights — permitted use of sources and outputs is documented",
+      },
+      th: {
+        brief: "โจทย์ — ตรงกับจุดประสงค์ ขนาด รูปแบบ และสถานะที่ต้องใช้",
+        reference: "ภาพอ้างอิง — ตรงกับภาพอ้างอิงที่อนุมัติ",
+        quality: "คุณภาพ — ขอบเรียบร้อย รายละเอียดชัดเจน และไม่มีรอยผิดเพี้ยน",
+        consistency: "ความสม่ำเสมอ — เข้ากับสไตล์ของชุดภาพและงานเดิม",
+        rights: "สิทธิ์ — มีบันทึกสิทธิ์การใช้ต้นทางและภาพที่ได้",
+      },
+    },
+    blocking: 3,
+    maxSeverity: 3,
+  },
 };
 
 const wordCount = (s) => s.split(/\s+/).filter(Boolean).length;
@@ -135,11 +157,17 @@ export function parseReviewFile(text, file, opts = {}) {
     if (rows[1]?.cells.every((c) => SEPARATOR.test(c))) rows = rows.slice(2);
     else rows = rows.filter((r) => !r.cells.every((c) => SEPARATOR.test(c)) && r.cells[0]?.toLowerCase() !== "axis");
     const seen = new Set();
+    let lastAxis = -1;
     for (const r of rows) {
       const [axis = "", result = "", words = ""] = r.cells;
       if (r.cells.length < 3) bad(`line ${r.n}: axis "${axis}" needs three cells: axis · pass or fail · short words`);
-      if (page && !page.axes.includes(axis)) bad(`line ${r.n}: axis "${axis}" is not an axis of kind ${kind}`);
+      const index = page?.axes.indexOf(axis);
+      if (index === -1) bad(`line ${r.n}: axis "${axis}" is not an axis of kind ${kind}`);
       else if (seen.has(axis)) bad(`line ${r.n}: axis "${axis}" is repeated`);
+      else if (index !== undefined) {
+        if (index < lastAxis) bad(`line ${r.n}: axis "${axis}" is out of order (axis order: ${page.axes.join(", ")})`);
+        lastAxis = Math.max(lastAxis, index);
+      }
       seen.add(axis);
       if (!RESULTS.includes(result)) bad(`line ${r.n}: axis "${axis}" result must be pass or fail, not "${result}"`);
       if (wordCount(words) > PAGE_LIMITS.words) bad(`line ${r.n}: axis "${axis}" has ${wordCount(words)} words — at most ${PAGE_LIMITS.words}`);
@@ -150,6 +178,7 @@ export function parseReviewFile(text, file, opts = {}) {
 
   // ── images ──
   const images = [];
+  if (!sec("images")) bad("no ## Images section");
   for (const l of items("images")) {
     const m = l.text.match(/^[-*]\s+(\S+)\s+[—–-]\s+(.+)$/);
     if (!m) {
@@ -169,6 +198,7 @@ export function parseReviewFile(text, file, opts = {}) {
 
   // ── findings ──
   const findings = [];
+  if (!sec("findings")) bad("no ## Findings section");
   for (const l of items("findings")) {
     const m = l.text.match(/^[-*]\s+severity\s+(-?\d+)\s*[·:-]\s*(.+)$/i);
     if (!m) {
@@ -180,7 +210,7 @@ export function parseReviewFile(text, file, opts = {}) {
     findings.push({ severity, text: m[2] });
   }
 
-  if (page && RESULTS.includes(verdict) && !problems.length) {
+  if (page && RESULTS.includes(verdict)) {
     const computed = computeVerdict(axes, findings, page);
     if (computed !== verdict) bad(`verdict is ${verdict} but the axes and findings give ${computed}`);
   }
@@ -191,10 +221,12 @@ export function parseReviewFile(text, file, opts = {}) {
 const imgSrc = (src) => (src.startsWith("../") ? "" : "./") + src.split("/").map((s) => (s === ".." ? s : encodeURIComponent(s))).join("/");
 
 const PAGE_CSS = `${CSS}
+main{overflow-wrap:anywhere}
+th:first-child{width:45%}th:nth-child(2),td:nth-child(2){width:1%;white-space:nowrap}
 .verdict{display:inline-block;padding:.2rem .8rem;border:2px solid currentColor;border-radius:.4rem;font-size:1.3rem;font-weight:700}
 .groups{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
-.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{max-width:100%;height:auto;border:1px solid #ccc}
-figure{margin:0}figcaption{font-weight:600;margin-bottom:.3rem}`;
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{box-sizing:border-box;max-width:100%;height:auto;border:1px solid #ccc}
+figure{margin:0;min-width:0;max-width:100%}figcaption{font-weight:600;margin-bottom:.3rem}`;
 
 /** Review (the `review` of parseReviewFile) → one HTML page in language `lang` (rule 12). Same input = same bytes. */
 export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
@@ -225,7 +257,7 @@ export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
     el("section", "", el("h2", "", esc(t.axes)) + el("table", "", el("thead", "", el("tr", "", [t.axis, t.result, t.words].map((x) => el("th", "", esc(x))).join(""))) + el("tbody", "", axisRows.join("")))),
     el("section", "", el("h2", "", esc(t.images)) + (figures.length ? el("div", "groups", figures.join("")) : el("p", "muted", esc(t.noImages)))),
     el("section", "", el("h2", "", esc(t.findings)) + (findings.length ? el("ul", "", findings.join("")) : el("p", "muted", esc(t.noFindings)))),
-    el("p", "muted", esc(t.note(review.file ?? "the review file"))),
+    el("p", "muted", esc(t.note(review.file ?? t.fallbackFile))),
   ].join("\n");
   return `<!DOCTYPE html>\n<html lang="${esc(t.htmlLang)}"><head><meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file:; style-src 'unsafe-inline'">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>${PAGE_CSS}</style></head>\n<body><main>\n${body}\n</main></body></html>\n`;
 }

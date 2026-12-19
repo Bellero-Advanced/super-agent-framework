@@ -2,6 +2,7 @@ import { posix } from "node:path";
 import { EFFORTS, SIZES, scriptCommand } from "./config.mjs";
 import { FLOW_SOURCES_URL, flowOf, flowRows, formatSpan } from "./flow.mjs";
 import { groupFriction } from "./friction.mjs";
+import { imageUsage } from "./images.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
 import { EVIDENCE_DIR, PLAN_DIR, RISK_LEVELS, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
@@ -69,6 +70,8 @@ export function renderReport(input, mid) {
   out.push(...ignoredRows(plan, m, r));
   out.push("", r.reviewTotals(reviewed.length, reviewed.filter((x) => x[0].result === "pass").length, reviewed.reduce((n, x) => n + x.length, 0)));
   out.push("", ...budgetRows(plan, m, r, tz));
+  const images = imageUsage(plan.images, m.id, plan.config.people.docLanguage);
+  if (images) out.push("", images);
   out.push("", r.wentTitle, "", ...wentRows(plan, m, roundsOf, r, unreadable));
   out.push("", r.effortTitle, "", ...effortRows(plan, m, roundsOf, r, unreadable), ...riskRows(plan, m, roundsOf, r, unreadable));
   out.push("", r.flowTitle, "", ...flowBody(plan, m.id, r, tz, input.now ?? new Date()));

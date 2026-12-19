@@ -85,7 +85,7 @@ test("UXL-AC-08 each bad review file is refused with its own line and writes no 
 
 test("UXL-AC-09 an extra kind in a test-only pages table renders with its own axes and labels, no other code changes", () => {
   const pages = { ...REVIEW_PAGES, art: { axes: ["style", "palette"], kindLabel: { en: "Art review" }, labels: { en: { style: "Style fits", palette: "Palette fits" } }, blocking: 2, maxSeverity: 2 } };
-  const text = `---\ncard: T-M1-01\nkind: art\nsubject: build\nverdict: pass\n---\n\n## Axes\n\n| axis | result | words |\n|---|---|---|\n| style | pass | ok |\n| palette | pass | ok |\n\n## Findings\n\nnone\n`;
+  const text = `---\ncard: T-M1-01\nkind: art\nsubject: build\nverdict: pass\n---\n\n## Axes\n\n| axis | result | words |\n|---|---|---|\n| style | pass | ok |\n| palette | pass | ok |\n\n## Images\n\nnone\n\n## Findings\n\nnone\n`;
   const r = parseReviewFile(text, "r.md", { pages, cards: new Set(["T-M1-01"]) });
   assert.ok(r.review, JSON.stringify(r.problems));
   const html = renderReviewPage(r.review, "en", pages);
@@ -122,4 +122,26 @@ test("UXL-AC-08 a symlink image outside the project, a symlinked target page and
   assert.match(c.stderr, /cannot be read/);
   assert.ok(!/\n\s+at /.test(c.stderr), "no stack trace");
   rmSync(outside, { force: true });
+});
+
+test("B-163 reports verdict mismatch alongside a malformed image entry", () => {
+  const result = parseReviewFile(file({ axes: table({ states: ["fail", "broken"] }), images: "broken line" }), "review.md");
+  assert.match(result.problems.join("\n"), /an image is/);
+  assert.match(result.problems.join("\n"), /verdict is pass but .* give fail/);
+});
+
+test("B-163 checks axis row order and requires explicit Images and Findings sections", () => {
+  const original = table().split("\n");
+  [original[2], original[3]] = [original[3], original[2]];
+  const result = parseReviewFile(file({ axes: original.join("\n") }).replace(/## Images[\s\S]*$/, ""), "review.md");
+  const problems = (result.problems ?? []).join("\n");
+  assert.match(problems, /axis "heuristics" is out of order/);
+  assert.match(problems, /no ## Images section/);
+  assert.match(problems, /no ## Findings section/);
+});
+
+test("B-163 localizes the fallback name of the review file", () => {
+  const { review } = parseReviewFile(file());
+  assert.match(renderReviewPage(review, "th"), /ไฟล์รีวิว/);
+  assert.doesNotMatch(renderReviewPage(review, "th"), /the review file/);
 });

@@ -57,11 +57,11 @@ test("SETUP-AC-11 the UI rule is present exactly when the type has one or transl
 });
 
 test("SETUP-AC-11 a set planner or builder id wins under any preset, a custom planner role gets the planner id, an override wins, and the custom-models explanation says so", () => {
-  const roles = { enabled: ["security-auditor", "ux-reviewer", "content-writer"], custom: [{ name: "lead-writer", description: "Leads copy", tier: "planner" }, { name: "helper", description: "Helps" }] };
+  const roles = { enabled: ["art-reviewer", "security-auditor", "ux-reviewer", "content-writer"], custom: [{ name: "lead-writer", description: "Leads copy", tier: "planner" }, { name: "helper", description: "Helps" }] };
   const answers = { models: { preset: "balanced", planner: "claude-fable-9-1", builder: "claude-haiku-9-2", overrides: { "qa-runner": { model: "claude-haiku-9-3" } } }, roles };
   const root = render(answers);
   const planners = Object.keys(ROLE_LIBRARY).filter((r) => ROLE_LIBRARY[r].tier === "planner");
-  assert.deepEqual(planners, ["designer", "spec-reviewer", "security-auditor", "ux-reviewer"], "the role names the explanation lists");
+  assert.deepEqual(planners, ["designer", "spec-reviewer", "art-reviewer", "security-auditor", "ux-reviewer"], "the role names the explanation lists");
   for (const r of planners) assert.equal(modelOf(root, r), "claude-fable-9-1", r);
   for (const r of ["implementer", "content-writer", "helper"]) assert.equal(modelOf(root, r), "claude-haiku-9-2", r);
   assert.equal(modelOf(root, "lead-writer"), "claude-fable-9-1", "a custom role marked planner");
@@ -75,7 +75,7 @@ test("SETUP-AC-11 a set planner or builder id wins under any preset, a custom pl
   const e = entry("custom-models");
   for (const lang of ["en", "th"]) {
     const all = text(e, lang);
-    for (const token of ["designer", "spec-reviewer", "security-auditor", "models.overrides", "Balanced", "Custom"]) assert.ok(all.includes(token), `${lang}: ${token}`);
+    for (const token of [...planners, "models.overrides", "Balanced", "Custom"]) assert.ok(all.includes(token), `${lang}: ${token}`);
   }
   assert.match(e.en.what, /wins over any preset/);
   assert.match(e.en.cost, /chosen preset's model/);

@@ -10,6 +10,7 @@ import { ORDERS_FILE, activeOrders, liveOrderProblems, parseOrders } from "./ord
 import { FRICTION_FILE, countByStatus, parseFriction, selfFixIssues } from "./friction.mjs";
 import { submodulePaths } from "./git.mjs";
 import { globToRegExp, matchesAny } from "./glob.mjs";
+import { imageUsage, readImageLedger } from "./images.mjs";
 import { KEEP_LIMITS } from "./run.mjs";
 import { codeSpans, findSection, frontmatter, scanLines, sections } from "./markdown.mjs";
 import { TASTE_LIMITS, cardHeld, parseReviews } from "./reviews.mjs";
@@ -93,9 +94,9 @@ export const APPEND_ONLY_FILES = [FRICTION_FILE, BACKLOG_FILE, ORDERS_FILE, IDEA
  * `thenOf(file)` / `nowOf(file)` give the text at the start of the card / now, or null when the file is not there (a file that was not there then is fine).
  * Line ends are compared as `\n`, so a checkout that turned them into CRLF is not a rewrite.
  */
-export function appendOnlyBroken(thenOf, nowOf) {
+export function appendOnlyBroken(thenOf, nowOf, files = APPEND_ONLY_FILES) {
   const lf = (t) => String(t).replace(/\r\n/g, "\n");
-  return APPEND_ONLY_FILES.filter((f) => {
+  return files.filter((f) => {
     const then = thenOf(f);
     if (then === null || then === undefined || then === "") return false;
     const now = nowOf(f);
@@ -456,7 +457,8 @@ export function loadPlan(root, config, io = diskIo(root)) {
     cards.delete(id);
   }
   const releases = io.has(RELEASE_LOG_FILE) ? milestones.flatMap((m) => releasesOf(read(RELEASE_LOG_FILE), m.id)) : [];
-  const plan = { config, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, watch, releases, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
+  const images = readImageLedger(root, config.workflow.images, config.people.docLanguage);
+  const plan = { config, images, milestones, cards, unlisted, evidence, evidenceRaw, gateEvidence, watch, releases, approvals, reviews, unreadableReviews, friction, backlog, orders, ideas, liveLog, decisionLog, submodules: submodulePaths(root), issues };
   for (const m of milestones) for (const g of m.gates) if (g.after) g.state = timeGateState(plan, m, g); // time-gates rules 2-6: what the files say about each time gate
   issues.push(...validatePlan(plan), ...briefIssues(plan, io), ...friction.issues, ...backlog.issues, ...orders.issues, ...ideas.issues, ...liveLog.issues, ...decisionLog.issues, ...promotedIssues(plan, io));
   return plan;
@@ -967,14 +969,17 @@ export function sessionContext(plan, laneStatus = () => "-") {
   const actives = activeMilestones(plan);
   if (!actives.length) out.push(t.sessionNoActive(plan.config.people.ownerTitle));
   actives.forEach((m, i) => {
+    const images = imageUsage(plan.images, m.id, plan.config.people.docLanguage);
     const act = activeCards(plan).filter((x) => x.milestone === m.id);
     // rule 14: after `summaryFull` milestones each one is a single line, so the summary stays short
     if (i >= MULTI_LIMITS.summaryFull) {
-      out.push(t.sessionBrief(m.id, doneCount(plan, m), m.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none));
+      const short = t.sessionBrief(m.id, doneCount(plan, m), m.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none);
+      out.push(images ? `${short} · ${images}` : short);
       return;
     }
     out.push(t.sessionMilestone(m.id, m.title, doneCount(plan, m), m.cards.length));
     out.push(budgetLine(plan, m.id));
+    if (images) out.push(images);
     const ask = budgetAsk(plan, m.id);
     if (ask) out.push(ask);
     const slice = sliceAsk(plan, m.id);
@@ -989,6 +994,8 @@ export function sessionContext(plan, laneStatus = () => "-") {
     out.push(t.sessionSide(tr.m.id, doneCount(plan, sm), tr.cards.length, act.length ? act.map((x) => x.id).join(", ") : t.none, nextLine(plan, sm, true)));
     for (const card of act) out.push(...doingLines(plan, card, laneStatus));
     out.push(`${tr.m.id}: ${budgetLine(plan, tr.m.id)}`);
+    const images = imageUsage(plan.images, tr.m.id, plan.config.people.docLanguage);
+    if (images) out.push(`${tr.m.id}: ${images}`);
     const sideAsk = budgetAsk(plan, tr.m.id);
     if (sideAsk) out.push(sideAsk);
     const sideSlice = sliceAsk(plan, tr.m.id);
@@ -1030,6 +1037,8 @@ export function laneSessionContext(plan, lane) {
   const out = [t.laneHead(plan.config.project.name, lane.lane, lane.card, card?.title ?? "", lane.branch), t.laneStatus(verifySummary(plan, plan.evidence.get(lane.card)))];
   if (card) {
     out.push(t.laneCardFile(card.file));
+    const images = imageUsage(plan.images, card.milestone, plan.config.people.docLanguage);
+    if (images) out.push(images);
     out.push(t.sessionCriteria(card.criteria.join(" · ")).trim());
     out.push(t.sessionTouch(card.touch.join(" · "), card.dontTouch.join(" · ")).trim());
   }

@@ -37,6 +37,7 @@ import { LOG_FILES } from "./auditlog.mjs";
 import { FRICTION_FILE, appendClose, readFriction } from "./friction.mjs";
 import { planDrift, readInside, stopRefusal } from "./reviews.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
+import { imageProblems } from "./images.mjs";
 import { lintIo, lintLine, lintPlan, touchTests, unlistedFinding } from "./lint.mjs";
 import { ORDERS_FILE, liveOrderProblems } from "./orders.mjs";
 import { MergeLockHeld, lockedWhy, takeMergeLock } from "./mergelock.mjs";
@@ -1109,19 +1110,22 @@ export async function verifyCard(ctx, id, opts = {}) {
   // audit-logs rule 9: an always-allowed append-only file only grew since the card started
   const rewritten = appendOnlyBroken((f) => showFile(ctx.root, filesBase, f), (f) => (existsSync(join(ctx.root, f)) ? readFileSync(join(ctx.root, f), "utf8") : null));
   for (const f of rewritten) ctx.log?.(`  ✗ ${appendOnlyText(f, filesBase)}`);
-  const pass = commands.every((c) => c.exit === 0) && !rewritten.length && !outputs.length && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
+  const images = imageProblems(ctx.root, ctx.config.workflow.images, ctx.config.people.docLanguage, card.milestone, files.changed, filesBase);
+  for (const problem of images) ctx.log?.(`  ✗ ${problem}`);
+  const imageRecord = images.length ? { images } : {};
+  const pass = commands.every((c) => c.exit === 0) && !images.length && !rewritten.length && !outputs.length && !approvedAfter.length && !size.stopped.length && !files.outside.length && !files.forbidden.length && !files.overlap.length && !scenarios.missing.length;
   const at = nowIso(ctx);
   const attempts = ev.attempts + 1;
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = withoutRound(stored); // the marker only lasts until this verify; a counted verify drops the marks of a quick or not-measured run
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
   if (size.stopped.length) ctx.log?.(sizeStopLine(id, size, true));
   else if (size.over.length) ctx.log?.(sizeWarning(id, size));
-  if (quick) return writeRound(ctx, lane, stored, { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, { quick: true });
+  if (quick) return writeRound(ctx, lane, stored, { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, { quick: true });
   writeJson(ctx.root, evidencePath(id), next);
   if (pass && !lane) closeSelfFix(ctx, plan, card);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
@@ -1318,7 +1322,7 @@ function precheck(ctx, id) {
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
   const approved = changedApproved(root, files, dir);
   if (approved.length) refuse(`a file the owner approved has changed:\n${approvalLines(ctx, approved).join("\n")}`);
-  return { plan, card, ev, branch, worktree, engine };
+  return { plan, card, ev, branch, worktree, engine, files };
 }
 
 /**
@@ -1352,7 +1356,7 @@ async function mergeLocked(ctx, id, opts) {
     if (e instanceof MergeStop || !(e instanceof TaskError)) throw e;
     throw new MergeStop(`refused before merging — ${e.message}`, 3);
   }
-  const { plan, card, ev, branch, worktree, engine } = pre;
+  const { plan, card, ev, branch, worktree, engine, files } = pre;
   const mains = activeCards(plan)
     .map((c) => ({ c, e: plan.evidence.get(c.id) }))
     .filter((x) => x.e && !x.e.lane && x.e.started) // a card whose `started` cannot be read has no base to compare files with
@@ -1423,6 +1427,11 @@ async function mergeLocked(ctx, id, opts) {
       writeFileSync(join(root, f), text);
       gitWrite(root, ["add", "--", f]);
       ctx.log?.(`union-merged ${f} (workflow.sharedAppend)`);
+    }
+    // Two lanes can each fit their own ledger snapshot. Check their combined usage under the merge lock.
+    if (ctx.config.workflow.images) {
+      const images = imageProblems(root, ctx.config.workflow.images, ctx.config.people.docLanguage, card.milestone, files, "HEAD");
+      if (images.length) await fail(images.join("\n"), 5);
     }
     const merged = dirtySnapshot(root);
     const inst = ctx.config.workflow.mergeInstall;
