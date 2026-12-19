@@ -14,6 +14,20 @@
       "head": "5c3f549303a9a4818e818398c1dec6b9c23c473b",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T11:06:38.638Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T11:12:04.694Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Matching bytes do not establish ownership of alpha when B previously owned only beta or packs is absent. Test both orders and remove B while A stays unavailable.",
+      "axis": "spec",
+      "head": "597dd40fb4bb663b244d825faccb6874eb665403",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T11:11:05.176Z"
     }
   ]
 }
