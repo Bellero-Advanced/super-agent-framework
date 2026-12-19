@@ -54,6 +54,7 @@ test("ART-AC-01 generate uses the built-in art-reviewer template and planner rol
 });
 
 test("ART-AC-02 task:page renders the art verdict, local image and five labels in English and Thai", async () => {
+  const identifier = "artifact-" + "x".repeat(120);
   const brief = `---
 card: ${ID}
 kind: art
@@ -67,7 +68,7 @@ verdict: pass
 |---|---|---|
 | brief | pass | fits usage |
 | reference | pass | matches silhouette |
-| quality | pass | edges are clean |
+| quality | pass | ${identifier} |
 | consistency | pass | matches the set |
 | rights | pass | sources recorded |
 
@@ -92,6 +93,9 @@ none
     assert.ok(html.includes(`<html lang="${lang}">`));
     for (const label of labels) assert.ok(html.includes(label), label);
     assert.match(html, /src="\.\.\/\.\.\/\.\.\/art\/hero\.png" alt="hero"/);
+    assert.ok(html.includes(identifier), "keep the full evidence text");
+    assert.match(html, /main\{[^}]*overflow-wrap:anywhere/);
+    assert.match(html, /figure\{[^}]*max-width:100%/);
   }
 });
 
