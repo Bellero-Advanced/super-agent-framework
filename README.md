@@ -103,3 +103,17 @@ See a real project taken through two milestones: [examples/todo-api](examples/to
 ## License
 
 [MIT](LICENSE)
+
+## Switch between Claude Code and Codex
+
+Use `saf init --provider both` for a new project or `saf upgrade --provider both` for an existing SAF install.
+The default is `claude`. Both `codex` and `both` add AGENTS.md and the Codex SAF skill.
+Codex reads the shared roles, rules and skills under .claude. Existing custom entry points are preserved.
+For first setup in Codex, ask it to follow .claude/skills/saf-setup/SKILL.md.
+
+After a rate limit, open the same Git checkout with the other client. Run
+`node tools/saf/bin/handoff.mjs` from main or a card worktree. The command reads the main plan
+and inspects the actual lane, including uncommitted changes. Read the listed card and review history,
+check staged and unstaged diffs, then resume in the reported worktree. Stop the previous writer first.
+Claude hooks do not run in Codex. Read the matching rules before editing and keep the same checks,
+owner approvals and independent review. This command does not transfer conversations or start an AI session.

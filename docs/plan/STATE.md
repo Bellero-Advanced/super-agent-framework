@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 22/26
+## M7 Several active milestones, machine room, packs and live work — cards done 23/26
 
-- In progress: **T-M7-22** saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files — started 2026-12-17 22:38 · not verified yet · lane 1 · .claude/worktrees/T-M7-22 · **T-M7-26** Shared Claude Code and Codex setup, handoff and independent review — started 2026-12-19 09:53 · not verified yet · lane 2 · .claude/worktrees/T-M7-26
+- In progress: **T-M7-22** saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files — started 2026-12-17 22:38 · not verified yet · lane 1 · .claude/worktrees/T-M7-22
 - Next: no card can start yet — T-M7-23 waits for T-M7-22 · T-M7-25 waits for T-M7-22 must pass first
 - budget 25 · planned 25 · added 1 (scope 1)
 
@@ -35,7 +35,7 @@
 | [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | · not started | – |
 | [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
 | [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | ✓ passed | [T-M7-24.json](evidence/T-M7-24.json) · passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate |
-| [T-M7-26](tasks/M7/T-M7-26.md) | Shared Claude Code and Codex setup, handoff and independent review | ▶ in progress | [T-M7-26.json](evidence/T-M7-26.json) · started 2026-12-19 09:53 · not verified yet |
+| [T-M7-26](tasks/M7/T-M7-26.md) | Shared Claude Code and Codex setup, handoff and independent review | ✓ passed | [T-M7-26.json](evidence/T-M7-26.json) · passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate |
 
 ### Exit gates of M7 (checked with `npm run task:verify -- M7`)
 
@@ -52,7 +52,7 @@
 
 ## Latest evidence
 
-- T-M7-26 Shared Claude Code and Codex setup, handoff and independent review — started 2026-12-19 09:53 · not verified yet
+- T-M7-26 Shared Claude Code and Codex setup, handoff and independent review — passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate
 - T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files — started 2026-12-17 22:38 · not verified yet
 - T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
 - T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
