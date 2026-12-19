@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSy
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, PAIRING, codeCap, countedSize, laneEnvProblem, legacySizeLine, pairingAgents, roleTable, scriptCommand } from "./config.mjs";
 import { changedApproved } from "./approvals.mjs";
+import { decisionPathError, discoveryErrorLine, readDiscoveryDecision } from "./discovery.mjs";
 import { cardEffort } from "./effort.mjs";
 import {
   changedSince,
@@ -68,6 +69,7 @@ import {
   isDone,
   laneSessionContext,
   loadPlan,
+  parseCard,
   renderMirror,
   renderState,
   sessionContext,
@@ -579,6 +581,10 @@ export function startCard(ctx, id, opts = {}) {
     const running = activeSideCards(plan).filter((c) => c.id !== id && !c.watch);
     if (running.length >= sideLaneMax(plan)) throw new TaskError(`side lanes are full (${sideLaneMax(plan)} at a time${ctx.config.workflow.localKeys?.includes("workflow.sideLanes.max") ? `, this machine: ${LOCAL_CONFIG_FILE}` : ""}): ${running.map((c) => c.id).join(", ")} in progress — pass or abandon it first`);
   }
+  if (card.decisionOutput !== undefined) {
+    const problem = decisionPathError(ctx.root, card.decisionOutput);
+    if (problem && problem.problem !== "missing") throw new TaskError(`${id} · ${discoveryErrorLine(problem, ctx.config.people.docLanguage)}`);
+  }
   const status = cardStatus(plan, id);
   if (status !== "todo" && !opts.restart) {
     throw new TaskError(
@@ -701,7 +707,7 @@ export function cardFiles(ctx, card, ev, filesBase = ev.started.base, opts = {})
     raw.push(f);
     hashes[f] = hash;
   };
-  for (const f of changedSince(root, filesBase)) consider(f, fileHash(root, f), ev.started.dirty[f]);
+  for (const f of changedSince(root, filesBase)) consider(f, unsafeDecisionChange(root, card, f) ? "unreadable" : fileHash(root, f), ev.started.dirty[f]);
   if (card.repo !== ROOT_REPO && ev.started.repoBase && submoduleReady(root, card.repo)) {
     const sub = join(root, card.repo);
     for (const f of changedSince(sub, ev.started.repoBase)) consider(`${card.repo}/${f}`, fileHash(sub, f), ev.started.repoDirty?.[f]);
@@ -751,11 +757,40 @@ export function cardFiles(ctx, card, ev, filesBase = ev.started.base, opts = {})
 
 /** `verified.files` as stored: the counted files; `overlap` only when there is one, so evidence of a card without it is as before. */
 const filesRecord = (files) => ({ changed: files.changed, outside: files.outside, forbidden: files.forbidden, hashes: files.hashes, ...(files.overlap.length ? { overlap: files.overlap } : {}) });
+// A replaced parent can itself appear in Git's changed paths. Neither that entry nor the
+// result behind it may be hashed by the general file and approval checks.
+const pathKey = (file) => process.platform === "win32" ? normalize(file).toLowerCase() : normalize(file);
+
+function unsafeDecisionChange(root, card, file) {
+  if (!card.decisionOutput) return false;
+  const path = pathKey(file);
+  const decisionPath = pathKey(card.decisionOutput);
+  if (path !== decisionPath && !decisionPath.startsWith(`${path}${sep}`)) return false;
+  const error = decisionPathError(root, card.decisionOutput);
+  return error !== null && error.problem !== "missing";
+}
+
+function checkDecisionAfterCommands(root, card) {
+  if (card.decisionOutput === undefined) return { errors: [] };
+  let current;
+  try {
+    const raw = readInside(root, card.file);
+    if (raw) current = parseCard(raw.toString("utf8"), card.file).card;
+  } catch {
+    // An unreadable declaration must not certify a result from the old card.
+  }
+  if (current?.decisionOutput !== card.decisionOutput) {
+    return { errors: [{ field: "decision_output", problem: "changed" }] };
+  }
+  return readDiscoveryDecision(root, current);
+}
+
 /** Spec sdlc-artifacts rule 6: the `output` files of a discovery card that are missing, empty or not inside the project → [{ file, problem }], one per file; none for a build card. */
 export function outputProblems(root, card) {
   if (card.kind !== "discovery") return [];
   return card.output.flatMap((file) => {
     const path = normalize(file);
+    if (card.decisionOutput && pathKey(file) === pathKey(card.decisionOutput)) return [];
     if (path.split(sep)[0] === ".." || isAbsolute(path)) return [{ file, problem: "outside" }];
     if (!existsSync(join(root, path)) || !statSync(join(root, path)).isFile()) return [{ file, problem: "missing" }];
     return readFileSync(join(root, path), "utf8").trim() ? [] : [{ file, problem: "empty" }];
@@ -785,7 +820,7 @@ const isTestPath = (f) => isTestFile(f) || TEST_DIR.test(f);
  * (docs/specs/card-sizes.md rule 5): `stop` = HARD_STOP_FACTOR × cap, `over` = kinds above the cap, `stopped` = above the stop.
  */
 export function cardSize(ctx, card, files, filesBase) {
-  const stats = lineStats(ctx.root, filesBase, files.changed);
+  const stats = lineStats(ctx.root, filesBase, files.changed.filter((f) => !unsafeDecisionChange(ctx.root, card, f)));
   const lines = { code: 0, test: 0 };
   for (const f of files.changed) lines[isTestPath(f) ? "test" : "code"] += stats[f] ?? 0;
   const { size, note } = countedSize(card);
@@ -1084,7 +1119,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   const before = cardSize(ctx, card, first, filesBase);
   const stop = quick ? { quick: true } : undefined;
   if (before.stopped.length) return stopCard(ctx, lane, stored, card, before, first, head, stop);
-  const approved = changedApproved(ctx.root, first.changed);
+  const approved = changedApproved(ctx.root, first.changed.filter((f) => !unsafeDecisionChange(ctx.root, card, f)));
   if (approved.length) return approvalStop(ctx, lane, stored, card, before, first, approved, head, stop);
   if (first.outside.length || first.forbidden.length || first.overlap.length) return filesStop(ctx, lane, stored, card, before, first, head, stop);
   const { run, deferred, targeted } = quick ? planQuickRun(ctx, plan, card, first) : planVerifyRun(ctx, card, ev, filesBase, !!lane, first);
@@ -1103,10 +1138,16 @@ export async function verifyCard(ctx, id, opts = {}) {
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const size = cardSize(ctx, card, files, filesBase);
   // a command may have rewritten an approved file: check again, after the commands
-  const approvedAfter = changedApproved(ctx.root, files.changed);
+  const approvedAfter = changedApproved(ctx.root, files.changed.filter((f) => !unsafeDecisionChange(ctx.root, card, f)));
   for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
+  const checked = checkDecisionAfterCommands(ctx.root, card);
   const outputs = outputProblems(ctx.root, card);
   for (const o of outputs) ctx.log?.(textFor(ctx.config.people.docLanguage).output[o.problem](o.file));
+  for (const error of checked.errors) {
+    ctx.log?.(`  ✗ ${id} · ${discoveryErrorLine(error, ctx.config.people.docLanguage)}`);
+    outputs.push({ file: card.decisionOutput, ...error });
+  }
+  const outputRecord = outputs.length ? { output: outputs } : {};
   // audit-logs rule 9: an always-allowed append-only file only grew since the card started
   const rewritten = appendOnlyBroken((f) => showFile(ctx.root, filesBase, f), (f) => (existsSync(join(ctx.root, f)) ? readFileSync(join(ctx.root, f), "utf8") : null));
   for (const f of rewritten) ctx.log?.(`  ✗ ${appendOnlyText(f, filesBase)}`);
@@ -1119,13 +1160,13 @@ export async function verifyCard(ctx, id, opts = {}) {
   const failed = commands.filter((c) => c.exit !== 0);
   const failures = failed.length ? [...(ev.failures ?? []), { at, head, attempts, commands: failed }].slice(-RUN_LIMITS.failuresKept) : ev.failures;
   const { reviewFailed: _reopened, ...kept } = withoutRound(stored); // the marker only lasts until this verify; a counted verify drops the marks of a quick or not-measured run
-  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...(outputs.length ? { output: outputs } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
+  const next = { ...kept, status: pass ? "done" : "failed", attempts, verified: { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...outputRecord, ...(pass && checked.decision ? { decision: checked.decision } : {}), scenarios, size, testMode: mode, ...(approvedAfter.length ? { approvals: approvedAfter.map((h) => ({ path: h.path, target: h.target, n: h.n })) } : {}), ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}), ...((card.afterRelease ?? []).length ? { afterRelease: card.afterRelease } : {}) }, ...(failures ? { failures } : {}) };
   if (pass && failures?.length) {
     ctx.log?.(`  ! passed after failing ${failures.length} time(s) (attempt ${failures.map((f) => f.attempts).join(", ")}) — flaky? ${[...new Set(failures.flatMap((f) => f.commands.map((c) => c.cmd)))].join(" · ")}`);
   }
   if (size.stopped.length) ctx.log?.(sizeStopLine(id, size, true));
   else if (size.over.length) ctx.log?.(sizeWarning(id, size));
-  if (quick) return writeRound(ctx, lane, stored, { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, { quick: true });
+  if (quick) return writeRound(ctx, lane, stored, { at, head, pass, commands, files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, ...outputRecord, scenarios, size, testMode: mode, ...(deferred.length ? { deferred } : {}), ...(targeted ? { targeted } : {}) }, { quick: true });
   writeJson(ctx.root, evidencePath(id), next);
   if (pass && !lane) closeSelfFix(ctx, plan, card);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
