@@ -361,3 +361,53 @@ for (const reverse of [false, true]) for (const damage of ["skills", "missing", 
     }
   });
 }
+
+for (const reverse of [false, true]) for (const extra of [false, true]) {
+  for (const change of [false, true]) test(`PACK-AC-11 legacy recovery keeps beta when A returns (reverse=${reverse}, extra=${extra}, change=${change})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a, b));
+    const beta = tree(root, ".claude/skills/beta");
+    const m = manifestOf(root);
+    delete m.packs;
+    delete m.skillOwners;
+    write(root, ".saf/manifest.json", m);
+    const source = read(a.path, "saf-pack.json");
+    rmSync(join(a.path, "saf-pack.json"));
+    if (extra) {
+      const info = JSON.parse(read(b.path, "saf-pack.json"));
+      write(b.path, "saf-pack.json", { ...info, skills: ["beta", "gamma"] });
+      write(b.path, "skills/gamma/SKILL.md", skillText("gamma"));
+    }
+    const current = entry(b.path);
+    let config = reverse ? answers(current, a) : answers(a, current);
+    const saved = JSON.parse(read(root, "saf.config.json"));
+    saved.skills.external = config.skills.external;
+    write(root, "saf.config.json", saved);
+    if (change) refreshKitFiles(root);
+    for (const restored of [false, true]) {
+      if (restored) {
+        write(a.path, "saf-pack.json", source);
+        if (change) write(a.path, "skills/alpha/SKILL.md", skillText("alpha", "new alpha"));
+        const restoredA = entry(a.path);
+        config = reverse ? answers(current, restoredA) : answers(restoredA, current);
+      }
+      for (const run of [() => generate(root, config), () => generate(root, config), () => refreshKitFiles(root)]) {
+        run();
+        assert.deepEqual(tree(root, ".claude/skills/beta"), beta);
+        assert.ok(existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+        if (extra) assert.equal(manifestOf(root).skillOwners.gamma, b.path);
+      }
+    }
+    generate(root, answers(current));
+    refreshKitFiles(root);
+    assert.deepEqual(tree(root, ".claude/skills/beta"), beta);
+    rmSync(b.path, { recursive: true });
+    refreshKitFiles(root);
+    assert.deepEqual(tree(root, ".claude/skills/beta"), beta);
+    generate(root, answers());
+    assert.ok(!existsSync(at(root, ".claude/skills/beta/SKILL.md")));
+  });
+}
