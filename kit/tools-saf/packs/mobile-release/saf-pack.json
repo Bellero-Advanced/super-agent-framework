@@ -1,0 +1,8 @@
+{
+  "name": "mobile-release",
+  "version": "1.0.0",
+  "description": "Stage iOS and Android store releases with owner sign-off.",
+  "skills": [
+    "store-release-checklist"
+  ]
+}

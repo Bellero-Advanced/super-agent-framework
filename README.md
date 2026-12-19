@@ -91,7 +91,7 @@ See a real project taken through two milestones: [examples/todo-api](examples/to
 | Every setup question and the config key it sets | [docs/setup-questions.md](docs/setup-questions.md) |
 | Cards, milestones, lanes, side lanes, evidence | [docs/card-lifecycle.md](docs/card-lifecycle.md) |
 | Agent roles | [docs/roles.md](docs/roles.md) |
-| Skills and skill packs | [docs/skills.md](docs/skills.md) |
+| Skills and skill packs | [docs/skills.md](docs/skills.md), [shipped packs](docs/packs.md) |
 | Model presets | [docs/model-presets.md](docs/model-presets.md) |
 | `saf.config.json` reference | [docs/config-reference.md](docs/config-reference.md) |
 | Moving a project from another workflow tool onto SAF | [docs/migrate.md](docs/migrate.md) |
