@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { REPO, card, cleanup, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
+import { REPO, card, commitAll, fakeCtx, git, lib, planRepo, write } from "../helpers.mjs";
 
 const { loadPlan, verifySummary } = await lib("plan.mjs");
 const { loopDispatch, loopStop } = await lib("parallel.mjs");

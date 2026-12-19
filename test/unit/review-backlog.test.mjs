@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { REPO, cleanup, commitAll, fakeCtx, lib, planRepo, write } from "../helpers.mjs";
+import { REPO, cleanup, commitAll, fakeCtx, lib, planRepo } from "../helpers.mjs";
 
 const bl = await lib("backlog.mjs");
 const task = await lib("task.mjs");

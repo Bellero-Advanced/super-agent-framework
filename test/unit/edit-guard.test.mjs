@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, posix, win32 } from "node:path";
 import { after, test } from "node:test";
-import { REPO, cleanup, commitAll, git, lib, planRepo, tmp, write } from "../helpers.mjs";
+import { REPO, cleanup, git, lib, planRepo, tmp, write } from "../helpers.mjs";
 
 /** docs/specs/extension-points.md rules 10-15: the edit-time touch guard (`saf hook pre-edit`) and the mandatory text of docs:check. */
 const { generate, refreshKitFiles, HOOKS } = await lib("generate.mjs");

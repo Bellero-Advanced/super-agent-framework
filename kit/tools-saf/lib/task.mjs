@@ -1,5 +1,5 @@
 import { execFile, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { CONFIG_FILE, ENGINE_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, PAIRING, codeCap, countedSize, laneEnvProblem, legacySizeLine, pairingAgents, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, changedApproved } from "./approvals.mjs";
@@ -980,14 +980,14 @@ function filesStop(ctx, lane, ev, card, size, files, head, extra) {
 }
 
 /** The approval lines of a changed approved file, one per file (docs/specs/owner-approvals.md rule 9). */
-export function approvalLines(ctx, hits) {
+export function changedApprovalLines(ctx, hits) {
   const t = textFor(ctx.config.people.docLanguage);
   return hits.map((h) => t.approvalChanged(h.path, h.target, h.n, formatTime(h.at, ctx.config.people.timeZone).slice(0, 10), h.said, cmd(ctx.config, "task:approve", `${h.target} --files ${h.path} --said "…"`)));
 }
 
 /** Rule 9 of owner-approvals: a changed file the owner approved fails the card before any command runs. */
 function approvalStop(ctx, lane, ev, card, size, files, hits, head, extra) {
-  for (const l of approvalLines(ctx, hits)) ctx.log?.(l);
+  for (const l of changedApprovalLines(ctx, hits)) ctx.log?.(l);
   return failBeforeCommands(ctx, lane, ev, card, size, files, head, { ...extra, approvals: hits.map((h) => ({ path: h.path, target: h.target, n: h.n })) });
 }
 
@@ -1190,7 +1190,7 @@ export async function verifyCard(ctx, id, opts = {}) {
   const size = cardSize(ctx, card, files, filesBase, safetyCard);
   // a command may have rewritten an approved file: check again, after the commands
   const approvedAfter = changedApproved(ctx.root, files.changed.filter((f) => !unsafeDecisionChange(ctx.root, safetyCard, f)));
-  for (const l of approvalLines(ctx, approvedAfter)) ctx.log?.(l);
+  for (const l of changedApprovalLines(ctx, approvedAfter)) ctx.log?.(l);
   for (const o of outputs) {
     if (o.field) ctx.log?.(`  ✗ ${id} · ${o.file} · ${discoveryErrorLine(o, ctx.config.people.docLanguage)}`);
     else ctx.log?.(textFor(ctx.config.people.docLanguage).output[o.problem](o.file));
@@ -1423,7 +1423,7 @@ function precheck(ctx, id) {
   const off = [...files.filter((f) => !verified.includes(f) || v.files.hashes[f] !== fileHash(dir, f)), ...verified.filter((f) => !files.includes(f))];
   if (off.length) refuse(`changed after verification (does not match verified.files): ${list([...new Set(off)])} — run ${cmd(ctx.config, "task:verify", id)} again in the lane, then commit`);
   const approved = changedApproved(root, files, dir);
-  if (approved.length) refuse(`a file the owner approved has changed:\n${approvalLines(ctx, approved).join("\n")}`);
+  if (approved.length) refuse(`a file the owner approved has changed:\n${changedApprovalLines(ctx, approved).join("\n")}`);
   return { plan, card, ev, branch, worktree, engine, files };
 }
 

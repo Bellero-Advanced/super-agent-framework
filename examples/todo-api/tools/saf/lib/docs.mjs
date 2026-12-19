@@ -236,7 +236,7 @@ export function runDocsCheck(input) {
   return { issues, warnings, stats: { markdown: input.files.filter((f) => f.endsWith(".md") && !isVendor(f)).length, links, commands, agents } };
 }
 
-/** Rules 14-15: one issue per missing text, naming the file; an unreadable docs-rules.json is one issue and its rules are skipped (rule 2). */
+/** Rules 14-16: one issue per missing or forbidden text, naming the file; an unreadable docs-rules.json is one issue and its rules are skipped (rule 2). */
 function mandatoryText(input, ix) {
   const issues = [];
   const missing = (file, text) => issues.push({ file, message: `missing the required text "${text}"` });
@@ -274,29 +274,34 @@ function mandatoryText(input, ix) {
     bad("the schema of this file could not be read");
     return issues;
   }
-  const limit = errors[0] ?? (data.length > DOCS_RULE_LIMITS.rules ? `$: more than ${DOCS_RULE_LIMITS.rules} rules` : data.flatMap((r, n) => [r.mustContain.length > DOCS_RULE_LIMITS.texts ? `$[${n}].mustContain: more than ${DOCS_RULE_LIMITS.texts} texts` : null, ...r.mustContain.map((t, k) => (t.length > DOCS_RULE_LIMITS.text ? `$[${n}].mustContain[${k}]: longer than ${DOCS_RULE_LIMITS.text} characters` : null))]).find(Boolean));
+  const LISTS = ["mustContain", "mustNotContain"];
+  const none = errors.length || !Array.isArray(data) ? -1 : data.findIndex((r) => !LISTS.some((k) => k in r));
+  const tooMany = (n, k, r) => [r[k].length > DOCS_RULE_LIMITS.texts ? `$[${n}].${k}: more than ${DOCS_RULE_LIMITS.texts} texts` : null, ...r[k].map((t, i) => (t.length > DOCS_RULE_LIMITS.text ? `$[${n}].${k}[${i}]: longer than ${DOCS_RULE_LIMITS.text} characters` : null))];
+  const limit = errors[0] ?? (none >= 0 ? `$[${none}]: needs mustContain or mustNotContain` : data.length > DOCS_RULE_LIMITS.rules ? `$: more than ${DOCS_RULE_LIMITS.rules} rules` : data.flatMap((r, n) => LISTS.filter((k) => r[k]).flatMap((k) => tooMany(n, k, r))).find(Boolean));
   if (limit) {
     bad(limit);
     return issues;
   }
   for (const rule of data) {
+    const what = rule.mustContain && rule.mustNotContain ? "its required and forbidden text were" : rule.mustContain ? "its required text was" : "its forbidden text was";
     const file = posix.normalize(rule.file.replace(/\\/g, "/"));
     if (file.startsWith("/") || file === ".." || file.startsWith("../") || !(ix.files.has(file) || input.exists(file))) {
-      issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — its required text was not checked` });
+      issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — ${what} not checked` });
       continue;
     }
     if (input.outside?.(file)) {
-      issues.push({ file, message: `is a link to somewhere outside the project — its required text was not checked` });
+      issues.push({ file, message: `is a link to somewhere outside the project — ${what} not checked` });
       continue;
     }
     let src;
     try {
       src = norm(input.read(file));
     } catch {
-      issues.push({ file, message: `cannot be read — its required text was not checked` });
+      issues.push({ file, message: `cannot be read — ${what} not checked` });
       continue;
     }
-    for (const text of rule.mustContain) if (!src.includes(norm(text))) missing(file, text);
+    for (const text of rule.mustContain ?? []) if (!src.includes(norm(text))) missing(file, text);
+    for (const text of rule.mustNotContain ?? []) if (src.includes(norm(text))) issues.push({ file, message: `contains the text that must not be there "${text}"` });
   }
   return issues;
 }
