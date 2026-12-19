@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 29/31
+## M7 Several active milestones, machine room, packs and live work — cards done 30/31
 
-- In progress: **T-M7-31** Recognize Windows worktrees in pause, resume and provider handoff — started 2026-12-19 12:24 · not verified yet · lane 2 · .claude/worktrees/T-M7-31 · **T-M7-32** Keep edit, merge-lock and pack warning checks portable on Windows — started 2026-12-19 12:24 · not verified yet · lane 3 · .claude/worktrees/T-M7-32
+- In progress: **T-M7-31** Recognize Windows worktrees in pause, resume and provider handoff — started 2026-12-19 12:24 · not verified yet · lane 2 · .claude/worktrees/T-M7-31
 - Next: none — only cards in progress remain
 - budget 25 · planned 24 · added 7 (scope 2, self-fix 3, split 2)
 
@@ -40,7 +40,7 @@
 | [T-M7-27](tasks/M7/T-M7-27.md) | Native Codex roles, skills and hooks for SAF projects | ✓ passed | [T-M7-27.json](evidence/T-M7-27.json) · passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate |
 | [T-M7-30](tasks/M7/T-M7-30.md) | Check the Git release instant with either UTC spelling in the time-gate test | ✓ passed | [T-M7-30.json](evidence/T-M7-30.json) · passed 2026-12-19 12:19 (5 commands) · full suite deferred to gate |
 | [T-M7-31](tasks/M7/T-M7-31.md) | Recognize Windows worktrees in pause, resume and provider handoff | ▶ in progress | [T-M7-31.json](evidence/T-M7-31.json) · started 2026-12-19 12:24 · not verified yet |
-| [T-M7-32](tasks/M7/T-M7-32.md) | Keep edit, merge-lock and pack warning checks portable on Windows | ▶ in progress | [T-M7-32.json](evidence/T-M7-32.json) · started 2026-12-19 12:24 · not verified yet |
+| [T-M7-32](tasks/M7/T-M7-32.md) | Keep edit, merge-lock and pack warning checks portable on Windows | ✓ passed | [T-M7-32.json](evidence/T-M7-32.json) · passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate |
 
 ### Exit gates of M7 (checked with `npm run task:verify -- M7`)
 
@@ -57,7 +57,7 @@
 
 ## Latest evidence
 
-- T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — started 2026-12-19 12:24 · not verified yet
+- T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
 - T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — started 2026-12-19 12:24 · not verified yet
 - T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test — passed 2026-12-19 12:19 (5 commands) · full suite deferred to gate
 - T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration — passed 2026-12-19 12:02 (6 commands) · full suite deferred to gate

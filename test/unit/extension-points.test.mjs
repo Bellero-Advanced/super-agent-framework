@@ -29,12 +29,12 @@ const lines = (r) => r.stderr.split("\n").filter(Boolean);
 const rulesAt = (root, rules) => write(root, `${EXTENSION_DIR}/${RULES}`, typeof rules === "string" ? rules : rules);
 
 /** The main folder (rules committed), a linked worktree (the lane) and an unrelated repository. */
-function project(rules) {
+function project(rules, laneFolder = "lane") {
   const root = gitRepo();
   write(root, "a.txt", "a\n");
   if (rules !== undefined) rulesAt(root, rules);
   commitAll(root, "first");
-  const lane = join(tmp("saf-lane-"), "lane");
+  const lane = join(tmp("saf-lane-"), laneFolder);
   git(root, "worktree", "add", "-q", "-b", "lane", lane);
   const other = gitRepo();
   return { root, lane, other };
@@ -214,9 +214,9 @@ test("EXT-AC-02 with neither a lock nor a rules file the input is not read; with
 });
 
 test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR, a bare cd, bash -c and git add still reach the main folder and exit 2", () => {
-  const { root, lane, other } = project();
+  const { root, lane, other } = project(undefined, "lane with spaces");
   holdLock(root);
-  const q = (p) => JSON.stringify(p);
+  const q = (value) => `"${value.replace(/[\\"$`]/g, "\\$&")}"`;
   // a # that is not a comment in the shell (inside ${ }, $[ ] and (( ))) must hide nothing, with the lock held and for the rules
   const hiddenByComment = ["echo ${x:- #}; git commit -m x", "echo $[ 1 # ]; git commit -m x", "(( x = 1 # )); git commit -m x", "echo $(( 1 # )); git commit -m x", "echo ${x:-a #b}; git commit -m x", 'echo "${x:- #}"; git commit -m x'];
   const refused = [
@@ -233,6 +233,7 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "cd; git commit -m x",
     "cd `pwd`/x; git commit -m x",
     'bash -c "git commit -m x"',
+    `bash -c ${q(`cd ${q(root)} && git commit -m x`)}`,
     "sh -c 'git commit -m x'",
     "bash -lc 'git commit -m x'",
     "env FOO=1 bash -c 'git commit -m x'",
@@ -320,6 +321,10 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     assert.equal(r.status, 2, `${JSON.stringify(command)}: ${r.stderr}`);
     assert.equal(lines(r).length, 1, "one line");
   }
+  const nestedLane = `bash -c ${q(`cd ${q(lane)} && git commit -m x`)}`;
+  const nestedGit = guard.commandsOf(nestedLane, root, { strict: true }).find(({ words }) => words[0] === "git");
+  assert.deepEqual(nestedGit?.words, ["git", "commit", "-m", "x"]);
+  assert.equal(nestedGit.cwd, lane, "the nested commit must actually target the lane");
   const allowed = [
     'echo "git commit"',
     "echo git commit -m x",
@@ -328,7 +333,7 @@ test("EXT-AC-03 with the lock held, a cd that did not last, cd -, cd ~, cd $VAR,
     "git status && git log --oneline | head && git diff",
     `cd ${q(lane)} && git commit -m x`,
     `(cd ${q(lane)} && git commit -m x); git status`,
-    `bash -c "cd ${q(lane)} && git commit -m x"`,
+    nestedLane,
     `cd ${q(lane)}; git add .`,
     `cd ${q(other)} && git add . && git commit -m x`,
     `git -C ${q(lane)} add .`,
