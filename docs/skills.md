@@ -157,3 +157,16 @@ byte-identical and the run warns with the pack, the new hash and the files that 
 `saf pack show`, then put the new hash in the entry. The same happens when the folder is missing or the pack is invalid;
 the run still succeeds. Remove the entry and run setup again to drop a pack: files you did not edit are removed, edited ones
 are kept and listed.
+
+If several damaged records could refer to the same installed folders, SAF lists those folders in each candidate
+record's `pending` field. A failed pack's current skill list alone cannot establish ownership. Setup and upgrade
+keep the files and check again as each pack is restored or removed. This can keep an extra folder until the last
+possible owner is resolved.
+
+A missing `packs` field also triggers recovery. A skipped edit or link cannot claim a folder. When SAF rebuilds
+a single record, it repeats the warning on setup and upgrade until the pack installs again or you remove its entry.
+
+The manifest also stores each installed skill folder’s source path in `skillOwners`. Setup and upgrade use it
+to confirm an unchanged folder belongs to the same path if `packs` is damaged. Identical files in another pack
+do not transfer ownership. Older manifests can lack this history, so recovery may keep extra folders until the
+unavailable pack returns or you remove its entry.
