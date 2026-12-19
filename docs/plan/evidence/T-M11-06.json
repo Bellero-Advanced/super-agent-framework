@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M11-06",
   "worktree": ".claude/worktrees/T-M11-06",
   "verified": {
-    "at": "2026-12-19T23:44:44.111Z",
-    "head": "678cf99dee453ddef44b227bcac738f0d5e5d7a6",
+    "at": "2026-12-19T23:50:17.148Z",
+    "head": "86858621762ac095a3335cfc6d8af012a7f1b63a",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/source-hygiene.test.mjs",
         "exit": 0,
-        "ms": 156,
+        "ms": 153,
         "tail": [
           "ok 2 - HYG-AC-02 every named import of the source folders is used again in its file",
           "  ---",
-          "  duration_ms: 32.693851",
+          "  duration_ms: 34.241952",
           "  type: 'test'",
           "  ...",
           "# Subtest: HYG-AC-03 the checks name a name exported twice and an unused import, and stay silent once the allow entry and the use are added",
           "ok 3 - HYG-AC-03 the checks name a name exported twice and an unused import, and stay silent once the allow entry and the use are added",
           "  ---",
-          "  duration_ms: 2.582186",
+          "  duration_ms: 2.572034",
           "  type: 'test'",
           "  ...",
           "1..3",
@@ -46,7 +46,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 119.731856"
+          "# duration_ms 122.072432"
         ]
       },
       {
@@ -58,7 +58,7 @@
           "# Subtest: EXT-AC-11 mustNotContain fails docs:check naming the file and each forbidden text it holds, CRLF included; an entry with neither list is one issue",
           "ok 1 - EXT-AC-11 mustNotContain fails docs:check naming the file and each forbidden text it holds, CRLF included; an entry with neither list is one issue",
           "  ---",
-          "  duration_ms: 4.887158",
+          "  duration_ms: 5.52788",
           "  type: 'test'",
           "  ...",
           "1..1",
@@ -69,23 +69,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 60.62577"
+          "# duration_ms 60.825834"
         ]
       },
       {
         "cmd": "node --test test/unit/edit-guard.test.mjs",
         "exit": 0,
-        "ms": 7762,
+        "ms": 7377,
         "tail": [
           "ok 17 - EXT-AC-09 an agent file without the completion-contract sentence fails docs:check naming the file, variants included; the shipped templates keep it",
           "  ---",
-          "  duration_ms: 0.996217",
+          "  duration_ms: 0.935886",
           "  type: 'test'",
           "  ...",
           "# Subtest: EXT-AC-08 a docs-rules.json, or a file it names, that is a link out of the project is skipped with one issue naming it",
           "ok 18 - EXT-AC-08 a docs-rules.json, or a file it names, that is a link out of the project is skipped with one issue naming it",
           "  ---",
-          "  duration_ms: 1.139927",
+          "  duration_ms: 1.094265",
           "  type: 'test'",
           "  ...",
           "1..18",
@@ -96,23 +96,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 7727.858367"
+          "# duration_ms 7348.715601"
         ]
       },
       {
         "cmd": "node --test test/unit/extension-points.test.mjs",
         "exit": 0,
-        "ms": 22793,
+        "ms": 22809,
         "tail": [
           "ok 19 - EXT-AC-04 the example rules of docs/extensions.md are a valid rules file, and each one refuses its command and lets the harmless one through",
           "  ---",
-          "  duration_ms: 1078.040694",
+          "  duration_ms: 1124.714291",
           "  type: 'test'",
           "  ...",
           "# Subtest: EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
           "ok 20 - EXT-AC-04 a rule that fails to run says why (not the time limit), and the error text of docs/extensions.md is the one the engine prints",
           "  ---",
-          "  duration_ms: 31.39239",
+          "  duration_ms: 33.413064",
           "  type: 'test'",
           "  ...",
           "1..20",
@@ -123,13 +123,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 22761.457389"
+          "# duration_ms 22775.883291"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 305,
+        "ms": 314,
         "tail": [
           "> super-agent-framework@0.7.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -139,7 +139,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 656,
+        "ms": 681,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -166,7 +166,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 238,
+        "ms": 241,
         "tail": [
           "> super-agent-framework@0.7.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -176,7 +176,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 335,
+        "ms": 328,
         "tail": [
           "> super-agent-framework@0.7.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -184,30 +184,30 @@
         ]
       },
       {
-        "cmd": "node --test 'test/unit/discovery-hold.test.mjs' 'test/unit/docs-rules-forbid.test.mjs' 'test/unit/edit-guard.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/pack-ownership.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/review-backlog.test.mjs' 'test/unit/review-diff.test.mjs' 'test/unit/source-hygiene.test.mjs' 'test/unit/time-gates.test.mjs'",
+        "cmd": "node --test 'test/unit/discovery-hold.test.mjs' 'test/unit/docs-rules-forbid.test.mjs' 'test/unit/edit-guard.test.mjs' 'test/unit/multi-milestone-gates.test.mjs' 'test/unit/pack-add.test.mjs' 'test/unit/pack-ownership.test.mjs' 'test/unit/release-run.test.mjs' 'test/unit/review-backlog.test.mjs' 'test/unit/review-diff.test.mjs' 'test/unit/source-hygiene.test.mjs' 'test/unit/time-gates.test.mjs'",
         "exit": 0,
-        "ms": 10326,
+        "ms": 10275,
         "tail": [
-          "ok 179 - TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone",
+          "ok 201 - TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone",
           "  ---",
-          "  duration_ms: 32.445236",
+          "  duration_ms: 32.775542",
           "  type: 'test'",
           "  ...",
           "# Subtest: TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
-          "ok 180 - TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
+          "ok 202 - TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
           "  ---",
-          "  duration_ms: 33.525962",
+          "  duration_ms: 32.942277",
           "  type: 'test'",
           "  ...",
-          "1..180",
-          "# tests 180",
+          "1..202",
+          "# tests 202",
           "# suites 0",
-          "# pass 180",
+          "# pass 202",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 10275.811534"
+          "# duration_ms 10225.270858"
         ]
       }
     ],
@@ -227,6 +227,7 @@
         "test/unit/docs-rules-forbid.test.mjs",
         "test/unit/edit-guard.test.mjs",
         "test/unit/multi-milestone-gates.test.mjs",
+        "test/unit/pack-add.test.mjs",
         "test/unit/pack-ownership.test.mjs",
         "test/unit/release-run.test.mjs",
         "test/unit/review-backlog.test.mjs",
@@ -241,17 +242,18 @@
         "CHANGELOG.md": "702fa60c6ba896366b502f158a4bc53f3edb7e52",
         "docs/ai-sdlc.md": "320f7cee7f712d1b51eb1d8cdd4ea932792d9d34",
         "docs/card-lifecycle.md": "97308a0f6faddeb30c45d35a282190f7b61161de",
-        "docs/extensions.md": "87001d27be9b2fc6ce242dbaebfc08242118dfad",
+        "docs/extensions.md": "92b7fe98bf70c5b1cf67f16e9640f2c1e3ff0598",
         "docs/roles.md": "f3ccd304416d4407599bf824b5c2fa27fadb85fc",
         "kit/tools-saf/lib/config.mjs": "9efbf73f21e47372070aae1d24d2663581cfe6f1",
-        "kit/tools-saf/lib/docs.mjs": "9be11d522cc8176088fab9afe40b18376ebc7212",
+        "kit/tools-saf/lib/docs.mjs": "b32b3886bfa59a794021e55e73b63cc0e0dbcd74",
         "kit/tools-saf/lib/pause.mjs": "5700b70577500adabd5857bc1795c78345f71a69",
         "kit/tools-saf/lib/task.mjs": "e7b2863bc22ba043394b331e36ac1f48f60a5b01",
         "kit/tools-saf/schema/docs-rules.schema.json": "84eea9be9b02748adb63026fa4b29def2aef2f75",
         "test/unit/discovery-hold.test.mjs": "a8ee42227e47abd6e390e1acbc6f920981ec3221",
-        "test/unit/docs-rules-forbid.test.mjs": "efaa4fac914bbd2ba10e0024ca35a52d8fd28efc",
+        "test/unit/docs-rules-forbid.test.mjs": "ff0f52b3daeeeca08fa9dfca4e42b342a01caa80",
         "test/unit/edit-guard.test.mjs": "df72eb5e3348bdfb310a13bbe3e78ec857fd2439",
         "test/unit/multi-milestone-gates.test.mjs": "9f2ffe6d24d1f8891ce9ee27e3889129da88d0b6",
+        "test/unit/pack-add.test.mjs": "8971bc692ad7cac9840dcf606f5a6e0836d8ffdc",
         "test/unit/pack-ownership.test.mjs": "e633c51467643b0b6c20090c9b031ca381f0a768",
         "test/unit/release-run.test.mjs": "5c6d1268eae0999eed4cc257222e963d226bc378",
         "test/unit/review-backlog.test.mjs": "3b9f3061dad71efdd69533ad752b8d465b039e47",
@@ -273,12 +275,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 60,
+        "lines": 71,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 160,
+        "lines": 166,
         "cap": 600,
         "stop": 1200
       },
@@ -298,6 +300,7 @@
         "test/unit/docs-rules-forbid.test.mjs",
         "test/unit/edit-guard.test.mjs",
         "test/unit/multi-milestone-gates.test.mjs",
+        "test/unit/pack-add.test.mjs",
         "test/unit/pack-ownership.test.mjs",
         "test/unit/release-run.test.mjs",
         "test/unit/review-backlog.test.mjs",
