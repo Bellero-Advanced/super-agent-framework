@@ -1,0 +1,19 @@
+{
+  "id": "T-M9-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T13:09:23.207Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Retain decision marker on ordinary main and worktree starts after verified stop, restart and abandonment. Test lifecycle and original owner gate interaction.",
+      "axis": "spec",
+      "head": "892d5cd37344c9163762f8ead1e0fdb6ddf2a22b",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T13:07:34.346Z"
+    }
+  ]
+}
