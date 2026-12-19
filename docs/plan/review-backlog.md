@@ -346,3 +346,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-249 · 2026-12-19 · T-M7-23 · kit/tools-saf/lib/reviews.mjs · lintable · Require the UX kind for a UX-axis review so an art page with the same card and verdict cannot substitute.
 - B-250 · 2026-12-19 · T-M7-23 · test/unit/creative-pack.test.mjs · lintable · Test an unreadable ledger using a directory at the configured path. Verify must fail and usage should show ? instead of zero.
 - B-251 · 2026-12-19 · T-M7-25 · kit/tools-saf/packs/mobile-release/skills/store-release-checklist/SKILL.md · - · Move the existing owner sign-off requirement before step one so readers see it before the first build.
+- B-252 · 2026-12-19 · T-M7-32 · test/unit/pack-ownership.test.mjs · lintable · Remove the unused mkdirSync import left after changing the invalid directory fixture.
