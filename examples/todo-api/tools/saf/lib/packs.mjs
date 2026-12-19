@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { closeSync, constants as fsConstants, fstatSync, lstatSync, openSync, opendirSync, readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CORE_SKILLS, SKILL_PACKS } from "./config.mjs";
 import { frontmatter } from "./markdown.mjs";
 import { parseYaml } from "./yaml.mjs";
@@ -122,7 +123,7 @@ function splitTools(text) {
 }
 
 /** Every entry below `dir` (relative POSIX paths), by `lstat` only; stops once the entry budget is spent. */
-function walk(root, problems) {
+function walk(root, problems, copying = false) {
   const found = [];
   let spent = 0;
   const visit = (rel, depth) => {
@@ -149,7 +150,8 @@ function walk(root, problems) {
         problems.push(`${safe(path)} cannot be read`);
         continue;
       }
-      if (st.isSymbolicLink()) problems.push(M.symlink(safe(path)));
+      if (copying && name.toLowerCase() === PACK.vcsFolder) problems.push(`${safe(path)} is Git metadata`);
+      else if (st.isSymbolicLink()) problems.push(M.symlink(safe(path)));
       else if (st.isDirectory()) {
         if (!rel && name === PACK.vcsFolder) found.push({ path, kind: "vcs" });
         else if (depth >= PACK_LIMITS.depth) problems.push(M.tooDeep(safe(path)));
@@ -471,5 +473,60 @@ export function packShowLines(pack, given) {
   if (!pack.refused.length) lines.push("  none");
   lines.push("", `Content hash: ${pack.hash}`, "", 'Entry for "skills.external" in saf.config.json:', `  ${JSON.stringify({ path: safe(given, 500), sha256: pack.hash })}`);
   lines.push("", "A skill is instructions that agents will follow. Read the files above before you add the entry; nothing was installed.");
+  return lines;
+}
+
+/** The names of the packs SAF ships (rule 18): each one is a folder of `PACKS_DIR`. Data, not logic — a pack card adds its name here. */
+export const PACKS_SHIPPED = [];
+/** Where the shipped packs are: `../packs` next to this file, so the engine copy in a project (`tools/saf/packs/`) finds them as `kit/tools-saf/packs/` does. */
+export const PACKS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "packs");
+/** The project folder `pack add` copies a pack to (rule 19). */
+export const PACK_ADD_FOLDER = "packs";
+
+/** A name given on the command line: a shipped name or null — never joined to a path before it is in the list and matches the name pattern. */
+export const shippedName = (name, shipped = PACKS_SHIPPED) => (typeof name === "string" && PACK.namePattern.test(name) && shipped.includes(name) ? name : null);
+
+/**
+ * Every regular file below a folder, with its bytes (nothing is followed: a link, an unreadable or a too large file, an odd name is a problem).
+ * @returns {{ files: Map<string, Buffer>, problems: string[] }}
+ */
+export function folderFiles(root) {
+  const problems = [];
+  const files = new Map();
+  for (const e of walk(root, problems, true)) {
+    if (e.kind !== "file") continue;
+    const shown = safe(e.path);
+    if (!goodSegments(e.path)) {
+      problems.push(`${shown} — ${M.refusedName}`);
+      continue;
+    }
+    const got = readChecked(root, e.path, PACK_LIMITS.bytes);
+    if (got.buf) files.set(e.path, got.buf);
+    else problems.push(got.problem ?? M.tooBig(shown, PACK_LIMITS.bytes));
+  }
+  return { files, problems };
+}
+
+/** What differs between the shipped folder and the project's copy, as lines (empty = byte-equal, nothing else in it). `where` names the project folder. */
+export function packDifference(shipped, copy, where) {
+  const lines = [];
+  for (const [rel, buf] of [...shipped.files].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (!copy.files.has(rel)) lines.push(`  missing in ${where}: ${safe(rel)}`);
+    else if (!copy.files.get(rel).equals(buf)) lines.push(`  differs in ${where}: ${safe(rel)}`);
+  }
+  for (const rel of [...copy.files.keys()].sort()) if (!shipped.files.has(rel)) lines.push(`  only in ${where}: ${safe(rel)}`);
+  for (const p of copy.problems) lines.push(`  cannot be compared in ${where}: ${safe(p, 200)}`);
+  return lines;
+}
+
+/** `saf pack list` (rule 20): one block per shipped pack with its description and whether `added` (a list of resolved paths of the project's entries) has the folder `copyOf(name)`. */
+export function packListLines(shipped, { dir = PACKS_DIR, copyOf, added }) {
+  if (!shipped.length) return ["No packs are shipped with this version of SAF."];
+  const lines = [];
+  for (const name of shipped) {
+    const pack = readPack(join(dir, name));
+    const state = added.includes(copyOf(name)) ? "added to this project" : "not added";
+    lines.push(`${safe(name, 80)} — ${pack.ok ? safe(pack.description) : `cannot be read: ${safe(pack.problems.join("; "), 200)}`}`, `  ${state}`);
+  }
   return lines;
 }

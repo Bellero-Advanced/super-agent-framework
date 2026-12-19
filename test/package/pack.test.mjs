@@ -24,7 +24,7 @@ const CREATE = join(REPO, "packages", "create-saf");
 test("pack contents: the kit ships, the repo's own tests, examples and dev setup do not", () => {
   const main = packed(REPO);
   const files = main.files.map((f) => f.path);
-  for (const f of ["bin/cli.mjs", "src/install.mjs", "kit/tools-saf/bin/saf.mjs", "kit/tools-saf/VERSION", "kit/claude/skills/saf-setup/SKILL.md", "kit/tools-saf/templates/skills/evidence-before-done/SKILL.md", "README.md", "LICENSE", "package.json"]) {
+  for (const f of ["bin/cli.mjs", "src/install.mjs", "kit/tools-saf/bin/saf.mjs", "kit/tools-saf/VERSION", "kit/tools-saf/packs/README.md", "kit/claude/skills/saf-setup/SKILL.md", "kit/tools-saf/templates/skills/evidence-before-done/SKILL.md", "README.md", "LICENSE", "package.json"]) {
     assert.ok(files.includes(f), `ships ${f}`);
   }
   const junk = files.filter((f) => /^(test|examples|docs|scripts|packages|tools|\.claude|\.saf|\.github)\//.test(f) || /^(CLAUDE\.md|saf\.config\.json)$/.test(f));
@@ -56,7 +56,7 @@ test("tarballs install offline and `npx create-saf` sets up a project end to end
   write(consumer, "answers.json", { project: { name: "My App", type: "api" }, stack: { packageManager: "none" } });
   const log = sh(consumer, "npx --offline create-saf my-app --answers answers.json");
   assert.match(log, /setup generated \d+ file\(s\)/);
-  for (const f of ["CLAUDE.md", "tools/saf/bin/saf.mjs", ".claude/commands/saf.md", ".claude/skills/test-runner/SKILL.md", ".claude/skills/saf-setup/SKILL.md"]) assert.ok(existsSync(join(project, f)), f);
+  for (const f of ["CLAUDE.md", "tools/saf/bin/saf.mjs", "tools/saf/packs/README.md", ".claude/commands/saf.md", ".claude/skills/test-runner/SKILL.md", ".claude/skills/saf-setup/SKILL.md"]) assert.ok(existsSync(join(project, f)), f);
   sh(project, "node tools/saf/bin/saf.mjs task state --check");
   sh(project, "node tools/saf/bin/saf.mjs docs-check");
   sh(project, "node tools/saf/bin/saf.mjs check-secrets");

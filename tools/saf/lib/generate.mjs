@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { openSync, closeSync, fsyncSync, fchmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { CONFIG_FILE, ConfigError, CORE_SKILLS, codeCap, ENGINE_DIR, ENGINE_SCRIPTS, EXTENSION_DIR, HARD_STOP_FACTOR, LOCAL_CONFIG_FILE, MODEL_PRESETS, NEW_SETUP_PAIRING, PAIRING_MODES, ROLE_LIBRARY, SAF_DIR, SKILL_PACKS, UI_PATHS, hasUiRule, isExtensionPath, pairingAgents, resolveConfig, roleTable, scriptCommand, validateConfig, variantNames } from "./config.mjs";
 import { APPROVAL_KINDS } from "./approvals.mjs";
@@ -12,7 +12,7 @@ import { FRICTION_FILE, SELF_FIX_KINDS, SELF_FIX_LIMITS } from "./friction.mjs";
 import { LOG_FILES } from "./auditlog.mjs";
 import { IDEAS_FILE } from "./ideas.mjs";
 import { ORDERS_FILE } from "./orders.mjs";
-import { readPack, realOf, safe, withinOrSame } from "./packs.mjs";
+import { PACK_ADD_FOLDER, PACKS_DIR, PACKS_SHIPPED, folderFiles, packDifference, packListLines, packShowLines, readPack, realOf, safe, shippedName, withinOrSame } from "./packs.mjs";
 import { loadPlan } from "./plan.mjs";
 import { generatedFiles } from "./task.mjs";
 import { render } from "./template.mjs";
@@ -545,6 +545,266 @@ function packFiles(root, config, data, packs) {
     out.push(...files.filter((f) => !linked.includes(f)));
   }
   return out;
+}
+
+/** `saf pack add` / `pack list` messages (data: the same words in the output and in the tests). */
+const PACK_ADD_TEXT = {
+  unknown: (name, shipped) => `✗ "${safe(name, 80)}" is not a pack SAF ships — shipped packs: ${shipped.length ? shipped.join(", ") : "none"}`,
+  unreadable: (name, why) => `✗ the shipped pack "${name}" cannot be read: ${why}`,
+  link: (rel) => `✗ ${rel} is a symbolic link — SAF never writes through a link; nothing was written`,
+  outside: (rel) => `✗ ${rel} would leave the project — nothing was written`,
+  notFolder: (rel) => `✗ ${rel} is not a folder — nothing was written`,
+  differs: (rel, name) => `✗ ${rel} exists and differs from the shipped pack — nothing was written; to see the difference run: node tools/saf/bin/saf.mjs pack add ${name} --update`,
+  nothingToUpdate: (rel, name) => `✗ ${rel} does not exist, so there is nothing to update — nothing was written; to add the pack run: node tools/saf/bin/saf.mjs pack add ${name}`,
+  difference: (rel, n) => `Difference between ${rel} and the shipped pack (${n}):`,
+  same: (rel) => `${rel} already equals the shipped pack.`,
+  dry: (what, cmd) => `Nothing was written. To ${what}, run: ${cmd}`,
+  stepCopy: (rel) => `copy this pack to ${rel}`,
+  stepReplace: (rel) => `replace ${rel} with the shipped pack`,
+  stepEntry: (file) => `add its entry to ${file}`,
+  stepHash: (file) => `change the hash of its entry in ${file}`,
+  nothingToDo: (rel) => `Nothing to do: ${rel} equals the shipped pack and its entry in ${CONFIG_FILE} is in place.`,
+  configBad: (why) => `✗ ${CONFIG_FILE} ${why} — nothing was written`,
+  copied: (rel, n) => `Copied the pack to ${rel} (${n} files).`,
+  replaced: (rel, n) => `Replaced ${rel} with the shipped pack (${n} files).`,
+  entryAdded: (entry) => `Added to ${CONFIG_FILE}, "skills.external": ${JSON.stringify(entry)}`,
+  entryChanged: (entry) => `Changed in ${CONFIG_FILE}, "skills.external": ${JSON.stringify(entry)}`,
+  unchanged: (rel) => `${rel} and its entry in ${CONFIG_FILE} are already in place — nothing changed.`,
+  listConfig: `Note: ${CONFIG_FILE} cannot be read as a JSON object, so no pack is marked as added.`,
+  later: "No skill was installed now: the next setup or upgrade installs the skills of this pack.",
+  failed: (code) => `✗ the pack could not be written (${code ?? "error"}) — the old folder was put back and ${CONFIG_FILE} was not changed by this run; run the command again`,
+};
+
+function syncDirectory(dir) {
+  if (process.platform === "win32") return;
+  const fd = openSync(dir, "r");
+  try { fsyncSync(fd); } finally { closeSync(fd); }
+}
+
+function atomicWrite(file, text) {
+  if (isLink(file)) throw new Error(`Refusing symbolic link: ${file}`);
+  const mode = existsSync(file) ? statSync(file).mode & 0o777 : undefined;
+  const tmp = `${file}.${randomBytes(12).toString("hex")}.tmp`;
+  const fd = openSync(tmp, "wx", mode);
+  try {
+    try {
+      if (mode !== undefined) fchmodSync(fd, mode);
+      writeFileSync(fd, text);
+      fsyncSync(fd);
+    } finally { closeSync(fd); }
+    renameSync(tmp, file);
+    syncDirectory(dirname(file));
+  } catch (e) {
+    rmSync(tmp, { force: true });
+    throw e;
+  }
+}
+
+const configDigest = (file) => existsSync(file) ? sha(readFileSync(file)) : null;
+
+// A rename cannot commit two paths. The durable config selects which generation to keep.
+// Never recursively delete an interrupted run's directory, which may now contain user files.
+function recoverSwap(work, dest, file) {
+  const old = join(work, "old");
+  const stage = join(work, "new");
+  const marker = join(work, "pending.json");
+  if ([work, old, stage, marker, dest, file].some(isLink)) throw new Error("linked recovery path");
+  const record = readJson(marker, null);
+  if (!record || record.name !== basename(dest) || typeof record.existed !== "boolean") throw new Error("invalid recovery record");
+  const current = configDigest(file);
+  const installed = existsSync(dest) && !existsSync(stage);
+  if (current === record.after && installed && readPack(dest).hash === record.hash) {
+    syncDirectory(dirname(file));
+  } else {
+    if (current !== record.before) throw new Error("configuration changed");
+    if (installed && (!record.existed || existsSync(old))) {
+      if (readPack(dest).hash !== record.hash) throw new Error("pack edited during recovery");
+      renameSync(dest, stage);
+    }
+    if (existsSync(old)) {
+      if (existsSync(dest) || !record.existed) throw new Error("destination occupied");
+      renameSync(old, dest);
+    }
+    if (existsSync(dest) !== record.existed) throw new Error("missing backup");
+  }
+  syncDirectory(dirname(dest));
+  syncDirectory(work);
+  renameSync(marker, join(work, "recovered.json"));
+  syncDirectory(work);
+}
+
+/**
+ * `saf pack add <name> [--yes] [--update]` (skill-packs rules 19 and 21). Prints what `pack show` prints, then — only with `yes` — copies the
+ * shipped pack to `packs/<name>/` and adds (or, with `update`, changes) its `skills.external` entry. Nothing is fetched or run. A folder that
+ * exists and differs is never replaced without `update`; a link anywhere on the way is refused; the config is checked before anything is written.
+ * @returns {{ code: 0|1, out: string[], err: string[] }}
+ */
+export function packAdd(root, name, { yes = false, update = false, preview } = {}, { dir = PACKS_DIR, shipped = PACKS_SHIPPED } = {}) {
+  const out = [];
+  const err = [];
+  const done = (code) => ({ code, out, err });
+  const known = shippedName(name, shipped);
+  if (!known) {
+    err.push(PACK_ADD_TEXT.unknown(name, shipped));
+    return done(1);
+  }
+  const src = join(dir, known);
+  const pack = readPack(src);
+  const theirs = pack.ok ? folderFiles(src) : null;
+  if (!pack.ok || theirs.problems.length) {
+    err.push(PACK_ADD_TEXT.unreadable(known, safe([...pack.problems, ...(theirs?.problems ?? [])].join("; "), 300)));
+    return done(1);
+  }
+  const rel = `${PACK_ADD_FOLDER}/${known}`;
+  // The CLI prints these lines before any write. Library callers still receive them in out.
+  const show = (lines) => preview ? preview(lines) : out.push(...lines);
+  show(packShowLines(pack, rel));
+  const parent = join(root, PACK_ADD_FOLDER);
+  const dest = join(parent, known);
+  if (isLink(parent)) err.push(PACK_ADD_TEXT.link(PACK_ADD_FOLDER));
+  else if (existsSync(parent) && !statSync(parent).isDirectory()) err.push(PACK_ADD_TEXT.notFolder(PACK_ADD_FOLDER));
+  else if (isLink(dest)) err.push(PACK_ADD_TEXT.link(rel));
+  else if (!staysInside(dest, realOf(root))) err.push(PACK_ADD_TEXT.outside(rel));
+  else if (existsSync(dest) && !statSync(dest).isDirectory()) err.push(PACK_ADD_TEXT.notFolder(rel));
+  if (err.length) return done(1);
+  const file = join(root, CONFIG_FILE);
+  if (existsSync(parent) && statSync(parent).isDirectory()) {
+    for (const item of readdirSync(parent, { withFileTypes: true })) {
+      const prefix = `.${known}.saf-`;
+      if (!item.isDirectory() || !item.name.startsWith(prefix) || !/^[a-f0-9]{24}$/.test(item.name.slice(prefix.length))) continue;
+      const work = join(parent, item.name);
+      if (!existsSync(join(work, "pending.json"))) continue;
+      if (!yes) return { code: 1, out, err: [`Pending recovery in ${safe(work, 1024)}. Retry with --yes.`] };
+      try {
+        recoverSwap(work, dest, file);
+        out.push(`Recovered interrupted pack operation. Preserved files in ${safe(work, 1024)}`);
+      } catch (e) {
+        return { code: 1, out, err: [`Recovery stopped at ${safe(work, 1024)}: ${safe(e.message)}`] };
+      }
+    }
+  }
+  const exists = existsSync(dest);
+  const local = exists ? folderFiles(dest) : null;
+  if (local?.problems.length) {
+    err.push(`✗ Cannot safely replace ${rel}: ${local.problems.join("; ")}`);
+    return done(1);
+  }
+  const diff = local ? packDifference(theirs, local, rel) : [];
+  if (exists && diff.length && !update) {
+    err.push(PACK_ADD_TEXT.differs(rel, known));
+    return done(1);
+  }
+  if (update && !exists) {
+    err.push(PACK_ADD_TEXT.nothingToUpdate(rel, known));
+    return done(1);
+  }
+  if (update) show(["", ...(diff.length ? [PACK_ADD_TEXT.difference(rel, diff.length), ...diff] : [PACK_ADD_TEXT.same(rel)])]);
+  // the config first: a config SAF cannot read or that the new entry would make invalid stops everything before a file is written
+  let raw = {};
+  if (isLink(file)) err.push(PACK_ADD_TEXT.configBad("is a symbolic link"));
+  else if (existsSync(file)) {
+    raw = readJson(file, null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) err.push(PACK_ADD_TEXT.configBad("cannot be read as a JSON object"));
+  }
+  if (err.length) return done(1);
+  const next = JSON.parse(JSON.stringify(raw));
+  next.skills ??= {};
+  if (!isObject(next.skills) || (next.skills.external !== undefined && !Array.isArray(next.skills.external))) {
+    err.push(PACK_ADD_TEXT.configBad(`has "skills" or "skills.external" in a shape SAF cannot add to`));
+    return done(1);
+  }
+  next.skills.external ??= [];
+  const entry = { path: rel, sha256: pack.hash };
+  const at = next.skills.external.findIndex((e) => isObject(e) && typeof e.path === "string" && resolve(root, e.path) === dest);
+  const had = at >= 0;
+  const changed = !had || next.skills.external[at].sha256 !== entry.sha256;
+  if (!had) next.skills.external.push(entry);
+  else if (changed) next.skills.external[at] = { ...next.skills.external[at], sha256: entry.sha256 };
+  const errors = validateConfig(next);
+  if (errors.length) {
+    err.push(PACK_ADD_TEXT.configBad(`would be invalid (${errors[0]})`));
+    return done(1);
+  }
+  const copy = !exists || diff.length > 0;
+  if (!yes) {
+    // what --yes would really do: copy or replace the folder, add or change the entry, or nothing
+    const steps = [...(copy ? [exists ? PACK_ADD_TEXT.stepReplace(rel) : PACK_ADD_TEXT.stepCopy(rel)] : []), ...(changed ? [had ? PACK_ADD_TEXT.stepHash(CONFIG_FILE) : PACK_ADD_TEXT.stepEntry(CONFIG_FILE)] : [])];
+    out.push("", steps.length ? PACK_ADD_TEXT.dry(steps.join(" and "), `node tools/saf/bin/saf.mjs pack add ${known}${update ? " --update" : ""} --yes`) : PACK_ADD_TEXT.nothingToDo(rel));
+    return done(0);
+  }
+  let work; // a folder of ours, unique and new: the staged copy and the old folder moved aside live in it
+  const text = `${JSON.stringify(next, null, 2)}\n`;
+  let pending = false;
+  try {
+    if (copy) {
+      mkdirSync(parent, { recursive: true });
+      syncDirectory(root);
+      const scratch = join(parent, `.${known}.saf-${randomBytes(12).toString("hex")}`);
+      mkdirSync(scratch, { mode: 0o700 });
+      work = scratch;
+      syncDirectory(parent);
+      const stage = join(work, "new");
+      for (const [name, buf] of theirs.files) {
+        const to = join(stage, ...name.split("/"));
+        mkdirSync(dirname(to), { recursive: true });
+        atomicWrite(to, buf);
+        for (let d = dirname(to); d !== stage; d = dirname(d)) syncDirectory(dirname(d));
+      }
+      if (readPack(stage).hash !== pack.hash) throw Object.assign(new Error("staged copy differs"), { code: "EHASH" });
+      const before = configDigest(file);
+      atomicWrite(join(work, "pending.json"), JSON.stringify({
+        name: known, existed: exists, before, after: changed ? sha(text) : before, hash: pack.hash,
+      }));
+      pending = true;
+      if (exists) {
+        renameSync(dest, join(work, "old"));
+        syncDirectory(work);
+        syncDirectory(parent);
+      }
+      renameSync(stage, dest);
+      syncDirectory(parent);
+      syncDirectory(work);
+    }
+    if (changed) atomicWrite(file, text);
+  } catch (e) {
+    if (pending) {
+      try { recoverSwap(work, dest, file); }
+      catch (failure) {
+        err.push(`Recovery stopped. Keep ${safe(work, 1024)}: ${safe(failure.message)}`);
+        return done(1);
+      }
+    }
+    if (work) rmSync(work, { recursive: true, force: true });
+    err.push(exists && pending && existsSync(dest) && readPack(dest).hash !== pack.hash
+      ? PACK_ADD_TEXT.failed(e.code) : `Pack write failed (${safe(e.code ?? e.message)}). Check ${rel} and ${CONFIG_FILE}.`);
+    return done(1);
+  }
+  if (work) {
+    try {
+      renameSync(join(work, "pending.json"), join(work, "committed.json"));
+      syncDirectory(work);
+      rmSync(work, { recursive: true, force: true });
+    } catch (e) {
+      err.push(`Pack and config committed. Could not clean up ${safe(work, 1024)}: ${safe(e.message)}`);
+    }
+  }
+  out.push("");
+  if (copy) out.push((exists ? PACK_ADD_TEXT.replaced : PACK_ADD_TEXT.copied)(rel, theirs.files.size));
+  if (changed) out.push((had ? PACK_ADD_TEXT.entryChanged : PACK_ADD_TEXT.entryAdded)(had ? next.skills.external[at] : entry));
+  if (!copy && !changed) out.push(PACK_ADD_TEXT.unchanged(rel));
+  else out.push(PACK_ADD_TEXT.later);
+  return done(0);
+}
+
+/** `saf pack list` (rule 20): every shipped pack with its description and whether this project has an entry for its folder. */
+export function packList(root, { dir = PACKS_DIR, shipped = PACKS_SHIPPED } = {}) {
+  const file = join(root, CONFIG_FILE);
+  const raw = existsSync(file) ? readJson(file, null) : {};
+  const unreadable = !isObject(raw);
+  const entries = Array.isArray(raw?.skills?.external) ? raw.skills.external : [];
+  const added = entries.filter((e) => isObject(e) && typeof e.path === "string").map((e) => resolve(root, e.path));
+  const lines = packListLines(shipped, { dir, copyOf: (name) => join(root, PACK_ADD_FOLDER, name), added });
+  return unreadable ? [...lines, "", PACK_ADD_TEXT.listConfig] : lines;
 }
 
 /** The pack bookkeeping of one run: what the manifest recorded before (`packs`, `files`), and what the run adds. */
@@ -1201,7 +1461,7 @@ export function applySetup(root, plan) {
   if (m.rulesMove) moveAside(root, m.rulesMove.path, m.rulesMove.to);
   if (m.gitignore.text !== null) writeFileSync(join(root, ".gitignore"), m.gitignore.text);
   if (m.packageJson.text !== null) writeFileSync(join(root, "package.json"), m.packageJson.text);
-  writeFileSync(join(root, CONFIG_FILE), m.config.text);
+  atomicWrite(join(root, CONFIG_FILE), m.config.text);
   for (const a of plan.actions) {
     if (a.content === undefined || a.action === "keep-edited" || a.action === "same") continue;
     if (a.to) moveAside(root, a.path, a.to);
@@ -1214,7 +1474,8 @@ export function applySetup(root, plan) {
   if (s.archivedTo) moveAside(root, SETTINGS, s.archivedTo);
   writeAt(root, SETTINGS, s.text);
   for (const f of m.status) if (f.action !== "same") writeAt(root, f.path, f.content);
-  writeAt(root, MANIFEST, m.manifest.text);
+  mkdirSync(dirname(join(root, MANIFEST)), { recursive: true });
+  atomicWrite(join(root, MANIFEST), m.manifest.text);
   return report;
 }
 
@@ -1357,6 +1618,6 @@ export function refreshKitFiles(root) {
   else delete manifest.packs;
   addUpgradeHooks(root, report);
   mkdirSync(join(root, ".saf"), { recursive: true });
-  writeFileSync(join(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+  atomicWrite(join(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   return report;
 }
