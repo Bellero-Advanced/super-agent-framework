@@ -338,3 +338,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-243 · 2026-12-19 · T-M7-26 · kit/tools-saf/lib/providers.mjs · lintable · A commit combining evidence with the verified files may require another verification despite identical hashes.
 - B-244 · 2026-12-19 · T-M7-22 · kit/tools-saf/lib/generate.mjs · lintable · Check packs parent type before preview. A regular file prevents mkdir on apply.
 - B-245 · 2026-12-19 · T-M7-22 · kit/tools-saf/lib/generate.mjs · lintable · Escape filesystem paths and exception text in interrupted swap diagnostics using safe().
+- B-244 → folded · 2026-12-19 · T-M7-28
+- B-245 → folded · 2026-12-19 · T-M7-28
