@@ -4,8 +4,8 @@
 
 ## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 4/8
 
-- In progress: none
-- Next: T-M11-05 Lint names the docs that describe a card's touch files
+- In progress: **T-M11-05** Lint names the docs that describe a card's touch files — started 2026-12-19 23:35 · not verified yet · lane 2 · .claude/worktrees/T-M11-05
+- Next: no card can start yet — T-M11-06 waits for T-M11-05 · T-M11-07 waits for T-M11-06 · T-M11-08 waits for T-M11-07 must pass first
 - budget 8 · planned 8 · added 0
 
 | Card | Work | Status | Evidence |
@@ -14,7 +14,7 @@
 | [T-M11-02](tasks/M11/T-M11-02.md) | A release is prepared only on a green CI run | ✓ passed | [T-M11-02.json](evidence/T-M11-02.json) · passed 2026-12-19 23:09 (13 commands) · full suite deferred to gate |
 | [T-M11-03](tasks/M11/T-M11-03.md) | Handoff shows a release in flight | ✓ passed | [T-M11-03.json](evidence/T-M11-03.json) · passed 2026-12-19 23:24 (7 commands) · full suite deferred to gate |
 | [T-M11-04](tasks/M11/T-M11-04.md) | Refresh keeps the example plan docs and the root commands block in step | ✓ passed | [T-M11-04.json](evidence/T-M11-04.json) · passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate |
-| [T-M11-05](tasks/M11/T-M11-05.md) | Lint names the docs that describe a card's touch files | · not started | – |
+| [T-M11-05](tasks/M11/T-M11-05.md) | Lint names the docs that describe a card's touch files | ▶ in progress | [T-M11-05.json](evidence/T-M11-05.json) · started 2026-12-19 23:35 · not verified yet |
 | [T-M11-06](tasks/M11/T-M11-06.md) | Checks for copied values, duplicate exports and unused imports | · not started | – |
 | [T-M11-07](tasks/M11/T-M11-07.md) | Discovery: what fix rounds cost and how to cut it | · not started | – |
 | [T-M11-08](tasks/M11/T-M11-08.md) | Cards write changelog fragments that the release folds in | · not started | – |
@@ -31,11 +31,11 @@
 
 ## Latest evidence
 
+- T-M11-05 Lint names the docs that describe a card's touch files — started 2026-12-19 23:35 · not verified yet
 - T-M11-04 Refresh keeps the example plan docs and the root commands block in step — passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate
 - T-M11-03 Handoff shows a release in flight — passed 2026-12-19 23:24 (7 commands) · full suite deferred to gate
 - T-M11-02 A release is prepared only on a green CI run — passed 2026-12-19 23:09 (13 commands) · full suite deferred to gate
 - T-M11-01 Codex sessions start with the SAF status block — passed 2026-12-19 23:03 (9 commands) · full suite deferred to gate
-- T-M10-02 Run the LWF bridge tests from the real Windows temporary directory — passed 2026-12-19 22:06 (5 commands) · full suite deferred to gate
 
 ## Other milestones
 
