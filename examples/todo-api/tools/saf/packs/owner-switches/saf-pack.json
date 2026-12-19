@@ -1,0 +1,8 @@
+{
+  "name": "owner-switches",
+  "version": "1.0.0",
+  "description": "Document owner-only switches for regulated integrations.",
+  "skills": [
+    "regulated-switch-checklist"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "security-scanners",
+  "version": "1.0.0",
+  "description": "Review version and checksum pins for project-managed scanners.",
+  "skills": [
+    "scanner-pin-policy"
+  ]
+}

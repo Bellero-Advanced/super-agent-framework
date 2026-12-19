@@ -1,0 +1,8 @@
+{
+  "name": "submodule-deploy",
+  "version": "1.0.0",
+  "description": "Review and authorize submodule pushes that deploy production.",
+  "skills": [
+    "submodule-push-release"
+  ]
+}
