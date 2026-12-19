@@ -2,8 +2,8 @@
   "id": "M8",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T12:41:41.717Z",
-    "head": "c9797c656a266ab9a00c0276da70aec5c46d34f5",
+    "at": "2026-12-19T13:15:31.236Z",
+    "head": "d1c3d53f74afe12bfda26b536f2724d63aa5dc54",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -33,7 +33,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 616,
+            "ms": 652,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -54,27 +54,25 @@
               "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
-              "464 scenario(s) in 53 spec(s) · with test 455 · gaps 9 · gaps of started cards 0"
+              "464 scenario(s) in 53 spec(s) · with test 463 · gaps 1 · gaps of started cards 0"
             ]
           },
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 287,
+            "ms": 219,
             "tail": [
-              "> super-agent-framework@0.6.0 task:lint",
+              "> super-agent-framework@0.6.1 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
-              "T-M9-01 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/approvals.test.mjs, test/unit/audit-logs.test.mjs, test/unit/budget.test.mjs, test/unit/card-lint.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/cli-strict.test.mjs, and 63 more",
-              "T-M9-02 warn touch-tests: these tests read files this card changes — add them to touch if the change breaks them: test/unit/approvals.test.mjs, test/unit/audit-logs.test.mjs, test/unit/budget.test.mjs, test/unit/card-lint.test.mjs, test/unit/card-sizes.test.mjs, test/unit/card-steps.test.mjs, test/unit/checks.test.mjs, test/unit/cli-strict.test.mjs, and 61 more",
-              "2 cards · 0 errors · 2 warnings"
+              "0 cards · 0 errors · 0 warnings"
             ]
           },
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 162,
+            "ms": 164,
             "tail": [
-              "> super-agent-framework@0.6.0 task:approve",
+              "> super-agent-framework@0.6.1 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
               "no approved files"
             ]
@@ -88,9 +86,9 @@
           {
             "cmd": "npm run saf:refresh -- --check",
             "exit": 0,
-            "ms": 261,
+            "ms": 274,
             "tail": [
-              "> super-agent-framework@0.6.0 saf:refresh",
+              "> super-agent-framework@0.6.1 saf:refresh",
               "> node scripts/refresh-copies.mjs --check",
               "check: 3 copies equal kit/"
             ]
@@ -98,48 +96,48 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 29309,
+            "ms": 30457,
             "tail": [
-              "ok 1324 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 1345 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 56.721939",
+              "  duration_ms: 55.380441",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 1325 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1346 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 143.678592",
+              "  duration_ms: 144.5709",
               "  type: 'test'",
               "  ...",
-              "1..1325",
-              "# tests 1325",
+              "1..1346",
+              "# tests 1346",
               "# suites 0",
-              "# pass 1324",
+              "# pass 1345",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 29116.613065"
+              "# duration_ms 30264.797367"
             ]
           },
           {
             "cmd": "npm run docs:check",
             "exit": 0,
-            "ms": 231,
+            "ms": 232,
             "tail": [
-              "> super-agent-framework@0.6.0 docs:check",
+              "> super-agent-framework@0.6.1 docs:check",
               "> node tools/saf/bin/saf.mjs docs-check",
-              "✓ docs:check passed — 460 markdown file(s) · 713 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+              "✓ docs:check passed — 463 markdown file(s) · 717 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
             ]
           },
           {
             "cmd": "npm run check-secrets",
             "exit": 0,
-            "ms": 317,
+            "ms": 345,
             "tail": [
-              "> super-agent-framework@0.6.0 check-secrets",
+              "> super-agent-framework@0.6.1 check-secrets",
               "> node tools/saf/bin/saf.mjs check-secrets",
-              "✓ check-secrets: <redacted> findings in 1190 scanned file(s)"
+              "✓ check-secrets: <redacted> findings in 1211 scanned file(s)"
             ]
           }
         ]
