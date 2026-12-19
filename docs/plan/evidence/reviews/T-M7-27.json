@@ -14,6 +14,17 @@
       "head": "5ffb7db05ba2421bf6eceda3c76adc35adf35562",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T10:13:36.801Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T10:15:46.510Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh review passed including advisory Stop failures and all three acceptance scenarios",
+      "axis": "spec",
+      "head": "619b46e5de96d37a181e9af8034b6d24cd7bf4b1",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T10:14:52.522Z"
     }
   ]
 }
