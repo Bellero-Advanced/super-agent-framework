@@ -13,46 +13,46 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M10-01",
   "worktree": ".claude/worktrees/T-M10-01",
   "verified": {
-    "at": "2026-12-19T13:26:49.411Z",
-    "head": "39f5232f8a2b50792fc226e374977b5cd4f8df4a",
+    "at": "2026-12-19T13:30:47.042Z",
+    "head": "538c86bfda8879cd6644dcd854642f2044184d32",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/e2e/lwf-bridge.test.mjs",
         "exit": 0,
-        "ms": 8257,
+        "ms": 4983,
         "tail": [
-          "ok 4 - LWF-AC-04 native worktree, verification, independent review gate and reporting coexist",
+          "ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes",
           "  ---",
-          "  duration_ms: 3941.009834",
+          "  duration_ms: 360.297478",
           "  type: 'test'",
           "  ...",
-          "# Subtest: LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writing",
-          "ok 5 - LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writing",
+          "# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion",
           "  ---",
-          "  duration_ms: 1788.464961",
+          "  duration_ms: 409.205386",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..7",
+          "# tests 7",
           "# suites 0",
-          "# pass 5",
+          "# pass 7",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 8157.743626"
+          "# duration_ms 4948.828794"
         ]
       },
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 1969,
+        "ms": 665,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -79,7 +79,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 865,
+        "ms": 248,
         "tail": [
           "> super-agent-framework@0.6.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 816,
+        "ms": 557,
         "tail": [
           "> super-agent-framework@0.6.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -99,28 +99,28 @@
       {
         "cmd": "node --test 'test/e2e/lwf-bridge.test.mjs'",
         "exit": 0,
-        "ms": 11737,
+        "ms": 9519,
         "tail": [
-          "ok 4 - LWF-AC-04 native worktree, verification, independent review gate and reporting coexist",
+          "ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes",
           "  ---",
-          "  duration_ms: 5176.894665",
+          "  duration_ms: 645.615987",
           "  type: 'test'",
           "  ...",
-          "# Subtest: LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writing",
-          "ok 5 - LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writing",
+          "# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion",
+          "ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion",
           "  ---",
-          "  duration_ms: 1189.924268",
+          "  duration_ms: 737.97531",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..7",
+          "# tests 7",
           "# suites 0",
-          "# pass 5",
+          "# pass 7",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 11672.039778"
+          "# duration_ms 9465.830702"
         ]
       }
     ],
@@ -133,9 +133,9 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "docs/migrate.md": "806635487382e3204588260f8f5fa7807a573889",
-        "scripts/lwf-bridge.mjs": "071102e5d360f8c1613f4584cb09583deafed90b",
-        "test/e2e/lwf-bridge.test.mjs": "e7d12420348fcc774815d3ad48c42fa87009acf6"
+        "docs/migrate.md": "044e552606a09d4d5b5c7d695d42f8191435fed5",
+        "scripts/lwf-bridge.mjs": "4ed20c8ec8206732e096176b05d3a5c2b0c929c7",
+        "test/e2e/lwf-bridge.test.mjs": "6f8773576efb4c5842ea72aa6205d9d08c224673"
       }
     },
     "scenarios": {
@@ -151,12 +151,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 476,
+        "lines": 494,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 187,
+        "lines": 234,
         "cap": 600,
         "stop": 1200
       },
