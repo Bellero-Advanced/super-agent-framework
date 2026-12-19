@@ -104,19 +104,34 @@ See a real project taken through two milestones: [examples/todo-api](examples/to
 
 [MIT](LICENSE)
 
-## Switch between Claude Code and Codex
+## Switch between Claude Code, Codex and Gemini
 
 Use `saf init --provider both` for a new project or `saf upgrade --provider both` for an existing SAF install.
-The default is `claude`. Both `codex` and `both` add AGENTS.md and the Codex SAF skill.
-Codex reads the shared roles, rules and skills under .claude. Existing custom entry points are preserved.
-For first setup in Codex, ask it to follow .claude/skills/saf-setup/SKILL.md.
+For Gemini, use `saf init --provider gemini` or `saf upgrade --provider gemini`.
+Use `--provider all` with either command to add both integrations. The default is `claude`.
+Every mode installs the shared SAF files. The `codex` and `both` modes add Codex,
+and `gemini` adds GEMINI.md and shared skill references under .agents/skills.
+For first setup in Codex or Gemini, open the project and follow .claude/skills/saf-setup/SKILL.md.
 
 After a rate limit, open the same Git checkout with the other client. Run
 `node tools/saf/bin/handoff.mjs` from main or a card worktree. The command reads the main plan
 and inspects the actual lane, including uncommitted changes. Read the listed card and review history,
 check staged and unstaged diffs, then resume in the reported worktree. Stop the previous writer first.
-Claude hooks do not run in Codex. Read the matching rules before editing and keep the same checks,
-owner approvals and independent review. This command does not transfer conversations or start an AI session.
+In Codex or Gemini, read the matching .claude/rules before editing and keep the same checks,
+owner approvals and independent review. Handoff reads the Git worktree and SAF evidence.
+
+Commit source changes before running `npm run task:verify -- <id>`, then commit the evidence separately.
+If you committed source and evidence together after verification, handoff may ask you to verify again
+even if the verified file hashes still match. Run the same verification on the clean source commit
+and commit the refreshed evidence separately before requesting review.
+
+### Gemini setup
+
+Read GEMINI.md for the workflow, then use the shared roles under .claude/agents and skills under .claude/skills.
+After setup or a skill change, run `node tools/saf/bin/gemini.mjs sync`. It adds missing skill references
+and preserves custom files. If sync reports a custom GEMINI.md or skill, add a reference to
+.claude/commands/saf.md and `node tools/saf/bin/handoff.mjs` to your instructions.
+Gemini support uses project instructions and installs no native roles or hooks.
 
 ### Native Codex setup
 
