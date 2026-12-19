@@ -28,14 +28,14 @@
 
 ## Active milestone M9 Decide what deserves a build — cards done 1/2
 
-- In progress: none
-- Next: T-M9-02 Hold dependent builds until the owner approves the evidence
+- In progress: **T-M9-02** Hold dependent builds until the owner approves the evidence — started 2026-12-19 13:00 · not verified yet · lane 1 · .claude/worktrees/T-M9-02
+- Next: none — only cards in progress remain
 - budget 2 · planned 2 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M9-01](tasks/M9/T-M9-01.md) | Check a discovery decision before committing to a feature | ✓ passed | [T-M9-01.json](evidence/T-M9-01.json) · passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate |
-| [T-M9-02](tasks/M9/T-M9-02.md) | Hold dependent builds until the owner approves the evidence | · not started | – |
+| [T-M9-02](tasks/M9/T-M9-02.md) | Hold dependent builds until the owner approves the evidence | ▶ in progress | [T-M9-02.json](evidence/T-M9-02.json) · started 2026-12-19 13:00 · not verified yet |
 
 ### Exit gates of M9 (checked with `npm run task:verify -- M9`)
 
@@ -50,11 +50,11 @@
 
 ## Latest evidence
 
+- T-M9-02 Hold dependent builds until the owner approves the evidence — started 2026-12-19 13:00 · not verified yet
 - T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
 - T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — passed 2026-12-19 12:31 (6 commands) · full suite deferred to gate
-- T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
 
 ## Other milestones
 
