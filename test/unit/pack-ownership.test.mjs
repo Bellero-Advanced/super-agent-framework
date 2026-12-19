@@ -86,14 +86,16 @@ test("PACK-AC-11 the rebuilt-record warning prints folder names as safe text", (
   const esc = String.fromCharCode(27);
   const m = manifestOf(root);
   m.packs["team-pack"].skills = "alpha";
+  const installed = tree(root, ".claude/skills");
+  // Recovery reads folder names from the manifest, which may have come from another OS.
   const name = `bad${esc}[31mname`;
   m.files[`.claude/skills/${name}/SKILL.md`] = m.files[".claude/skills/alpha/SKILL.md"];
-  mkdirSync(at(root, `.claude/skills/${name}`), { recursive: true });
-  writeFileSync(at(root, `.claude/skills/${name}/SKILL.md`), "x\n");
   writeFileSync(at(root, ".saf/manifest.json"), `${JSON.stringify(m, null, 2)}\n`);
   rmSync(a, { recursive: true, force: true });
   const report = refreshKitFiles(root);
   const text = report.warnings.join("\n");
+  assert.deepEqual(tree(root, ".claude/skills"), installed);
+  assert.deepEqual(manifestOf(root).packs["team-pack"].skills, ["alpha", name]);
   assert.match(text, /record was rebuilt/);
   assert.ok(!text.includes(esc), "no terminal escape reaches the output");
   assert.ok(text.includes("bad?[31mname"), `the escaped name is printed as safe text: ${text}`);
