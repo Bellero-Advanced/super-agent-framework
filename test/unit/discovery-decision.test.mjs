@@ -85,7 +85,7 @@ test("DISC-AC-01 the local checker shows repeat use and unknown payment in both 
 test("DISC-AC-02 verification runs the criterion and records decision field errors", async () => {
   const cases = {
     currentAlternative: (d) => delete d.currentAlternative,
-    "use.source": (d) => { d.use.source = "<source>"; },
+    "use.source": (d) => { d.use.source = "Interview {{reference}}"; },
     "experiment.timebox": (d) => delete d.experiment.timebox,
     "experiment.observed": (d) => { d.experiment.observed = -1; },
     Outcome: () => {},
@@ -203,4 +203,43 @@ symlinkSync(${JSON.stringify(outside)}, "docs/discovery", ${JSON.stringify(proce
     { file: OUT, field: "decision_output", problem: "link" },
   ]);
   assert.doesNotMatch(JSON.stringify(evidence), /private marker/);
+});
+
+test("DISC-AC-04 verification refuses ordinary siblings behind a linked discovery directory", async () => {
+  const sibling = "docs/discovery/notes.md";
+  const outside = tmp("saf-discovery-sibling-");
+  write(outside, "export.json", result());
+  write(outside, "notes.md", "private sibling");
+  const script = `
+import { symlinkSync } from "node:fs";
+symlinkSync(${JSON.stringify(outside)}, "docs/discovery", ${JSON.stringify(process.platform === "win32" ? "junction" : "dir")});
+`;
+  const p = await project({ notesScript: script, output: [OUT, sibling], criteria: ["node note.mjs"] });
+  p.begin();
+  const evidence = await p.verify();
+  assert.equal(evidence.verified.commands[0].exit, 0);
+  assert.equal(evidence.status, "failed");
+  assert.ok(evidence.verified.output.some((error) => error.file === sibling && error.problem === "link"));
+  assert.doesNotMatch(JSON.stringify(evidence), /private sibling/);
+});
+
+test("DISC-AC-04 verification refuses output declarations changed by its commands", async () => {
+  const criteria = ["node note.mjs"];
+  for (const [before, after, field] of [
+    [{ path: null, output: [LEGACY] }, { output: [OUT, LEGACY] }, "decision_output"],
+    [{ output: [OUT, LEGACY] }, { output: [OUT, "docs/new.md"], touch: [OUT, LEGACY, "docs/new.md"] }, "output"],
+    [{ path: null, output: [LEGACY] }, { path: null, output: ["docs/new.md"], touch: [LEGACY, "docs/new.md"] }, "output"],
+  ]) {
+    const notesScript = `import { writeFileSync } from "node:fs";
+writeFileSync(${JSON.stringify(CARD)}, ${JSON.stringify(source({ ...after, criteria }))});
+`;
+    const p = await project({ ...before, criteria, notesScript, ...(before.path === null ? {} : { document: result() }) });
+    p.begin();
+    write(p.root, LEGACY, "Nonempty existing output");
+    const evidence = await p.verify();
+    assert.equal(evidence.verified.commands[0].exit, 0);
+    assert.equal(evidence.status, "failed", field);
+    assert.ok(evidence.verified.output.some((error) => error.field === field && error.problem === "changed"));
+    assert.equal(evidence.verified.decision, undefined);
+  }
 });

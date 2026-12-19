@@ -12,7 +12,7 @@ const text = {
     optIn: "To check a decision, add decision_output and list the same file in output and touch.",
     path: "Use a literal project-relative JSON path under docs/discovery/.",
     lists: "List the exact decision_output path in both output and touch.",
-    changed: "Restore a readable card with a stable decision_output and verify again.",
+    changed: "Restore the original discovery declaration and verify again.",
     link: "Replace the symbolic link with a real directory or file inside the project.",
     regular: "Use a regular file inside real project directories.",
     missing: "Write the decision JSON at decision_output.",
@@ -51,7 +51,7 @@ const text = {
     optIn: "เพิ่ม decision_output แล้วระบุไฟล์เดียวกันใน output และ touch เพื่อใช้ตัวตรวจผล",
     path: "ระบุพาธไฟล์ JSON ใต้ docs/discovery/ โดยเริ่มจากโฟลเดอร์โปรเจกต์และใช้ชื่อไฟล์ตรง ๆ",
     lists: "ระบุพาธเดียวกับ decision_output ทั้งใน output และ touch",
-    changed: "แก้ให้การ์ดอ่านได้และคงพาธ decision_output เดิมระหว่าง verify แล้วตรวจอีกครั้ง",
+    changed: "คืนค่าข้อมูลประกาศของการ์ดสำรวจให้เหมือนก่อน verify แล้วตรวจอีกครั้ง",
     link: "แทนที่ลิงก์ด้วยโฟลเดอร์หรือไฟล์จริงภายในโปรเจกต์",
     regular: "ใช้ไฟล์ปกติในโฟลเดอร์จริงภายในโปรเจกต์",
     missing: "เขียนผลการตัดสินใจเป็น JSON ตามพาธใน decision_output",
@@ -86,6 +86,8 @@ const text = {
 
 export const discoveryText = (lang) => text[lang] ?? text.en;
 const pathError = (problem) => ({ field: "decision_output", problem });
+const unsafeChars = /[\\:*?"<>|[\]{}\u0000-\u001f\u007f]/u;
+const unsafePart = (part) => !part || /[. ]$/u.test(part) || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(part);
 
 /** Rule 1: structural checks are also used by the plan, which need not have the result yet. */
 export function decisionDeclarationError(card) {
@@ -93,8 +95,7 @@ export function decisionDeclarationError(card) {
   if (path === undefined) return null;
   if (card.kind !== "discovery") return pathError("kind");
   if (typeof path !== "string" || !path.startsWith("docs/discovery/") || !path.endsWith(".json") ||
-      /[\\:*?"<>|[\]{}\u0000-\u001f\u007f]/u.test(path) ||
-      path.split("/").some((part) => !part || /[. ]$/u.test(part) || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(part)) ||
+      unsafeChars.test(path) || path.split("/").some(unsafePart) ||
       path.endsWith("/.json")) return pathError("path");
   if (!card.output.includes(path) || !card.touch.includes(path)) return pathError("lists");
   return null;
@@ -104,6 +105,7 @@ export function decisionDeclarationError(card) {
 export function decisionPathError(root, path) {
   let at = root;
   const parts = path.split("/");
+  if (unsafeChars.test(path) || parts.some(unsafePart)) return pathError("outside");
   for (const [index, part] of parts.entries()) {
     at = join(at, part);
     try {
@@ -122,7 +124,8 @@ const EXPERIMENT_TEXT = ["test", "metric", "timebox", "stopRule"];
 const STATUSES = ["observed", "reported", "unknown"];
 const DECISIONS = ["build", "iterate", "stop"];
 const placeholder = /^(?:\.{2,}|…+|[-–—?]+|\[[^\]]+\]|<[^>]+>|\{\{.+\}\}|(?:TODO|TBD|TBC|placeholder|fill (?:in|me)|ใส่ข้อมูล|กรอกข้อมูล)(?:[\s:.].*)?)$/iu;
-const specific = (v) => typeof v === "string" && Boolean(v.trim()) && !placeholder.test(v.trim());
+const embeddedPlaceholder = /\{\{[^{}]+\}\}|<\s*[\p{L}][\p{L}\p{N}_. -]*>/u;
+const specific = (v) => typeof v === "string" && Boolean(v.trim()) && !placeholder.test(v.trim()) && !embeddedPlaceholder.test(v);
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function fieldErrors(doc, outcome) {
@@ -163,23 +166,30 @@ function fieldErrors(doc, outcome) {
   return errors;
 }
 
+// Read either an opted-in decision or one of its sibling outputs without following links.
+export function readDiscoveryOutput(root, path) {
+  const error = decisionPathError(root, path);
+  if (error) return { error };
+  let fd;
+  try {
+    fd = openSync(join(root, path), constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+    if (!fstatSync(fd).isFile()) return { error: pathError("regular") };
+    return { bytes: readFileSync(fd) };
+  } catch {
+    return { error: pathError("unreadable") };
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 /** Rules 1–7: local, shared check. A successful digest always describes the exact bytes parsed. */
 export function readDiscoveryDecision(root, card) {
   const path = card.decisionOutput;
   if (path === undefined) return { errors: [] };
-  const error = decisionDeclarationError(card) ?? decisionPathError(root, path);
+  const error = decisionDeclarationError(card);
   if (error) return { errors: [error] };
-  let fd;
-  let bytes;
-  try {
-    fd = openSync(join(root, path), constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
-    if (!fstatSync(fd).isFile()) return { errors: [pathError("regular")] };
-    bytes = readFileSync(fd);
-  } catch {
-    return { errors: [pathError("unreadable")] };
-  } finally {
-    if (fd !== undefined) closeSync(fd);
-  }
+  const { error: readError, bytes } = readDiscoveryOutput(root, path);
+  if (readError) return { errors: [readError] };
   let document;
   try {
     document = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
