@@ -2,8 +2,8 @@
   "id": "M10",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T13:36:23.577Z",
-    "head": "ede90896e41e0e1520d66d3f1088c20d72ef3592",
+    "at": "2026-12-19T21:46:25.292Z",
+    "head": "a854a2e446bd8e8f7878d4bde43d9f679d56db78",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -30,17 +30,17 @@
           {
             "cmd": "node --test test/e2e/lwf-bridge.test.mjs",
             "exit": 0,
-            "ms": 4643,
+            "ms": 5235,
             "tail": [
               "ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes",
               "  ---",
-              "  duration_ms: 331.432136",
+              "  duration_ms: 350.478454",
               "  type: 'test'",
               "  ...",
               "# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion",
               "ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion",
               "  ---",
-              "  duration_ms: 365.038938",
+              "  duration_ms: 395.361756",
               "  type: 'test'",
               "  ...",
               "1..7",
@@ -51,13 +51,13 @@
               "# cancelled 0",
               "# skipped 0",
               "# todo 0",
-              "# duration_ms 4608.983028"
+              "# duration_ms 5195.472191"
             ]
           },
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 635,
+            "ms": 670,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -78,13 +78,13 @@
               "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
-              "469 scenario(s) in 54 spec(s) · with test 468 · gaps 1 · gaps of started cards 0"
+              "479 scenario(s) in 54 spec(s) · with test 478 · gaps 1 · gaps of started cards 0"
             ]
           },
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 214,
+            "ms": 227,
             "tail": [
               "> super-agent-framework@0.6.1 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
@@ -94,7 +94,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 166,
+            "ms": 183,
             "tail": [
               "> super-agent-framework@0.6.1 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
@@ -110,7 +110,7 @@
           {
             "cmd": "npm run saf:refresh -- --check",
             "exit": 0,
-            "ms": 261,
+            "ms": 286,
             "tail": [
               "> super-agent-framework@0.6.1 saf:refresh",
               "> node scripts/refresh-copies.mjs --check",
@@ -120,48 +120,48 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 30341,
+            "ms": 32600,
             "tail": [
-              "ok 1352 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 1367 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 56.935747",
+              "  duration_ms: 56.257628",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 1353 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1368 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 143.456123",
+              "  duration_ms: 141.691842",
               "  type: 'test'",
               "  ...",
-              "1..1353",
-              "# tests 1353",
+              "1..1368",
+              "# tests 1368",
               "# suites 0",
-              "# pass 1352",
+              "# pass 1367",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 30148.196117"
+              "# duration_ms 32408.035145"
             ]
           },
           {
             "cmd": "npm run docs:check",
             "exit": 0,
-            "ms": 242,
+            "ms": 219,
             "tail": [
               "> super-agent-framework@0.6.1 docs:check",
               "> node tools/saf/bin/saf.mjs docs-check",
-              "✓ docs:check passed — 467 markdown file(s) · 724 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+              "✓ docs:check passed — 471 markdown file(s) · 730 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
             ]
           },
           {
             "cmd": "npm run check-secrets",
             "exit": 0,
-            "ms": 340,
+            "ms": 315,
             "tail": [
               "> super-agent-framework@0.6.1 check-secrets",
               "> node tools/saf/bin/saf.mjs check-secrets",
-              "✓ check-secrets: <redacted> findings in 1220 scanned file(s)"
+              "✓ check-secrets: <redacted> findings in 1232 scanned file(s)"
             ]
           }
         ]
