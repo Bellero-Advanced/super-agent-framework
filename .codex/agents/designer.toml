@@ -1,5 +1,5 @@
 name = "designer"
-description = "SAF designer role from .claude/agents/designer.md"
+description = "Designer — writes milestone plans, cards and specs with acceptance scenarios; sets sizes, touch lists and exit gates. Use when a milestone needs cards, a spec is missing or contradicts itself, or a design decision is needed before code. Never edits product code."
 model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = "Read AGENTS.md, .claude/agents/designer.md and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only."
