@@ -20,6 +20,10 @@ test("EXT-AC-11 mustNotContain fails docs:check naming the file and each forbidd
   ]);
   const found = docs({ [RULES]: rules, "docs/a.md": "# a\r\n\r\nmore than 40\r\nlinks\n", "docs/b.md": "# b\n\nkeep two or three\n" });
   assert.deepEqual(found.filter((i) => /must not/.test(i)), ['docs/b.md: contains the text that must not be there "two or three"']);
+  const first = docs({ [RULES]: JSON.stringify([{ file: "docs/a.md", mustNotContain: ["more than 40 links"] }]), "docs/a.md": "# a\r\n\r\nmore than 40 links\r\n" });
+  assert.deepEqual(first, ['docs/a.md: contains the text that must not be there "more than 40 links"']);
+  const only = docs({ [RULES]: JSON.stringify([{ file: "nope.md", mustNotContain: ["x"] }]) });
+  assert.match(only.join("\n"), /nope\.md: named in .* its forbidden text was not checked/);
   const crlf = docs({ [RULES]: JSON.stringify([{ file: "docs/a.md", mustNotContain: ["more than 40\nlinks"] }]), "docs/a.md": "# a\r\n\r\nmore than 40\r\nlinks\n" });
   assert.deepEqual(crlf, ['docs/a.md: contains the text that must not be there "more than 40\nlinks"']);
   assert.deepEqual(docs({ [RULES]: rules, "docs/a.md": "# a\n\nmore than 40 links\n", "docs/b.md": "# b\n\nkeep two or three\n" }).sort(), [

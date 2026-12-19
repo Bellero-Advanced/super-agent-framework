@@ -283,20 +283,21 @@ function mandatoryText(input, ix) {
     return issues;
   }
   for (const rule of data) {
+    const what = rule.mustContain && rule.mustNotContain ? "its required and forbidden text were" : rule.mustContain ? "its required text was" : "its forbidden text was";
     const file = posix.normalize(rule.file.replace(/\\/g, "/"));
     if (file.startsWith("/") || file === ".." || file.startsWith("../") || !(ix.files.has(file) || input.exists(file))) {
-      issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — its required text was not checked` });
+      issues.push({ file: rule.file, message: `named in ${DOCS_RULES_FILE} but not a file of this project — ${what} not checked` });
       continue;
     }
     if (input.outside?.(file)) {
-      issues.push({ file, message: `is a link to somewhere outside the project — its required text was not checked` });
+      issues.push({ file, message: `is a link to somewhere outside the project — ${what} not checked` });
       continue;
     }
     let src;
     try {
       src = norm(input.read(file));
     } catch {
-      issues.push({ file, message: `cannot be read — its required text was not checked` });
+      issues.push({ file, message: `cannot be read — ${what} not checked` });
       continue;
     }
     for (const text of rule.mustContain ?? []) if (!src.includes(norm(text))) missing(file, text);

@@ -118,8 +118,8 @@ fails naming the file and each listed text the file contains, so a phrase you re
 ]
 ```
 
-The file is read as text with line ends compared as `\n`; `file` is a path inside the project. A file that is invalid, a link to somewhere outside the project, too
-large (`DOCS_RULE_LIMITS` in `tools/saf/lib/docs.mjs`) or names a file the project does not have (is one `docs:check` issue
-naming `tools/saf-local/docs-rules.json` and the field; the rest of `docs:check` still runs. SAF's own rule needs no file:
+The file is read as text with line ends compared as `\n`; `file` is a path inside the project. A `docs-rules.json` that is invalid, a link to somewhere outside the project, or too
+large (`DOCS_RULE_LIMITS` in `tools/saf/lib/docs.mjs`) is one `docs:check` issue naming `tools/saf-local/docs-rules.json` and the field. A named
+file the project does not have, or that leads out of the project, is one issue naming that file; its text is not checked. The rest of `docs:check` still runs. SAF's own rule needs no file:
 every agent file of the roles `implementer`, `qa-runner` and `release-operator` (and their effort variants) must keep the
 sentence "A report that says a command is still running is not a report." (`AGENT_REQUIRED_TEXT`).
