@@ -317,3 +317,47 @@ test("PACK-AC-11 missing packs field keeps installed skills while the source is 
     assert.ok(report.warnings.some((line) => /record was rebuilt/.test(line)));
   }
 });
+
+for (const reverse of [false, true]) for (const damage of ["skills", "missing", "legacy", "new pack"]) {
+  test(`PACK-AC-11 B owning beta cannot take an identical alpha from missing A (${damage}, reverse=${reverse})`, () => {
+    for (const upgradeFirst of [false, true]) {
+      const root = project();
+      const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+      const a = entry(join(dir, "first"));
+      const b = entry(join(dir, "second"));
+      generate(root, damage === "new pack" ? answers(a) : answers(a, b));
+      const installed = tree(root, ".claude/skills/alpha");
+      const m = manifestOf(root);
+      if (damage === "skills") m.packs.first.skills = null;
+      else delete m.packs;
+      if (damage === "legacy") delete m.skillOwners;
+      write(root, ".saf/manifest.json", m);
+      rmSync(a.path, { recursive: true });
+      const info = JSON.parse(read(b.path, "saf-pack.json"));
+      write(b.path, "saf-pack.json", { ...info, skills: ["alpha", "beta"] });
+      write(b.path, "skills/alpha/SKILL.md", skillText("alpha"));
+      const updated = entry(b.path);
+      const config = reverse ? answers(a, updated) : answers(updated, a);
+      const saved = JSON.parse(read(root, "saf.config.json"));
+      saved.skills.external = config.skills.external;
+      write(root, "saf.config.json", saved);
+      const setup = () => generate(root, config);
+      for (const run of [upgradeFirst ? () => refreshKitFiles(root) : setup, setup, () => refreshKitFiles(root)]) {
+        const report = run();
+        assert.ok(report.warnings.some((line) => /record was rebuilt/.test(line) && line.includes("alpha")));
+        assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+        if (damage !== "legacy") assert.equal(manifestOf(root).skillOwners.alpha, a.path);
+      }
+      const records = Object.values(manifestOf(root).packs);
+      assert.ok(records.find((r) => r.path === a.path)?.skills.includes("alpha"));
+      assert.ok(!records.find((r) => r.path === b.path)?.skills.includes("alpha"));
+      generate(root, answers(a));
+      refreshKitFiles(root);
+      assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+      if (damage !== "legacy") assert.ok(!existsSync(at(root, ".claude/skills/beta/SKILL.md")));
+      generate(root, answers());
+      assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+      assert.equal(manifestOf(root).skillOwners, undefined);
+    }
+  });
+}

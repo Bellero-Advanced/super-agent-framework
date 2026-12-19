@@ -165,3 +165,8 @@ possible owner is resolved.
 
 A missing `packs` field also triggers recovery. A skipped edit or link cannot claim a folder. When SAF rebuilds
 a single record, it repeats the warning on setup and upgrade until the pack installs again or you remove its entry.
+
+The manifest also stores each installed skill folder’s source path in `skillOwners`. Setup and upgrade use it
+to confirm an unchanged folder belongs to the same path if `packs` is damaged. Identical files in another pack
+do not transfer ownership. Older manifests can lack this history, so recovery may keep extra folders until the
+unavailable pack returns or you remove its entry.

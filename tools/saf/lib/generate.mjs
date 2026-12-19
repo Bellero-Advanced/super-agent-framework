@@ -457,6 +457,7 @@ function packFiles(root, config, data, packs) {
   const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
   const configured = new Set(entries.map((entry) => resolve(root, entry.path)));
   const deferred = []; // entries whose record is unreadable: handled after the loop (rule 11 "owns")
+  const uncertain = [];
   const installs = [];
   const carries = [];
   const keepSkill = (skill) => {
@@ -595,20 +596,29 @@ function packFiles(root, config, data, packs) {
         const prefix = `.claude/skills/${name}/`;
         const paths = files.filter((f) => f.dest.startsWith(prefix)).map((f) => f.dest);
         if (paths.some((rel) => packs.written.has(rel))) return true;
-        // An unchanged installation can renew its record only for a complete
-        // match. A matching subset must never retire another pack's notes.
-        if (Object.values(packs.before).some((r) => ownsSkills(r) ? skillsOf(r).includes(name) : !prior)) return false;
-        return paths.length && paths.every((rel) => packs.same.has(rel))
+        // Identical bytes prove nothing about who installed this folder. Only
+        // renew an unchanged install with independent evidence for this path.
+        if (Object.values(packs.before).some((r) => ownsSkills(r) && skillsOf(r).includes(name))) return false;
+        const owner = packs.owners.get(name);
+        return owner !== undefined && resolve(root, owner) === abs
+          && paths.length && paths.every((rel) => packs.same.has(rel))
           && Object.keys(packs.files).every((rel) => !rel.startsWith(prefix) || paths.includes(rel));
       });
-      if (skills.length) packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
-      else if (prior) carry();
+      if (skills.length) {
+        packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
+        for (const skill of skills) packs.owners.set(skill, entry.path);
+      } else if (prior && ownsSkills(prior[1])) carry();
+      else if (prior?.[1]?.pending) carry();
+      else if (prior || packs.unknownRecord) uncertain.push({ abs, entry, prior, pack, given });
     });
   }
   packs.finish = () => {
     for (const install of installs) install();
     for (const carry of carries) carry();
+    // Old manifests may have no independent ownership history. Give missing
+    // sources first protection, then recover any still-unclaimed installations.
     rebuildRecords(deferred);
+    if (!Object.values(packs.record).some((r) => r.pending)) rebuildRecords(uncertain);
   };
   return out;
 }
@@ -879,12 +889,26 @@ const packState = (manifest) => ({
   before: isObject(manifest.packs) ? manifest.packs : {},
   unknownRecord: !isObject(manifest.packs),
   files: { ...manifest.files },
+  owners: new Map(Object.entries(isObject(manifest.skillOwners) ? manifest.skillOwners : {})
+    .filter(([, path]) => typeof path === "string" && path.length > 0)),
   written: new Set(),
   same: new Set(),
   record: {},
   carried: new Set(),
   warnings: [],
 });
+
+/** Keep only last-installed paths for retained folders. Recovery guesses
+ * (including pending lists) never become independent proof of a write. */
+function savePacks(manifest, packs) {
+  const records = Object.values(packs.record);
+  if (records.length) manifest.packs = packs.record;
+  else delete manifest.packs;
+  const retained = new Set(records.flatMap((r) => r.pending ?? r.skills));
+  const owners = [...packs.owners].filter(([name]) => retained.has(name));
+  if (owners.length) manifest.skillOwners = Object.fromEntries(owners);
+  else delete manifest.skillOwners;
+}
 
 /** The reasons shown next to each action (data, so the dry run and the report say the same words). */
 const REASONS = {
@@ -1471,7 +1495,7 @@ export function planSetup(root, answers, opts = {}) {
   packs.finish();
   report.warnings.push(...packs.warnings);
   for (const rel of packs.carried) if (manifest.files[rel]) next.files[rel] = manifest.files[rel]; // an entry that did not install: what it installed before stays as it is
-  if (Object.keys(packs.record).length) next.packs = packs.record;
+  savePacks(next, packs);
   const retire = planRetire(root, manifest.files, new Set([...files.map((f) => f.dest), ...packs.carried])).filter((e) => e.action !== "forget");
   actions.push(...retire);
   for (const e of retire) {
@@ -1695,8 +1719,7 @@ export function refreshKitFiles(root) {
   applyRetire(root, planRetire(root, scoped.files, new Set([...planned.map((x) => x.dest), ...packs.carried])), scoped.files, report);
   for (const rel of before) if (!(rel in scoped.files)) delete manifest.files[rel];
   manifest.version = SAF_VERSION();
-  if (Object.keys(packs.record).length) manifest.packs = packs.record;
-  else delete manifest.packs;
+  savePacks(manifest, packs);
   addUpgradeHooks(root, report);
   mkdirSync(join(root, ".saf"), { recursive: true });
   atomicWrite(join(root, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
