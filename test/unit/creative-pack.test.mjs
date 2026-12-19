@@ -96,6 +96,7 @@ none
     assert.ok(html.includes(identifier), "keep the full evidence text");
     assert.match(html, /main\{[^}]*overflow-wrap:anywhere/);
     assert.match(html, /figure\{[^}]*max-width:100%/);
+    assert.match(html, /td:nth-child\(2\)\{[^}]*white-space:nowrap/);
   }
 });
 

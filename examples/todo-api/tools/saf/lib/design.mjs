@@ -222,6 +222,7 @@ const imgSrc = (src) => (src.startsWith("../") ? "" : "./") + src.split("/").map
 
 const PAGE_CSS = `${CSS}
 main{overflow-wrap:anywhere}
+th:first-child{width:45%}th:nth-child(2),td:nth-child(2){width:1%;white-space:nowrap}
 .verdict{display:inline-block;padding:.2rem .8rem;border:2px solid currentColor;border-radius:.4rem;font-size:1.3rem;font-weight:700}
 .groups{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{box-sizing:border-box;max-width:100%;height:auto;border:1px solid #ccc}
