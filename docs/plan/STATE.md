@@ -2,7 +2,27 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M10 Keep active work when adding SAF — cards done 1/2
+
+- In progress: none
+- Next: T-M10-02 Run the LWF bridge tests from the real Windows temporary directory
+- budget 1 · planned 1 · added 1 (fix 1)
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | ✓ passed | [T-M10-01.json](evidence/T-M10-01.json) · passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate |
+| [T-M10-02](tasks/M10/T-M10-02.md) | Run the LWF bridge tests from the real Windows temporary directory | · not started | – |
+
+### Exit gates of M10 (checked with `npm run task:verify -- M10`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | The bridge card passed verification and independent review. | manual check |
+| owner-slice | Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout. | ✓ passed 2026-12-19 21:46 |
+| proof | Bridge tests pass with coverage and current approvals. | ✓ passed 2026-12-19 21:46 |
+| quality | The installed copies match the kit and the project checks pass. | ✓ passed 2026-12-19 21:46 |
+| rollout | Each of the three target projects has its own authorized rollout record, successful local dry run, matching before and after LWF lanes and changes, intact policies and a working SAF check. | manual check |
+| demo | A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build. | manual check |
 
 ## Latest evidence
 
@@ -24,4 +44,3 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M7 Several active milestones, machine room, packs and live work — done
 - M8 Gemini handoff, trustworthy reviews and product decisions — done
 - M9 Decide what deserves a build — done
-- M10 Keep active work when adding SAF — done
