@@ -50,7 +50,7 @@ Extend existing discovery cards and file approvals. Keep legacy plans working, p
 - [ ] outcome The owner reports whether the brief's decision walkthrough worked on a real proposal.
 
 ## Task List
-- [ ] T-M9-01 Check a discovery decision before committing to a feature
+- [ ] T-M9-01 Check a discovery decision before committing to a feature — started 2026-12-19 12:43 · not verified yet · lane 1 · .claude/worktrees/T-M9-01
 - [ ] T-M9-02 Hold dependent builds until the owner approves the evidence
 
 ## Risks
