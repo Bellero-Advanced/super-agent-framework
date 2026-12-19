@@ -1,7 +1,7 @@
 {
   "id": "T-M7-28",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T10:59:49.526Z",
     "base": "2eafccaa024b9907c6adfa354ea1fa7a72dc35f8",
@@ -13,8 +13,225 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M7-28",
-  "worktree": ".claude/worktrees/T-M7-28"
+  "worktree": ".claude/worktrees/T-M7-28",
+  "verified": {
+    "at": "2026-12-19T11:03:15.871Z",
+    "head": "f7490ca7142c20ec50ac97d4f7410fbd9fd9fa37",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/pack-add.test.mjs",
+        "exit": 0,
+        "ms": 2541,
+        "tail": [
+          "ok 21 - PACK-AC-13 invalid config diagnostics never echo user-supplied keys or values",
+          "  ---",
+          "  duration_ms: 1.90936",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PACK-AC-12 CLI fixture isolates a populated registry and earlier creative files",
+          "ok 22 - PACK-AC-12 CLI fixture isolates a populated registry and earlier creative files",
+          "  ---",
+          "  duration_ms: 198.119185",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
+          "# suites 0",
+          "# pass 22",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2509.590073"
+        ]
+      },
+      {
+        "cmd": "node --test test/package/pack.test.mjs",
+        "exit": 0,
+        "ms": 2607,
+        "tail": [
+          "ok 1 - pack contents: the kit ships, the repo's own tests, examples and dev setup do not",
+          "  ---",
+          "  duration_ms: 614.697477",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: tarballs install offline and `npx create-saf` sets up a project end to end",
+          "ok 2 - tarballs install offline and `npx create-saf` sets up a project end to end",
+          "  ---",
+          "  duration_ms: 1900.658359",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2579.660685"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 245,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 552,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "441 scenario(s) in 48 spec(s) · with test 427 · gaps 14 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 215,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 413 markdown file(s) · 732 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 301,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1058 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/package/pack.test.mjs' 'test/unit/pack-add.test.mjs'",
+        "exit": 0,
+        "ms": 2667,
+        "tail": [
+          "ok 23 - PACK-AC-13 invalid config diagnostics never echo user-supplied keys or values",
+          "  ---",
+          "  duration_ms: 1.973471",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PACK-AC-12 CLI fixture isolates a populated registry and earlier creative files",
+          "ok 24 - PACK-AC-12 CLI fixture isolates a populated registry and earlier creative files",
+          "  ---",
+          "  duration_ms: 205.313886",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2638.032887"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/config-reference.md",
+        "docs/setup-questions.md",
+        "docs/skills.md",
+        "kit/claude/skills/saf-setup/SKILL.md",
+        "kit/claude/skills/saf-setup/questions.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/generate.mjs",
+        "kit/tools-saf/lib/packs.mjs",
+        "kit/tools-saf/packs/README.md",
+        "test/package/pack.test.mjs",
+        "test/unit/pack-add.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "a9235b7be20428e572512ee51d93f1c1e7bf0746",
+        "docs/config-reference.md": "6a93551762be01b901ba8efca57d7d076477ffb2",
+        "docs/setup-questions.md": "9f8cf0ee92c6d9864d1a1ca7fabdb0c16059307d",
+        "docs/skills.md": "42967b5f6b9db52a574e30b6769b7d1d59206693",
+        "kit/claude/skills/saf-setup/SKILL.md": "209e641467aaefd4e1d8e6dcc354b8c5100f2ef4",
+        "kit/claude/skills/saf-setup/questions.md": "fabe57f4b4ce7743c3643a2acc615b8eb6404fad",
+        "kit/tools-saf/bin/saf.mjs": "2075fa91d2a64c5a56635176bc30da9820007a5d",
+        "kit/tools-saf/lib/choices.mjs": "14c58ef2a42d100eee5fb0e7b4ee0228be6149eb",
+        "kit/tools-saf/lib/generate.mjs": "a7a330919ff55026ac0a215bd523b2af7a85bda4",
+        "kit/tools-saf/lib/packs.mjs": "5911fa4a0869d83d27b00d60a972d83fce315457",
+        "kit/tools-saf/packs/README.md": "46b2dff25c52f3042743cdf902937ca6fd24b813",
+        "test/package/pack.test.mjs": "68420b5da71c22d897d1c6f73a47d8736e65f5c6",
+        "test/unit/pack-add.test.mjs": "af2862a1dae9dc108d292985773a8da0500670ba"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PACK-AC-12",
+        "PACK-AC-13",
+        "PACK-AC-14",
+        "PACK-AC-15"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 421,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 407,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/package/pack.test.mjs",
+        "test/unit/pack-add.test.mjs"
+      ]
+    }
+  }
 }

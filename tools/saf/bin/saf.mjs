@@ -120,6 +120,8 @@ import {
  *   setup --answers <file.json> [--adopt|--no-adopt] [--dry-run] [--diff] [--keep <path>[,<path>…]] [--repoint-scripts] · detect · companions [--json] · config --check · version
  *   choices --group <1-8|flow> [--lang en|th]   what each option of an interview group means (exit 2 usage)
  *   choices --not-asked [--lang en|th]          settings the setup interview does not ask, and where to change them (exit 2 usage)
+ *   pack add <name> [--yes] [--update]   a pack SAF ships: shows it, and only with --yes copies it to packs/<name>/ and adds its skills.external entry (--update: show the difference, with --yes replace the folder and the hash)
+ *   pack list          the packs SAF ships with their description and whether this project has an entry for each
  *   pack show <path>   read-only: everything the skill pack in that folder would install, the tools its skills ask for, the files it refuses and the content hash (exit 0 valid · 1 invalid, problems listed · 2 usage)
  *     (reads files, runs and fetches nothing from the pack, writes nothing)
  *
@@ -1363,8 +1365,33 @@ async function main() {
     }
     case "pack": {
       const given = argv.slice(2);
+      const flagsOf = (allowed) => {
+        const flags = given.filter((a) => a.startsWith("-"));
+        return flags.every((f) => allowed.includes(f)) && new Set(flags).size === flags.length ? flags : null;
+      };
+      const names = given.filter((a) => !a.startsWith("-"));
+      if (sub === "list" && given.length === 0) {
+        const { packList } = await import("../lib/generate.mjs");
+        for (const line of packList(findRoot())) out(line);
+        return 0;
+      }
+      if (sub === "add") {
+        const flags = flagsOf(["--yes", "--update"]);
+        if (!flags || names.length !== 1) {
+          err("usage: pack add <name> [--yes] [--update]");
+          return 2;
+        }
+        const { packAdd } = await import("../lib/generate.mjs");
+        const res = packAdd(findRoot(), names[0], {
+          yes: flags.includes("--yes"), update: flags.includes("--update"),
+          preview: (lines) => writeFileSync(1, lines.join("\n") + "\n"),
+        });
+        for (const line of res.out) out(line);
+        for (const line of res.err) err(line);
+        return res.code;
+      }
       if (sub !== "show" || given.length !== 1 || given[0].startsWith("-")) {
-        err("usage: pack show <path>");
+        err("usage: pack show <path> | pack add <name> [--yes] [--update] | pack list");
         return 2;
       }
       const pack = readPack(given[0]);
@@ -1421,7 +1448,7 @@ async function main() {
       out(readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim());
       return 0;
     default:
-      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | doctor | setup | choices | pack show | detect | companions | config --check | version");
+      err("usage: saf task <…> | hook <…> | docs-check | spec-matrix | check-secrets | measure | doctor | setup | choices | pack show | pack add | pack list | detect | companions | config --check | version");
       return 2;
   }
 }
