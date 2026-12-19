@@ -19,7 +19,7 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 - [ ] outcome The owner records whether the cross-provider walkthrough in the brief worked.
 
 ## Task List
-- [ ] T-M8-01 Resume SAF work in Google Gemini with the same gates — started 2026-12-19 12:18 · not verified yet · lane 1 · .claude/worktrees/T-M8-01
+- [x] T-M8-01 Resume SAF work in Google Gemini with the same gates — passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate
 - [x] T-M8-02 Require a UX page for UX review evidence — passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate
 - [ ] T-M8-03 Show the product decision and complete outcome signal in milestone reports
 - [ ] T-M8-04 Explain repeated review failures and rework by card
