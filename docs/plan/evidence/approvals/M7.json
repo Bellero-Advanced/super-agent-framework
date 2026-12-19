@@ -8,6 +8,15 @@
       "said": "รับ ทำต่อ (แนะนำ)",
       "gate": "owner-slice",
       "head": "5e7b0d0e90e9dc6b96443dff8edf7710a65f5c8b"
+    },
+    {
+      "n": 2,
+      "at": "2026-12-19T12:18:04.590Z",
+      "kind": "budget",
+      "said": "อนุมัติ เปิด M7 แก้ CI แล้วปิดและ push ปล่อย v0.6.1 เมื่อผ่าน",
+      "pick": "continue",
+      "seen": 5,
+      "head": "887febc1a2ab3f304a518e61d7c4c5eb13497d31"
     }
   ]
 }
