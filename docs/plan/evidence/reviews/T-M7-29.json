@@ -42,6 +42,20 @@
       "head": "630d7c4701659be7192c5f5b37d9f0a55209ec9e",
       "verifyAttempts": 3,
       "verifyAt": "2026-12-19T11:20:27.792Z"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-19T11:25:06.744Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Keep previously installed edited siblings in history, retire dropped legacy folder immediately after restoration, and name removed files in first mismatch warning.",
+      "axis": "spec",
+      "head": "a98547f9e6e07288044cce2412325d35548404e1",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-19T11:23:36.768Z"
     }
   ]
 }
