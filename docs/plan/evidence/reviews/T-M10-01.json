@@ -14,6 +14,17 @@
       "head": "0916bad008545c7f411ab1e648f4dea52668acbd",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T13:26:49.411Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T13:32:32.383Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh review accepted native handoff commands, literal LWF exclusions, pending deletion checks and five acceptance scenarios.",
+      "axis": "spec",
+      "head": "78b358af18b7546b008b98c15ba175770c34c8a4",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T13:30:47.042Z"
     }
   ]
 }
