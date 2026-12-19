@@ -564,3 +564,35 @@ for (const empty of [false, true]) test(`PACK-AC-11 an absent record uses the su
   generate(root, answers(b));
   assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
 });
+
+for (const extra of [false, true]) test(`PACK-AC-11 legacy link alone cannot finish recovery (extra=${extra})`, (t) => {
+  const root = project();
+  const dir = shippedDir({ first: extra ? ["alpha", "beta"] : ["alpha"] });
+  write(dir, "first/skills/alpha/notes.md", "retain me");
+  const a = entry(join(dir, "first"));
+  generate(root, answers(a));
+  const m = manifestOf(root);
+  delete m.skillOwners;
+  if (extra) delete m.packs;
+  else m.packs.first.skills = null;
+  write(root, ".saf/manifest.json", m);
+  rmSync(join(a.path, "skills/alpha/notes.md"));
+  const link = at(root, ".claude/skills/alpha/SKILL.md");
+  rmSync(link);
+  write(dir, "outside.md", "untouched");
+  try { symlinkSync(join(dir, "outside.md"), link); }
+  catch (e) {
+    if (["EPERM", "EACCES", "ENOSYS", "UNKNOWN"].includes(e.code)) return t.skip("symlink unavailable");
+    throw e;
+  }
+  const setup = () => generate(root, answers(entry(a.path)));
+  for (const run of [setup, setup, () => refreshKitFiles(root)]) {
+    assert.ok(run().warnings.some((w) => w.includes("record was rebuilt")));
+    assert.equal(read(root, ".claude/skills/alpha/notes.md"), "retain me");
+    assert.equal(read(dir, "outside.md"), "untouched");
+  }
+  rmSync(link);
+  setup();
+  assert.ok(!existsSync(at(root, ".claude/skills/alpha/notes.md")));
+  assert.equal(read(dir, "outside.md"), "untouched");
+});
