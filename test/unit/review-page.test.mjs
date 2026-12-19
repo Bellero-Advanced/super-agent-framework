@@ -135,7 +135,7 @@ test("B-163 checks axis row order and requires explicit Images and Findings sect
   [original[2], original[3]] = [original[3], original[2]];
   const result = parseReviewFile(file({ axes: original.join("\n") }).replace(/## Images[\s\S]*$/, ""), "review.md");
   const problems = (result.problems ?? []).join("\n");
-  assert.match(problems, /axes? (row )?order/i);
+  assert.match(problems, /axis "heuristics" is out of order/);
   assert.match(problems, /no ## Images section/);
   assert.match(problems, /no ## Findings section/);
 });
