@@ -1,0 +1,16 @@
+{
+  "id": "T-M11-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:16:49.124Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (text, security): prepare and dry run refuse on non-green CI of HEAD, nothing written; tag G-ci unchanged; fakes keep gh-absent cases.",
+      "axis": "spec",
+      "head": "53f65dafe5dd6dbb9fddd50952adc50d2d73e2b6",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:09:45.780Z"
+    }
+  ]
+}
