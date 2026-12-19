@@ -458,6 +458,13 @@ function packFiles(root, config, data, packs) {
   const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
   const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
   const configured = new Set(entries.map((entry) => resolve(root, entry.path)));
+  // Both reinstall decisions and diagnostics must see the same pre-run
+  // history, even after earlier installs have changed the next manifest.
+  const history = new Map([...packs.owners].map(([name, path]) => [name, resolve(root, path)]));
+  for (const record of Object.values(packs.before)) {
+    if (typeof record?.path !== "string" || !record.path) continue;
+    for (const name of confirmedSkills(record)) history.set(name, resolve(root, record.path));
+  }
   const deferred = []; // entries whose record is unreadable: handled after the loop (rule 11 "owns")
   const installs = [];
   const carries = [];
@@ -595,11 +602,11 @@ function packFiles(root, config, data, packs) {
       mismatches.push(() => {
         const record = Object.values(packs.record).find((r) => typeof r.path === "string" && resolve(root, r.path) === abs);
         const mine = new Set([...confirmedSkills(prior?.[1]), ...confirmedSkills(record)]);
-        for (const [name, path] of packs.owners) if (resolve(root, path) === abs) mine.add(name);
+        for (const [name, path] of history) if (path === abs) mine.add(name);
         // In old manifests a pending folder omitted by every healthy pack
         // may also disappear when the new pin is accepted. Report it only.
         for (const name of record?.pending ?? []) {
-          if (!candidates.some((c) => c.pack.skills.some((sk) => sk.name === name))) mine.add(name);
+          if (!history.has(name) && !candidates.some((c) => c.pack.skills.some((sk) => sk.name === name))) mine.add(name);
         }
         const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
         for (const rel of Object.keys(packs.files)) {
@@ -619,7 +626,7 @@ function packFiles(root, config, data, packs) {
     // Setup and upgrade decide later which destinations they can actually write.
     const writable = files.filter((f) => !linked.includes(f));
     out.push(...writable);
-    candidates.push({ writable, prior, abs, pack });
+    candidates.push({ writable, prior, pack });
     installs.push(() => {
       const previous = confirmedSkills(prior?.[1]);
       const skills = pack.skills.map((x) => x.name).filter((name) => {
@@ -630,8 +637,7 @@ function packFiles(root, config, data, packs) {
         // Identical bytes prove nothing about who installed this folder. Only
         // renew an unchanged install with independent evidence for this path.
         if (Object.values(packs.before).some((r) => confirmedSkills(r).includes(name))) return false;
-        const owner = packs.owners.get(name);
-        return folders.has(name) && owner !== undefined && resolve(root, owner) === abs;
+        return folders.has(name) && history.get(name) === abs;
       });
       if (skills.length) {
         packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
@@ -647,13 +653,12 @@ function packFiles(root, config, data, packs) {
   }
   // Reinstall a managed file once on a change of owner. An identical file
   // ordinarily skips the write, which cannot establish a successor's record.
-  for (const { writable, prior, abs } of candidates) {
+  for (const { writable, prior } of candidates) {
     for (const f of writable) {
       const name = f.dest.split("/")[2];
       if (packs.files[f.dest] !== sha(f.content) || confirmedSkills(prior?.[1]).includes(name)) continue;
-      const owner = packs.owners.get(name);
-      if (owner && (resolve(root, owner) === abs || configured.has(resolve(root, owner)))) continue;
-      if (unavailable.some((r) => !ownsSkills(r) || confirmedSkills(r).includes(name))) continue;
+      const owner = history.get(name);
+      if (owner ? configured.has(owner) : unavailable.some((r) => !ownsSkills(r))) continue;
       f.reinstall = true;
     }
   }
