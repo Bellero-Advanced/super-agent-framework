@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 2,
   "branch": "card/T-M7-29",
   "worktree": ".claude/worktrees/T-M7-29",
   "verified": {
-    "at": "2026-12-19T11:20:27.792Z",
-    "head": "bcdd471b546bcab549825e63e012743d1f0f63a6",
+    "at": "2026-12-19T11:23:36.768Z",
+    "head": "4487a3b6bc6ebba26051c75fbb8f019f62ff8e15",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/pack-ownership.test.mjs",
         "exit": 0,
-        "ms": 1858,
+        "ms": 2604,
         "tail": [
-          "ok 27 - PACK-AC-11 B owning beta cannot take an identical alpha from missing A (legacy, reverse=true)",
+          "ok 35 - PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=false)",
           "  ---",
-          "  duration_ms: 90.095304",
+          "  duration_ms: 75.225226",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PACK-AC-11 B owning beta cannot take an identical alpha from missing A (new pack, reverse=true)",
-          "ok 28 - PACK-AC-11 B owning beta cannot take an identical alpha from missing A (new pack, reverse=true)",
+          "# Subtest: PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=true)",
+          "ok 36 - PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=true)",
           "  ---",
-          "  duration_ms: 89.25836",
+          "  duration_ms: 80.268384",
           "  type: 'test'",
           "  ...",
-          "1..28",
-          "# tests 28",
+          "1..36",
+          "# tests 36",
           "# suites 0",
-          "# pass 28",
+          "# pass 36",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1825.087204"
+          "# duration_ms 2566.449216"
         ]
       },
       {
         "cmd": "node --test test/unit/skill-packs-install.test.mjs test/unit/pack-install-safety.test.mjs",
         "exit": 0,
-        "ms": 732,
+        "ms": 710,
         "tail": [
           "ok 32 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
           "  ---",
-          "  duration_ms: 13.656101",
+          "  duration_ms: 13.328579",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "ok 33 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "  ---",
-          "  duration_ms: 1.128634",
+          "  duration_ms: 1.506039",
           "  type: 'test'",
           "  ...",
           "1..33",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 699.333307"
+          "# duration_ms 674.781679"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 247,
+        "ms": 256,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 584,
+        "ms": 589,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 224,
+        "ms": 226,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 302,
+        "ms": 316,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/pack-ownership.test.mjs'",
         "exit": 0,
-        "ms": 1850,
+        "ms": 2575,
         "tail": [
-          "ok 27 - PACK-AC-11 B owning beta cannot take an identical alpha from missing A (legacy, reverse=true)",
+          "ok 35 - PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=false)",
           "  ---",
-          "  duration_ms: 90.275995",
+          "  duration_ms: 75.714501",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PACK-AC-11 B owning beta cannot take an identical alpha from missing A (new pack, reverse=true)",
-          "ok 28 - PACK-AC-11 B owning beta cannot take an identical alpha from missing A (new pack, reverse=true)",
+          "# Subtest: PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=true)",
+          "ok 36 - PACK-AC-11 legacy recovery keeps beta when A returns (reverse=true, extra=true, change=true)",
           "  ---",
-          "  duration_ms: 97.375494",
+          "  duration_ms: 77.561593",
           "  type: 'test'",
           "  ...",
-          "1..28",
-          "# tests 28",
+          "1..36",
+          "# tests 36",
           "# suites 0",
-          "# pass 28",
+          "# pass 36",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1820.278531"
+          "# duration_ms 2543.077575"
         ]
       }
     ],
@@ -173,8 +173,8 @@
       "hashes": {
         "CHANGELOG.md": "11bddf489e2b77c2566d90a0b16e48dc6b2a7757",
         "docs/skills.md": "ed9242647bbfd0eda49c998dac1b8722d257ede8",
-        "kit/tools-saf/lib/generate.mjs": "0c520eb6d0483e162af84804b95f37ca55ef50f5",
-        "test/unit/pack-ownership.test.mjs": "79c3f8c229d469b3078efb95ec8815de2bd164f0"
+        "kit/tools-saf/lib/generate.mjs": "7ee54b1d422f062f004a5ba7db86d12e10efcfe3",
+        "test/unit/pack-ownership.test.mjs": "d3a86c423f15c12d0ef71dbd802bad9194d344ff"
       }
     },
     "scenarios": {
@@ -186,12 +186,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 209,
+        "lines": 222,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 363,
+        "lines": 413,
         "cap": 600,
         "stop": 1200
       },
