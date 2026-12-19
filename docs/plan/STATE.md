@@ -4,15 +4,15 @@
 
 ## M8 Gemini handoff, trustworthy reviews and product decisions — cards done 2/4
 
-- In progress: none
-- Next: T-M8-03 Show the product decision and complete outcome signal in milestone reports · T-M8-04 Explain repeated review failures and rework by card
+- In progress: **T-M8-03** Show the product decision and complete outcome signal in milestone reports — started 2026-12-19 12:30 · not verified yet · lane 1 · .claude/worktrees/T-M8-03
+- Next: T-M8-04 Explain repeated review failures and rework by card
 - budget 4 · planned 4 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M8-01](tasks/M8/T-M8-01.md) | Resume SAF work in Google Gemini with the same gates | ✓ passed | [T-M8-01.json](evidence/T-M8-01.json) · passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate |
 | [T-M8-02](tasks/M8/T-M8-02.md) | Require a UX page for UX review evidence | ✓ passed | [T-M8-02.json](evidence/T-M8-02.json) · passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate |
-| [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | · not started | – |
+| [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | ▶ in progress | [T-M8-03.json](evidence/T-M8-03.json) · started 2026-12-19 12:30 · not verified yet |
 | [T-M8-04](tasks/M8/T-M8-04.md) | Explain repeated review failures and rework by card | · not started | – |
 
 ### Exit gates of M8 (checked with `npm run task:verify -- M8`)
@@ -28,11 +28,11 @@
 
 ## Latest evidence
 
+- T-M8-03 Show the product decision and complete outcome signal in milestone reports — started 2026-12-19 12:30 · not verified yet
 - T-M8-01 Resume SAF work in Google Gemini with the same gates — passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate
 - T-M8-02 Require a UX page for UX review evidence — passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate
 - T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration — passed 2026-12-19 12:02 (6 commands) · full suite deferred to gate
 - T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page — passed 2026-12-19 11:54 (8 commands) · full suite deferred to gate
-- T-M7-29 Recover installed skill ownership without retiring configured packs — passed 2026-12-19 11:38 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
