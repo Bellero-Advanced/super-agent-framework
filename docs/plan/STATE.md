@@ -4,8 +4,8 @@
 
 ## M7 Several active milestones, machine room, packs and live work — cards done 24/27
 
-- In progress: **T-M7-22** saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files — started 2026-12-17 22:38 · not verified yet · lane 1 · .claude/worktrees/T-M7-22
-- Next: no card can start yet — T-M7-23 waits for T-M7-22 · T-M7-25 waits for T-M7-22 must pass first
+- In progress: none
+- Next: T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files
 - budget 25 · planned 25 · added 2 (scope 2)
 
 | Card | Work | Status | Evidence |
@@ -31,7 +31,7 @@
 | [T-M7-14](tasks/M7/T-M7-14.md) | Live-action log and AI decision log: one append-only row each, checked at the gate | ✓ passed | [T-M7-14.json](evidence/T-M7-14.json) · passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate |
 | [T-M7-15](tasks/M7/T-M7-15.md) | Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public | ✓ passed | [T-M7-15.json](evidence/T-M7-15.json) · passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate |
 | [T-M7-17](tasks/M7/T-M7-17.md) | Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence | ✓ passed | [T-M7-17.json](evidence/T-M7-17.json) · passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate |
-| [T-M7-22](tasks/M7/T-M7-22.md) | saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files | ▶ in progress | [T-M7-22.json](evidence/T-M7-22.json) · started 2026-12-17 22:38 · not verified yet |
+| [T-M7-22](tasks/M7/T-M7-22.md) | saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files | · not started | – |
 | [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | · not started | – |
 | [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
 | [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | ✓ passed | [T-M7-24.json](evidence/T-M7-24.json) · passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate |
@@ -55,9 +55,9 @@
 
 - T-M7-27 Native Codex roles, skills and hooks for SAF projects — passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate
 - T-M7-26 Shared Claude Code and Codex setup, handoff and independent review — passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate
-- T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files — started 2026-12-17 22:38 · not verified yet
 - T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
 - T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
+- T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate
 
 ## Other milestones
 
