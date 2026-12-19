@@ -81,3 +81,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-040 → carded · 2026-12-19 · T-M7-30
 - F-040 → fixed · 2026-12-19 · T-M7-30
 - F-041 · 2026-12-19 · command-failed · - · worktrees · Windows worktree recognition breaks pause and cross-provider handoff. · evidence: GitHub Actions 50485683573 Windows job 155777095889: PAUSE-AC-01..06 and BRIDGE-AC-03..04 fail on temp worktrees.
+- F-042 · 2026-12-19 · command-failed · - · portability · Windows path casing, shell quoting and an invalid control byte in a test directory fail CI. · evidence: GitHub Actions 50485683573 Windows job 155777095889: EXT-AC-03, EXT-AC-05 and PACK-AC-11.
