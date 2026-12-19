@@ -14,6 +14,7 @@ Target: $ARGUMENTS
    - one card per step in `docs/plan/tasks/M<n>/` (copy `docs/plan/tasks/_template.md`) — size M ≤ 800 / L ≤ 1600
      code lines (`task:verify` fails above 2 × the cap — split the card), explicit `touch`, a "Done when" list of commands, `scenarios` from the spec
    - specs with acceptance scenarios in `docs/specs/` when a system is new
+   - For a new commercial proposal, compare opportunities on the same terms, then choose a sales channel and predeclare a low-cost experiment and record its assumptions in the paid discovery decision's optional `goToMarket` section.
 3. Run `npm run task:state -- --check` and `npm run docs:check`; fix every issue they report. Then run `npm run task:lint -- <id>` for each new card: fix every error and read every warning
    (a finding that is right to keep takes `— lint ok: <rule>: <reason>` after its command). Then run `npm run task:prerun -- <id>` for each new
    card: every proving "Done when" command must fail now, or carry `— passes by design: <reason>`.

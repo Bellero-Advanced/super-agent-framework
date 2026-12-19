@@ -1,7 +1,7 @@
 {
   "id": "T-M9-03",
   "milestone": "M9",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T13:55:35.581Z",
     "base": "7834bde8f410b529c3344dc29aad58c5b5f857fa",
@@ -13,8 +13,209 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 2,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M9-03",
-  "worktree": ".claude/worktrees/T-M9-03"
+  "worktree": ".claude/worktrees/T-M9-03",
+  "verified": {
+    "at": "2026-12-19T14:01:00.208Z",
+    "head": "71d18e59dfcc3612bf9c87560cce0910f7ea23a0",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/discovery-market.test.mjs",
+        "exit": 0,
+        "ms": 4020,
+        "tail": [
+          "ok 5 - DISC-AC-11 a missing or zero paying count shows how to correct a build in both languages",
+          "  ---",
+          "  duration_ms: 340.192994",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "ok 6 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "  ---",
+          "  duration_ms: 192.107243",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3981.659881"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/discovery-decision.test.mjs test/unit/discovery-hold.test.mjs",
+        "exit": 0,
+        "ms": 10415,
+        "tail": [
+          "ok 20 - DISC-AC-08 regular owner waits and held reviews still stop the loop beside a discovery hold",
+          "  ---",
+          "  duration_ms: 120.181755",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "ok 21 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "  ---",
+          "  duration_ms: 1376.092506",
+          "  type: 'test'",
+          "  ...",
+          "1..21",
+          "# tests 21",
+          "# suites 0",
+          "# pass 21",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 10380.973542"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 298,
+        "tail": [
+          "> super-agent-framework@0.6.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 730,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "472 scenario(s) in 54 spec(s) · with test 471 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 278,
+        "tail": [
+          "> super-agent-framework@0.6.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 469 markdown file(s) · 727 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 377,
+        "tail": [
+          "> super-agent-framework@0.6.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1226 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/discovery-market.test.mjs'",
+        "exit": 0,
+        "ms": 3965,
+        "tail": [
+          "ok 5 - DISC-AC-11 a missing or zero paying count shows how to correct a build in both languages",
+          "  ---",
+          "  duration_ms: 344.789784",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "ok 6 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "  ---",
+          "  duration_ms: 187.343659",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3933.498985"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/commands/saf-plan.md",
+        "docs/discovery.md",
+        "kit/tools-saf/lib/discovery.mjs",
+        "kit/tools-saf/templates/en/commands/saf-plan.md",
+        "kit/tools-saf/templates/th/commands/saf-plan.md",
+        "test/unit/discovery-market.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/commands/saf-plan.md": "a0e6705d14fde2856920915a103d90515b572d2b",
+        "docs/discovery.md": "fc4d638b5ff696013085bd5f7324b1d2732d2999",
+        "kit/tools-saf/lib/discovery.mjs": "98ce32d5440c135661c7cb28101b959f7c20dc7d",
+        "kit/tools-saf/templates/en/commands/saf-plan.md": "9b73d79b20b4e2124f4c76a07507236c790f7fba",
+        "kit/tools-saf/templates/th/commands/saf-plan.md": "d62ec67e59ad8d4d6c5cca2e3c639f8d1720eb59",
+        "test/unit/discovery-market.test.mjs": "8b9d61e8eeee03e8724c4d3495221a79d644a281"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "DISC-AC-09",
+        "DISC-AC-10",
+        "DISC-AC-11"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 240,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 156,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/discovery-market.test.mjs"
+      ]
+    }
+  }
 }

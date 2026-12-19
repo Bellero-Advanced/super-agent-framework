@@ -52,7 +52,7 @@ Extend existing discovery cards and file approvals. Keep legacy plans working, p
 ## Task List
 - [x] T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - [x] T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
-- [ ] T-M9-03 Check how a paying customer can be reached profitably — started 2026-12-19 13:55 · not verified yet · lane 2 · .claude/worktrees/T-M9-03
+- [x] T-M9-03 Check how a paying customer can be reached profitably — passed 2026-12-19 14:01 (7 commands) · full suite deferred to gate
 
 ## Risks
 - Trigger: An agent fills gaps with assumptions. What we do: Allow explicit unknowns, require sourced observations for build and leave the judgment to the owner.

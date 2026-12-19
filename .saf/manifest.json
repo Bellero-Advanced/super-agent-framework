@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "files": {
     "CLAUDE.md": "c0f973d04c940e3bf1f61e768fe08246984f8e76",
     "docs/INDEX.md": "3bfa4a30ff383af1fb2a41dbc96261a3707fa3b7",
@@ -11,7 +11,7 @@
     "docs/specs/_template.md": "7bad7fa24e3be7621f77977ba966a3a730f12cfe",
     "docs/plan/milestones/M1.md": "471e958b114a548bd3021f25a6c435b84164fa57",
     ".claude/commands/saf.md": "b331536af4076d13ab2676842ee4af5c98d068da",
-    ".claude/commands/saf-plan.md": "acf59109a9742c4bd5868fd8738baeeef3772109",
+    ".claude/commands/saf-plan.md": "a0e6705d14fde2856920915a103d90515b572d2b",
     ".claude/agents/designer.md": "f5fca8d2eaee5370405f0f035d8c943d2062c668",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",
     ".claude/agents/implementer.md": "8636c209e370ee1df0454ded0474fe95d1e07030",
