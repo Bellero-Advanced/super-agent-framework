@@ -14,6 +14,17 @@
       "head": "2569a039b4d05bccc0ef9aad791ec592724bf3b7",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T13:58:24.572Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T14:02:13.001Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Both findings resolved. Clarify reviewer responsibility for distinguishing measured inputs from forecasts in the bilingual guide.",
+      "axis": "spec",
+      "head": "312402ef8e5b162119e5ee0302a0c7877f62b91d",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T14:01:00.208Z"
     }
   ]
 }
