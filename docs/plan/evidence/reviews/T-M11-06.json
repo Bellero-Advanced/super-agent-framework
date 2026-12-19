@@ -1,0 +1,19 @@
+{
+  "id": "T-M11-06",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:49:01.799Z",
+      "result": "fail",
+      "kinds": [
+        "docs",
+        "spec-mismatch"
+      ],
+      "note": "docs/extensions.md:122 sentence broken (stray bracket, lost link-outside case); unused mkdirSync import left in pack-add.test.mjs which the card says to remove.",
+      "axis": "spec",
+      "head": "ab710498255bb451bda726dfe615022029e944a1",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:44:44.111Z"
+    }
+  ]
+}
