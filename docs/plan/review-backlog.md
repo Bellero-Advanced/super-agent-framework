@@ -342,3 +342,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-245 → folded · 2026-12-19 · T-M7-28
 - B-246 · 2026-12-19 · T-M7-28 · kit/tools-saf/lib/generate.mjs · lintable · Clarify refused files are omitted from installed skills but copied into the pack source folder.
 - B-247 · 2026-12-19 · T-M7-28 · kit/claude/skills/saf-setup/SKILL.md · lintable · Explicitly retain entries added after init before the first setup interview as well as on reruns.
+- B-248 · 2026-12-19 · T-M7-29 · kit/tools-saf/lib/generate.mjs · lintable · Keep recovered skill lists in consistent source order when partial installation appends a skipped folder. Assert manifest equality across repeated setup.
