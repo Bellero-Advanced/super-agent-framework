@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 3,
+  "attempts": 4,
   "lane": 1,
   "branch": "card/T-M9-01",
   "worktree": ".claude/worktrees/T-M9-01",
   "verified": {
-    "at": "2026-12-19T12:51:51.955Z",
-    "head": "562dddd1849a8cf45874533fa53570a91138f6b9",
+    "at": "2026-12-19T12:55:45.093Z",
+    "head": "1d168a3709d97f2d6d606f5a0d68c8a3514c6fb1",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/discovery-decision.test.mjs",
         "exit": 0,
-        "ms": 4745,
+        "ms": 6158,
         "tail": [
-          "ok 6 - DISC-AC-04 discovery without decision_output uses the ordinary output check",
+          "ok 8 - DISC-AC-04 verification refuses ordinary siblings behind a linked discovery directory",
           "  ---",
-          "  duration_ms: 181.983634",
+          "  duration_ms: 220.564795",
           "  type: 'test'",
           "  ...",
-          "# Subtest: DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
-          "ok 7 - DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
+          "# Subtest: DISC-AC-04 verification refuses output declarations changed by its commands",
+          "ok 9 - DISC-AC-04 verification refuses output declarations changed by its commands",
           "  ---",
-          "  duration_ms: 231.966466",
+          "  duration_ms: 773.197738",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 7",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4675.79281"
+          "# duration_ms 6067.064876"
         ]
       },
       {
         "cmd": "node --test test/unit/sdlc-brief.test.mjs",
         "exit": 0,
-        "ms": 1414,
+        "ms": 1842,
         "tail": [
           "ok 9 - B-152 a file outside touch that dont_touch also forbids is counted once",
           "  ---",
-          "  duration_ms: 125.938772",
+          "  duration_ms: 233.865717",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-153 the evidence page says commit is and commits are for the plan-only files",
           "ok 10 - B-153 the evidence page says commit is and commits are for the plan-only files",
           "  ---",
-          "  duration_ms: 1.100981",
+          "  duration_ms: 1.676958",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1356.361321"
+          "# duration_ms 1744.487056"
         ]
       },
       {
         "cmd": "node --test test/unit/task-new.test.mjs",
         "exit": 0,
-        "ms": 2304,
+        "ms": 2733,
         "tail": [
           "ok 4 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 641.156489",
+          "  duration_ms: 672.137822",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "ok 5 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 477.513795",
+          "  duration_ms: 410.624366",
           "  type: 'test'",
           "  ...",
           "1..5",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2246.429659"
+          "# duration_ms 2660.633045"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 518,
+        "ms": 549,
         "tail": [
           "> super-agent-framework@0.6.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 1149,
+        "ms": 1129,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 422,
+        "ms": 499,
         "tail": [
           "> super-agent-framework@0.6.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 596,
+        "ms": 656,
         "tail": [
           "> super-agent-framework@0.6.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,28 +163,28 @@
       {
         "cmd": "node --test 'test/unit/discovery-decision.test.mjs'",
         "exit": 0,
-        "ms": 4350,
+        "ms": 5065,
         "tail": [
-          "ok 6 - DISC-AC-04 discovery without decision_output uses the ordinary output check",
+          "ok 8 - DISC-AC-04 verification refuses ordinary siblings behind a linked discovery directory",
           "  ---",
-          "  duration_ms: 132.506818",
+          "  duration_ms: 190.693299",
           "  type: 'test'",
           "  ...",
-          "# Subtest: DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
-          "ok 7 - DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
+          "# Subtest: DISC-AC-04 verification refuses output declarations changed by its commands",
+          "ok 9 - DISC-AC-04 verification refuses output declarations changed by its commands",
           "  ---",
-          "  duration_ms: 165.773051",
+          "  duration_ms: 528.48534",
           "  type: 'test'",
           "  ...",
-          "1..7",
-          "# tests 7",
+          "1..9",
+          "# tests 9",
           "# suites 0",
-          "# pass 7",
+          "# pass 9",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4299.349764"
+          "# duration_ms 5022.254514"
         ]
       }
     ],
@@ -208,12 +208,12 @@
         "docs/plan/tasks/_template.md": "2aeeb943bea0fd7be25f652b4cc5348a47b53907",
         "examples/todo-api/docs/plan/tasks/_template.md": "c92683374746fd4acb8a82f3dfc7a0f2118c87eb",
         "kit/tools-saf/bin/discovery.mjs": "e2eb3db14e44c03f00e3d1da9a5489a164e08ad3",
-        "kit/tools-saf/lib/discovery.mjs": "0eca88dacd8ea07a7662e00e8eb0d168bc05ad66",
+        "kit/tools-saf/lib/discovery.mjs": "1dda6620d98e2b72fafe2e61c7b85340e5068e75",
         "kit/tools-saf/lib/plan.mjs": "73d768a297aabc15aeef2fcac8cc7c77d51f5e42",
-        "kit/tools-saf/lib/task.mjs": "a6f1348491a9a878f4f08c7be0493ca25f38d17c",
+        "kit/tools-saf/lib/task.mjs": "c9fae4a0f551a55673f8135e8cf1671d21091eaa",
         "kit/tools-saf/templates/en/docs/plan/tasks/_template.md": "d7ac987d9df19eb33c78f50bdb149db53d96cad5",
         "kit/tools-saf/templates/th/docs/plan/tasks/_template.md": "ca177ddc80d356cc42193e89ccd8c14918715f11",
-        "test/unit/discovery-decision.test.mjs": "58d8042742eec061de4a64a3df4cd3b3de80df8f"
+        "test/unit/discovery-decision.test.mjs": "69d2fc2292d84e7e885db9b512abf41c8a6e1c9e"
       }
     },
     "scenarios": {
@@ -228,12 +228,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 491,
+        "lines": 542,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 206,
+        "lines": 245,
         "cap": 600,
         "stop": 1200
       },
