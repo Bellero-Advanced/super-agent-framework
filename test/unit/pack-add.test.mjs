@@ -168,9 +168,9 @@ test("PACK-AC-15 pack add --update lists the difference and writes nothing; with
 /** An engine as a project holds it: `tools/saf/` with a shipped pack folder and its name in PACKS_SHIPPED (the copy of packs.mjs is edited, never the kit). */
 function engineWithPack(root, name = "creative") {
   const lines = readFileSync(join(root, "tools/saf/lib/packs.mjs"), "utf8");
-  const patched = lines.replace("export const PACKS_SHIPPED = [];", `export const PACKS_SHIPPED = [${JSON.stringify(name)}];`);
-  assert.notEqual(patched, lines, "PACKS_SHIPPED is still the empty list in the engine");
-  writeFileSync(join(root, "tools/saf/lib/packs.mjs"), patched);
+  write(root, "tools/saf/lib/fixture-packs.mjs", lines);
+  write(root, "tools/saf/lib/packs.mjs", `export * from "./fixture-packs.mjs";\nexport const PACKS_SHIPPED = [${JSON.stringify(name)}];\n`);
+  rmSync(join(root, "tools/saf/packs", name), { recursive: true, force: true });
   const src = shippedDir({ [name]: ["mood-board"] });
   cpSync(join(src, name), join(root, "tools/saf/packs", name), { recursive: true });
 }
@@ -219,7 +219,7 @@ test("PACK-AC-12 the run without --yes says what --yes will do: copy, change the
   packAdd(root, "creative", { yes: true }, opts(dir));
   const nothing = packAdd(root, "creative", {}, opts(dir)).out.join("\n");
   assert.match(nothing, /Nothing to do: packs\/creative equals the shipped pack and its entry in saf\.config\.json is in place\./);
-  assert.ok(!/ --yes/.test(nothing.split("\n").pop()));
+  assert.match(nothing, /node tools\/saf\/bin\/saf\.mjs pack add creative --yes$/);
   const stale = JSON.parse(read(root, "saf.config.json"));
   stale.skills.external[0].sha256 = "0".repeat(64);
   write(root, "saf.config.json", stale);
@@ -375,4 +375,29 @@ test("PACK-AC-15 recovery notices escape paths before display (B-245)", () => {
     assert.doesNotMatch(result.err.join(" "), /[\r\n]/);
     assert.match(result.err.join(" "), /pending|recovery/i);
   }
+});
+
+test("PACK-AC-13 invalid config diagnostics never echo user-supplied keys or values", () => {
+  const dir = shippedDir();
+  const root = project({ "fixture-key\n\u001b[31m": "fixture-value" });
+  const before = tree(root);
+  for (const yes of [false, true]) {
+    const result = packAdd(root, "creative", { yes }, opts(dir));
+    assert.equal(result.code, 1);
+    assert.match(result.err.join(" "), /saf\.config\.json/);
+    assert.doesNotMatch(result.err.join(" "), /fixture-|[\n\r\u001b]/);
+    assert.deepEqual(tree(root), before);
+  }
+});
+
+test("PACK-AC-12 CLI fixture isolates a populated registry and earlier creative files", async () => {
+  const root = gitRepo();
+  await init(root);
+  write(root, "tools/saf/packs/creative/obsolete.md", "old");
+  const source = read(root, "tools/saf/lib/packs.mjs");
+  write(root, "tools/saf/lib/packs.mjs", source.replace("export const PACKS_SHIPPED = [];", 'export const PACKS_SHIPPED = ["creative", "more"];'));
+  engineWithPack(root);
+  assert.equal(cli(root, "add", "creative", "--yes").status, 0);
+  assert.ok(!existsSync(join(root, "packs/creative/obsolete.md")));
+  assert.doesNotMatch(cli(root, "list").stdout, /more/);
 });
