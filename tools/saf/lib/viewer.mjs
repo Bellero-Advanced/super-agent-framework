@@ -1,5 +1,6 @@
 import { scriptCommand } from "./config.mjs";
 import { PLAN_DIR, cardStatus, doneCount, formatTime, gateResults, gateWord, titleOf, undeclaredGates } from "./plan.mjs";
+import { productSummary } from "./product.mjs";
 import { RUN_LIMITS } from "./run.mjs";
 import { textFor } from "./text.mjs";
 
@@ -37,7 +38,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0;padding:.5rem
 code{overflow-wrap:anywhere}.muted{color:#666}.over,.bad,.failed{color:#b00020;font-weight:600}.ok,.done,.legacy{color:#176b2c}.in_progress{color:#8a5a00}.todo{color:#666}
 @media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8}th{background:#262626}details{background:#1e1e1e;border-color:#444}th,td,h2{border-color:#444}pre{background:#262626}.muted,.todo{color:#aaa}.bad,.over,.failed{color:#ff8a80}.ok,.done,.legacy{color:#7bd88f}}`;
 
-export function renderEvidencePage(plan, mid) {
+function productSection(summary) {
+  const paragraph = (text) => el("p", "", esc(text));
+  const groups = summary.groups.map(({ title, items }) =>
+    el("h3", "", esc(title)) + el("ul", "", items.map((item) => el("li", "", esc(item))).join("")));
+  return el("section", "", el("h2", "", esc(summary.title)) + paragraph(summary.signal) + summary.decision.map(paragraph).join("") + groups.join(""));
+}
+
+export function renderEvidencePage(plan, mid, input = {}) {
   const m = plan.milestones.find((x) => x.id === mid);
   if (!m) throw new Error(`no milestone ${mid}`);
   const t = textFor(plan.config.people.docLanguage);
@@ -137,6 +145,7 @@ export function renderEvidencePage(plan, mid) {
 
   const body = [
     el("header", "", el("h1", "", esc(v.title(m.id, m.title))) + el("p", "", esc(v.milestone(Object.hasOwn(t.milestoneStatus, m.status) ? t.milestoneStatus[m.status] : m.status))) + el("p", "", esc(v.cardsDone(doneCount(plan, m), m.cards.length))) + el("p", "muted", esc(newest ? v.newest(when(newest)) : v.noEvidence))),
+    productSection(input.product ?? productSummary(plan, m, input)),
     el("section", "", el("h2", "", esc(v.gates)) + gates.join("")),
     el("section", "", el("h2", "", esc(v.cards)) + cardTable + (folds.length ? el("h2", "", esc(v.details)) + folds.join("") : "")),
     el("p", "muted", md(v.note(scriptCommand(plan.config.stack.packageManager, "task:report", `${m.id} --html`)))),
