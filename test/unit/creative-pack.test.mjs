@@ -4,13 +4,13 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { REPO, cleanup, fakeCtx, lib, planRepo, tmp, write } from "../helpers.mjs";
+import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, tmp, write } from "../helpers.mjs";
 
 const { generate } = await lib("generate.mjs");
 const { resolveConfig, roleTable, validateConfig } = await lib("config.mjs");
 const { loadPlan, sessionContext } = await lib("plan.mjs");
 const { PACKS_SHIPPED, packHash, readPack } = await lib("packs.mjs");
-const { startCard, verifyCard } = await lib("task.mjs");
+const { mergeCard, startCard, verifyCard } = await lib("task.mjs");
 after(cleanup);
 
 const KIT = join(REPO, "kit", "tools-saf");
@@ -137,6 +137,60 @@ test("ART-AC-04 a card with no added image proceeds above budget", async () => {
   const { ctx } = await artCard({ budget: 0, files: { [LEDGER]: jsonl(row()) } });
   assert.equal((await verifyCard(ctx, ID)).status, "done");
 });
+
+test("ART-AC-03 verify recomputes the image hash after criteria commands", async () => {
+  const { root, ctx, logs } = await artCard();
+  write(root, IMAGE, bytes);
+  write(root, LEDGER, jsonl(row()));
+  const run = ctx.run;
+  ctx.run = (command) => {
+    write(root, IMAGE, "changed by a criterion");
+    return run(command);
+  };
+  assert.equal((await verifyCard(ctx, ID)).status, "failed");
+  assert.ok(logs.some((line) => line.includes(IMAGE)), logs.join("\n"));
+});
+
+test("ART-AC-04 prior ledger rows cannot be removed to make room for a new image", async () => {
+  const earlier = jsonl(row({ card: "T-M1-02", path: "art/old.png" }));
+  const { root, ctx, logs } = await artCard({ budget: 1, files: { [LEDGER]: earlier } });
+  write(root, IMAGE, bytes);
+  write(root, LEDGER, jsonl(row()));
+  assert.equal((await verifyCard(ctx, ID)).status, "failed");
+  assert.match(logs.join("\n"), /art-ledger\.jsonl.*append-only/);
+});
+
+for (const budget of [1, 2]) {
+  test(`ART-AC-04 parallel ledger lines are unioned at merge with budget ${budget}`, async () => {
+    const other = "T-M1-02";
+    const otherImage = "art/banner.png";
+    const { root, config } = await planRepo({
+      config: { workflow: { ...settings(budget), sharedAppend: [LEDGER] } },
+      cards: [{ id: ID, touch: [IMAGE, LEDGER] }, { id: other, touch: [otherImage, LEDGER] }],
+    });
+    const ctx = fakeCtx(root, config);
+    for (const [id, path] of [[ID, IMAGE], [other, otherImage]]) {
+      const { worktree } = startCard(ctx, id, { worktree: true });
+      const lane = join(root, worktree);
+      write(lane, path, bytes);
+      write(lane, LEDGER, jsonl(row({ card: id, path })));
+      assert.equal((await verifyCard(fakeCtx(lane, config), id)).status, "done");
+      commitAll(lane, "image and ledger");
+    }
+    await mergeCard(ctx, ID, { checks: [] });
+    if (budget === 1) {
+      const before = git(root, "rev-parse", "HEAD");
+      await assert.rejects(mergeCard(ctx, other, { checks: [] }), /image budget of M1 reached \(1\)/);
+      assert.equal(git(root, "rev-parse", "HEAD"), before);
+      assert.ok(!existsSync(join(root, otherImage)));
+      assert.equal(read(root, LEDGER), jsonl(row()));
+    } else {
+      await mergeCard(ctx, other, { checks: [] });
+      assert.equal(read(root, LEDGER), jsonl(row(), row({ card: other, path: otherImage })));
+    }
+    assert.equal(git(root, "status", "--porcelain"), "");
+  });
+}
 
 test("ART-AC-05 the session summary and task:report show this milestone's images used and budget", async () => {
   const { root, config } = await planRepo({
