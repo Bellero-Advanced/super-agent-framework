@@ -2,16 +2,16 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 1/8
+## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 2/8
 
-- In progress: **T-M11-02** A release is prepared only on a green CI run — started 2026-12-19 23:06 · not verified yet · lane 2 · .claude/worktrees/T-M11-02
-- Next: no card can start yet — T-M11-03 waits for T-M11-02 · T-M11-04 waits for T-M11-03 · T-M11-05 waits for T-M11-04 · T-M11-06 waits for T-M11-05 · T-M11-07 waits for T-M11-06 · T-M11-08 waits for T-M11-07 must pass first
+- In progress: none
+- Next: T-M11-03 Handoff shows a release in flight
 - budget 8 · planned 8 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M11-01](tasks/M11/T-M11-01.md) | Codex sessions start with the SAF status block | ✓ passed | [T-M11-01.json](evidence/T-M11-01.json) · passed 2026-12-19 23:03 (9 commands) · full suite deferred to gate |
-| [T-M11-02](tasks/M11/T-M11-02.md) | A release is prepared only on a green CI run | ▶ in progress | [T-M11-02.json](evidence/T-M11-02.json) · started 2026-12-19 23:06 · not verified yet |
+| [T-M11-02](tasks/M11/T-M11-02.md) | A release is prepared only on a green CI run | ✓ passed | [T-M11-02.json](evidence/T-M11-02.json) · passed 2026-12-19 23:09 (13 commands) · full suite deferred to gate |
 | [T-M11-03](tasks/M11/T-M11-03.md) | Handoff shows a release in flight | · not started | – |
 | [T-M11-04](tasks/M11/T-M11-04.md) | Refresh keeps the example plan docs and the root commands block in step | · not started | – |
 | [T-M11-05](tasks/M11/T-M11-05.md) | Lint names the docs that describe a card's touch files | · not started | – |
@@ -31,7 +31,7 @@
 
 ## Latest evidence
 
-- T-M11-02 A release is prepared only on a green CI run — started 2026-12-19 23:06 · not verified yet
+- T-M11-02 A release is prepared only on a green CI run — passed 2026-12-19 23:09 (13 commands) · full suite deferred to gate
 - T-M11-01 Codex sessions start with the SAF status block — passed 2026-12-19 23:03 (9 commands) · full suite deferred to gate
 - T-M10-02 Run the LWF bridge tests from the real Windows temporary directory — passed 2026-12-19 22:06 (5 commands) · full suite deferred to gate
 - T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — passed 2026-12-19 21:33 (8 commands) · full suite deferred to gate

@@ -40,8 +40,19 @@ function fixture({ auto = "on", unreleased = ADDED, status = "done", cardStatus 
   return { root, remote, head, config: config.resolveConfig(raw) };
 }
 
+/** A `gh` fake that reports one finished, green run for the commit asked about (rule 28: --prepare reads CI of HEAD). */
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
 /** Real git in the fixture; the registry and `gh` are fakes. `run.calls` records every call. */
-function runner(root, { versions = { [NAME]: ["0.3.0", "0.4.0"] }, gh } = {}) {
+function runner(root, opts = {}) {
+  const { versions = { [NAME]: ["0.3.0", "0.4.0"] } } = opts;
+  const gh = "gh" in opts ? opts.gh : greenGh(); // no `gh` key: CI is green for HEAD; `gh: undefined` = gh is not installed
   const real = rel.commandRunner(root);
   const run = (cmd, args) => {
     run.calls.push([cmd, ...args]);
@@ -217,7 +228,7 @@ test("REL-AC-04 every guard passes, the plan lists the actions, exit 0, and neit
   const exit = rel.runRelease(ctx, "M1", { out: (s) => lines.push(s) });
   const text = lines.join("\n");
   assert.equal(exit, 0, text);
-  for (const id of ["G-switch", "G-branch", "G-milestone", "G-version"]) assert.match(text, new RegExp(`✓ ${id} `));
+  for (const id of ["G-switch", "G-branch", "G-milestone", "G-version", "G-ci"]) assert.match(text, new RegExp(`✓ ${id} `));
   assert.doesNotMatch(text, /✗/);
   assert.match(text, /v0\.4\.0 → v0\.5\.0 \(minor: Added\)/);
   for (const action of [/set version 0\.5\.0 in package\.json/, /set version 0\.5\.0 in VERSION/, /rename "## Unreleased" to "## 0\.5\.0 — 2026-02-03"/, /append to docs\/plan\/releases\.md: - v0\.5\.0 · 2026-02-03 · M1 · gate/, /chore\(release\): v0\.5\.0 \(M1\)/, /git push --no-follow-tags origin <the release commit>:refs\/heads\/main$/m, /git tag -a v0\.5\.0/, /git push --no-follow-tags origin refs\/tags\/v0\.5\.0/]) assert.match(text, action);
@@ -226,7 +237,7 @@ test("REL-AC-04 every guard passes, the plan lists the actions, exit 0, and neit
   assert.deepEqual(localRefs(f.root), before.refs, "no ref or HEAD of the local repository changed (a tag or a commit would show here)");
   assert.deepEqual(offenders(ctx.run.calls), [], "every call is an allowed read-only shape");
   assert.ok(ctx.run.calls.some((c) => c[0] === "git" && c[1] === "fetch") && ctx.run.calls.some((c) => c[0] === "npm"), "the guards did run");
-  assert.deepEqual(ctx.run.calls.filter((c) => c[0] === "gh"), [], "no gh call before the tag step");
+  assert.deepEqual(ctx.run.calls.filter((c) => c[0] === "gh").map((c) => c.slice(1, 3)), [["run", "list"], ["run", "view"]], "the prepare step reads CI of HEAD (rule 28) with one run list and one run view, nothing else");
 });
 
 test("REL-AC-04 the read-only check itself rejects a tag, a commit, a fetch refspec, a push and a write behind a global option", () => {

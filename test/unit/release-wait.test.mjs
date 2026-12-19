@@ -108,9 +108,19 @@ function project(checks) {
   git(root, "push", "-q", "-u", "origin", "main");
   return { root, config: config.resolveConfig(raw) };
 }
+/** A `gh` fake that reports one finished, green run for the commit asked about (rule 28: --prepare reads CI of HEAD). */
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
 const prepare = (f) => {
   const real = rel.commandRunner(f.root);
-  const run = (cmd, args) => (cmd === "npm" ? E404 : real(cmd, args));
+  const gh = greenGh();
+  const run = (cmd, args) => (cmd === "npm" ? E404 : cmd === "gh" ? gh(args) : real(cmd, args));
   const lines = [];
   const ctx = { root: f.root, config: f.config, run, now: () => new Date("2026-02-03T10:00:00Z") };
   return { code: rel.prepareRelease(ctx, "M1", { out: (s) => lines.push(s) }), text: lines.join("\n"), lines };
@@ -216,11 +226,15 @@ const POSIX_ONLY = process.platform === "win32" ? "POSIX only: a signal sent to 
 for (const [sig, code] of [["INT", 130], ["TERM", 143]]) {
   test(`REL-AC-17 a stop signal (SIG${sig}) sent to the check supervisor is reported by task:release --prepare as stopped, exit ${code}, and undoes the release files`, { skip: POSIX_ONLY }, () => {
     const f = project([`kill -${sig} $PPID; sleep 30`]); // $PPID of the shell is the supervisor
+    const before = { pkg: readFileSync(join(f.root, "package.json")), log: readFileSync(join(f.root, "CHANGELOG.md")) };
     const r = prepare(f);
     assert.equal(r.code, 1, r.text);
     assert.ok(r.lines.some((l) => l === `<stopped: interrupted by ${code === 130 ? "SIGINT" : "SIGTERM or SIGHUP"}>`), r.text);
     assert.ok(r.lines.at(-1).includes(`release check stopped:`) && r.lines.at(-1).includes(`(exit ${code})`), r.text);
     assert.equal(readFileSync(join(f.root, "VERSION"), "utf8"), "0.4.0\n", "the release files are back as they were");
+    assert.deepEqual(readFileSync(join(f.root, "CHANGELOG.md")), before.log, "CHANGELOG.md is byte-identical");
+    assert.deepEqual(readFileSync(join(f.root, "package.json")), before.pkg, "package.json is byte-identical");
+    assert.equal(git(f.root, "diff", "--cached", "--name-only"), "", "nothing is staged");
   });
 }
 

@@ -28,7 +28,7 @@ Unclear between two routes → ask one short question with a recommendation.
 ## 2. Card loop (build or change)
 
 1. Match the request to a card in `docs/plan/tasks/` of an active milestone. The {{owner}}'s "Go M<n>" activates that milestone and may leave other
-   milestones active: several can be active at once, with their cards kept apart by `touch` and `dont_touch`, the lane caps shared by every active milestone (the code lanes and the one main-folder card count all cards in progress), the pick order of `task:next --parallel` round robin over the active milestones so each gets a lane before any gets a second, and a milestone's gate (`task:verify <M>`) waiting for the main folder to be free. A second active milestone is for running a whole milestone beside another; a side card only lends one card of a milestone the {{owner}} has not said Go on. No card yet but it belongs to an active
+   milestones active: several can be active at once, with their cards kept apart by `touch` and `dont_touch`, the lane caps shared by every active milestone (the code lanes and the one main-folder card count all cards in progress), the pick order of `task:next --parallel` round robin over the active milestones so each gets a lane before any gets a second, and a milestone's gate (`task:verify <M>`) waiting for the main folder to be free. A second active milestone is for running a whole milestone beside another{{#if sideOn}}; a side card only lends one card of a milestone the {{owner}} has not said Go on{{/if}}. No card yet but it belongs to an active
    milestone → `designer` writes the card first, then continue. Unmet `depends` come first.
 2. Run it:
 
@@ -116,7 +116,7 @@ Show the {{owner}}, in {{chatLanguageName}}:
 `policies.release.auto` is `on`: when the {{owner}} has closed a milestone (`status: done`), run its release yourself, one step at a
 time, and stop at the first step that is refused.
 
-1. `{{cmd.taskRelease}}` — the dry run: every guard and the plan, nothing is changed.
+1. `{{cmd.taskRelease}}` — the dry run: every guard and the plan, nothing is changed. It refuses until every CI job of HEAD (the commit the release starts from) is finished and green (`G-ci`).
 2. `{{cmd.taskReleasePrepare}}` — commits the version bump with the CHANGELOG and the release log, then pushes that commit.
 3. Wait until every CI job has finished green on that exact commit (`{{cmd.taskRelease}}` shows it as `G-ci`).
 4. `{{cmd.taskReleaseTag}}` — tags the release commit and pushes the tag; it refuses while any CI job is not green.

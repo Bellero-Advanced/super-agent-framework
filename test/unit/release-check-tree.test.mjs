@@ -31,9 +31,19 @@ function fixture(checks) {
   git(root, "push", "-q", "-u", "origin", "main");
   return { root, config: config.resolveConfig(raw) };
 }
+/** A `gh` fake that reports one finished, green run for the commit asked about (rule 28: --prepare reads CI of HEAD). */
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
 const runner = (root) => {
   const real = rel.commandRunner(root);
-  return (cmd, args) => (cmd === "npm" ? { code: 1, out: "", err: "npm error code E404" } : real(cmd, args));
+  const gh = greenGh();
+  return (cmd, args) => (cmd === "npm" ? { code: 1, out: "", err: "npm error code E404" } : cmd === "gh" ? gh(args) : real(cmd, args));
 };
 const ctxOf = (f, extra = {}) => ({ root: f.root, config: f.config, run: runner(f.root), now: () => new Date("2026-02-03T10:00:00Z"), ...extra });
 const prepare = (ctx) => {
