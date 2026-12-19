@@ -25,6 +25,17 @@
       "head": "1278ff9d2b643d563a7292909a2e42e0f61dae44",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T12:34:38.217Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-19T12:40:19.174Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh review accepted product evidence in both languages and QA confirmed 27 browser cases after long content wrapping.",
+      "axis": "spec",
+      "head": "e60469fc8f95b544776c4c600617cd4fc06684ba",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T12:38:58.151Z"
     }
   ]
 }
