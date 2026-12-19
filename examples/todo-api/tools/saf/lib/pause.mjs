@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { doctorProbe, doctorReport } from "./capacity.mjs";
 import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, samePath, showFile } from "./git.mjs";
 import { MergeLockHeld, PAUSE_HOLDER, takeMergeLock } from "./mergelock.mjs";

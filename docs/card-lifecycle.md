@@ -326,7 +326,7 @@ labels in each language, `blocking`, `maxSeverity`); a new kind adds an entry an
 A project that enables the `uxui-producer` and `ux-reviewer` roles can pick the look of a screen before it is built and check
 it after. The loop for a card that builds a screen:
 
-1. `uxui-producer` makes two or three mock options in `docs/design/mocks/<card>/` and checks them with `task:mocks`.
+1. `uxui-producer` makes the mock options of the `TASTE_LIMITS` range (`tools/saf/lib/reviews.mjs`) in `docs/design/mocks/<card>/` and checks them with `task:mocks`.
 2. `ux-reviewer` scores the mocks and writes `docs/design/reviews/<card>.md`; `task:page` turns it into a page.
 3. The owner picks one option; the main session records it with `task:approve <card> --pick <option> --files …`, so a later change of that option stops the card that makes it.
 4. The builder builds the screen; the picked option outranks the prose of the spec on look, and a difference is named in the report.

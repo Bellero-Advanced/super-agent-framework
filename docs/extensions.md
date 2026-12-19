@@ -98,7 +98,7 @@ is added once and nothing else in the file changes). The hook runs from the main
   main session write those (`task:verify`, `task:approve`, `task:review`), a change to the card reaches the lane by
   cherry-pick, so an edit of them in a lane is refused.
 - A path is judged as the file it names: `..`, a relative path (from the folder Claude Code reports), a link and, on
-  Windows and macOS, upper case letters are resolved first. A path that goes through more than 40 links is refused, because where
+  Windows and macOS, upper case letters are resolved first. A path that goes through more links than `LINK_LIMIT` (`tools/saf/lib/editguard.mjs`) allows is refused, because where
   the edit lands is not known. A lane session may not edit a file in the main folder or in another lane (also when
   `workflow.worktreeDir` is outside the main folder) by its full path; a file outside the project (a temp file, your home folder) is not this hook's business.
 - The hook never blocks because of its own problem: input it cannot read, a plan, label or config it cannot read, or a
@@ -106,16 +106,20 @@ is added once and nothing else in the file changes). The hook runs from the main
 
 ## Text that must stay: `docs-rules.json`
 
-`tools/saf-local/docs-rules.json` is a JSON list of `{ "file": …, "mustContain": [ … ] }`, checked against
+`tools/saf-local/docs-rules.json` is a JSON list of `{ "file": …, "mustContain": [ … ], "mustNotContain": [ … ] }` (at least one of the two lists), checked against
 `tools/saf/schema/docs-rules.schema.json`. `npm run docs:check` fails naming the file and each text it does not contain, so a
-sentence your project depends on (a blocking rule in an agent file) cannot disappear unnoticed:
+sentence your project depends on (a blocking rule in an agent file) cannot disappear unnoticed. `mustNotContain` is the opposite: it
+fails naming the file and each listed text the file contains, so a phrase you removed (a number copied from code that has a single home) cannot come back:
 
 ```json
-[{ "file": ".claude/agents/implementer.md", "mustContain": ["never run the production migration"] }]
+[
+  { "file": ".claude/agents/implementer.md", "mustContain": ["never run the production migration"] },
+  { "file": "docs/limits.md", "mustNotContain": ["at most 30 links"] }
+]
 ```
 
 The file is read as text with line ends compared as `\n`; `file` is a path inside the project. A file that is invalid, a link to somewhere outside the project, too
-large (`DOCS_RULE_LIMITS` in `tools/saf/lib/docs.mjs`) or names a file the project does not have (or a link out of the project) is one `docs:check` issue
+large (`DOCS_RULE_LIMITS` in `tools/saf/lib/docs.mjs`) or names a file the project does not have (is one `docs:check` issue
 naming `tools/saf-local/docs-rules.json` and the field; the rest of `docs:check` still runs. SAF's own rule needs no file:
 every agent file of the roles `implementer`, `qa-runner` and `release-operator` (and their effort variants) must keep the
 sentence "A report that says a command is still running is not a report." (`AGENT_REQUIRED_TEXT`).

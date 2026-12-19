@@ -1,0 +1,6 @@
+[
+  { "file": "docs/extensions.md", "mustNotContain": ["more than 40 links", "or a link out of the project"] },
+  { "file": "docs/ai-sdlc.md", "mustNotContain": ["two or three HTML options"] },
+  { "file": "docs/card-lifecycle.md", "mustNotContain": ["makes two or three mock options"] },
+  { "file": "docs/roles.md", "mustNotContain": ["2–3 HTML mock options"] }
+]

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { REPO, card, cleanup, commitAll, fakeCtx, git, gitRepo, lib, milestone, planRepo, tmp, write } from "../helpers.mjs";
+import { card, cleanup, commitAll, fakeCtx, git, gitRepo, lib, milestone, planRepo, tmp, write } from "../helpers.mjs";
 
 /** Exit gates, task:culprit and task:release with several active milestones (docs/specs/multi-milestone.md rules 18-22, scenarios MMS-AC-13 to MMS-AC-17). */
 const task = await lib("task.mjs");
