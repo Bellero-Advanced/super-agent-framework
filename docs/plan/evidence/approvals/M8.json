@@ -1,0 +1,13 @@
+{
+  "target": "M8",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-19T12:30:03.608Z",
+      "kind": "slice",
+      "said": "พอแพลน M ต่อไปเสร็จแล้วก็จัดการทำต่อเองได้เลย และรองรับ Google Gemini ด้วย",
+      "gate": "owner-slice",
+      "head": "7c3ffea45b92c1e3f28635af06081fbb2b79fca3"
+    }
+  ]
+}
