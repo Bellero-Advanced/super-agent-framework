@@ -3,9 +3,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { REPO, lib } from "../helpers.mjs";
 
 const { planSetup } = await lib("generate.mjs");
+const refreshScript = await import(pathToFileURL(join(REPO, "scripts", "refresh-copies.mjs")).href);
 const EX = join(REPO, "examples", "todo-api");
 const readJson = (root, rel) => JSON.parse(readFileSync(join(root, rel), "utf8"));
 const lf = (root, rel) => readFileSync(join(root, rel), "utf8").replace(/\r\n/g, "\n");
@@ -13,14 +15,11 @@ const sha1 = (s) => createHash("sha1").update(s).digest("hex");
 const plan = (root) => planSetup(root, readJson(root, "saf.config.json"));
 const owned = (a) => /^\.claude\/(commands|skills)\//.test(a.path);
 
-/** The lines of the first bash block under `## Commands`, runs of spaces collapsed, trailing spaces removed. */
-export function commandsBlock(md) {
-  const lines = md.replace(/\r\n/g, "\n").split("\n");
-  const from = lines.findIndex((l) => l === "## Commands" || l.startsWith("## Commands "));
-  const open = lines.findIndex((l, i) => i > from && l.startsWith("```bash"));
-  const close = lines.findIndex((l, i) => i > open && l.startsWith("```"));
-  assert.ok(from >= 0 && open > from && close > open, "CLAUDE.md has a ## Commands heading with a bash block");
-  return lines.slice(open + 1, close).map((l) => l.replace(/ +/g, " ").trimEnd());
+/** The Commands block read by the refresh script (one parser); a file without one fails the test. */
+function commandsBlock(md) {
+  const block = refreshScript.commandsBlock(md);
+  assert.ok(block, "CLAUDE.md has a ## Commands heading with a bash block");
+  return block;
 }
 
 const sameBlock = (actual, rendered) =>

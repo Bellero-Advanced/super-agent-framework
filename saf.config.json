@@ -125,6 +125,10 @@
       "examples/todo-api/.claude/agents/**",
       "examples/todo-api/CLAUDE.md",
       "examples/todo-api/.saf/manifest.json",
+      "examples/todo-api/docs/plan/README.md",
+      "examples/todo-api/docs/plan/tasks/_template.md",
+      "examples/todo-api/docs/plan/briefs/_template.md",
+      "examples/todo-api/.claude/rules/**",
       "docs/plan/friction.md",
       "docs/plan/friction.md.lock"
     ],
