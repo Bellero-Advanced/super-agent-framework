@@ -2,8 +2,8 @@
   "id": "M7",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T12:04:22.212Z",
-    "head": "34b9fb6ac270f6c54bd54a661335fc1ee4970eed",
+    "at": "2026-12-19T12:22:18.480Z",
+    "head": "88da5cfaffc554a59c4b74eafa5ec74e3f327600",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -35,7 +35,8 @@
       "T-M7-25",
       "T-M7-24",
       "T-M7-26",
-      "T-M7-27"
+      "T-M7-27",
+      "T-M7-30"
     ],
     "gates": [
       {
@@ -56,7 +57,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 616,
+            "ms": 583,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,9 +90,9 @@
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 220,
+            "ms": 210,
             "tail": [
-              "> super-agent-framework@0.5.1 task:lint",
+              "> super-agent-framework@0.6.0 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
               "0 cards · 0 errors · 0 warnings"
             ]
@@ -105,9 +106,9 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 164,
+            "ms": 158,
             "tail": [
-              "> super-agent-framework@0.5.1 task:approve",
+              "> super-agent-framework@0.6.0 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
               "no approved files"
             ]
@@ -121,7 +122,7 @@
           {
             "cmd": "node scripts/release-check.mjs workflow",
             "exit": 0,
-            "ms": 64,
+            "ms": 62,
             "tail": [
               "✓ runs only when a v* tag is pushed",
               "✓ top-level permissions are contents: read only",
@@ -151,28 +152,28 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 29731,
+            "ms": 33439,
             "tail": [
-              "ok 1292 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 1295 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 58.883656",
+              "  duration_ms: 61.746299",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 1293 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1296 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 150.098227",
+              "  duration_ms: 157.671294",
               "  type: 'test'",
               "  ...",
-              "1..1293",
-              "# tests 1293",
+              "1..1296",
+              "# tests 1296",
               "# suites 0",
-              "# pass 1292",
+              "# pass 1295",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 29529.347804"
+              "# duration_ms 33258.395112"
             ]
           }
         ]
