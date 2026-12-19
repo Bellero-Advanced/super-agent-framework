@@ -1,0 +1,16 @@
+{
+  "id": "T-M7-30",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:20:58.203Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed exact release instant and object checks for both Git UTC spellings. Full suite 1295 pass 1 Windows skip.",
+      "axis": "spec",
+      "head": "2e8602a02b7cbe78eb0cda594f56544651d8b785",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:19:26.416Z"
+    }
+  ]
+}
