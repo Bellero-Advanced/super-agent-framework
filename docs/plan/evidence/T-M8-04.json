@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M8-04",
   "worktree": ".claude/worktrees/T-M8-04",
   "verified": {
-    "at": "2026-12-19T12:33:50.108Z",
-    "head": "3cb6eed832deacf20f85de5a1f414ddd133989e0",
+    "at": "2026-12-19T12:34:54.591Z",
+    "head": "2fdbb410169fa6d4fa2346ce068f1910353f0eef",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/factory-review.test.mjs",
         "exit": 0,
-        "ms": 3580,
+        "ms": 6434,
         "tail": [
           "ok 3 - FACT-AC-03 the installed CLI shows localized guidance and empty states without changes or private text",
           "  ---",
-          "  duration_ms: 2501.441383",
+          "  duration_ms: 3489.799834",
           "  type: 'test'",
           "  ...",
           "# Subtest: FACT-AC-04 the installed CLI distinguishes unknown milestones and bad arguments without writes",
           "ok 4 - FACT-AC-04 the installed CLI distinguishes unknown milestones and bad arguments without writes",
           "  ---",
-          "  duration_ms: 446.797977",
+          "  duration_ms: 1043.966721",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -46,13 +46,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3511.077273"
+          "# duration_ms 6321.547818"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 537,
+        "ms": 509,
         "tail": [
           "> super-agent-framework@0.6.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -62,7 +62,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 1110,
+        "ms": 1237,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 456,
+        "ms": 495,
         "tail": [
           "> super-agent-framework@0.6.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -99,7 +99,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 546,
+        "ms": 538,
         "tail": [
           "> super-agent-framework@0.6.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -109,17 +109,17 @@
       {
         "cmd": "node --test 'test/unit/factory-review.test.mjs'",
         "exit": 0,
-        "ms": 3586,
+        "ms": 5723,
         "tail": [
           "ok 3 - FACT-AC-03 the installed CLI shows localized guidance and empty states without changes or private text",
           "  ---",
-          "  duration_ms: 2360.488459",
+          "  duration_ms: 3198.297187",
           "  type: 'test'",
           "  ...",
           "# Subtest: FACT-AC-04 the installed CLI distinguishes unknown milestones and bad arguments without writes",
           "ok 4 - FACT-AC-04 the installed CLI distinguishes unknown milestones and bad arguments without writes",
           "  ---",
-          "  duration_ms: 497.554191",
+          "  duration_ms: 1051.046589",
           "  type: 'test'",
           "  ...",
           "1..4",
@@ -130,7 +130,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3530.917509"
+          "# duration_ms 5647.639422"
         ]
       }
     ],
@@ -144,7 +144,7 @@
       "outside": [],
       "forbidden": [],
       "hashes": {
-        "docs/factory-review.md": "71ec50f73ef66ffaf546d653fb45d8a747d9472e",
+        "docs/factory-review.md": "73274b77eae0816ae68347a7e229df3cd9d647b3",
         "kit/tools-saf/bin/factory.mjs": "d1855c2dcb8a72635a414a978ff943282954dfe2",
         "kit/tools-saf/lib/factory.mjs": "77c7813c5dc9dbeca59af9b58918f55162d0b810",
         "test/unit/factory-review.test.mjs": "c7b4a0c4c2040287894a25bfb8fc67db9b0a0199"
