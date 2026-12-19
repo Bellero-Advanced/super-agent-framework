@@ -176,6 +176,34 @@ const fakeGh = (answer) => {
 const runs = (...iso) => ({ code: 0, out: JSON.stringify(iso.map((createdAt) => ({ createdAt }))), err: "" });
 const NOW = "2026-12-03T12:00:00Z"; // day 2
 
+function assertScheduledRelease({ at, ...identity }) {
+  assert.deepEqual(identity, { version: "0.1.0", tag: "v0.1.0" });
+  assert.match(at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/);
+  assert.equal(tg.parseInstant(at), Date.parse(RELEASE_AT), "the release timestamp records the exact tag instant");
+}
+
+test("TGATE-AC-03 saved release accepts either Git UTC spelling for the same instant", () => {
+  for (const at of [RELEASE_AT, "2026-12-01T10:00:00Z"]) {
+    assertScheduledRelease({ version: "0.1.0", tag: "v0.1.0", at });
+  }
+});
+
+test("TGATE-AC-03 saved release rejects malformed Git timestamps", () => {
+  for (const at of [
+    "2026-12-01 10:00:00Z",
+    "2026-12-01T10:00:00",
+    "2026-11-31T10:00:00Z",
+    "2026-12-01T10:00:00.000Z",
+  ]) {
+    assert.throws(() => assertScheduledRelease({ version: "0.1.0", tag: "v0.1.0", at }), assert.AssertionError, at);
+  }
+});
+
+test("TGATE-AC-03 saved release rejects a different instant", () => {
+  const release = { version: "0.1.0", tag: "v0.1.0", at: "2026-12-01T10:00:01Z" };
+  assert.throws(() => assertScheduledRelease(release), assert.AssertionError);
+});
+
 test("TGATE-AC-03 the newest run is 30 hours old: the day fails with 'no scheduled run since', the gh workflow run line, and nothing is dispatched", async () => {
   const { root, config } = await project({ gates: EXPECT });
   release(root);
@@ -190,7 +218,7 @@ test("TGATE-AC-03 the newest run is 30 hours old: the day fails with 'no schedul
   assert.equal(calls.some((a) => a[0] === "workflow"), false);
   const saved = JSON.parse(readFileSync(join(root, "docs/plan/evidence/M1.watch.json"), "utf8"));
   assert.deepEqual(saved.gates.nightly.map((x) => [x.at, x.pass, x.schedule.newest]), [[NOW.replace("Z", ".000Z"), false, "2026-12-02T06:00:00Z"]]);
-  assert.deepEqual(saved.release, { version: "0.1.0", tag: "v0.1.0", at: RELEASE_AT });
+  assertScheduledRelease(saved.release);
 });
 
 test("TGATE-AC-03 a run inside everyHours plus TIME_GATE.graceHours passes the day; no run at all fails it from the release time", async () => {
