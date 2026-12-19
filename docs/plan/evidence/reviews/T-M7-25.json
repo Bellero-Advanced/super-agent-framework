@@ -1,0 +1,18 @@
+{
+  "id": "T-M7-25",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:01:19.190Z",
+      "result": "fail",
+      "kinds": [
+        "missing-test"
+      ],
+      "note": "DOM-AC-02 must verify all skill mechanisms including creative and future packs. Check every npm run invocation independently, including multiple on one line.",
+      "axis": "spec",
+      "head": "b23dd6165000cc2757e43afd61ca7b0eefee8894",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T11:59:47.450Z"
+    }
+  ]
+}
