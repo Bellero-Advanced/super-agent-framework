@@ -20,7 +20,7 @@ One local installer, an integration fixture and migration guidance. External app
 
 ## Task List
 - [x] T-M10-01 Install current SAF beside active LWF work without moving cards — passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate
-- [ ] T-M10-02 Run the LWF bridge tests from the real Windows temporary directory
+- [ ] T-M10-02 Run the LWF bridge tests from the real Windows temporary directory — started 2026-12-19 22:05 · not verified yet · lane 2 · .claude/worktrees/T-M10-02
 
 ## Risks
 - Trigger: A target path has local edits or an unexpected owner. What we do: Refuse a conflicting install and preserve the files.
