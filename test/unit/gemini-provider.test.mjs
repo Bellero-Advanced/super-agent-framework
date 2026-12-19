@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, gitRepo, lib, planRepo, write } from "../helpers.mjs";
@@ -150,7 +150,7 @@ test("GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verifi
     assert.deepEqual(states[0], states[1]);
     const [state] = states[0];
     assert.equal(state.id, id);
-    assert.equal(state.lane, lane);
+    assert.equal(realpathSync.native(state.lane), realpathSync.native(lane));
     assert.match(state.next, next);
     assert.deepEqual(snapshot(), before);
     return state;
