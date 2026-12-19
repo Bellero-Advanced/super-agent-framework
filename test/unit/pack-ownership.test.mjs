@@ -1,0 +1,278 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { cleanup, lib, tmp, write } from "../helpers.mjs";
+
+/** Ownership recovery (rules 10, 11 and 17, T-M7-29, B-192). */
+const { generate: gen, refreshKitFiles } = await lib("generate.mjs");
+const { readPack } = await lib("packs.mjs");
+after(cleanup);
+
+const generate = (root, a) => gen(root, a).report;
+const at = (root, rel) => join(root, ...rel.split("/"));
+const read = (root, rel) => readFileSync(at(root, rel), "utf8");
+const manifestOf = (root) => JSON.parse(read(root, ".saf/manifest.json"));
+const skillText = (name, body = "Run {{cmd.taskVerify}} first.") => `---\nname: ${name}\ndescription: Does ${name} things\n---\n\n# ${name}\n\n${body}\n`;
+const answers = (...external) => ({ stack: { packageManager: "npm" }, models: { pairing: "off" }, skills: { packs: [], external } });
+const entry = (dir, path = dir) => ({ path, sha256: readPack(dir).hash });
+
+/** Every file below a folder with its bytes, keyed by POSIX path. */
+function tree(root, rel = "") {
+  const dir = rel ? join(root, rel) : root;
+  if (!existsSync(dir)) return {};
+  return Object.fromEntries(readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = rel ? `${rel}/${e.name}` : e.name;
+    return e.isDirectory() ? Object.entries(tree(root, p)) : [[p, readFileSync(join(root, p), "utf8")]];
+  }));
+}
+
+/** A folder standing in for `tools/saf/packs/` with these packs: `{ name: [skills] }`. */
+function shippedDir(spec = { creative: ["mood-board"] }) {
+  const dir = tmp("saf-shipped-");
+  for (const [name, skills] of Object.entries(spec)) {
+    write(dir, `${name}/saf-pack.json`, { name, version: "1.0.0", description: `The ${name} pack`, skills });
+    for (const s of skills) write(dir, `${name}/skills/${s}/SKILL.md`, skillText(s));
+    write(dir, `${name}/README.md`, `# ${name}\n`);
+  }
+  return dir;
+}
+/** A project with a saf.config.json. */
+function project(config = { stack: { packageManager: "npm" } }) {
+  const root = tmp("saf-add-proj-");
+  write(root, "saf.config.json", config);
+  return root;
+}
+/** B-192: one pack's record cannot be read, another entry that only lists the same folder fails too. */
+test("PACK-AC-11 an unreadable record keeps the skill folders, records them under the pack again and warns, in setup, setup again and upgrade; the failing entry that lists the same skill owns nothing", () => {
+  const a = tmp("saf-src-a-");
+  write(a, "saf-pack.json", { name: "team-pack", version: "1.0.0", description: "A", skills: ["alpha", "beta"] });
+  for (const s of ["alpha", "beta"]) write(a, `skills/${s}/SKILL.md`, skillText(s));
+  const b = tmp("saf-src-b-");
+  write(b, "saf-pack.json", { name: "other-pack", version: "1.0.0", description: "B", skills: ["alpha", "gamma"] });
+  for (const s of ["alpha", "gamma"]) write(b, `skills/${s}/SKILL.md`, skillText(s));
+  const root = tmp("saf-b192-");
+  const entryA = entry(a);
+  assert.deepEqual(generate(root, answers(entryA)).warnings.filter((w) => /skill pack/.test(w)), []);
+  const installed = tree(root, ".claude/skills");
+  rmSync(a, { recursive: true, force: true }); // A can no longer be read: its entry fails, the folders stay
+  const entryB = { path: b, sha256: "0".repeat(64) }; // B lists alpha too, but its hash does not match
+  const breakRecord = () => {
+    const m = manifestOf(root);
+    m.packs["team-pack"].skills = "alpha";
+    writeFileSync(at(root, ".saf/manifest.json"), `${JSON.stringify(m, null, 2)}\n`);
+  };
+  const check = (when, report) => {
+    assert.deepEqual(tree(root, ".claude/skills"), installed, `${when}: the files are byte-equal`);
+    const packs = manifestOf(root).packs;
+    assert.deepEqual(packs["team-pack"].skills, ["alpha", "beta"], `${when}: recorded under the pack again`);
+    assert.equal(packs["other-pack"], undefined, `${when}: the failing entry owns nothing`);
+    assert.ok(report.warnings.some((w) => /record was rebuilt/.test(w) && /alpha, beta/.test(w)), `${when}: ${report.warnings.join(" | ")}`);
+    assert.ok(report.warnings.some((w) => /content hash is now/.test(w)), `${when}: the mismatch is still reported`);
+  };
+  breakRecord();
+  check("setup", generate(root, answers(entryB, entryA)));
+  breakRecord();
+  check("setup again", generate(root, answers(entryB, entryA)));
+  breakRecord();
+  check("upgrade", refreshKitFiles(root));
+});
+
+test("PACK-AC-11 the rebuilt-record warning prints folder names as safe text", () => {
+  const a = tmp("saf-src-esc-");
+  write(a, "saf-pack.json", { name: "team-pack", version: "1.0.0", description: "A", skills: ["alpha"] });
+  write(a, "skills/alpha/SKILL.md", skillText("alpha"));
+  const root = tmp("saf-b192-esc-");
+  const e = entry(a);
+  generate(root, answers(e));
+  const esc = String.fromCharCode(27);
+  const m = manifestOf(root);
+  m.packs["team-pack"].skills = "alpha";
+  const name = `bad${esc}[31mname`;
+  m.files[`.claude/skills/${name}/SKILL.md`] = m.files[".claude/skills/alpha/SKILL.md"];
+  mkdirSync(at(root, `.claude/skills/${name}`), { recursive: true });
+  writeFileSync(at(root, `.claude/skills/${name}/SKILL.md`), "x\n");
+  writeFileSync(at(root, ".saf/manifest.json"), `${JSON.stringify(m, null, 2)}\n`);
+  rmSync(a, { recursive: true, force: true });
+  const report = refreshKitFiles(root);
+  const text = report.warnings.join("\n");
+  assert.match(text, /record was rebuilt/);
+  assert.ok(!text.includes(esc), "no terminal escape reaches the output");
+  assert.ok(text.includes("bad?[31mname"), `the escaped name is printed as safe text: ${text}`);
+});
+
+test("PACK-AC-11 with the whole packs record unreadable, each waiting entry first takes the folder its own pack lists, so a later pack's folder survives the first pack's reinstall", () => {
+  const make = (name, skill) => {
+    const dir = tmp(`saf-src-${name}-`);
+    write(dir, "saf-pack.json", { name, version: "1.0.0", description: name, skills: [skill] });
+    write(dir, `skills/${skill}/SKILL.md`, skillText(skill));
+    return dir;
+  };
+  const a = make("pack-a", "alpha");
+  const b = make("pack-b", "xray");
+  const root = tmp("saf-b192-two-");
+  const [ea, eb] = [entry(a), entry(b)];
+  generate(root, answers(ea, eb));
+  const installed = tree(root, ".claude/skills");
+  const m = manifestOf(root);
+  m.packs = "broken";
+  writeFileSync(at(root, ".saf/manifest.json"), `${JSON.stringify(m, null, 2)}\n`);
+  const wrong = (e) => ({ ...e, sha256: "0".repeat(64) });
+  const report = generate(root, answers(wrong(ea), wrong(eb)));
+  assert.deepEqual(tree(root, ".claude/skills"), installed);
+  const packs = manifestOf(root).packs;
+  assert.deepEqual(packs["pack-a"].skills, ["alpha"], report.warnings.join(" | "));
+  assert.deepEqual(packs["pack-b"].skills, ["xray"]);
+  generate(root, answers(ea, wrong(eb))); // A is fixed, B still mismatched
+  assert.deepEqual(tree(root, ".claude/skills"), installed, "B's folder is not retired");
+  assert.deepEqual(manifestOf(root).packs["pack-b"].skills, ["xray"]);
+});
+
+test("PACK-AC-11 three waiting packs survive reverse order and repeated setup", () => {
+  const dir = shippedDir({ first: ["alpha"], second: ["beta"], third: ["gamma"] });
+  const entries = ["first", "second", "third"].map((n) => entry(join(dir, n)));
+  for (const order of [entries, [...entries].reverse()]) {
+    const root = project();
+    generate(root, answers(...order));
+    const original = tree(root, ".claude/skills");
+    write(root, ".saf/manifest.json", { ...manifestOf(root), packs: null });
+    const stale = order.map((e) => ({ ...e, sha256: "0".repeat(64) }));
+    for (let i = 0; i <= order.length; i++) {
+      generate(root, answers(...order.slice(0, i), ...stale.slice(i)));
+      assert.deepEqual(tree(root, ".claude/skills"), original);
+      assert.deepEqual(manifestOf(root).packs.second.skills, ["beta"]);
+    }
+  }
+});
+
+test("PACK-AC-11 a null record matched by name survives a hash mismatch and upgrade", () => {
+  const root = project();
+  const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+  const a = entry(join(dir, "first"));
+  const b = entry(join(dir, "second"));
+  generate(root, answers(a, b));
+  const before = tree(root, ".claude/skills");
+  const manifest = manifestOf(root);
+  manifest.packs.second = null;
+  write(root, ".saf/manifest.json", manifest);
+  const stale = { ...b, sha256: "0".repeat(64) };
+  const report = generate(root, answers(a, stale));
+  assert.deepEqual(manifestOf(root).packs.second?.skills, ["beta"]);
+  assert.ok(report.warnings.some((w) => /record was rebuilt/.test(w) && w.includes("beta")));
+  assert.deepEqual(tree(root, ".claude/skills"), before);
+  generate(root, answers(stale, a));
+  refreshKitFiles(root);
+  assert.deepEqual(tree(root, ".claude/skills"), before);
+  assert.deepEqual(manifestOf(root).packs.first.skills, ["alpha"]);
+});
+
+test("PACK-AC-11 missing source and null record keep the installed folder through setup and upgrade", () => {
+  const root = project();
+  const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+  const a = entry(join(dir, "first"));
+  const b = entry(join(dir, "second"));
+  generate(root, answers(a, b));
+  const installed = tree(root, ".claude/skills");
+  const m = manifestOf(root);
+  m.packs.first = null;
+  write(root, ".saf/manifest.json", m);
+  rmSync(a.path, { recursive: true });
+  const report = generate(root, answers(b, a));
+  assert.deepEqual(manifestOf(root).packs.first?.skills, ["alpha"]);
+  assert.ok(report.warnings.some((line) => /record was rebuilt/.test(line)));
+  generate(root, answers(a, b));
+  refreshKitFiles(root);
+  assert.deepEqual(tree(root, ".claude/skills"), installed);
+  generate(root, answers(b));
+  assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+});
+
+test("PACK-AC-11 ambiguous folders survive either order and a misleading pack's return or removal", () => {
+  for (const reverse of [false, true]) for (const restore of [false, true]) {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    const config = () => reverse ? answers(b, a) : answers(a, b);
+    generate(root, config());
+    const installed = tree(root, ".claude/skills/alpha");
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    m.packs.second.skills = null;
+    write(root, ".saf/manifest.json", m);
+    rmSync(a.path, { recursive: true });
+    const original = read(b.path, "saf-pack.json");
+    write(b.path, "saf-pack.json", { ...JSON.parse(original), skills: ["alpha", "beta"] });
+    write(b.path, "skills/alpha/SKILL.md", skillText("alpha", "misleading"));
+    generate(root, config());
+    generate(root, config());
+    refreshKitFiles(root);
+    const records = manifestOf(root).packs;
+    for (const key of ["first", "second"]) assert.deepEqual(records[key].pending, ["alpha", "beta"]);
+    assert.ok(!records.second.skills.includes("alpha"));
+    write(b.path, "saf-pack.json", original);
+    rmSync(join(b.path, "skills/alpha"), { recursive: true });
+    generate(root, restore ? config() : answers(a));
+    refreshKitFiles(root);
+    assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+    if (restore) assert.deepEqual(manifestOf(root).packs.second.skills, ["beta"]);
+    generate(root, restore ? answers(b) : answers());
+    assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+  }
+});
+
+for (const reverse of [false, true]) {
+  test(`PACK-AC-11 name reuse cannot consume a null record at another path (reverse=${reverse})`, () => {
+    const root = project();
+    const original = join(shippedDir({ "pack-x": ["alpha"] }), "pack-x");
+    const replacement = join(shippedDir({ "pack-x": ["beta"] }), "pack-x");
+    const a = entry(original);
+    const b = entry(replacement);
+    generate(root, answers(a));
+    const installed = tree(root, ".claude/skills/alpha");
+    const m = manifestOf(root);
+    m.packs["pack-x"] = null;
+    write(root, ".saf/manifest.json", m);
+    write(original, "saf-pack.json", { name: "pack-y", version: "1.0.0", description: "renamed", skills: ["alpha"] });
+    const config = reverse ? answers(a, b) : answers(b, a);
+    for (const run of [() => generate(root, config), () => generate(root, config), () => refreshKitFiles(root)]) {
+      run();
+      assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+      const records = Object.values(manifestOf(root).packs);
+      assert.deepEqual(records.find((r) => r.path === original)?.skills, ["alpha"]);
+      assert.deepEqual(records.find((r) => r.path === replacement)?.skills, ["beta"]);
+    }
+    generate(root, answers(b));
+    assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+  });
+
+  for (const extra of [false, true]) test(`PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=${reverse}, extra=${extra})`, (t) => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: extra ? ["alpha", "beta"] : ["alpha"] });
+    write(dir, "first/skills/alpha/notes.md", "retain me");
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a));
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    write(root, ".saf/manifest.json", m);
+    rmSync(a.path, { recursive: true });
+    const link = at(root, ".claude/skills/alpha/SKILL.md");
+    rmSync(link);
+    write(dir, "outside.md", "never change");
+    try {
+      symlinkSync(join(dir, "outside.md"), link);
+    } catch (e) {
+      if (["EPERM", "EACCES", "ENOSYS", "UNKNOWN"].includes(e.code)) return t.skip("symlink unavailable");
+      throw e;
+    }
+    const config = reverse ? answers(a, b) : answers(b, a);
+    for (const run of [() => generate(root, config), () => generate(root, config), () => refreshKitFiles(root)]) {
+      run();
+      assert.equal(read(root, ".claude/skills/alpha/notes.md"), "retain me");
+      assert.equal(read(dir, "outside.md"), "never change");
+      assert.deepEqual(manifestOf(root).packs.first.skills, ["alpha"]);
+      assert.deepEqual(manifestOf(root).packs.second?.skills, extra ? ["beta"] : undefined);
+    }
+  });
+}
