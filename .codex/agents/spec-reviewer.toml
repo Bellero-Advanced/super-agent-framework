@@ -1,0 +1,5 @@
+name = "spec-reviewer"
+description = "SAF spec-reviewer role from .claude/agents/spec-reviewer.md"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = "Read AGENTS.md, .claude/agents/spec-reviewer.md and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only."

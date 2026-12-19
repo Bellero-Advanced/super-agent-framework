@@ -1,0 +1,5 @@
+name = "implementer"
+description = "SAF implementer role from .claude/agents/implementer.md"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = "Read AGENTS.md, .claude/agents/implementer.md and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only."

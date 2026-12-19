@@ -9,6 +9,9 @@ If the required capability is unavailable, stop and report the gap.
 Claude-specific model names, slash commands and hooks do not run automatically in Codex.
 Read the selected .claude/skills/<name>/SKILL.md directly. For first setup follow
 .claude/skills/saf-setup/SKILL.md before starting cards.
+After setup or changes to roles and skills run node tools/saf/bin/codex.mjs sync.
+Check /hooks for project trust. Use .codex/agents for authorized delegation.
+Codex reads shared skills through .agents/skills. Check matching rules manually.
 
 After a provider switch check git status, git diff and git diff --cached inside the
 reported worktree. Preserve uncommitted work. Never restart an active card.

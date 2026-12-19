@@ -1,3 +1,4 @@
+import { installCodex } from "./codex.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -22,6 +23,9 @@ If the required capability is unavailable, stop and report the gap.
 Claude-specific model names, slash commands and hooks do not run automatically in Codex.
 Read the selected .claude/skills/<name>/SKILL.md directly. For first setup follow
 .claude/skills/saf-setup/SKILL.md before starting cards.
+After setup or changes to roles and skills run node tools/saf/bin/codex.mjs sync.
+Check /hooks for project trust. Use .codex/agents for authorized delegation.
+Codex reads shared skills through .agents/skills. Check matching rules manually.
 
 After a provider switch check git status, git diff and git diff --cached inside the
 reported worktree. Preserve uncommitted work. Never restart an active card.
@@ -55,6 +59,7 @@ export function installProvider(root, value, log = () => {}) {
     if (!info) writeFileSync(path, text, { flag: "wx" });
     else if (readFileSync(path, "utf8") !== text) log(`Preserved custom ${path}. Read .claude/commands/saf.md and run node tools/saf/bin/handoff.mjs.`);
   }
+  installCodex(root, log);
   log("Codex: open this project and ask SAF to set up or resume a card.");
 }
 
