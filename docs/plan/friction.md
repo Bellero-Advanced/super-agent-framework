@@ -84,3 +84,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-042 · 2026-12-19 · command-failed · - · portability · Windows path casing, shell quoting and an invalid control byte in a test directory fail CI. · evidence: GitHub Actions 50485683573 Windows job 155777095889: EXT-AC-03, EXT-AC-05 and PACK-AC-11.
 - F-041 → carded · 2026-12-19 · T-M7-31
 - F-042 → carded · 2026-12-19 · T-M7-32
+- F-042 → fixed · 2026-12-19 · T-M7-32
