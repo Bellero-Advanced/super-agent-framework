@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- The LWF bridge integration tests now run on Windows from the real temporary directory instead of a short 8.3 name.
+- The bridge still refuses a checkout reached through a link, a junction or a Windows short name.
+- v0.7.0 was never tagged. Its changes ship in v0.7.1.
+
 ## 0.7.0 — 2026-12-19
 
 ### Added

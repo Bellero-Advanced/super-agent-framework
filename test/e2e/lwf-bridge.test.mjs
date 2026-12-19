@@ -39,7 +39,7 @@ function snapshot(dir, root = dir) {
 }
 
 function fixture(t, { keep = false } = {}) {
-  const dir = mkdtempSync(join(realpathSync(tmpdir()), "saf-lwf-"));
+  const dir = mkdtempSync(join(realpathSync.native(tmpdir()), "saf-lwf-"));
   if (!keep) t.after(() => rmSync(dir, { recursive: true, force: true }));
   git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.name", "Fixture");
@@ -186,7 +186,7 @@ test("LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writi
   assert.match(install(dir, "--apply", 1), /conflict/i);
   assert.deepEqual(snapshot(dir), conflict);
   rmSync(join(dir, "tools/saf"), { recursive: true });
-  const outside = mkdtempSync(join(realpathSync(tmpdir()), "saf-lwf-outside-"));
+  const outside = mkdtempSync(join(realpathSync.native(tmpdir()), "saf-lwf-outside-"));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
   symlinkSync(outside, join(dir, ".saf"), "junction");
   assert.match(install(dir, "--apply", 1), /linked/i);
@@ -231,4 +231,17 @@ test("LWF-AC-05 rerun preserves a tracked bridge file deletion", (t) => {
   git(dir, "add", "-u", file);
   assert.match(install(dir, "--apply", 1), /pending tracked deletion.*tools\/saf\/bin\/handoff\.mjs/);
   assert.deepEqual(snapshot(dir), before);
+});
+
+test("LWF-AC-05 a checkout reached through a directory link is refused", (t) => {
+  const dir = fixture(t);
+  const alias = `${dir}-alias`;
+  symlinkSync(dir, alias, "junction");
+  t.after(() => rmSync(alias, { force: true }));
+  const before = snapshot(dir);
+  for (const flag of ["--dry-run", "--apply"]) {
+    const out = run(dir, process.execPath, [bridge, "--dir", alias, flag], 1);
+    assert.match(out, /unlinked LWF main Git checkout root/);
+    assert.deepEqual(snapshot(dir), before);
+  }
 });
