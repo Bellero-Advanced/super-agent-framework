@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Added
+
+- `handoff.mjs` now names a release in flight first (version commit made, local tag not yet) and shows the next step, so a session that takes over does not start new work on top of it.
+
 ### Changed
 
 - `task:release --prepare` and its dry run now refuse unless every CI job of the commit the release starts from is finished and green, so a version number is no longer spent on a commit that CI has not cleared.
