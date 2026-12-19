@@ -101,7 +101,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-27 Native Codex roles, skills and hooks for SAF projects — passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate
 - [x] T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test — passed 2026-12-19 12:19 (5 commands) · full suite deferred to gate
 - [ ] T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — started 2026-12-19 12:24 · not verified yet · lane 2 · .claude/worktrees/T-M7-31
-- [ ] T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — started 2026-12-19 12:24 · not verified yet · lane 3 · .claude/worktrees/T-M7-32
+- [x] T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
 
 ## Risks
 - **The largest milestone so far (25 cards).** Trigger: added cards reach the budget step (5 of 25), or the discovery

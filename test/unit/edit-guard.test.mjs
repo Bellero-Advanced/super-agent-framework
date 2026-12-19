@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix, win32 } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, git, lib, planRepo, tmp, write } from "../helpers.mjs";
 
@@ -144,11 +144,19 @@ test("EXT-AC-05 a lane session may not edit the main folder or another lane, als
 });
 
 test("EXT-AC-05 letters of the root in other case are compared in lower case when the file system ignores case", () => {
-  assert.equal(insideOf("/Work/Lane", "/WORK/lane/Src/b.js", true), "Src/b.js", "same folder, other letters; the file keeps its case");
-  assert.equal(insideOf("/Work/Lane", "/WORK/lane/Src/b.js", false), null);
-  assert.equal(insideOf("/Work/Lane", "/work/lane-2/x", true), null);
-  assert.equal(insideOf("/Work/Lane", "/work/lane/../x", true), null);
-  assert.equal(insideOf("/Work/Lane", "/WORK/LANE", true), "");
+  for (const [path, volume] of [[posix, "/"], [win32, "C:/"], [win32, "//server/share/"]]) {
+    const root = path.normalize(`${volume}Work/Lane`);
+    const same = path.normalize(`${volume}WORK/lane`);
+    assert.equal(insideOf(root, `${same}/Src/b.js`, true, path), "Src/b.js", "the suffix keeps its case");
+    assert.equal(insideOf(root, `${same}/Src/b.js`, false, path), null, "explicit case sensitivity");
+    assert.equal(insideOf(root, `${root}/Src/b.js`, false, path), "Src/b.js", "exact root matches");
+    assert.equal(insideOf(root, `${same}-2/x`, true, path), null, "require a folder boundary");
+    assert.equal(insideOf(root, `${same}/../x`, true, path), null, "reject paths that resolve outside");
+    assert.equal(insideOf(root, same, true, path), "");
+    assert.equal(insideOf(volume, root, true, path), "Work/Lane", "volume roots contain their descendants");
+  }
+  assert.equal(insideOf("C:/Work/Lane", "D:/Work/Lane/Src/b.js", true, win32), null);
+  assert.equal(insideOf("//server/share/Work", "//server/other/Work/Src/b.js", true, win32), null);
 });
 
 test("EXT-AC-05 links: a link that cannot be followed within the limit is refused, a dangling relative link is resolved from the folder it really is in, a link out of the project is not this guard's business", async (t) => {
