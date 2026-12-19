@@ -2,9 +2,9 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M7 Several active milestones, machine room, packs and live work — cards done 26/28
+## M7 Several active milestones, machine room, packs and live work — cards done 27/28
 
-- In progress: **T-M7-23** Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page — started 2026-12-19 11:41 · not verified yet · lane 2 · .claude/worktrees/T-M7-23
+- In progress: none
 - Next: T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration
 - budget 25 · planned 24 · added 4 (scope 2, split 2)
 
@@ -33,7 +33,7 @@
 | [T-M7-17](tasks/M7/T-M7-17.md) | Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence | ✓ passed | [T-M7-17.json](evidence/T-M7-17.json) · passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate |
 | [T-M7-28](tasks/M7/T-M7-28.md) | Safely preview, install and update shipped skill packs | ✓ passed | [T-M7-28.json](evidence/T-M7-28.json) · passed 2026-12-19 11:03 (7 commands) · full suite deferred to gate |
 | [T-M7-29](tasks/M7/T-M7-29.md) | Recover installed skill ownership without retiring configured packs | ✓ passed | [T-M7-29.json](evidence/T-M7-29.json) · passed 2026-12-19 11:38 (7 commands) · full suite deferred to gate |
-| [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | ▶ in progress | [T-M7-23.json](evidence/T-M7-23.json) · started 2026-12-19 11:41 · not verified yet |
+| [T-M7-23](tasks/M7/T-M7-23.md) | Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page | ✓ passed | [T-M7-23.json](evidence/T-M7-23.json) · passed 2026-12-19 11:54 (8 commands) · full suite deferred to gate |
 | [T-M7-25](tasks/M7/T-M7-25.md) | Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration | · not started | – |
 | [T-M7-24](tasks/M7/T-M7-24.md) | saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed | ✓ passed | [T-M7-24.json](evidence/T-M7-24.json) · passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate |
 | [T-M7-26](tasks/M7/T-M7-26.md) | Shared Claude Code and Codex setup, handoff and independent review | ✓ passed | [T-M7-26.json](evidence/T-M7-26.json) · passed 2026-12-19 10:08 (6 commands) · full suite deferred to gate |
@@ -54,7 +54,7 @@
 
 ## Latest evidence
 
-- T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page — started 2026-12-19 11:41 · not verified yet
+- T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page — passed 2026-12-19 11:54 (8 commands) · full suite deferred to gate
 - T-M7-29 Recover installed skill ownership without retiring configured packs — passed 2026-12-19 11:38 (7 commands) · full suite deferred to gate
 - T-M7-28 Safely preview, install and update shipped skill packs — passed 2026-12-19 11:03 (7 commands) · full suite deferred to gate
 - T-M7-27 Native Codex roles, skills and hooks for SAF projects — passed 2026-12-19 10:14 (7 commands) · full suite deferred to gate

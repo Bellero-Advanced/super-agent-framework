@@ -477,7 +477,7 @@ export function packShowLines(pack, given) {
 }
 
 /** The names of the packs SAF ships (rule 18): each one is a folder of `PACKS_DIR`. Data, not logic — a pack card adds its name here. */
-export const PACKS_SHIPPED = [];
+export const PACKS_SHIPPED = ["creative"];
 /** Where the shipped packs are: `../packs` next to this file, so the engine copy in a project (`tools/saf/packs/`) finds them as `kit/tools-saf/packs/` does. */
 export const PACKS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "packs");
 /** The project folder `pack add` copies a pack to (rule 19). */

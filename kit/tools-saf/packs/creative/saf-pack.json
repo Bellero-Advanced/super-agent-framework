@@ -1,0 +1,6 @@
+{
+  "name": "creative",
+  "version": "1.0.0",
+  "description": "Briefs, a budgeted image ledger and art reviews for generated images.",
+  "skills": ["art-brief", "art-ledger", "art-review"]
+}
