@@ -29,3 +29,31 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 - Trigger: A review page matches the card and verdict but describes another discipline. What we do: Validate the page kind before any review side effect.
 - Trigger: Delivery is complete but product evidence is absent. What we do: Report the missing decision explicitly and keep the outcome gate after release.
 - Trigger: A round has multiple findings or unreadable evidence. What we do: Count each round once and show unavailable histories separately.
+
+# Plan: Super Agent Framework — M9 Decide what deserves a build
+Status: active
+Source: `docs/plan/milestones/M9.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
+budget 2 · planned 2 · added 0
+
+## Goal
+Test the case for a feature before spending a delivery lane on it. Preserve the option to learn something useful and stop.
+
+## Scope
+Extend existing discovery cards and file approvals. Keep legacy plans working, preserve M8's reporting and leave the post-release outcome check separate.
+
+## Done When
+- [ ] cards Each M9 card passed verification and independent review or has an explicit owner resolution of a held review. (manual check)
+- [ ] owner-slice Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment. (manual check)
+- [ ] proof The decision and build holds have coverage and current approvals.
+- [ ] quality The installed copies match the kit and the project checks pass.
+- [ ] owner The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. (manual check)
+- [ ] outcome The owner reports whether the brief's decision walkthrough worked on a real proposal.
+
+## Task List
+- [ ] T-M9-01 Check a discovery decision before committing to a feature
+- [ ] T-M9-02 Hold dependent builds until the owner approves the evidence
+
+## Risks
+- Trigger: An agent fills gaps with assumptions. What we do: Allow explicit unknowns, require sourced observations for build and leave the judgment to the owner.
+- Trigger: The experiment misses its threshold. What we do: Accept a useful iterate or stop result and hold the dependent build.
+- Trigger: A direct start or a stale approval changes which work can proceed. What we do: Use one readiness check and test each entry point against the current file.
