@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## Active milestone M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/5
+## Active milestone M8 Gemini handoff, trustworthy reviews and product decisions — cards done 5/5
 
-- In progress: **T-M8-05** See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — started 2026-12-19 21:19 · not verified yet · lane 2 · .claude/worktrees/T-M8-05
-- Next: none — only cards in progress remain
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M8
 - budget 4 · planned 4 · added 1 (scope 1)
 
 | Card | Work | Status | Evidence |
@@ -14,7 +14,7 @@
 | [T-M8-02](tasks/M8/T-M8-02.md) | Require a UX page for UX review evidence | ✓ passed | [T-M8-02.json](evidence/T-M8-02.json) · passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate |
 | [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | ✓ passed | [T-M8-03.json](evidence/T-M8-03.json) · passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate |
 | [T-M8-04](tasks/M8/T-M8-04.md) | Explain repeated review failures and rework by card | ✓ passed | [T-M8-04.json](evidence/T-M8-04.json) · passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate |
-| [T-M8-05](tasks/M8/T-M8-05.md) | See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync | ▶ in progress | [T-M8-05.json](evidence/T-M8-05.json) · started 2026-12-19 21:19 · not verified yet |
+| [T-M8-05](tasks/M8/T-M8-05.md) | See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync | ✓ passed | [T-M8-05.json](evidence/T-M8-05.json) · passed 2026-12-19 21:33 (8 commands) · full suite deferred to gate |
 
 ### Exit gates of M8 (checked with `npm run task:verify -- M8`)
 
@@ -73,7 +73,7 @@
 
 ## Latest evidence
 
-- T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — started 2026-12-19 21:19 · not verified yet
+- T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — passed 2026-12-19 21:33 (8 commands) · full suite deferred to gate
 - T-M9-03 Check how a paying customer can be reached profitably — passed 2026-12-19 14:01 (7 commands) · full suite deferred to gate
 - T-M10-01 Install current SAF beside active LWF work without moving cards — passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate
 - T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate

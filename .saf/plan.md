@@ -23,7 +23,7 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 - [x] T-M8-02 Require a UX page for UX review evidence — passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate
 - [x] T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - [x] T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
-- [ ] T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — started 2026-12-19 21:19 · not verified yet · lane 2 · .claude/worktrees/T-M8-05
+- [x] T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync — passed 2026-12-19 21:33 (8 commands) · full suite deferred to gate
 
 ## Risks
 - Trigger: A provider reads more than one instruction file. What we do: Keep the role, skill and verification sources shared and test mixed installs.

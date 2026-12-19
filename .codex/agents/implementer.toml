@@ -1,5 +1,5 @@
 name = "implementer"
-description = "SAF implementer role from .claude/agents/implementer.md"
+description = "Implementer — takes exactly one card (an id like T-M1-05), writes code and tests to the spec, and runs task:verify until it passes. Use when a card in docs/plan/tasks/ is ready (milestone active, depends passed). Does not edit specs and never touches files outside the card's touch list."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = "Read AGENTS.md, .claude/agents/implementer.md and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only."
