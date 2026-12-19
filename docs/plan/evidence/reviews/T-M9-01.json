@@ -1,0 +1,44 @@
+{
+  "id": "T-M9-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:53:36.262Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Check each opted-in sibling output path before reading it. Reject discovery declaration changes during criteria or validate new values. Reject embedded template placeholders.",
+      "axis": "spec",
+      "head": "9345763e14c4538ecb6159160d3639d51915064a",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-19T12:51:51.955Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T12:57:07.399Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Embedded angle placeholders in English and Thai sources still pass when using ellipsis or Thai combining marks. Add both regressions.",
+      "axis": "spec",
+      "head": "719eb75392bc1c8cc624d78be56863713c5f686f",
+      "verifyAttempts": 4,
+      "verifyAt": "2026-12-19T12:55:45.093Z"
+    },
+    {
+      "round": 3,
+      "at": "2026-12-19T13:00:05.418Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh review accepted bilingual source validation, measurement comparisons, post-command declaration checks and binding decisions to verified evidence.",
+      "axis": "spec",
+      "head": "7bdce752903cabc44f59f7cbcfe93a5089dd3618",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-19T12:58:23.947Z"
+    }
+  ]
+}

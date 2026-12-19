@@ -2,7 +2,7 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/4
+## Active milestone M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/4
 
 - In progress: none
 - Next: none — all cards done, check the exit gates with npm run task:verify -- M8
@@ -26,13 +26,35 @@
 | owner | The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. | manual check |
 | outcome | The owner records whether the cross-provider walkthrough in the brief worked. | pending: after release (waiting for the owner's answer) |
 
+## Active milestone M9 Decide what deserves a build — cards done 2/2
+
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M9
+- budget 2 · planned 2 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M9-01](tasks/M9/T-M9-01.md) | Check a discovery decision before committing to a feature | ✓ passed | [T-M9-01.json](evidence/T-M9-01.json) · passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate |
+| [T-M9-02](tasks/M9/T-M9-02.md) | Hold dependent builds until the owner approves the evidence | ✓ passed | [T-M9-02.json](evidence/T-M9-02.json) · passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate |
+
+### Exit gates of M9 (checked with `npm run task:verify -- M9`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | Each M9 card passed verification and independent review or has an explicit owner resolution of a held review. | manual check |
+| owner-slice | Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment. | manual check |
+| proof | The decision and build holds have coverage and current approvals. | not checked |
+| quality | The installed copies match the kit and the project checks pass. | not checked |
+| owner | The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. | manual check |
+| outcome | The owner reports whether the brief's decision walkthrough worked on a real proposal. | pending: after release (waiting for the owner's answer) |
+
 ## Latest evidence
 
+- T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
+- T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
 - T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — passed 2026-12-19 12:31 (6 commands) · full suite deferred to gate
-- T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
-- T-M8-01 Resume SAF work in Google Gemini with the same gates — passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate
 
 ## Other milestones
 
@@ -44,4 +66,3 @@
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
 - M7 Several active milestones, machine room, packs and live work — done
-- M9 Decide what deserves a build — planned

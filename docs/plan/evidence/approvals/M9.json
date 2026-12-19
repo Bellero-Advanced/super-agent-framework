@@ -1,0 +1,13 @@
+{
+  "target": "M9",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-19T13:00:44.329Z",
+      "kind": "slice",
+      "said": "Go M9 ทำทั้งสองการ์ดต่อได้เลย",
+      "gate": "owner-slice",
+      "head": "23f68eb87f93f9f805e06b475e73b74cd39f9ac2"
+    }
+  ]
+}
