@@ -2,7 +2,29 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M8 Gemini handoff, trustworthy reviews and product decisions — cards done 0/4
+
+- In progress: none
+- Next: T-M8-01 Resume SAF work in Google Gemini with the same gates · T-M8-02 Require a UX page for UX review evidence
+- budget 4 · planned 4 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M8-01](tasks/M8/T-M8-01.md) | Resume SAF work in Google Gemini with the same gates | · not started | – |
+| [T-M8-02](tasks/M8/T-M8-02.md) | Require a UX page for UX review evidence | · not started | – |
+| [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | · not started | – |
+| [T-M8-04](tasks/M8/T-M8-04.md) | Explain repeated review failures and rework by card | · not started | – |
+
+### Exit gates of M8 (checked with `npm run task:verify -- M8`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | Every M8 card passed verification and independent review or has an explicit owner resolution of a held review. | manual check |
+| owner-slice | Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence. | manual check |
+| proof | Acceptance coverage, card lint and owner approvals are current. | not checked |
+| quality | The installed copies match the kit and all project checks pass. | not checked |
+| owner | The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. | manual check |
+| outcome | The owner records whether the cross-provider walkthrough in the brief worked. | pending: after release (waiting for the owner's answer) |
 
 ## Latest evidence
 
@@ -22,4 +44,3 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
 - M7 Several active milestones, machine room, packs and live work — done
-- M8 Gemini handoff, trustworthy reviews and product decisions — planned
