@@ -1,7 +1,7 @@
 {
   "id": "T-M9-02",
   "milestone": "M9",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T13:00:44.787Z",
     "base": "d41d36705dcb913874c4e1047f9de68c41a7da4b",
@@ -13,8 +13,263 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M9-02",
-  "worktree": ".claude/worktrees/T-M9-02"
+  "worktree": ".claude/worktrees/T-M9-02",
+  "verified": {
+    "at": "2026-12-19T13:07:34.346Z",
+    "head": "b9d1f0b8dfc4fbbfb82c11f1e1712049bf6cf7b1",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/discovery-hold.test.mjs",
+        "exit": 0,
+        "ms": 8705,
+        "tail": [
+          "ok 4 - DISC-AC-07 a lane cannot edit or create a discovery-targeted approval",
+          "  ---",
+          "  duration_ms: 804.895664",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "ok 5 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "  ---",
+          "  duration_ms: 1292.296468",
+          "  type: 'test'",
+          "  ...",
+          "1..5",
+          "# tests 5",
+          "# suites 0",
+          "# pass 5",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 8669.845574"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/ready-lint.test.mjs",
+        "exit": 0,
+        "ms": 1320,
+        "tail": [
+          "ok 20 - SDLC-AC-08 a mark naming ready-pick or ready-question is a lint-mark error, one naming package-unreadable silences it",
+          "  ---",
+          "  duration_ms: 67.929261",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
+          "ok 21 - SDLC-AC-05 ready-scenarios: a spec with acceptance rows and a card without scenarios: is warned about, scenarios:, an empty table or no spec is not",
+          "  ---",
+          "  duration_ms: 41.371264",
+          "  type: 'test'",
+          "  ...",
+          "1..21",
+          "# tests 21",
+          "# suites 0",
+          "# pass 21",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1287.780273"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/approvals.test.mjs",
+        "exit": 0,
+        "ms": 2171,
+        "tail": [
+          "ok 13 - APPR-AC-03 a linked file and a file behind a linked folder are refused (skipped where links cannot be made)",
+          "  ---",
+          "  duration_ms: 24.437027",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: APPR-AC-01 a slice approval of a slice gate is recorded with its gate and read back",
+          "ok 14 - APPR-AC-01 a slice approval of a slice gate is recorded with its gate and read back",
+          "  ---",
+          "  duration_ms: 24.493164",
+          "  type: 'test'",
+          "  ...",
+          "1..14",
+          "# tests 14",
+          "# suites 0",
+          "# pass 14",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2140.084756"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/pause-resume.test.mjs",
+        "exit": 0,
+        "ms": 11607,
+        "tail": [
+          "ok 32 - PAUSE-AC-02 the merge lock is held by the pause while it runs (named as a task:pause run) and a stale lock is taken over with one line",
+          "  ---",
+          "  duration_ms: 786.306213",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "ok 33 - PAUSE-AC-02 a restore through a link is refused: when the note commit fails and a folder of a saved file turned into a link, nothing is written through it",
+          "  ---",
+          "  duration_ms: 421.55266",
+          "  type: 'test'",
+          "  ...",
+          "1..33",
+          "# tests 33",
+          "# suites 0",
+          "# pass 33",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 11573.147554"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 270,
+        "tail": [
+          "> super-agent-framework@0.6.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 660,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "464 scenario(s) in 53 spec(s) · with test 463 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 249,
+        "tail": [
+          "> super-agent-framework@0.6.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 462 markdown file(s) · 717 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 353,
+        "tail": [
+          "> super-agent-framework@0.6.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1207 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/discovery-hold.test.mjs'",
+        "exit": 0,
+        "ms": 8713,
+        "tail": [
+          "ok 4 - DISC-AC-07 a lane cannot edit or create a discovery-targeted approval",
+          "  ---",
+          "  duration_ms: 764.014665",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "ok 5 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
+          "  ---",
+          "  duration_ms: 1287.455994",
+          "  type: 'test'",
+          "  ...",
+          "1..5",
+          "# tests 5",
+          "# suites 0",
+          "# pass 5",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 8680.588369"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "docs/discovery.md",
+        "kit/tools-saf/lib/discovery.mjs",
+        "kit/tools-saf/lib/parallel.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "test/unit/discovery-hold.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "docs/discovery.md": "37bac388a4713cd5caa5f2eef456d9b5114aea7f",
+        "kit/tools-saf/lib/discovery.mjs": "502a372e9a6fedb0b71bcc7e06b8c637cf868e74",
+        "kit/tools-saf/lib/parallel.mjs": "56b110572c42321cc3273c845cf759cf5e3aa4ee",
+        "kit/tools-saf/lib/plan.mjs": "7336acc6a96df38c54f688bb39e0ff483b457ba1",
+        "kit/tools-saf/lib/task.mjs": "f65d4e3059a3c4e8a1c8f317fed0772497c18eea",
+        "test/unit/discovery-hold.test.mjs": "feddbbaf552bf1f4e71f8bc4bb71057cd965adaf"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "DISC-AC-05",
+        "DISC-AC-06",
+        "DISC-AC-07",
+        "DISC-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 175,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 223,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/discovery-hold.test.mjs"
+      ]
+    }
+  }
 }
