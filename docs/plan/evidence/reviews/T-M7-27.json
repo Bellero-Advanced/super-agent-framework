@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-27",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T10:14:47.168Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Stop must remain advisory if the checker fails or returns malformed JSON.",
+      "axis": "spec",
+      "head": "ec1ccea6a92aa9634b12481596f170bc1a8b8416",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T10:13:36.801Z"
+    }
+  ]
+}
