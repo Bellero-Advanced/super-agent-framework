@@ -2,7 +2,7 @@
 # Plan: Super Agent Framework — M7 Several active milestones, machine room, packs and live work
 Status: active
 Source: `docs/plan/milestones/M7.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
-budget 25 · planned 25 · added 2 (scope 2)
+budget 25 · planned 24 · added 4 (scope 2, split 2)
 
 ## Goal
 Owner orders of 2026-12-15 ([D-036](../../DECISIONS.md), [D-037](../../DECISIONS.md), both decided): the planned M7
@@ -39,7 +39,7 @@ owner questions: D-039 (adopt), D-040 (where packs live), D-041 (pairing).
   ([audit-logs](../../specs/audit-logs.md); E19) T-M7-14 · privacy ([privacy-lint](../../specs/privacy-lint.md))
   T-M7-15 · time gates ([time-gates](../../specs/time-gates.md); E12, E31) T-M7-17
 - **Packs** ([skill-packs](../../specs/skill-packs.md) rules 18–22, [creative-pack](../../specs/creative-pack.md),
-  [domain-packs](../../specs/domain-packs.md); D-040, field E26, E20 runbook, E27; backlog B-192): T-M7-22 · T-M7-23 ·
+  [domain-packs](../../specs/domain-packs.md); D-040, field E26, E20 runbook, E27; backlog B-192): T-M7-28 · T-M7-29 · T-M7-23 ·
   T-M7-25
 - **Cleanup** ([refresh-copies](../../specs/refresh-copies.md) rules 19–21, [owner-progress](../../specs/owner-progress.md)
   rule 10; friction F-028, F-014, F-029, F-032, F-004): T-M7-24
@@ -92,7 +92,8 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-14 Live-action log and AI decision log: one append-only row each, checked at the gate — passed 2026-12-17 21:48 (7 commands) · full suite deferred to gate
 - [x] T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
 - [x] T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
-- [ ] T-M7-22 saf pack add installs a pack SAF ships, and an unreadable pack record never retires another pack's files
+- [ ] T-M7-28 Safely preview, install and update shipped skill packs
+- [ ] T-M7-29 Recover installed skill ownership without retiring configured packs
 - [ ] T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page
 - [ ] T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration
 - [x] T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate
@@ -102,7 +103,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 ## Risks
 - **The largest milestone so far (25 cards).** Trigger: added cards reach the budget step (5 of 25), or the discovery
   card says build for more than one comparison. What we do: the budget rule asks the owner once (continue · cut ·
-  split); the designer offers to split the packs (T-M7-22, T-M7-23, T-M7-25) into their own milestone, which M7 itself
+  split); the designer offers to split the packs (T-M7-28, T-M7-29, T-M7-23, T-M7-25) into their own milestone, which M7 itself
   makes possible to run beside the rest.
 - **Several active milestones touch the engine's core files** (`plan.mjs`, `parallel.mjs`, `task.mjs`). Trigger: a
   review finds a one-milestone output changed (multi-milestone rule 11) or a test of the old behaviour fails. What we do:

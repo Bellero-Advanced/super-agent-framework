@@ -2,7 +2,7 @@
 
 Decision: [D-013](../DECISIONS.md) (decided — deferred to M3). Cards: T-M3-13 (rules 1–7) · T-M4-01 (rules 8–12,
 14–17) · T-M4-02 (rule 13) — were T-M2-03 · T-M2-23 · T-M2-24; T-M4-01 and T-M4-02 were T-M3-14 and T-M3-15, moved to M4
-by owner order 2026-11-25 (0.2.0 ships the format and `pack show` only) · T-M7-22 (rules 18–22 and the "owns" part of
+by owner order 2026-11-25 (0.2.0 ships the format and `pack show` only) · T-M7-28 (rules 18–22) and T-M7-29 (the "owns" part of
 rule 11, D-040 decided). **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill.
 
 ## 1. Purpose
@@ -72,10 +72,10 @@ prompts still apply). So:
     under its own valid record, or is another pack's valid record that lists the folder. An entry that only lists the
     skill in its `saf-pack.json` but fails (hash mismatch, missing folder, invalid pack) owns nothing, so it never takes
     a folder away from an unreadable record; the unreadable records are carried after every entry was handled (review
-    backlog B-192, T-M7-22).
+    backlog B-192, T-M7-29).
 12. SAF writes pack files only inside `.claude/skills/<pack skill>/` and never executes, imports or fetches anything.
 
-### Packs SAF ships (T-M7-22, [D-040](../DECISIONS.md) decided)
+### Packs SAF ships (T-M7-28, [D-040](../DECISIONS.md) decided)
 
 18. SAF's own packs live in `kit/tools-saf/packs/<name>/` (shipped in the npm package; the engine copy carries them to
     `tools/saf/packs/` on init, upgrade and `saf:refresh` — this refines D-040's `kit/packs/` path, the choice is unchanged) in the format of rules 1–5; `PACKS_SHIPPED`
