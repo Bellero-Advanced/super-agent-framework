@@ -1,0 +1,18 @@
+{
+  "id": "T-M11-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:23:40.669Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "Handoff next step hard-codes npm; build it with scriptCommand(stack.packageManager) like the rest of the engine; tests pin the npm line on a none project.",
+      "axis": "spec",
+      "head": "c3ee0618cffa5c00e769deed639d2a588ef01573",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:19:57.583Z"
+    }
+  ]
+}
