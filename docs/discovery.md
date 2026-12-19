@@ -92,7 +92,19 @@ Describe interviews, praise and stated intent as `reported`. Use an anonymized s
 
 Compare a pilot with assisted sales and a self-service pilot on customer access, willingness to pay, time spent selling, acquisition cost, expected repeat contribution and the reachable market. Before the experiment, name who sells, choose the lowest-cost way to test the channel with a timebox and stop rule, and commit those assumptions. Use `null` for measurements you lack. Record forecasts as `reported` and keep observed results in an anonymized source.
 
-For a paid experiment, add the optional `goToMarket` object at the top level of the decision JSON. This fictional example shows an assisted pilot after the test.
+For a paid experiment, add the optional `goToMarket` object at the top level of the decision JSON. Suppose repair shops are considering a paid CSV export pilot. Compare these fictional assumptions before collecting results.
+
+| What to compare | Founder-assisted sales | Self-service sales |
+| --- | --- | --- |
+| Access to buyers | The founder contacts shop managers through a trade directory | Shop managers find a paid offer on a repair association's website |
+| Willingness to pay | Hypothesis of two paying shops from ten contacts at 200 THB per month | Hypothesis of one paying shop from ten qualified visits at the same price |
+| Selling time and cost | 60 minutes at 300 THB per hour and 100 THB cash, estimated CAC of 200 THB | 90 minutes to prepare the offer at the same rate and zero cash, estimated CAC of 450 THB |
+| Repeat contribution | Estimated 250 THB per customer over three months after delivery and support | Estimated 300 THB over three months if fewer support requests offset the same delivery costs |
+| Reachable market | Limited to listed shops the founder can contact | Potentially more shops if qualified traffic grows, with traffic still unmeasured |
+
+The assisted pilot has the lower estimated total acquisition cost (400 versus 450 THB). Before collecting results, commit a seven-day test to offer a CSV manually to at most ten directory shops, use no more than 100 THB or 60 minutes of selling time, and aim for two new paying shops that request a second export. Stop if either budget ceiling is reached before meeting the target, the seven days end without meeting it, or manual delivery delays a repair handoff. Record the seller and channel in `goToMarket` with unmeasured inputs as `null`. Keep the forecasts above in the experiment notes.
+
+In this fictional result, the assisted pilot meets the target without triggering a stop. The observed acquisition fields replace the estimates. The three-month contribution still depends on the stated assumptions about repeat use and support cost.
 
 ```json
 {
@@ -238,7 +250,19 @@ node tools/saf/bin/discovery.mjs T-M1-01
 
 เปรียบเทียบการทดลองแบบมีคนช่วยขายกับแบบลูกค้าซื้อเอง ดูการเข้าถึงลูกค้า ความเต็มใจจ่าย เวลาที่ใช้ขาย ต้นทุนการได้ลูกค้า กำไรส่วนเกินที่คาดว่าจะเกิดซ้ำ และขนาดตลาดที่เข้าถึงได้ ก่อนทดลองให้ระบุว่าใครขาย เลือกวิธีทดสอบช่องทางที่ต้นทุนต่ำที่สุด กำหนดกรอบเวลาและเงื่อนไขหยุด แล้วบันทึกสมมติฐานลง Git ใส่ `null` ในช่องที่ยังวัดไม่ได้ ใช้ `reported` สำหรับตัวเลขคาดการณ์ และอ้างแหล่งข้อมูลที่ไม่ระบุตัวบุคคลสำหรับผลที่สังเกตได้จริง
 
-ถ้าเป็นการทดลองแบบเก็บเงิน ให้เพิ่มออบเจ็กต์เสริม `goToMarket` ที่ระดับบนสุดของไฟล์ JSON ผลสำรวจ ตัวอย่างสมมตินี้แสดงผลหลังทดลองขายแบบมีคนช่วยขาย
+ถ้าเป็นการทดลองแบบเก็บเงิน ให้เพิ่มออบเจ็กต์เสริม `goToMarket` ที่ระดับบนสุดของไฟล์ JSON ผลสำรวจ สมมติว่ากำลังทดสอบการขายบริการส่งออก CSV ให้ร้านซ่อม เปรียบเทียบสมมติฐานต่อไปนี้ก่อนเก็บผล
+
+| เกณฑ์เปรียบเทียบ | ผู้ก่อตั้งช่วยขาย | ลูกค้าซื้อเอง |
+| --- | --- | --- |
+| การเข้าถึงผู้ซื้อ | ผู้ก่อตั้งติดต่อผู้จัดการร้านจากทำเนียบธุรกิจ | ผู้จัดการร้านพบข้อเสนอแบบเก็บเงินบนเว็บของสมาคมร้านซ่อม |
+| ความเต็มใจจ่าย | คาดว่าจากสิบร้านที่ติดต่อจะมีสองร้านจ่าย 200 บาทต่อเดือน | คาดว่าจากสิบร้านที่ตรงกลุ่มและเข้าเว็บจะมีหนึ่งร้านจ่ายราคาเดียวกัน |
+| เวลาและต้นทุนการขาย | ใช้ 60 นาทีในอัตรา 300 บาทต่อชั่วโมง และเงินสด 100 บาท ประมาณการ CAC ที่ 200 บาท | ใช้ 90 นาทีเตรียมข้อเสนอในอัตราเดียวกันและไม่ใช้เงินสด ประมาณการ CAC ที่ 450 บาท |
+| กำไรส่วนเกินที่คาดว่าจะเกิดซ้ำ | ประมาณ 250 บาทต่อลูกค้าในสามเดือนหลังหักต้นทุนส่งมอบและช่วยเหลือ | ประมาณ 300 บาทในสามเดือนหากคำขอความช่วยเหลือลดลงและต้นทุนส่งมอบเท่าเดิม |
+| ขนาดตลาดที่เข้าถึงได้ | จำกัดตามจำนวนร้านในทำเนียบที่ผู้ก่อตั้งติดต่อไหว | อาจเข้าถึงร้านได้มากขึ้นหากมีผู้เข้าชมตรงกลุ่มเพิ่ม ขณะนี้ยังไม่ได้วัดจำนวน |
+
+แบบมีคนช่วยขายมีต้นทุนการหาลูกค้ารวมตามคาดการณ์ต่ำกว่า (400 เทียบกับ 450 บาท) ก่อนเก็บผลให้ commit แผนทดลองเจ็ดวัน เสนอทำ CSV ด้วยมือให้ไม่เกินสิบร้านจากทำเนียบ จำกัดเงินสดไม่เกิน 100 บาทและเวลาขายไม่เกิน 60 นาที ตั้งเป้าให้ร้านใหม่สองร้านจ่ายเงินและกลับมาขอส่งออกอีกครั้ง หยุดถ้าแตะเพดานงบหรือเวลาแล้วยังไม่ถึงเป้า ครบเจ็ดวันแล้วยังไม่ถึงเป้า หรือการทำไฟล์ทำให้ส่งต่องานซ่อมช้าลง ระบุผู้ขายและช่องทางใน `goToMarket` ใส่ `null` ในช่องที่ยังไม่ได้วัด และเก็บตัวเลขคาดการณ์ไว้ในบันทึกการทดลอง
+
+ในผลสมมตินี้ การทดลองแบบมีคนช่วยขายถึงเป้าโดยไม่เข้าเงื่อนไขหยุด ใช้ค่าที่วัดได้จริงแทนค่าคาดการณ์สำหรับการหาลูกค้า ส่วนกำไรส่วนเกินในสามเดือนยังขึ้นกับสมมติฐานการใช้ซ้ำและต้นทุนช่วยเหลือ
 
 ```json
 {

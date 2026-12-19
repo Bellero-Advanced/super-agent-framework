@@ -120,6 +120,23 @@ test("DISC-AC-11 insufficient channel evidence blocks build and permits iteratio
   }
 });
 
+test("DISC-AC-11 a missing or zero paying count shows how to correct a build in both languages", async () => {
+  for (const [lang, correction] of [
+    ["en", /Record at least one observed new paying customer.*choose iterate or stop/u],
+    ["th", /บันทึกลูกค้าใหม่ที่ชำระเงินจริงอย่างน้อยหนึ่งราย.*เลือก iterate หรือ stop/u],
+  ]) {
+    const p = await project(lang);
+    for (const customers of [0, null]) {
+      const doc = sample();
+      doc.goToMarket.customers = customers;
+      const result = check(p, doc);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /goToMarket\.customers/u);
+      assert.match(result.stderr, correction);
+    }
+  }
+});
+
 test("DISC-AC-11 verification and dependent readiness use the same sales evidence", async () => {
   const p = await project();
   const doc = sample();

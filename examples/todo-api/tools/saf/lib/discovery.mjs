@@ -49,6 +49,7 @@ const text = {
     marketInteger: "Enter a safe whole number or null if unknown.",
     marketNonnegative: "Enter a safe nonnegative whole number or null if unknown.",
     marketPositive: "Enter a safe positive whole number or null if unknown.",
+    marketPayingCustomers: "Record at least one observed new paying customer before choosing build. Otherwise choose iterate or stop.",
     marketKnown: "Measure this input before choosing build. Otherwise choose iterate or stop.",
     marketObserved: "Record observed customer acquisition before choosing build. Otherwise choose iterate or stop.",
     marketSelfService: "Observe customers buying without human selling before choosing build. Otherwise choose iterate or stop.",
@@ -117,6 +118,7 @@ const text = {
     marketInteger: "ระบุจำนวนเต็มในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
     marketNonnegative: "ระบุจำนวนเต็มตั้งแต่ศูนย์ขึ้นไปในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
     marketPositive: "ระบุจำนวนเต็มบวกในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
+    marketPayingCustomers: "บันทึกลูกค้าใหม่ที่ชำระเงินจริงอย่างน้อยหนึ่งรายก่อนเลือก build หากยังไม่มีให้เลือก iterate หรือ stop",
     marketKnown: "วัดค่านี้ก่อนเลือก build หากยังไม่ทราบให้เลือก iterate หรือ stop",
     marketObserved: "บันทึกหลักฐานการได้ลูกค้าจริงก่อนเลือก build หากยังไม่มีให้เลือก iterate หรือ stop",
     marketSelfService: "ทดสอบว่าลูกค้าซื้อเองได้ก่อนเลือก build หากยังไม่ได้ให้เลือก iterate หรือ stop",
@@ -237,9 +239,9 @@ function checkMarketBuild(market, require) {
     require(market.selfService, "goToMarket.selfService", "marketSelfService");
   }
   for (const field of Object.keys(MARKET_FIELDS)) {
-    require(market[field] !== null, `goToMarket.${field}`, "marketKnown");
+    if (field !== "customers") require(market[field] !== null, `goToMarket.${field}`, "marketKnown");
   }
-  if (market.customers !== null) require(market.customers > 0, "goToMarket.customers", "marketPositive");
+  require(market.customers > 0, "goToMarket.customers", "marketPayingCustomers");
   const cost = acquisitionCost(market);
   if (cost && market.contribution !== null) {
     require(BigInt(market.contribution) * cost.denominator > cost.numerator, "goToMarket.contribution", "marketContribution");
