@@ -879,7 +879,7 @@ function failBeforeCommands(ctx, lane, ev, card, size, files, head, extra = {}) 
   const { reviewFailed: _reopened, ...kept } = withoutRound(ev);
   const scenarios = cardScenarios(ctx.root, card.scenarios);
   const mode = { mode: ctx.config.workflow.testMode ?? null, source: ctx.config.workflow.testModeSource ?? null };
-  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), ...imageRecord, scenarios, size, testMode: mode, ...extra } };
+  const next = { ...kept, status: "failed", attempts: ev.attempts + 1, verified: { at: nowIso(ctx), head, pass: false, commands: [], files: filesRecord(files), ...ignoredRecord(files), scenarios, size, testMode: mode, ...extra } };
   writeJson(ctx.root, evidencePath(ev.id), next);
   if (!lane) writeGenerated(ctx.root, loadPlan(ctx.root, ctx.config));
   return next;
