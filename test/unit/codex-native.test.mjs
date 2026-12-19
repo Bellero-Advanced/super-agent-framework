@@ -66,3 +66,12 @@ test("NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permis
     assert.ok(result.stdout.trim());
   }
 });
+
+test("NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output", () => {
+  const root = gitRepo();
+  for (const result of [{ status: 2 }, { status: null }, { status: 0, stdout: "not json" }]) {
+    const output = JSON.parse(runHook(root, { hook_event_name: "Stop" }, () => result));
+    assert.match(output.systemMessage, /unavailable/);
+    assert.equal(output.decision, undefined);
+  }
+});
