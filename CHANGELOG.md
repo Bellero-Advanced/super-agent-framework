@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.6.1 — 2026-12-19
+
 ### Fixed
 
 - Pause, resume and provider handoff recognize registered Windows worktrees when Git and Node use different path separators or short directory names (T-M7-31).
