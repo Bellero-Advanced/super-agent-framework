@@ -48,6 +48,27 @@
 | owner | The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. | manual check |
 | outcome | The owner reports whether the brief's decision walkthrough worked on a real proposal. | pending: after release (waiting for the owner's answer) |
 
+## Active milestone M10 Keep active work when adding SAF — cards done 0/1
+
+- In progress: none
+- Next: T-M10-01 Install current SAF beside active LWF work without moving cards
+- budget 1 · planned 1 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | · not started | – |
+
+### Exit gates of M10 (checked with `npm run task:verify -- M10`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | The bridge card passed verification and independent review. | manual check |
+| owner-slice | Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout. | manual check |
+| proof | Bridge tests pass with coverage and current approvals. | not checked |
+| quality | The installed copies match the kit and the project checks pass. | not checked |
+| rollout | Each of the three target projects has its own authorized rollout record, successful local dry run, matching before and after LWF lanes and changes, intact policies and a working SAF check. | manual check |
+| demo | A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build. | manual check |
+
 ## Latest evidence
 
 - T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
@@ -66,4 +87,3 @@
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
 - M7 Several active milestones, machine room, packs and live work — done
-- M10 Keep active work when adding SAF — planned
