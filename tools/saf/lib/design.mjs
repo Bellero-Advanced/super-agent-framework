@@ -221,10 +221,11 @@ export function parseReviewFile(text, file, opts = {}) {
 const imgSrc = (src) => (src.startsWith("../") ? "" : "./") + src.split("/").map((s) => (s === ".." ? s : encodeURIComponent(s))).join("/");
 
 const PAGE_CSS = `${CSS}
+main{overflow-wrap:anywhere}
 .verdict{display:inline-block;padding:.2rem .8rem;border:2px solid currentColor;border-radius:.4rem;font-size:1.3rem;font-weight:700}
 .groups{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
-.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{max-width:100%;height:auto;border:1px solid #ccc}
-figure{margin:0}figcaption{font-weight:600;margin-bottom:.3rem}`;
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}.row img{box-sizing:border-box;max-width:100%;height:auto;border:1px solid #ccc}
+figure{margin:0;min-width:0;max-width:100%}figcaption{font-weight:600;margin-bottom:.3rem}`;
 
 /** Review (the `review` of parseReviewFile) → one HTML page in language `lang` (rule 12). Same input = same bytes. */
 export function renderReviewPage(review, lang, pages = REVIEW_PAGES) {
