@@ -218,7 +218,11 @@ export function runHook(root, input, invoke = (name, data) => spawnSync(process.
     return result;
   };
   const call = (name) => run(name).stdout.trim();
-  if (event === "SessionStart") return call("session-start");
+  if (event === "SessionStart") {
+    // Codex reads stdout that starts with "[" or "{" as JSON. The session head starts with "[", so it travels as context.
+    const text = call("session-start");
+    return JSON.stringify(text ? { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } } : {});
+  }
   if (event === "Stop") {
     // Exit 2 would instruct Codex to continue. A failed advisory check must never do that.
     try {

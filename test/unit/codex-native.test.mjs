@@ -55,7 +55,7 @@ test("NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permis
     }
     return { status: 0, stdout: name === "session-start" ? "summary" : '{"hookSpecificOutput":{"additionalContext":"notice"}}' };
   };
-  assert.equal(runHook(root, { hook_event_name: "SessionStart" }, call), "summary");
+  assert.equal(JSON.parse(runHook(root, { hook_event_name: "SessionStart" }, call)).hookSpecificOutput.additionalContext, "summary");
   assert.deepEqual(JSON.parse(runHook(root, { hook_event_name: "Stop" }, call)), { systemMessage: "notice" });
   assert.throws(() => runHook(root, { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git status" } }, call), /refused/);
   for (const hook_event_name of ["SessionStart", "Stop", "PreToolUse"]) {

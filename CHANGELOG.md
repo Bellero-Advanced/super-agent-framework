@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Codex sessions now start with the SAF status block: the session text is handed to Codex as JSON context instead of plain text that Codex rejected.
 - The LWF bridge integration tests now run on Windows from the real temporary directory instead of a short 8.3 name.
 - The bridge still refuses a checkout reached through a link, a junction or a Windows short name.
 - v0.7.0 was never tagged. Its changes ship in v0.7.1.
