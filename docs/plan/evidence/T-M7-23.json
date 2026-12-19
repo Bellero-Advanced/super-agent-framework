@@ -13,83 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 2,
   "branch": "card/T-M7-23",
   "worktree": ".claude/worktrees/T-M7-23",
   "verified": {
-    "at": "2026-12-19T11:51:15.636Z",
-    "head": "d7960117a55806e48af1329e5b859148f1f71ab6",
+    "at": "2026-12-19T11:54:47.856Z",
+    "head": "dc1d6b20f3cdda2a9c1cadef18a9274f345a6483",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/creative-pack.test.mjs",
         "exit": 0,
-        "ms": 2278,
+        "ms": 3912,
         "tail": [
-          "ok 14 - ART-AC-06 creative is a shipped pack with three markdown skills and a matching hash",
-          "  ---",
-          "  duration_ms: 3.357785",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: ART-AC-07 the templates and creative skills explain the review and key-free file handoff",
           "ok 15 - ART-AC-07 the templates and creative skills explain the review and key-free file handoff",
           "  ---",
-          "  duration_ms: 0.82399",
+          "  duration_ms: 1.168732",
           "  type: 'test'",
           "  ...",
-          "1..15",
-          "# tests 15",
-          "# suites 0",
-          "# pass 15",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 2242.555998"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/setup-choices-facts.test.mjs",
-        "exit": 0,
-        "ms": 622,
-        "tail": [
-          "ok 4 - SETUP-AC-11 choices --group 2 names the unit of card sizes and test caps and prints the review level as words",
+          "# Subtest: ART-AC-07 a read-only Codex reviewer hands the full Markdown to the main session",
+          "ok 16 - ART-AC-07 a read-only Codex reviewer hands the full Markdown to the main session",
           "  ---",
-          "  duration_ms: 160.042181",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
-          "ok 5 - SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
-          "  ---",
-          "  duration_ms: 123.920343",
-          "  type: 'test'",
-          "  ...",
-          "1..5",
-          "# tests 5",
-          "# suites 0",
-          "# pass 5",
-          "# fail 0",
-          "# cancelled 0",
-          "# skipped 0",
-          "# todo 0",
-          "# duration_ms 589.886067"
-        ]
-      },
-      {
-        "cmd": "node --test test/unit/review-page.test.mjs test/unit/ux-review.test.mjs",
-        "exit": 0,
-        "ms": 1640,
-        "tail": [
-          "ok 15 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file",
-          "  ---",
-          "  duration_ms: 146.626502",
-          "  type: 'test'",
-          "  ...",
-          "# Subtest: B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
-          "ok 16 - B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
-          "  ---",
-          "  duration_ms: 1.095053",
+          "  duration_ms: 0.640422",
           "  type: 'test'",
           "  ...",
           "1..16",
@@ -100,13 +46,67 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 1604.824295"
+          "# duration_ms 3870.449868"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/setup-choices-facts.test.mjs",
+        "exit": 0,
+        "ms": 1370,
+        "tail": [
+          "ok 4 - SETUP-AC-11 choices --group 2 names the unit of card sizes and test caps and prints the review level as words",
+          "  ---",
+          "  duration_ms: 273.783492",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
+          "ok 5 - SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
+          "  ---",
+          "  duration_ms: 243.521964",
+          "  type: 'test'",
+          "  ...",
+          "1..5",
+          "# tests 5",
+          "# suites 0",
+          "# pass 5",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1320.393438"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-page.test.mjs test/unit/ux-review.test.mjs",
+        "exit": 0,
+        "ms": 2683,
+        "tail": [
+          "ok 15 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file",
+          "  ---",
+          "  duration_ms: 283.883501",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
+          "ok 16 - B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
+          "  ---",
+          "  duration_ms: 1.752816",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2628.384302"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 279,
+        "ms": 457,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 649,
+        "ms": 900,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 352,
+        "ms": 410,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 363,
+        "ms": 552,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,28 +163,28 @@
       {
         "cmd": "node --test 'test/unit/creative-pack.test.mjs' 'test/unit/review-page.test.mjs' 'test/unit/setup-choices-facts.test.mjs'",
         "exit": 0,
-        "ms": 2461,
+        "ms": 3475,
         "tail": [
-          "ok 26 - SETUP-AC-11 choices --group 2 names the unit of card sizes and test caps and prints the review level as words",
+          "ok 27 - SETUP-AC-11 choices --group 2 names the unit of card sizes and test caps and prints the review level as words",
           "  ---",
-          "  duration_ms: 172.034374",
+          "  duration_ms: 257.101916",
           "  type: 'test'",
           "  ...",
           "# Subtest: SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
-          "ok 27 - SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
+          "ok 28 - SETUP-AC-11 after models.overrides is set, upgrade re-renders the /saf command but not the agent files or CLAUDE.md, and docs:check flags the model",
           "  ---",
-          "  duration_ms: 136.74437",
+          "  duration_ms: 229.939353",
           "  type: 'test'",
           "  ...",
-          "1..27",
-          "# tests 27",
+          "1..28",
+          "# tests 28",
           "# suites 0",
-          "# pass 27",
+          "# pass 28",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2428.684315"
+          "# duration_ms 3428.73149"
         ]
       }
     ],
@@ -220,10 +220,10 @@
       "hashes": {
         "CHANGELOG.md": "91a522404070713c68ea1e3ab31e0fac573a1e36",
         "docs/config-reference.md": "faf38133c645789b7d8d6c6ccc72ebc37b13460d",
-        "docs/packs.md": "4c8e66c71482e5e07e32144ec3082d1ddf7aef49",
-        "docs/roles.md": "2cb44e1ef03833c272951ec5b316e0a1a4e8e88c",
-        "kit/tools-saf/lib/choices.mjs": "a6cdae6fac7ac9bc84e5d33880198a4fc50d3b8c",
-        "kit/tools-saf/lib/config.mjs": "cff6bd4993a2f35a53011e07fa13ad0cba71577d",
+        "docs/packs.md": "e35c5a3304e6bebc3e2863f4d95087a7b7083317",
+        "docs/roles.md": "68aa37540ee6adb6fc65d75fa40abfda030a2e94",
+        "kit/tools-saf/lib/choices.mjs": "1b85d699f1fd3f2f3283524b326b141d7adb95eb",
+        "kit/tools-saf/lib/config.mjs": "b06cbc83ca97f7c7137e47308f56e03151569250",
         "kit/tools-saf/lib/design.mjs": "bca45d4fee6497edfe27c5e13ab97cbce5c7b8e9",
         "kit/tools-saf/lib/images.mjs": "dad43be972430db09c19740c64e5d2c5f597ddf4",
         "kit/tools-saf/lib/packs.mjs": "a696e564c037f6d9324de4849bc84d43e12f6908",
@@ -235,11 +235,11 @@
         "kit/tools-saf/packs/creative/saf-pack.json": "ae5a8913ca6a664697666784ca80a49dbabab5f6",
         "kit/tools-saf/packs/creative/skills/art-brief/SKILL.md": "749ddeea9b92c6a7a7386d1a2a36f3fdf11232a4",
         "kit/tools-saf/packs/creative/skills/art-ledger/SKILL.md": "01ada66f08b6b92f7ffe70c437e16cbce314a186",
-        "kit/tools-saf/packs/creative/skills/art-review/SKILL.md": "00aa6c3e11381897355f88af9d46c452696bbe68",
+        "kit/tools-saf/packs/creative/skills/art-review/SKILL.md": "eddfd44fe93c201cf184285ba6d0860db2812dc2",
         "kit/tools-saf/schema/saf.config.schema.json": "f99022cd9f45249cd292a28c7a233560bfad9b07",
-        "kit/tools-saf/templates/agents/art-producer.md": "ba8e681f9ad4f0b9b99be05c951929b56941f35a",
-        "kit/tools-saf/templates/agents/art-reviewer.md": "8e96b7d6404d3ca2b70c3b01ffe615f027ce5330",
-        "test/unit/creative-pack.test.mjs": "f19981afb42e3ad9edcb02e828c2a76d727b93d7",
+        "kit/tools-saf/templates/agents/art-producer.md": "386fcd2a4cc9eff89ae5021e4b92a3a591cdccd0",
+        "kit/tools-saf/templates/agents/art-reviewer.md": "33d0911057e562febc1cba78b8a1a8a34f19aa1d",
+        "test/unit/creative-pack.test.mjs": "87273339e37b1106844c3b972013f0d8f3a228f7",
         "test/unit/review-page.test.mjs": "eaa3f2293e76c3bc4af8cd9adfcae7dc67cb361c",
         "test/unit/setup-choices-facts.test.mjs": "4b7f1a6baf38a208ad0320846994c36ca4a4ee0b"
       }
@@ -259,12 +259,12 @@
     "size": {
       "size": "L",
       "code": {
-        "lines": 380,
+        "lines": 385,
         "cap": 1600,
         "stop": 3200
       },
       "test": {
-        "lines": 281,
+        "lines": 295,
         "cap": 1200,
         "stop": 2400
       },
