@@ -438,7 +438,7 @@ for (const upgrade of [false, true]) {
     assert.deepEqual(tree(root, ".claude/skills/beta"), { ".claude/skills/beta/notes.md": "edited" });
   });
 
-  test(`PACK-AC-11 first mismatch warning identifies removed files after recovery (upgrade=${upgrade})`, () => {
+  for (const legacy of [true, false]) test(`PACK-AC-11 first mismatch warning identifies removed files after recovery (upgrade=${upgrade}, legacy=${legacy})`, () => {
     const root = project();
     const dir = shippedDir({ first: ["alpha", "beta"], second: ["gamma"] });
     const a = entry(join(dir, "first"));
@@ -446,6 +446,7 @@ for (const upgrade of [false, true]) {
     generate(root, answers(a, b));
     const m = manifestOf(root);
     m.packs.first.skills = null;
+    if (legacy) delete m.packs;
     delete m.skillOwners;
     write(root, ".saf/manifest.json", m);
     const info = JSON.parse(read(a.path, "saf-pack.json"));
@@ -455,5 +456,54 @@ for (const upgrade of [false, true]) {
     const message = report.warnings.find((w) => w.includes("content hash is now"));
     assert.match(message, /beta\/SKILL.md/);
     assert.doesNotMatch(message, /gamma\/SKILL.md/);
+  });
+}
+
+for (const upgrade of [false, true]) {
+  test(`PACK-AC-11 a removed pack's identical files are installed once for its successor (upgrade=${upgrade})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a, b));
+    const installed = tree(root, ".claude/skills/alpha");
+    const info = JSON.parse(read(b.path, "saf-pack.json"));
+    write(b.path, "saf-pack.json", { ...info, skills: ["alpha", "beta"] });
+    write(b.path, "skills/alpha/SKILL.md", skillText("alpha"));
+    const updated = entry(b.path);
+    const saved = JSON.parse(read(root, "saf.config.json"));
+    saved.skills.external = [updated];
+    write(root, "saf.config.json", saved);
+    if (upgrade) refreshKitFiles(root);
+    else generate(root, answers(updated));
+    assert.equal(manifestOf(root).skillOwners.alpha, b.path);
+    assert.deepEqual(refreshKitFiles(root).written, []);
+    rmSync(b.path, { recursive: true });
+    refreshKitFiles(root);
+    assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+  });
+
+  for (const pair of [false, true]) test(`PACK-AC-11 healthy legacy restoration drops omitted notes immediately (upgrade=${upgrade}, pair=${pair})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+    write(dir, "first/skills/alpha/notes.md", "old");
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    const config = () => pair ? answers(entry(a.path), b) : answers(entry(a.path));
+    generate(root, config());
+    const m = manifestOf(root);
+    delete m.packs;
+    delete m.skillOwners;
+    write(root, ".saf/manifest.json", m);
+    rmSync(join(a.path, "skills/alpha/notes.md"));
+    const saved = JSON.parse(read(root, "saf.config.json"));
+    saved.skills.external = config().skills.external;
+    write(root, "saf.config.json", saved);
+    if (upgrade) refreshKitFiles(root);
+    else generate(root, config());
+    assert.ok(!existsSync(at(root, ".claude/skills/alpha/notes.md")));
+    const settled = manifestOf(root);
+    generate(root, config());
+    assert.deepEqual(manifestOf(root), settled);
   });
 }
