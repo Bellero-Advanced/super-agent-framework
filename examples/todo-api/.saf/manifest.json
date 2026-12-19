@@ -29,6 +29,7 @@
     ".claude/skills/evidence-before-done/SKILL.md": "7d9712b7a0ebdca7cea9111fbb13881741729ce0",
     ".claude/skills/test-runner/SKILL.md": "ff3cb0faa7fce1d743b23458f7af97778f5259ab",
     "docs/plan/evidence/.gitkeep": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-    "docs/plan/STATE.md": "53e21096b1f3634cd60db6301bac10c56f4dd3b0"
+    "docs/plan/STATE.md": "53e21096b1f3634cd60db6301bac10c56f4dd3b0",
+    "docs/plan/briefs/_template.md": "5305a209a4d9407eee6283f6a530e4ab4f3e5958"
   }
 }

@@ -15,8 +15,12 @@ import { laneFolder, stateCheck } from "../kit/tools-saf/lib/task.mjs";
 export const TABLE = {
   example: "examples/todo-api",
   // example files SAF owns (rule 12): never restored, and every entry is in saf.config.json workflow.alwaysAllowed
-  ownedGlobs: ["examples/todo-api/tools/saf/**", "examples/todo-api/.claude/commands/**", "examples/todo-api/.claude/skills/**", "examples/todo-api/.claude/agents/**", "examples/todo-api/CLAUDE.md", "examples/todo-api/.saf/manifest.json"],
-  rerender: { config: "saf.config.json", manifest: ".saf/manifest.json", only: (p) => p === "CLAUDE.md" || p.startsWith(".claude/agents/"), write: "update", kept: ["keep-edited", "replace-edited"] },
+  ownedGlobs: ["examples/todo-api/tools/saf/**", "examples/todo-api/.claude/commands/**", "examples/todo-api/.claude/skills/**", "examples/todo-api/.claude/agents/**", "examples/todo-api/CLAUDE.md", "examples/todo-api/.saf/manifest.json", "examples/todo-api/docs/plan/README.md", "examples/todo-api/docs/plan/tasks/_template.md", "examples/todo-api/docs/plan/briefs/_template.md", "examples/todo-api/.claude/rules/**"],
+  rerender: { config: "saf.config.json", manifest: ".saf/manifest.json", only: (p) => p === "CLAUDE.md" || p.startsWith(".claude/agents/") || p.startsWith(".claude/rules/") || TABLE.planDocs.includes(p), write: "update", kept: ["keep-edited", "replace-edited"] },
+  // rule 22: the example's plan docs the re-render also covers (its rules are the whole .claude/rules/ folder)
+  planDocs: ["docs/plan/README.md", "docs/plan/tasks/_template.md", "docs/plan/briefs/_template.md"],
+  // rules 16 and 24: the heading and the fence that frame the root Commands block
+  commands: { heading: "## Commands", fence: "```bash", file: "CLAUDE.md" },
   // extension-points rule 1: the project's own folder in the example — the refresh neither restores nor removes anything there
   neverTouch: [`examples/todo-api/${EXTENSION_DIR}/`],
   skipDirs: ["node_modules"],
@@ -68,6 +72,57 @@ export function checkCopies(root) {
   return bad;
 }
 
+/** Where the first bash block under the Commands heading sits in `lines`: { open, close } (line numbers of its fences), or null. */
+function blockRange(lines) {
+  const C = TABLE.commands;
+  const from = lines.findIndex((l) => l === C.heading || l.startsWith(`${C.heading} `));
+  const open = from < 0 ? -1 : lines.findIndex((l, i) => i > from && l.startsWith(C.fence));
+  const close = open < 0 ? -1 : lines.findIndex((l, i) => i > open && l.startsWith("```"));
+  return close > open && open > from && from >= 0 ? { open, close } : null;
+}
+
+const lfLines = (md) => md.replace(/\r\n/g, "\n").split("\n");
+
+/** Rule 16: the lines of the Commands block of `md`, runs of spaces collapsed, trailing spaces removed; null when it has no such block. One reader for the check and the sync. */
+export function commandsBlock(md) {
+  const lines = lfLines(md);
+  const r = blockRange(lines);
+  return r && lines.slice(r.open + 1, r.close).map((l) => l.replace(/ +/g, " ").trimEnd());
+}
+
+/** Rule 24: this repository's CLAUDE.md against its rendering → { path, next } (next = the file with the rendered block, null when it has no block) or null when equal or nothing to compare. */
+function staleCommands(root) {
+  const [cfg, file] = [join(root, REFRESH_OWN.config), join(root, TABLE.commands.file)];
+  if (!existsSync(cfg) || !existsSync(file)) return null;
+  const rendered = planSetup(root, JSON.parse(readFileSync(cfg, "utf8"))).actions.find((a) => a.path === TABLE.commands.file)?.content;
+  const [actual, want] = [readFileSync(file, "utf8"), rendered && commandsBlock(rendered)];
+  if (!want) return null;
+  const have = commandsBlock(actual);
+  if (have && JSON.stringify(have) === JSON.stringify(want)) return null;
+  if (!have) return { path: TABLE.commands.file, next: null };
+  const eol = actual.includes("\r\n") ? "\r\n" : "\n";
+  const lines = actual.split("\n");
+  const r = blockRange(lfLines(actual));
+  const raw = lfLines(rendered);
+  const rr = blockRange(raw);
+  const body = raw.slice(rr.open + 1, rr.close).map((l) => (eol === "\r\n" ? `${l}\r` : l));
+  return { path: TABLE.commands.file, next: [...lines.slice(0, r.open + 1), ...body, ...lines.slice(r.close)].join("\n") };
+}
+
+/** Rule 24: write the rendered Commands block into CLAUDE.md. Returns the lines to print (none when equal). */
+function syncCommands(root) {
+  let stale = null;
+  try {
+    stale = staleCommands(root);
+  } catch (e) {
+    return [`commands block sync failed: ${e.message}`];
+  }
+  if (!stale) return [];
+  if (stale.next === null) return [`kept (no commands block): ${stale.path}`];
+  writeFileSync(join(root, stale.path), stale.next);
+  return [`commands block synced: ${stale.path}`];
+}
+
 const isKept = (rel) => REFRESH_OWN.keep.some((k) => (k.endsWith("/") ? rel.startsWith(k) && !rel.split("/").at(-1).startsWith("_") : rel === k));
 
 /** Rules 19-21: the root files the manifest records that differ from their rendering → [{ path, content }]. Empty when the root has no config or manifest. */
@@ -105,6 +160,12 @@ function reportCheck(root, out, err) {
     for (const s of staleOwn(root)) bad.push(`stale: ${s.path} differs from its rendering`);
   } catch (e) {
     bad.push(`stale: cannot render this repository's files — ${e.message}`);
+  }
+  try {
+    const c = staleCommands(root);
+    if (c?.next) bad.push(`stale: ${c.path} Commands block differs from its rendering`);
+  } catch (e) {
+    bad.push(`stale: cannot render the Commands block — ${e.message}`);
   }
   if (!bad.length) return out(`check: ${TABLE.pairs.length} copies equal kit/`), 0;
   err([`check: copies differ from kit/ (${bad.length})`, ...bad.slice(0, TABLE.listMax).map((l) => `  ${l}`), ...(bad.length > TABLE.listMax ? [`  … and ${bad.length - TABLE.listMax} more`] : []), `fix: ${TABLE.fix}`].join("\n"));
@@ -164,6 +225,7 @@ export async function refresh({ root = REPO, argv = [], spawn = defaultSpawn, ou
   }
   out(`card: ${card.id}`);
   for (const l of rerenderOwn(root)) out(l);
+  for (const l of syncCommands(root)) out(l);
   const ex = join(root, TABLE.example);
   const keep = [...card.touch, ...TABLE.ownedGlobs].map((g) => globToRegExp(toGlob(g)));
   const before = new Map(listFiles(ex, TABLE.skipDirs).map((f) => [f, readFileSync(join(ex, f))]));
