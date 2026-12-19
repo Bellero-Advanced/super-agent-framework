@@ -121,6 +121,9 @@ test("PACK-AC-11 with the whole packs record unreadable, each waiting entry firs
   const packs = manifestOf(root).packs;
   assert.deepEqual(packs["pack-a"].skills, ["alpha"], report.warnings.join(" | "));
   assert.deepEqual(packs["pack-b"].skills, ["xray"]);
+  const mismatches = report.warnings.filter((w) => w.includes("content hash is now"));
+  assert.equal(mismatches.length, 2);
+  for (const message of mismatches) assert.doesNotMatch(message, /files that would change/);
   generate(root, answers(ea, wrong(eb))); // A is fixed, B still mismatched
   assert.deepEqual(tree(root, ".claude/skills"), installed, "B's folder is not retired");
   assert.deepEqual(manifestOf(root).packs["pack-b"].skills, ["xray"]);
@@ -460,7 +463,7 @@ for (const upgrade of [false, true]) {
 }
 
 for (const upgrade of [false, true]) {
-  test(`PACK-AC-11 a removed pack's identical files are installed once for its successor (upgrade=${upgrade})`, () => {
+  for (const missing of ["none", "first", "last"]) test(`PACK-AC-11 a removed pack's identical files are installed once for its successor (upgrade=${upgrade}, missing=${missing})`, () => {
     const root = project();
     const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
     const a = entry(join(dir, "first"));
@@ -472,10 +475,11 @@ for (const upgrade of [false, true]) {
     write(b.path, "skills/alpha/SKILL.md", skillText("alpha"));
     const updated = entry(b.path);
     const saved = JSON.parse(read(root, "saf.config.json"));
-    saved.skills.external = [updated];
+    const c = { path: join(dir, "missing"), sha256: "0".repeat(64) };
+    saved.skills.external = missing === "none" ? [updated] : missing === "first" ? [c, updated] : [updated, c];
     write(root, "saf.config.json", saved);
     if (upgrade) refreshKitFiles(root);
-    else generate(root, answers(updated));
+    else generate(root, answers(...saved.skills.external));
     assert.equal(manifestOf(root).skillOwners.alpha, b.path);
     assert.deepEqual(refreshKitFiles(root).written, []);
     rmSync(b.path, { recursive: true });
