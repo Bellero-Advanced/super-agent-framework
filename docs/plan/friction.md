@@ -80,3 +80,4 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-040 · 2026-12-19 · command-failed · - · task:watch · M7 release v0.6.0 blocked in CI because TGATE-AC-03 assumes only one spelling of Git UTC. · evidence: GitHub Actions run 50485752294, Ubuntu 22 job 155777308471, test/unit/time-gates.test.mjs:193 expected +00:00 and saw Z at the same UTC instant.
 - F-040 → carded · 2026-12-19 · T-M7-30
 - F-040 → fixed · 2026-12-19 · T-M7-30
+- F-041 · 2026-12-19 · command-failed · - · worktrees · Windows worktree recognition breaks pause and cross-provider handoff. · evidence: GitHub Actions 50485683573 Windows job 155777095889: PAUSE-AC-01..06 and BRIDGE-AC-03..04 fail on temp worktrees.
