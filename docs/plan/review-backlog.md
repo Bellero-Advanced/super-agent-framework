@@ -340,3 +340,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-245 · 2026-12-19 · T-M7-22 · kit/tools-saf/lib/generate.mjs · lintable · Escape filesystem paths and exception text in interrupted swap diagnostics using safe().
 - B-244 → folded · 2026-12-19 · T-M7-28
 - B-245 → folded · 2026-12-19 · T-M7-28
+- B-246 · 2026-12-19 · T-M7-28 · kit/tools-saf/lib/generate.mjs · lintable · Clarify refused files are omitted from installed skills but copied into the pack source folder.
+- B-247 · 2026-12-19 · T-M7-28 · kit/claude/skills/saf-setup/SKILL.md · lintable · Explicitly retain entries added after init before the first setup interview as well as on reruns.
