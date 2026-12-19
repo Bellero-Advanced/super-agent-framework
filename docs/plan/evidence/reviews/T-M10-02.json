@@ -1,0 +1,16 @@
+{
+  "id": "T-M10-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T22:09:55.325Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (text, security): diff matches card, bridge script untouched, no assertion weakened, new LWF-AC-05 test pins the root check. Windows proof is CI (G-ci).",
+      "axis": "spec",
+      "head": "fa49268d3e74c396d4843c0ece51c303a7df3a28",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T22:06:32.655Z"
+    }
+  ]
+}
