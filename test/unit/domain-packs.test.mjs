@@ -36,6 +36,19 @@ test("DOM-AC-01 shipped packs are valid, hashable and use distinct skill names",
   }
 });
 
+function unrecognizedScripts(source) {
+  // Tag a project-owned script immediately after that invocation, for example
+  // `npm run app-build` (project's own command).
+  const invocations = [...source.matchAll(/\bnpm[ \t]+run[ \t]+([\w:-]+(?:\.[\w:-]+)*)/g)];
+  return invocations
+    .filter(({ 0: invocation, 1: script, index }) => {
+      const suffix = source.slice(index + invocation.length);
+      const projectOwned = /^`?[ \t]+\(project['’]s own (?:command|script)\)/i.test(suffix);
+      return !Object.hasOwn(ENGINE_SCRIPTS, script) && !projectOwned;
+    })
+    .map(([, script]) => script);
+}
+
 test("DOM-AC-02 pack skills refer to SAF mechanisms and name only known SAF scripts or project scripts", () => {
   const scripts = Object.keys(ENGINE_SCRIPTS);
   for (const name of new Set([...domainNames, ...shippedFolders()])) {
@@ -44,15 +57,26 @@ test("DOM-AC-02 pack skills refer to SAF mechanisms and name only known SAF scri
       const path = `skills/${skill.name}/SKILL.md`;
       const source = pack.texts[path];
       assert.ok(
-        !domainNames.includes(name) || /`(?:touch|dont_touch|orders|live: true|workflow\.images)`/.test(source) ||
-          scripts.some((script) => source.includes("`" + script)),
+        /\bcard ID\b|`(?:touch|dont_touch|orders|live: true|workflow\.images)`/i.test(source) ||
+          scripts.some((script) => source.includes("`" + script + "`") || source.includes("`" + script + " ")),
         `${name}/${path} should identify a SAF mechanism`,
       );
-      for (const [, script, rest] of source.matchAll(/\bnpm run ([\w:-]+)([^\r\n]*)/g)) {
-        assert.ok(Object.hasOwn(ENGINE_SCRIPTS, script) || /project['’]s own/.test(rest), `${path}: ${script}`);
+      for (const file of skill.files) {
+        assert.deepEqual(unrecognizedScripts(pack.texts[file]), [], `${name}/${file} names unknown scripts`);
       }
     }
   }
+});
+
+test("DOM-AC-02 each npm invocation on the same line is checked", () => {
+  assert.deepEqual(unrecognizedScripts("Run `npm run task:verify` and `npm run unknown`."), ["unknown"]);
+});
+
+test("DOM-AC-02 the project script marker applies to its own invocation", () => {
+  assert.deepEqual(
+    unrecognizedScripts("Run `npm run unknown-first`, `npm run app-build` (project's own command), and `npm run unknown-last`."),
+    ["unknown-first", "unknown-last"],
+  );
 });
 
 test("DOM-AC-03 shipped pack folders contain only installable Markdown and the manifest", () => {
