@@ -2,6 +2,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
+import { decisionDeclarationError, discoveryErrorLine } from "./discovery.mjs";
 import { ADDED_REASONS, budgetOf } from "./budget.mjs";
 import { LOG_FILES, parseLog } from "./auditlog.mjs";
 import { BACKLOG_FILE, countByStatus as backlogCounts, parseBacklog } from "./backlog.mjs";
@@ -177,7 +178,7 @@ function readFrontmatter(src, file) {
   }
 }
 
-export function parseCard(src, file, roles) {
+export function parseCard(src, file, roles, lang = "en") {
   const r = readFrontmatter(src, file);
   if (r.error) return { issues: [r.error] };
   const data = r.data;
@@ -245,6 +246,9 @@ export function parseCard(src, file, roles) {
   // spec sdlc-artifacts rules 5-6: `kind` is one of CARD_KINDS; a discovery card touches only DISCOVERY_PATHS and names its `output` files
   const kind = data.kind === undefined ? "build" : str(data.kind);
   const output = strList(data.output);
+  const decisionOutput = data.decision_output === undefined ? undefined : str(data.decision_output);
+  const declarationError = decisionDeclarationError({ kind, output, touch, decisionOutput });
+  if (declarationError) stepIssues.push(`${file}: ${discoveryErrorLine(declarationError, lang)}`);
   if (!CARD_KINDS.includes(kind)) stepIssues.push(`${file}: kind must be one of ${CARD_KINDS.join(", ")}`);
   else if (kind === "discovery") {
     for (const t of touch.filter((x) => !matchesAny(x, DISCOVERY_PATHS))) stepIssues.push(`${file}: a discovery card touches only ${DISCOVERY_PATHS.join(", ")} — ${t} is outside`);
@@ -264,6 +268,7 @@ export function parseCard(src, file, roles) {
       openQuestions: openQuestions(findSection(parts, OWNER_QUESTION_HEADINGS)),
       kind: CARD_KINDS.includes(kind) ? kind : "build",
       output,
+      ...(decisionOutput === undefined ? {} : { decisionOutput, outcome: cardOutcome(src) }),
       keep,
       taste: taste === "true",
       live: live === "true",
@@ -377,7 +382,7 @@ export function loadPlan(root, config, io = diskIo(root)) {
   milestones.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
   const cards = new Map();
   for (const f of listFiles(io, TASK_DIR, ".md", true)) {
-    const r = parseCard(read(f), f, roles);
+    const r = parseCard(read(f), f, roles, config.people.docLanguage);
     issues.push(...r.issues);
     if (r.card) cards.set(r.card.id, r.card);
   }

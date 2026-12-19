@@ -17,6 +17,7 @@ dont_touch: {{dontTouchYaml}}
 # kind: discovery  # การ์ดที่หาคำตอบว่าควรสร้างหรือไม่: แตะได้เฉพาะ docs/** และจบด้วย "ไม่สร้าง" ได้ (ค่าเริ่มต้น: build)
 # output:  # การ์ดสำรวจระบุไฟล์ที่ต้องเขียน — verify ล้มเมื่อไฟล์ใดหายหรือว่าง
 #   - docs/discovery/<หัวข้อ>.md
+# decision_output: docs/discovery/<topic>.json  # เลือกตรวจผลด้วย JSON โดยระบุพาธเดียวกันใน output และ touch
 # dev_server: required  # การ์ดที่แก้ไฟล์ UI หรือตัดสินด้วยสายตา: required = agent เปิด dev server ของโปรเจกต์{{#if lanesOn}}บนพอร์ตของ lane ตัวเอง ({{cmd.taskEnv}}){{/if}}ก่อนถ่ายภาพหลักฐาน, allowed = เปิดได้, none = ไม่ต้องใช้ server (task:lint เตือนเมื่อการ์ด UI ไม่ระบุ)
 keep: []  # บรรทัดผลลัพธ์ของคำสั่งใน "เกณฑ์ผ่าน" ที่ต้องเก็บไว้ในหลักฐาน เขียนเป็น regular expression (ขีดจำกัดอยู่ใน `KEEP_LIMITS` ที่ `tools/saf/lib/run.mjs`) — เช่น ["p95=\\d+"]
 scenarios:
