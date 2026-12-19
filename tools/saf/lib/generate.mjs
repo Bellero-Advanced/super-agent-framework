@@ -462,6 +462,8 @@ function packFiles(root, config, data, packs) {
   const installs = [];
   const carries = [];
   const mismatches = [];
+  const unavailable = [];
+  const candidates = [];
   const keepSkill = (skill) => {
     let any = false;
     for (const rel of Object.keys(packs.files)) {
@@ -553,6 +555,7 @@ function packFiles(root, config, data, packs) {
       }
     });
     const skip = (who, why) => {
+      unavailable.push(prior?.[1]);
       packs.warnings.push(PACK_TEXT.skipped(who, why));
       carry();
     };
@@ -587,11 +590,17 @@ function packFiles(root, config, data, packs) {
       continue;
     }
     if (pack.hash !== entry.sha256) {
+      unavailable.push(prior?.[1]);
       // A damaged list can hide dropped files until recovery has finished.
       mismatches.push(() => {
         const record = Object.values(packs.record).find((r) => typeof r.path === "string" && resolve(root, r.path) === abs);
         const mine = new Set([...confirmedSkills(prior?.[1]), ...confirmedSkills(record)]);
         for (const [name, path] of packs.owners) if (resolve(root, path) === abs) mine.add(name);
+        // In old manifests a pending folder omitted by every healthy pack
+        // may also disappear when the new pin is accepted. Report it only.
+        for (const name of record?.pending ?? []) {
+          if (!candidates.some((c) => c.pack.skills.some((sk) => sk.name === name))) mine.add(name);
+        }
         const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
         for (const rel of Object.keys(packs.files)) {
           if (rel.startsWith(".claude/skills/") && mine.has(rel.split("/")[2]) && !files.some((f) => f.dest === rel)) changed.push(rel);
@@ -610,6 +619,7 @@ function packFiles(root, config, data, packs) {
     // Setup and upgrade decide later which destinations they can actually write.
     const writable = files.filter((f) => !linked.includes(f));
     out.push(...writable);
+    candidates.push({ writable, prior, abs, pack });
     installs.push(() => {
       const previous = confirmedSkills(prior?.[1]);
       const skills = pack.skills.map((x) => x.name).filter((name) => {
@@ -634,6 +644,18 @@ function packFiles(root, config, data, packs) {
         deferred.push({ abs, entry, prior, pack, given, installing: true, partial: packs.record[pack.name] });
       } else if (!skills.length && prior && !ownsSkills(prior[1])) carry();
     });
+  }
+  // Reinstall a managed file once on a change of owner. An identical file
+  // ordinarily skips the write, which cannot establish a successor's record.
+  for (const { writable, prior, abs } of candidates) {
+    for (const f of writable) {
+      const name = f.dest.split("/")[2];
+      if (packs.files[f.dest] !== sha(f.content) || confirmedSkills(prior?.[1]).includes(name)) continue;
+      const owner = packs.owners.get(name);
+      if (owner && (resolve(root, owner) === abs || configured.has(resolve(root, owner)))) continue;
+      if (unavailable.some((r) => !ownsSkills(r) || confirmedSkills(r).includes(name))) continue;
+      f.reinstall = true;
+    }
   }
   packs.finish = () => {
     for (const install of installs) install();
@@ -1494,6 +1516,7 @@ export function planSetup(root, answers, opts = {}) {
       const edited = cur !== f.content && !ownedUnchanged(f.dest);
       const stays = !adopt && RULES_FILES.includes(f.dest) && !manifest.files[f.dest]; // adopt off: the project's own rules are not touched (adopt-rules.md rule 6)
       action = asked.has(f.dest) ? "keep-edited" : cur === f.content ? "same" : !edited ? "update" : stays ? "keep-edited" : (rerun || (planKept && f.dest.startsWith("docs/plan/"))) && (f.pack || isLiving(f.dest)) ? "keep-edited" : "replace-edited";
+      if (action === "same" && f.reinstall) action = "update";
       if (action === "replace-edited") {
         to = archiveDest(root, f.dest, taken);
         report.archived.push(archiveLine(f.dest, to));
@@ -1588,7 +1611,8 @@ export function applySetup(root, plan) {
   for (const a of plan.actions) {
     if (a.content === undefined || a.action === "keep-edited" || a.action === "same") continue;
     if (a.to) moveAside(root, a.path, a.to);
-    writeAt(root, a.path, a.content);
+    if (a.action === "update" && a.current === a.content) atomicWrite(join(root, a.path), a.content);
+    else writeAt(root, a.path, a.content);
   }
   applyRetire(root, plan.actions.filter((a) => a.content === undefined), {}, { kept: [], removed: [], warnings: [] });
   const s = m.settings;
@@ -1716,7 +1740,7 @@ export function refreshKitFiles(root) {
     const abs = join(root, f.dest);
     if (existsSync(abs)) {
       const cur = readText(abs);
-      if (cur === f.content) {
+      if (cur === f.content && !f.reinstall) {
         manifest.files[f.dest] = sha(f.content);
         continue;
       }
@@ -1727,7 +1751,8 @@ export function refreshKitFiles(root) {
       }
     }
     mkdirSync(dirname(abs), { recursive: true });
-    writeFileSync(abs, f.content);
+    if (f.reinstall) atomicWrite(abs, f.content);
+    else writeFileSync(abs, f.content);
     if (f.pack) packs.written.add(f.dest);
     manifest.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
