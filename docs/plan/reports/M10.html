@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence M10 — Keep active work when adding SAF</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#fafafa;color:#1b1b1b}
+main{max-width:64rem;margin:0 auto;padding:1rem}
+.product-summary{overflow-wrap:anywhere}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#eee}
+details{border:1px solid #ccc;border-radius:.4rem;margin:.5rem 0;padding:.3rem .6rem;background:#fff}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0;padding:.5rem;border-radius:.3rem;margin:.2rem 0 .8rem}
+code{overflow-wrap:anywhere}.muted{color:#666}.over,.bad,.failed{color:#b00020;font-weight:600}.ok,.done,.legacy{color:#176b2c}.in_progress{color:#8a5a00}.todo{color:#666}
+@media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8}th{background:#262626}details{background:#1e1e1e;border-color:#444}th,td,h2{border-color:#444}pre{background:#262626}.muted,.todo{color:#aaa}.bad,.over,.failed{color:#ff8a80}.ok,.done,.legacy{color:#7bd88f}}</style></head>
+<body><main>
+<header><h1>Evidence M10 — Keep active work when adding SAF</h1><p>milestone status: active</p><p>Cards done 1 of 1</p><p class="muted">Newest evidence: 2026-12-19 13:36</p></header>
+<section class="product-summary"><h2>Product evidence</h2><p>Outcome signal: In each target repository the owner can compare the before and after handoffs, find every existing LWF lane and resume with the same tool, while new SAF work has its own plan and evidence.</p><p>No outcome gate is configured.</p><p>Next action: Plan an outcome check.</p><h3>Measurement</h3><ul><li>Baseline: Full adoption can move policies and evidence or redirect scripts.</li><li>Target: Every original lane, working change and policy survives. No card changes engines.</li><li>Source: Private local comparisons of handoffs, Git changes and plan files with a separate SAF walkthrough.</li><li>Decision rule: Stop rollout on a discrepancy and inspect only the bridge changes before continuing.</li></ul></section>
+<section><h2>Exit gates</h2><p>last checked 2026-12-19 13:36 (commit ede9089)</p><table><thead><tr><th>Gate</th><th>Criterion</th><th>Result</th></tr></thead><tbody><tr><td>cards</td><td>The bridge card passed verification and independent review.</td><td>manual check</td></tr><tr><td>owner-slice</td><td>Show the owner a LWF lane and a new SAF card side by side in a local fixture before external rollout.</td><td>✓</td></tr><tr><td>proof</td><td>Bridge tests pass with coverage and current approvals.</td><td>✓</td></tr><tr><td>quality</td><td>The installed copies match the kit and the project checks pass.</td><td>✓</td></tr><tr><td>rollout</td><td>Each of the three target projects has its own authorized rollout record, successful local dry run, matching before and after LWF lanes and changes, intact policies and a working SAF check.</td><td>manual check</td></tr><tr><td>demo</td><td>A separate native SAF project demonstrates a revenue decision under its own cards with verified evidence and independent review. Unknown payment holds the build.</td><td>manual check</td></tr></tbody></table><details class="gate"><summary>proof — ✓</summary><p>Commands run</p><div><code>node --test test/e2e/lwf-bridge.test.mjs</code> <span class="ok">exit 0</span> · 4643 ms</div><pre>ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes
+  ---
+  duration_ms: 331.432136
+  type: &#39;test&#39;
+  ...
+# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion
+ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion
+  ---
+  duration_ms: 365.038938
+  type: &#39;test&#39;
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4608.983028</pre><div><code>npm run spec:matrix -- --check</code> <span class="ok">exit 0</span> · 635 ms</div><pre>| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
+| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
+| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |
+| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |
+| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |
+| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |
+| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |
+| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |
+| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |
+| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |
+| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+469 scenario(s) in 54 spec(s) · with test 468 · gaps 1 · gaps of started cards 0</pre><div><code>npm run task:lint</code> <span class="ok">exit 0</span> · 214 ms</div><pre>&gt; super-agent-framework@0.6.1 task:lint
+&gt; node tools/saf/bin/saf.mjs task lint
+0 cards · 0 errors · 0 warnings</pre><div><code>npm run task:approve -- --check</code> <span class="ok">exit 0</span> · 166 ms</div><pre>&gt; super-agent-framework@0.6.1 task:approve
+&gt; node tools/saf/bin/saf.mjs task approve --check
+no approved files</pre></details><details class="gate"><summary>quality — ✓</summary><p>Commands run</p><div><code>npm run saf:refresh -- --check</code> <span class="ok">exit 0</span> · 261 ms</div><pre>&gt; super-agent-framework@0.6.1 saf:refresh
+&gt; node scripts/refresh-copies.mjs --check
+check: 3 copies equal kit/</pre><div><code>npm test</code> <span class="ok">exit 0</span> · 30341 ms</div><pre>ok 1352 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs
+  ---
+  duration_ms: 56.935747
+  type: &#39;test&#39;
+  ...
+# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines
+ok 1353 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines
+  ---
+  duration_ms: 143.456123
+  type: &#39;test&#39;
+  ...
+1..1353
+# tests 1353
+# suites 0
+# pass 1352
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 30148.196117</pre><div><code>npm run docs:check</code> <span class="ok">exit 0</span> · 242 ms</div><pre>&gt; super-agent-framework@0.6.1 docs:check
+&gt; node tools/saf/bin/saf.mjs docs-check
+✓ docs:check passed — 467 markdown file(s) · 724 local link(s) · 194 command(s) in agent docs · 5 agent(s)</pre><div><code>npm run check-secrets</code> <span class="ok">exit 0</span> · 340 ms</div><pre>&gt; super-agent-framework@0.6.1 check-secrets
+&gt; node tools/saf/bin/saf.mjs check-secrets
+✓ check-secrets: &lt;redacted&gt; findings in 1220 scanned file(s)</pre></details></section>
+<section><h2>Cards</h2><table><thead><tr><th>Card</th><th>Work</th><th>Status</th><th>Passed at</th><th>Checks</th><th>Test mode</th><th>Code lines</th><th>Test lines</th></tr></thead><tbody><tr><td>T-M10-01</td><td>Install current SAF beside active LWF work without moving cards</td><td><span class="done">✓ passed</span></td><td>2026-12-19 13:30</td><td>2</td><td>targeted</td><td>494 / 800</td><td>234 / 600</td></tr></tbody></table><h2>Evidence per card</h2><details class="card"><summary>T-M10-01 Install current SAF beside active LWF work without moving cards — <span class="done">✓ passed</span></summary><p>Started 2026-12-19 13:20 · base commit 8e1aff0</p><p>Last check 2026-12-19 13:30 · commit 538c86b · passed</p><h3>Commands</h3><div><code>node --test test/e2e/lwf-bridge.test.mjs</code> <span class="ok">exit 0</span> · 4983 ms</div><pre>ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes
+  ---
+  duration_ms: 360.297478
+  type: &#39;test&#39;
+  ...
+# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion
+ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion
+  ---
+  duration_ms: 409.205386
+  type: &#39;test&#39;
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4948.828794</pre><div><code>npm run spec:matrix -- --check</code> <span class="ok">exit 0</span> · 665 ms</div><pre>| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
+| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |
+| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |
+| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |
+| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |
+| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |
+| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |
+| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |
+| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |
+| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |
+| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |
+469 scenario(s) in 54 spec(s) · with test 468 · gaps 1 · gaps of started cards 0</pre><div><code>npm run docs:check</code> <span class="ok">exit 0</span> · 248 ms</div><pre>&gt; super-agent-framework@0.6.1 docs:check
+&gt; node tools/saf/bin/saf.mjs docs-check
+✓ docs:check passed — 467 markdown file(s) · 724 local link(s) · 194 command(s) in agent docs · 5 agent(s)</pre><div><code>npm run check-secrets</code> <span class="ok">exit 0</span> · 557 ms</div><pre>&gt; super-agent-framework@0.6.1 check-secrets
+&gt; node tools/saf/bin/saf.mjs check-secrets
+✓ check-secrets: &lt;redacted&gt; findings in 1218 scanned file(s)</pre><div><code>node --test &#39;test/e2e/lwf-bridge.test.mjs&#39;</code> <span class="ok">exit 0</span> · 9519 ms</div><pre>ok 6 - LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes
+  ---
+  duration_ms: 645.615987
+  type: &#39;test&#39;
+  ...
+# Subtest: LWF-AC-05 rerun preserves a tracked bridge file deletion
+ok 7 - LWF-AC-05 rerun preserves a tracked bridge file deletion
+  ---
+  duration_ms: 737.97531
+  type: &#39;test&#39;
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9465.830702</pre><h3>Deferred to the exit gate</h3><ul><li><code>npm test</code></li></ul><h3>Targeted test files</h3><ul><li><code>test/e2e/lwf-bridge.test.mjs</code></li></ul><p><strong>Files changed</strong></p><ul><li><code>docs/migrate.md</code></li><li><code>scripts/lwf-bridge.mjs</code></li><li><code>test/e2e/lwf-bridge.test.mjs</code></li></ul><p><strong>Outside touch</strong></p><p class="muted">none</p><p><strong>In dont_touch</strong></p><p class="muted">none</p><p><strong>Scenarios required</strong></p><ul><li><code>LWF-AC-01</code></li><li><code>LWF-AC-02</code></li><li><code>LWF-AC-03</code></li><li><code>LWF-AC-04</code></li><li><code>LWF-AC-05</code></li></ul><p><strong>Scenarios without a test</strong></p><p class="muted">none</p></details></section>
+<p class="muted">Generated by npm run task:report -- M10 --html from docs/plan/ — a plain file: no scripts, nothing is loaded from the internet.</p>
+</main></body></html>
