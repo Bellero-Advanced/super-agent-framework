@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-23",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T11:53:01.645Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "SETUP-AC-05 en and th custom-models.good exceed FIELD_MAX. Add read-only Codex art-reviewer handoff, preserve verdict unchanged and include review paths in touch.",
+      "axis": "spec",
+      "head": "39374619bee011f67c43f16e3fed89586b388722",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T11:51:15.636Z"
+    }
+  ]
+}
