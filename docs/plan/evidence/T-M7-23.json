@@ -1,7 +1,7 @@
 {
   "id": "T-M7-23",
   "milestone": "M7",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T11:41:15.093Z",
     "base": "1445e2bbb197f8d702538fcfbc654f95af76f240",
@@ -13,8 +13,247 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M7-23",
-  "worktree": ".claude/worktrees/T-M7-23"
+  "worktree": ".claude/worktrees/T-M7-23",
+  "verified": {
+    "at": "2026-12-19T11:49:34.978Z",
+    "head": "d980d15d11b0489ae652cf7f5c7b601bfd71d0b1",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/creative-pack.test.mjs",
+        "exit": 0,
+        "ms": 2391,
+        "tail": [
+          "ok 14 - ART-AC-06 creative is a shipped pack with three markdown skills and a matching hash",
+          "  ---",
+          "  duration_ms: 4.041289",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: ART-AC-07 the templates and creative skills explain the review and key-free file handoff",
+          "ok 15 - ART-AC-07 the templates and creative skills explain the review and key-free file handoff",
+          "  ---",
+          "  duration_ms: 1.687725",
+          "  type: 'test'",
+          "  ...",
+          "1..15",
+          "# tests 15",
+          "# suites 0",
+          "# pass 15",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2355.490956"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/review-page.test.mjs test/unit/ux-review.test.mjs",
+        "exit": 0,
+        "ms": 1960,
+        "tail": [
+          "ok 15 - B-012 recordReview refuses when the lane on the branch evidence differs from the main evidence, and writes no rounds file",
+          "  ---",
+          "  duration_ms: 161.516027",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
+          "ok 16 - B-014 B-015 INDEX has the UX/UI loop and review rows; the Commands block lists the review forms and flags",
+          "  ---",
+          "  duration_ms: 1.904556",
+          "  type: 'test'",
+          "  ...",
+          "1..16",
+          "# tests 16",
+          "# suites 0",
+          "# pass 16",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1926.047056"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 281,
+        "tail": [
+          "> super-agent-framework@0.5.1 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 627,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "441 scenario(s) in 48 spec(s) · with test 435 · gaps 6 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 247,
+        "tail": [
+          "> super-agent-framework@0.5.1 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 422 markdown file(s) · 738 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 325,
+        "tail": [
+          "> super-agent-framework@0.5.1 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1084 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/creative-pack.test.mjs' 'test/unit/review-page.test.mjs'",
+        "exit": 0,
+        "ms": 2326,
+        "tail": [
+          "ok 21 - B-163 checks axis row order and requires explicit Images and Findings sections",
+          "  ---",
+          "  duration_ms: 0.381712",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-163 localizes the fallback name of the review file",
+          "ok 22 - B-163 localizes the fallback name of the review file",
+          "  ---",
+          "  duration_ms: 0.638167",
+          "  type: 'test'",
+          "  ...",
+          "1..22",
+          "# tests 22",
+          "# suites 0",
+          "# pass 22",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2293.502909"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "docs/config-reference.md",
+        "docs/packs.md",
+        "docs/roles.md",
+        "kit/tools-saf/lib/choices.mjs",
+        "kit/tools-saf/lib/config.mjs",
+        "kit/tools-saf/lib/design.mjs",
+        "kit/tools-saf/lib/images.mjs",
+        "kit/tools-saf/lib/packs.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/task.mjs",
+        "kit/tools-saf/lib/text.mjs",
+        "kit/tools-saf/packs/README.md",
+        "kit/tools-saf/packs/creative/saf-pack.json",
+        "kit/tools-saf/packs/creative/skills/art-brief/SKILL.md",
+        "kit/tools-saf/packs/creative/skills/art-ledger/SKILL.md",
+        "kit/tools-saf/packs/creative/skills/art-review/SKILL.md",
+        "kit/tools-saf/schema/saf.config.schema.json",
+        "kit/tools-saf/templates/agents/art-producer.md",
+        "kit/tools-saf/templates/agents/art-reviewer.md",
+        "test/unit/creative-pack.test.mjs",
+        "test/unit/review-page.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "91a522404070713c68ea1e3ab31e0fac573a1e36",
+        "docs/config-reference.md": "faf38133c645789b7d8d6c6ccc72ebc37b13460d",
+        "docs/packs.md": "4c8e66c71482e5e07e32144ec3082d1ddf7aef49",
+        "docs/roles.md": "2cb44e1ef03833c272951ec5b316e0a1a4e8e88c",
+        "kit/tools-saf/lib/choices.mjs": "d8e1eb7f1c3a1a77ddfb63e361659312376a7d7c",
+        "kit/tools-saf/lib/config.mjs": "cff6bd4993a2f35a53011e07fa13ad0cba71577d",
+        "kit/tools-saf/lib/design.mjs": "fa7c8647fe02e55e9dc7c97162c82311817808b4",
+        "kit/tools-saf/lib/images.mjs": "dad43be972430db09c19740c64e5d2c5f597ddf4",
+        "kit/tools-saf/lib/packs.mjs": "a696e564c037f6d9324de4849bc84d43e12f6908",
+        "kit/tools-saf/lib/plan.mjs": "40b3374b5722e03db2e83def696a3f2d98035cfd",
+        "kit/tools-saf/lib/report.mjs": "db94a69e49974ae83909dfd2c092625a7e6cc9ca",
+        "kit/tools-saf/lib/task.mjs": "281d4f3809980d626ad0734c44731fb9097b27b1",
+        "kit/tools-saf/lib/text.mjs": "3f20bc7f238df6f0170be82e55ac43b6ef685dc0",
+        "kit/tools-saf/packs/README.md": "f06c9bc6aacad5fe48db09146722a5a867211eda",
+        "kit/tools-saf/packs/creative/saf-pack.json": "ae5a8913ca6a664697666784ca80a49dbabab5f6",
+        "kit/tools-saf/packs/creative/skills/art-brief/SKILL.md": "749ddeea9b92c6a7a7386d1a2a36f3fdf11232a4",
+        "kit/tools-saf/packs/creative/skills/art-ledger/SKILL.md": "01ada66f08b6b92f7ffe70c437e16cbce314a186",
+        "kit/tools-saf/packs/creative/skills/art-review/SKILL.md": "00aa6c3e11381897355f88af9d46c452696bbe68",
+        "kit/tools-saf/schema/saf.config.schema.json": "f99022cd9f45249cd292a28c7a233560bfad9b07",
+        "kit/tools-saf/templates/agents/art-producer.md": "ba8e681f9ad4f0b9b99be05c951929b56941f35a",
+        "kit/tools-saf/templates/agents/art-reviewer.md": "8e96b7d6404d3ca2b70c3b01ffe615f027ce5330",
+        "test/unit/creative-pack.test.mjs": "7c8a14c14657628d80dbcb29d833686629243d4d",
+        "test/unit/review-page.test.mjs": "eaa3f2293e76c3bc4af8cd9adfcae7dc67cb361c"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "ART-AC-01",
+        "ART-AC-02",
+        "ART-AC-03",
+        "ART-AC-04",
+        "ART-AC-05",
+        "ART-AC-06",
+        "ART-AC-07"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 375,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 274,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/creative-pack.test.mjs",
+        "test/unit/review-page.test.mjs"
+      ]
+    }
+  }
 }
