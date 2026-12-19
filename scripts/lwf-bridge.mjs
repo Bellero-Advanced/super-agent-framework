@@ -209,6 +209,9 @@ function target(dir) {
 function mapEngineFile(rel, source) {
   if (!/\.(mjs|md|json)$/.test(rel)) return source;
   const text = substitutions(source.toString("utf8"));
+  if (rel === "lib/providers.mjs") {
+    return text.replace(/\btask:(resume|verify|diff)(?: --)?/g, "node tools/saf/bin/saf.mjs task $1");
+  }
   if (rel !== "lib/task.mjs") return text;
   if (text.split(mergeAnchor).length !== 2) throw new Error("local kit has no unique lane review gate insertion point");
   return text.replace(mergeAnchor, requiredReview + mergeAnchor);
@@ -247,12 +250,13 @@ function desiredFiles(root) {
   for (const rel of ["plan/tasks/_template.md", "plan/briefs/_template.md", "specs/_template.md", "plan/milestones/M1.md"]) {
     const template = readFileSync(join(kit, "templates", "en", "docs", rel), "utf8").replaceAll("\r\n", "\n");
     const dest = substitutions(`docs/${rel.replace("milestones/M1.md", "milestones/_template.md")}`);
-    files.set(dest, substitutions(render(template, templateValues)));
+    files.set(dest, render(substitutions(template), templateValues));
   }
   files.set("saf.config.json", JSON.stringify(config, null, 2) + "\n");
   files.set(instructions, nativeGuide);
   files.set("docs/saf-plan/STATE.md", substitutions(renderState(plan)));
   files.set("docs/saf-plan/.gitignore", "!/evidence/**/*.json\n!/briefs/**/*.json\n");
+  files.set("docs/saf-discovery/.gitignore", "!*.json\n");
   files.set("docs/saf-specs/README.md", "# Native SAF specs\n\nUse this directory for specs referenced by SAF cards.\n");
   files.set(".saf/plan.md", substitutions(renderMirror(plan)));
   files.set(".saf/.gitignore", "/worktrees/\n/memory/\n/lane.json\n");
@@ -267,7 +271,20 @@ function desiredFiles(root) {
 
 const mutable = new Set(["docs/saf-plan/STATE.md", ".saf/plan.md"]);
 
+function checkPendingDeletions(root, managed) {
+  for (const compare of [[], ["--cached"]]) {
+    const diff = spawnSync("git", [
+      "--no-optional-locks", "-c", "core.fsmonitor=false", "diff", ...compare, "--no-renames", "--no-ext-diff", "--no-textconv",
+      "--diff-filter=D", "--name-only", "-z", "--",
+    ], { cwd: root, encoding: "utf8" });
+    if (diff.status !== 0) throw new Error("could not read pending Git deletions");
+    const removed = diff.stdout.split("\0").filter((rel) => managed.has(rel));
+    if (removed.length) throw new Error(`pending tracked deletion at ${removed.join(", ")}`);
+  }
+}
+
 function preflight(root, desired) {
+  checkPendingDeletions(root, new Set([...desired.keys(), ...policyFiles]));
   const changes = [];
   const installed = inspect(root, installRecord, "file");
   if (!installed) {

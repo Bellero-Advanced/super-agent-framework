@@ -109,6 +109,8 @@ test("LWF-AC-03 local diagnostics label legacy data and leave files unchanged", 
   saf(dir, "task", "state", "--check");
   saf(dir, "task", "lint");
   assert.deepEqual(snapshot(dir), before);
+  write(dir, "docs/saf-discovery/fixture.json", "{}");
+  assert.match(git(dir, "ls-files", "--others", "--exclude-standard"), /^docs\/saf-discovery\/fixture.json$/m);
 });
 
 test("LWF-AC-04 native worktree, verification, independent review gate and reporting coexist", (t) => {
@@ -119,7 +121,14 @@ test("LWF-AC-04 native worktree, verification, independent review gate and repor
   const before = protectedPaths.map((path) => read(dir, path));
   write(dir, "docs/saf-plan/milestones/M101.md", `---\nid: M101\ntitle: Fixture native milestone\nstatus: planned\nbudget: 1\ncards: []\n---\n# Milestone\n`);
   assert.match(saf(dir, "task", "new", "M101", "--title", "Fixture native card"), new RegExp(id));
-  assert.match(read(dir, `docs/saf-plan/tasks/M101/${id}.md`), /docs\/saf-specs\/example.md/);
+  const draft = read(dir, `docs/saf-plan/tasks/M101/${id}.md`);
+  assert.match(draft, /docs\/saf-specs\/example.md/);
+  const exclusions = JSON.parse(draft.match(/^dont_touch: (.+)$/m)[1]);
+  for (const path of ["tools/workflow/**", "docs/plan/**", ".lwf/**", ".agents/skills/lwf/**", ".claude/worktrees/**"]) {
+    assert.ok(exclusions.includes(path), `draft must exclude ${path}`);
+  }
+  assert.ok(!exclusions.includes("docs/saf-plan/**"));
+  assert.ok(!exclusions.includes(".saf/worktrees/**"));
   const milestone = "docs/saf-plan/milestones/M101.md";
   write(dir, milestone, read(dir, milestone).replace("status: planned", "status: active").replace("cards: []", `cards: [${id}]`));
   write(dir, "docs/saf-specs/fixture.md", "# Fixture spec\n\nSet the fixture application text.\n");
@@ -132,7 +141,10 @@ test("LWF-AC-04 native worktree, verification, independent review gate and repor
   saf(dir, "task", "start", id, "--worktree");
   const lane = join(dir, ".saf", "worktrees", id);
   assert.equal(git(lane, "branch", "--show-current").trim(), `saf-card/${id}`);
-  assert.match(run(dir, process.execPath, ["tools/saf/bin/handoff.mjs"]), new RegExp(id));
+  const handoffCommand = ["tools/saf/bin/handoff.mjs"];
+  const active = run(dir, process.execPath, handoffCommand);
+  assert.ok(active.includes(`node tools/saf/bin/saf.mjs task verify ${id}`));
+  assert.doesNotMatch(active, /task:verify/);
   write(lane, "app.txt", "native work\n");
   git(lane, "add", "app.txt");
   git(lane, "commit", "-qm", "Change fixture application");
@@ -141,6 +153,9 @@ test("LWF-AC-04 native worktree, verification, independent review gate and repor
   assert.equal(JSON.parse(read(lane, evidence)).verified.pass, true);
   git(lane, "add", evidence);
   git(lane, "commit", "-qm", "Record native verification");
+  const verified = run(dir, process.execPath, handoffCommand);
+  assert.ok(verified.includes(`node tools/saf/bin/saf.mjs task diff ${id}`));
+  assert.doesNotMatch(verified, /task:diff/);
   saf(dir, "task", "diff", id);
   assert.match(read(lane, `.saf/memory/review/${id}.diff`), /native work/);
   assert.match(run(dir, process.execPath, [engine, "task", "merge", id], 3), /review/i);
@@ -184,4 +199,36 @@ test("LWF-AC-05 missing inputs, conflicts and linked outputs refuse before writi
   assert.match(install(dir, "--apply", 1), /conflict/i);
   assert.deepEqual(snapshot(dir), edited);
   assert.deepEqual(edited["package.json"], clean["package.json"]);
+});
+
+test("LWF-AC-05 tracked policy deletions refuse installation for staged and unstaged changes", (t) => {
+  const dir = fixture(t);
+  rmSync(join(dir, "AGENTS.md"));
+  const before = snapshot(dir);
+  for (const flag of ["--dry-run", "--apply"]) {
+    assert.match(install(dir, flag, 1), /pending tracked deletion.*AGENTS\.md/);
+    assert.deepEqual(snapshot(dir), before);
+  }
+  git(dir, "add", "-u", "AGENTS.md");
+  write(dir, "AGENTS.md", "A local file at the staged deletion path.");
+  const staged = snapshot(dir);
+  const index = git(dir, "diff", "--cached", "--name-status");
+  assert.match(install(dir, "--apply", 1), /pending tracked deletion.*AGENTS\.md/);
+  assert.deepEqual(snapshot(dir), staged);
+  assert.equal(git(dir, "diff", "--cached", "--name-status"), index);
+});
+
+test("LWF-AC-05 rerun preserves a tracked bridge file deletion", (t) => {
+  const dir = fixture(t);
+  install(dir, "--apply");
+  git(dir, "add", "tools/saf/bin/handoff.mjs");
+  git(dir, "commit", "-qm", "Track the bridge handoff");
+  const file = "tools/saf/bin/handoff.mjs";
+  rmSync(join(dir, file));
+  const before = snapshot(dir);
+  assert.match(install(dir, "--apply", 1), /pending tracked deletion.*tools\/saf\/bin\/handoff\.mjs/);
+  assert.deepEqual(snapshot(dir), before);
+  git(dir, "add", "-u", file);
+  assert.match(install(dir, "--apply", 1), /pending tracked deletion.*tools\/saf\/bin\/handoff\.mjs/);
+  assert.deepEqual(snapshot(dir), before);
 });

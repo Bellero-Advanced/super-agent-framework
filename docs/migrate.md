@@ -17,7 +17,8 @@ checkout and have `tools/workflow/`, `docs/plan/STATE.md`, `docs/plan/evidence/`
 `.agents/skills/lwf/scripts/handoff.mjs`. Review the preview and back up any working and staged policy changes before
 applying. Coordinate with anyone editing those policy files in the main checkout while you apply.
 You can apply with dirty application files and active LWF worktrees. The installer runs no project scripts and makes no Git
-changes. Repeating the same install produces no changes. Conflicts and linked paths are refused before writing.
+changes. Repeating the same install produces no changes. Conflicts, linked paths, and pending tracked deletions of
+installer-managed files are refused before writing.
 
 | Work | LWF | SAF |
 |---|---|---|
@@ -36,7 +37,7 @@ Existing project policies, hooks, LWF evidence and package scripts stay in place
 `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, plus a Claude command and Codex skill. Review the additions and stage the
 installation explicitly before creating a SAF lane. If the project ignores JSON globally, inspect `.saf/lwf-bridge.json`
 and use `git add -f --` for individual ignored bridge files you intend to track. The SAF plan includes scoped exceptions for
-evidence and brief JSON files.
+evidence and brief JSON files. The native discovery directory also allows JSON output to be tracked.
 
 ### Switch providers or check status
 
