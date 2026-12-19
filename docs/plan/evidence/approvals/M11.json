@@ -1,0 +1,13 @@
+{
+  "target": "M11",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-19T23:18:41.277Z",
+      "kind": "slice",
+      "said": "ผ่าน ทำการ์ดต่อ",
+      "gate": "owner-slice",
+      "head": "fff42975a050c28964072a52e11b29821aba4e39"
+    }
+  ]
+}
