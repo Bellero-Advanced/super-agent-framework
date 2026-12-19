@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileHash, samePath } from "./git.mjs";
-import { loadConfig } from "./config.mjs";
+import { loadConfig, scriptCommand } from "./config.mjs";
 import { activeCards, loadPlan } from "./plan.mjs";
 import { stopState } from "./reviews.mjs";
 import { RELEASE, RELEASE_LOG, readReleaseLog } from "./release.mjs";
@@ -103,8 +103,12 @@ export function releaseInFlight(cwd) {
   const first = git(cwd, "worktree", "list", "--porcelain", "-z").split("\0").find((s) => s.startsWith("worktree "));
   const root = realpathSync.native(first.slice(9));
   const log = join(root, RELEASE_LOG);
-  if (!existsSync(log)) return [];
-  const last = readReleaseLog(readFileSync(log, "utf8")).at(-1);
+  let last;
+  try {
+    last = readReleaseLog(readFileSync(log, "utf8")).at(-1);
+  } catch {
+    return []; // a missing or unreadable log: nothing is in flight, the cards still print
+  }
   if (!last) return [];
   const tag = `v${last.version}`;
   const tags = quiet(root, "tag", "--list", tag);
@@ -112,10 +116,11 @@ export function releaseInFlight(cwd) {
   const subject = RELEASE.subject(last.version, last.mid);
   const found = (quiet(root, "log", "--fixed-strings", `--grep=${subject}`, "--format=%h%x09%s", "HEAD") ?? "").split("\n")
     .map((l) => l.split("\t")).find(([, s]) => s === subject);
-  const behind = found ? Number(quiet(root, "rev-list", "--count", `${found[0]}..HEAD`)) : 0;
+  const counted = found ? quiet(root, "rev-list", "--count", `${found[0]}..HEAD`) : null;
+  const behind = /^\d+$/.test(counted ?? "") ? Number(counted) : null; // null: the count failed, so no distance is printed
   const where = !found ? `the release commit "${subject}" is not in HEAD's history`
-    : `release commit ${found[0]}: ${behind ? `HEAD is ${behind} commits after the release commit` : "HEAD is the release commit"}`;
-  return [`Release in flight: ${tag} (${last.mid}) — logged ${last.date}, no local tag ${tag}`, where, `next: npm run task:release -- ${last.mid}`];
+    : `release commit ${found[0]}${behind === null ? "" : `: ${behind ? `HEAD is ${behind} commits after the release commit` : "HEAD is the release commit"}`}`;
+  return [`Release in flight: ${tag} (${last.mid}) — logged ${last.date}, no local tag ${tag}`, where, `next: ${scriptCommand(loadConfig(root).stack.packageManager, "task:release", last.mid)}`];
 }
 
 export function handoff(cwd) {
