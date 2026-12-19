@@ -511,3 +511,56 @@ for (const upgrade of [false, true]) {
     assert.deepEqual(manifestOf(root), settled);
   });
 }
+
+for (const reverse of [false, true]) for (const upgrade of [false, true]) {
+  test(`PACK-AC-11 matching local edits stay local through retirement (reverse=${reverse}, upgrade=${upgrade})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["alpha"] });
+    const a = entry(join(dir, "first"));
+    const local = skillText("alpha", "local edit");
+    write(dir, "second/skills/alpha/SKILL.md", local);
+    write(dir, "second/skills/alpha/local.md", "local note");
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a));
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    write(root, ".saf/manifest.json", m);
+    rmSync(a.path, { recursive: true });
+    const rel = ".claude/skills/alpha/SKILL.md";
+    write(root, rel, local);
+    write(root, ".claude/skills/alpha/local.md", "local note");
+    const config = reverse ? answers(b, a) : answers(a, b);
+    const saved = JSON.parse(read(root, "saf.config.json"));
+    saved.skills.external = config.skills.external;
+    write(root, "saf.config.json", saved);
+    if (upgrade) refreshKitFiles(root);
+    generate(root, config);
+    refreshKitFiles(root);
+    assert.equal(manifestOf(root).files[rel], m.files[rel]);
+    assert.equal(manifestOf(root).files[".claude/skills/alpha/local.md"], undefined);
+    generate(root, answers());
+    assert.equal(read(root, rel), local);
+    assert.equal(read(root, ".claude/skills/alpha/local.md"), "local note");
+  });
+}
+
+for (const empty of [false, true]) test(`PACK-AC-11 an absent record uses the surviving owner path (empty=${empty})`, () => {
+  const root = project();
+  const dir = shippedDir({ first: ["alpha"], second: ["beta"] });
+  const a = entry(join(dir, "first"));
+  const b = entry(join(dir, "second"));
+  generate(root, answers(a, b));
+  const m = manifestOf(root);
+  delete m.packs.first;
+  if (empty) m.packs = {};
+  write(root, ".saf/manifest.json", m);
+  rmSync(a.path, { recursive: true });
+  const setup = () => generate(root, answers(b, a));
+  for (const run of [empty ? setup : () => refreshKitFiles(root), setup, () => refreshKitFiles(root)]) {
+    assert.ok(run().warnings.some((w) => w.includes("record was rebuilt")));
+    assert.ok(existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+    assert.deepEqual(Object.values(manifestOf(root).packs).find((r) => r.path === a.path).skills, ["alpha"]);
+  }
+  generate(root, answers(b));
+  assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+});
