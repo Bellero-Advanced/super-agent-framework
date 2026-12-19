@@ -384,7 +384,16 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw), ...privacyProblems(raw?.workflow?.privacy)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw), ...imagePathErrors(raw), ...privacyProblems(raw?.workflow?.privacy)];
+}
+
+/** The ledger uses plain project-relative paths with / even on Windows. */
+export const imagePath = (path) => typeof path === "string" && !/^[A-Za-z]:|[\\\x00-\x1f\x7f]/.test(path) &&
+  path.split("/").every((part) => part && part !== "." && part !== "..");
+
+function imagePathErrors(raw) {
+  const file = raw?.workflow?.images?.ledger;
+  return typeof file === "string" && !imagePath(file) ? ["$.workflow.images.ledger: must be a project-relative file path using /"] : [];
 }
 
 /** Rules 4 and 6 of docs/specs/fix-rounds.md: every `workflow.keepDefault` and `workflow.infraErrors` entry compiles and is at most `KEEP_LIMITS.patternChars` long; `keepDefault` holds at most `KEEP_LIMITS.patterns` (the limits of a card's `keep:`). */
