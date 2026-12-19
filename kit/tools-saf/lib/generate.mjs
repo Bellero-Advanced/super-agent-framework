@@ -722,14 +722,15 @@ export function packAdd(root, name, { yes = false, update = false, preview } = {
   else if (changed) next.skills.external[at] = { ...next.skills.external[at], sha256: entry.sha256 };
   const errors = validateConfig(next);
   if (errors.length) {
-    err.push(PACK_ADD_TEXT.configBad(`would be invalid (${errors[0]})`));
+    err.push(PACK_ADD_TEXT.configBad("would be invalid. Run node tools/saf/bin/saf.mjs config --check to inspect the project settings"));
     return done(1);
   }
   const copy = !exists || diff.length > 0;
   if (!yes) {
     // what --yes would really do: copy or replace the folder, add or change the entry, or nothing
     const steps = [...(copy ? [exists ? PACK_ADD_TEXT.stepReplace(rel) : PACK_ADD_TEXT.stepCopy(rel)] : []), ...(changed ? [had ? PACK_ADD_TEXT.stepHash(CONFIG_FILE) : PACK_ADD_TEXT.stepEntry(CONFIG_FILE)] : [])];
-    out.push("", steps.length ? PACK_ADD_TEXT.dry(steps.join(" and "), `node tools/saf/bin/saf.mjs pack add ${known}${update ? " --update" : ""} --yes`) : PACK_ADD_TEXT.nothingToDo(rel));
+    const command = `node tools/saf/bin/saf.mjs pack add ${known}${update ? " --update" : ""} --yes`;
+    out.push("", ...(steps.length ? [PACK_ADD_TEXT.dry(steps.join(" and "), command)] : [PACK_ADD_TEXT.nothingToDo(rel), command]));
     return done(0);
   }
   let work; // a folder of ours, unique and new: the staged copy and the old folder moved aside live in it
