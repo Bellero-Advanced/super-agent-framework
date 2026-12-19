@@ -14,7 +14,8 @@ node scripts/lwf-bridge.mjs --dir ../example-project --apply
 
 Preview is the default. Preview and apply both check the destinations before any write. The target must be the LWF main Git
 checkout and have `tools/workflow/`, `docs/plan/STATE.md`, `docs/plan/evidence/`, `.lwf/plan.md` and
-`.agents/skills/lwf/scripts/handoff.mjs`. Review the preview and back up any working and staged policy changes before
+`.agents/skills/lwf/scripts/handoff.mjs`. Give the target by its real path: a path through a link, a junction or a
+Windows short name is refused. Review the preview and back up any working and staged policy changes before
 applying. Coordinate with anyone editing those policy files in the main checkout while you apply.
 You can apply with dirty application files and active LWF worktrees. The installer runs no project scripts and makes no Git
 changes. Repeating the same install produces no changes. Conflicts, linked paths, and pending tracked deletions of
