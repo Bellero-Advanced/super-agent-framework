@@ -124,7 +124,7 @@ const EXPERIMENT_TEXT = ["test", "metric", "timebox", "stopRule"];
 const STATUSES = ["observed", "reported", "unknown"];
 const DECISIONS = ["build", "iterate", "stop"];
 const placeholder = /^(?:\.{2,}|…+|[-–—?]+|\[[^\]]+\]|<[^>]+>|\{\{.+\}\}|(?:TODO|TBD|TBC|placeholder|fill (?:in|me)|ใส่ข้อมูล|กรอกข้อมูล)(?:[\s:.].*)?)$/iu;
-const embeddedPlaceholder = /\{\{[^{}]+\}\}|<\s*[\p{L}][\p{L}\p{N}_. -]*>/u;
+const embeddedPlaceholder = /\{\{[^{}]+\}\}|<[ \t]*(?:\p{L}[\p{L}\p{M}\p{N}_. \t-]*|…+|\.{2,})[ \t]*>/u;
 const specific = (v) => typeof v === "string" && Boolean(v.trim()) && !placeholder.test(v.trim()) && !embeddedPlaceholder.test(v);
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 

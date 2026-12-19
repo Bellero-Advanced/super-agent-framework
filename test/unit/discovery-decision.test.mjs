@@ -243,3 +243,28 @@ writeFileSync(${JSON.stringify(CARD)}, ${JSON.stringify(source({ ...after, crite
     assert.equal(evidence.verified.decision, undefined);
   }
 });
+
+for (const sourceText of ["Interview <…>", "บันทึก <แหล่งข้อมูล>"]) {
+  test(`DISC-AC-02 refuses embedded payment source placeholder ${sourceText}`, async () => {
+    const document = result();
+    document.payment = { status: "observed", note: "Binding paid pilot", source: sourceText };
+    document.decision = "build";
+    const p = await project({ document });
+    const run = p.check();
+    assert.notEqual(run.status, 0, run.stdout);
+    assert.match(run.stderr, /payment\.source/);
+    assert.ok(!run.stderr.includes(sourceText));
+  });
+}
+
+test("DISC-AC-02 accepts ordinary less-than and greater-than comparisons in evidence", async () => {
+  const document = result();
+  document.experiment.metric = "People who saw latency < 5 and retries > 2";
+  document.payment = { status: "observed", note: "Binding paid pilot", source: "Pilot summary with p95 < 30 ms" };
+  document.decision = "build";
+  const p = await project({ document });
+  const run = p.check();
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /latency < 5 and retries > 2/);
+  assert.match(run.stdout, /p95 < 30 ms/);
+});
