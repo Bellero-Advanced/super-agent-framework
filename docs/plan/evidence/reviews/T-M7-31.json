@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-31",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:29:00.837Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Reject linked worktree ancestors in dry-run, pause and resume and cover junctions before removing or creating a lane.",
+      "axis": "spec",
+      "head": "e188b22314a9b47798e4841f51ffaa884ec97f5f",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:27:33.171Z"
+    }
+  ]
+}
