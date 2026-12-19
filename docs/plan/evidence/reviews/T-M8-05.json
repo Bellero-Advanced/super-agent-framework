@@ -14,6 +14,17 @@
       "head": "1a7cda375f12ff0a929d40a8ad5581c27c0f2547",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T21:28:28.499Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T21:35:58.303Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Fresh Fable 5.2 review passed after directory-link reporting fix and QA evidence clarification.",
+      "axis": "spec",
+      "head": "c0b18599b9bed4996abdb6cbba2da47266ebf893",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T21:33:12.826Z"
     }
   ]
 }
