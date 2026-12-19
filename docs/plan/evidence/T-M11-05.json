@@ -1,7 +1,7 @@
 {
   "id": "T-M11-05",
   "milestone": "M11",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T23:35:42.102Z",
     "base": "ccb70c19b0667f8859cab2f1b0a0d910192ddedc",
@@ -13,8 +13,237 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M11-05",
-  "worktree": ".claude/worktrees/T-M11-05"
+  "worktree": ".claude/worktrees/T-M11-05",
+  "verified": {
+    "at": "2026-12-19T23:36:50.679Z",
+    "head": "dc852e17266a316690784634b40b5054044d9212",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/card-lint-docs.test.mjs",
+        "exit": 0,
+        "ms": 243,
+        "tail": [
+          "ok 1 - LINT-AC-10 touch-docs: docs and test helpers that name a touched file are listed, agent-loaded first, and touch-tests stays tests only",
+          "  ---",
+          "  duration_ms: 40.858555",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+          "ok 2 - LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+          "  ---",
+          "  duration_ms: 64.434166",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 205.458264"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/card-lint.test.mjs",
+        "exit": 0,
+        "ms": 1848,
+        "tail": [
+          "ok 11 - a missing card or a broken plan is refused with exit 2, and the command writes nothing",
+          "  ---",
+          "  duration_ms: 180.505097",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: live-order: a release-operator card without live: true is a warning, a live one and an implementer card are not",
+          "ok 12 - live-order: a release-operator card without live: true is a warning, a live one and an implementer card are not",
+          "  ---",
+          "  duration_ms: 21.30587",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1814.526761"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/fix-rounds.test.mjs",
+        "exit": 0,
+        "ms": 3429,
+        "tail": [
+          "ok 12 - FIXR-AC-06 the CLI exits 75 and says the machine failed, not the card",
+          "  ---",
+          "  duration_ms: 253.430119",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "ok 13 - FIXR-AC-06 a pattern that only an early line matches still makes the run not measured, though hundreds of failures follow it",
+          "  ---",
+          "  duration_ms: 77.348446",
+          "  type: 'test'",
+          "  ...",
+          "1..13",
+          "# tests 13",
+          "# suites 0",
+          "# pass 13",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3399.23449"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 317,
+        "tail": [
+          "> super-agent-framework@0.7.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 658,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "495 scenario(s) in 55 spec(s) · with test 487 · gaps 8 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 237,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 483 markdown file(s) · 749 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 337,
+        "tail": [
+          "> super-agent-framework@0.7.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1263 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/card-lint-docs.test.mjs'",
+        "exit": 0,
+        "ms": 222,
+        "tail": [
+          "ok 1 - LINT-AC-10 touch-docs: docs and test helpers that name a touched file are listed, agent-loaded first, and touch-tests stays tests only",
+          "  ---",
+          "  duration_ms: 37.960985",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+          "ok 2 - LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+          "  ---",
+          "  duration_ms: 56.24001",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 189.923097"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/designer-medium.md",
+        ".claude/agents/designer.md",
+        "CHANGELOG.md",
+        "docs/card-lifecycle.md",
+        "kit/tools-saf/lib/lint.mjs",
+        "kit/tools-saf/templates/agents/designer.md",
+        "test/unit/card-lint-docs.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/designer-medium.md": "91ab7bc90b8dd76d5f82f895d603d08d84bb7f41",
+        ".claude/agents/designer.md": "b654803c23dc2fe760ae0a16d0fe6c2cfbc781c1",
+        "CHANGELOG.md": "7977284ab29f6683fa4cf4d27f5a28cd9e334a77",
+        "docs/card-lifecycle.md": "320242466bca8f97e420b833dd9f63ba10929614",
+        "kit/tools-saf/lib/lint.mjs": "c44f0adc77292aafec8551c2a6c99c9a96466a62",
+        "kit/tools-saf/templates/agents/designer.md": "207cc1de1eb9a25a0ddca36c1b114c9ca4609a1a",
+        "test/unit/card-lint-docs.test.mjs": "de472b5f7554513c364b9784ca637c8c7f08b0a4"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "LINT-AC-10",
+        "LINT-AC-11"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 75,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 57,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/card-lint-docs.test.mjs"
+      ]
+    }
+  }
 }

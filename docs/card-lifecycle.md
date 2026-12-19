@@ -502,7 +502,7 @@ unless it is named).
 - warnings: `script-new` (the script is missing but `package.json` is in `touch`) · `scenario-no-spec` · `touch-tests` (test files
   outside `touch` that mention a file the card changes; a test file is known by its name, or by `stack.commands.testFiles` when
   that holds a glob, so a shared helper is not listed, and a very common name such as `package.json` or `CLAUDE.md` is not
-  matched) · `backlog-open` (an open review-backlog row on a file in `touch` that the
+  matched) · `touch-docs` (Markdown files outside the plan, archive and specs, and test helpers, that mention a file the card changes — agent-loaded docs first; add one to `touch` when the change makes it wrong; a `lint ok: touch-docs: <reason>` mark silences it) · `backlog-open` (an open review-backlog row on a file in `touch` that the
   card does not name) · `approved-file` (a file in `touch` has a current owner approval — the newest one for that file) · `live-order` (a `release-operator` card
   without `live: true`) · `risk-missing` (a `live: true` card, or one whose `touch` overlaps `workflow.riskPaths`, without `risk: high`; a "Done when" `lint ok` mark cannot silence it — only `risk: high` clears it) · `brief-missing` (the card's milestone is planned or active and sets no `brief:`) · `risk-trigger` (an
   item under the milestone's `## Risks` has no "Trigger:" text — see [Problem brief](#problem-brief)) · `package-unreadable`
@@ -513,7 +513,7 @@ unless it is named).
   stands alone (`B-100` is not found inside `B-1000`)
 - a "Done when" item can silence every finding of one rule for its own command: `` `cmd` — lint ok: <rule>: <reason> ``; a mark
   that names no rule, or has no reason, is itself an error (`lint-mark`). The same mark silences a rule about the card as a whole when the rule is in
-  `LINT_SILENCEABLE` (`tools/saf/lib/lint.mjs`: `ready-scenarios`, `dev-server`, `path-requires`, `package-unreadable`); a mark that
+  `LINT_SILENCEABLE` (`tools/saf/lib/lint.mjs`: `ready-scenarios`, `dev-server`, `path-requires`, `package-unreadable`, `touch-docs`); a mark that
   names `ready-pick` or `ready-question` is a `lint-mark` error — only the owner's answer clears them
 - `task:start <id>` runs the card's lint first: an error refuses the card (exit 1, the findings printed, nothing written), warnings are
   printed and the card starts; the designer runs `task:lint` on every new card before the hand-over

@@ -12,7 +12,7 @@
     "docs/plan/milestones/M1.md": "471e958b114a548bd3021f25a6c435b84164fa57",
     ".claude/commands/saf.md": "c99ecf2402a8ed374a335882dbe9722b648584ca",
     ".claude/commands/saf-plan.md": "a0e6705d14fde2856920915a103d90515b572d2b",
-    ".claude/agents/designer.md": "f5fca8d2eaee5370405f0f035d8c943d2062c668",
+    ".claude/agents/designer.md": "b654803c23dc2fe760ae0a16d0fe6c2cfbc781c1",
     ".claude/agents/spec-reviewer.md": "52ae08c78049a53e752cd5865576788f1d01c154",
     ".claude/agents/implementer.md": "8636c209e370ee1df0454ded0474fe95d1e07030",
     ".claude/agents/qa-runner.md": "eef54f05ca70795616f2b38fcd344c287d4137e4",
@@ -30,7 +30,7 @@
     ".claude/skills/test-runner/SKILL.md": "445b3fc69ba944b6d8fc45d0c27c392aa3a66e81",
     "docs/plan/evidence/.gitkeep": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
     "docs/plan/STATE.md": "c342caf41cb3a425825ca369291a727ea4ddb4e5",
-    ".claude/agents/designer-medium.md": "fc6cd957663c21265bdf9359cc186e1027d54383",
+    ".claude/agents/designer-medium.md": "91ab7bc90b8dd76d5f82f895d603d08d84bb7f41",
     ".claude/agents/implementer-medium.md": "d213db629b07062d0ff39bb6d037e8ba5d677c09"
   }
 }
