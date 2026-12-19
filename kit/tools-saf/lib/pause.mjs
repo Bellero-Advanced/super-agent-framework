@@ -1,7 +1,7 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { doctorProbe, doctorReport } from "./capacity.mjs";
-import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, showFile } from "./git.mjs";
+import { currentBranch, git, gitWrite, isMainFolder, resolveCommit, samePath, showFile } from "./git.mjs";
 import { MergeLockHeld, PAUSE_HOLDER, takeMergeLock } from "./mergelock.mjs";
 import { globToRegExp } from "./glob.mjs";
 import { MIRROR_FILE, RESUME_FILE, STATE_FILE, activeCards, activeMilestones, budgetAsk, cardStatus, doneCount, formatTime, loadPlan, sliceAsk, verifySummary } from "./plan.mjs";
@@ -59,30 +59,37 @@ function restorable(ctx, rel, laneDir) {
   return names.some((n) => path === n || path.startsWith(`${n}/`));
 }
 
-/** The realpaths git lists as worktrees; an entry whose folder is gone (deleted by hand) keeps its plain path instead of failing. */
 function listedWorktrees(root) {
-  return git(root, ["worktree", "list", "--porcelain"]).split("\n").filter((l) => l.startsWith("worktree ")).map((l) => {
-    try {
-      return realpathSync(l.slice(9));
-    } catch {
-      return resolve(l.slice(9));
-    }
-  });
+  return git(root, ["worktree", "list", "--porcelain", "-z"]).split("\0")
+    .filter((entry) => entry.startsWith("worktree ")).map((entry) => entry.slice(9));
 }
 
-/** A file or one of its folders that is a link (or a folder that is a file): the problem text, else null. A missing path is fine. */
-function linkProblem(root, rel) {
+/** Find the first linked component below the root. A missing path is fine. */
+function linkedComponent(root, rel) {
   let p = root;
   for (const part of rel.split("/")) {
     p = join(p, part);
     try {
-      if (lstatSync(p).isSymbolicLink()) return `${p.slice(root.length + 1).replace(/\\/g, "/")} is a link — ${rel} is not written`;
+      if (lstatSync(p).isSymbolicLink()) return relative(root, p).split(sep).join("/");
     } catch {
       return null;
     }
   }
   return null;
 }
+
+function linkProblem(root, rel) {
+  const link = linkedComponent(root, rel);
+  return link ? `${link} is a link — ${rel} is not written` : null;
+}
+
+function pauseLaneProblem(root, config, worktree) {
+  const problem = laneDirProblem(root, config, worktree);
+  if (problem) return problem;
+  const link = linkedComponent(root, normalize(worktree).split(sep).join("/"));
+  return link ? `${link} is a link — ${worktree} is not touched` : null;
+}
+
 function safeWrite(root, rel, data) {
   const bad = linkProblem(root, rel);
   if (bad) throw new TaskError(bad);
@@ -330,7 +337,7 @@ function applyPause(ctx, plan, patterns, dry) {
     row.worktree = worktree;
     row.verify = verifySummary(plan, ev.branch ? (branchEvidence(root, ev.branch, card.id) ?? ev) : ev);
     row.next = ev.branch && resolveCommit(root, `refs/heads/${ev.branch}`) ? nextStep(ctx, card, ev, `refs/heads/${ev.branch}`) : t.nextNoSteps;
-    const problem = laneDirProblem(root, config, worktree);
+    const problem = pauseLaneProblem(root, config, worktree);
     if (problem) {
       row.action = "keep";
       row.why = problem;
@@ -341,7 +348,7 @@ function applyPause(ctx, plan, patterns, dry) {
       row.action = typeof ev.paused === "string" ? "already" : "gone";
       continue;
     }
-    if (!listedWorktrees(root).includes(realpathSync(dir))) {
+    if (!listedWorktrees(root).some((path) => samePath(path, dir))) {
       row.action = "keep";
       row.why = `${worktree} is not a worktree of this repository`;
       continue;
@@ -530,6 +537,8 @@ export function resume(ctx) {
   let exit = 0;
   for (const ev of paused) {
     try {
+      const problem = pauseLaneProblem(root, config, ev.worktree);
+      if (problem) throw new TaskError(`${problem} — nothing reopened`);
       startCard(ctx, ev.id, { worktree: true, resume: true });
       lines.push(`reopened ${ev.id}: ${ev.worktree} on branch ${ev.branch} · paused cleared`);
     } catch (e) {

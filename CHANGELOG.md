@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- Pause, resume and provider handoff recognize registered Windows worktrees when Git and Node use different path separators or short directory names (T-M7-31).
+- The scheduled-run CI test now accepts either Git UTC timestamp spelling (`Z` or `+00:00`) for the exact release instant.
+- v0.6.0 was never tagged. Its M7 changes ship in v0.6.1.
+
 ## 0.6.0 — 2026-12-19
 
 ### Added

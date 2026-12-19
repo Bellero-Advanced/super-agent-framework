@@ -30,9 +30,9 @@
 
 - T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
+- T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — passed 2026-12-19 12:31 (6 commands) · full suite deferred to gate
+- T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
 - T-M8-01 Resume SAF work in Google Gemini with the same gates — passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate
-- T-M8-02 Require a UX page for UX review evidence — passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate
-- T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration — passed 2026-12-19 12:02 (6 commands) · full suite deferred to gate
 
 ## Other milestones
 

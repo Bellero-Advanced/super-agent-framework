@@ -77,3 +77,12 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-037 · 2026-12-16 · workaround · T-M7-16 · plan · task:lint should warn when a card touches saf.config.schema.json but not docs/config-reference.md · evidence: T-M7-21 and T-M7-16 stopped: a new schema leaf needs docs/config-reference.md (SETUP-AC-07) but the card's touch lacked it
 - F-038 · 2026-12-17 · workaround · T-M7-13 · refresh · saf:refresh does not refresh the example's rendered docs templates (card template), so a kit template change fails SIZE-AC-14 until hand-copied · evidence: SIZE-AC-14 failed: saf:refresh never rewrites examples/todo-api/docs/plan/tasks/_template.md; a template change needs a hand edit and a touch line
 - F-039 · 2026-12-17 · workaround · T-M7-17 · refresh · saf:refresh does not re-sync our root CLAUDE.md Commands block from the templates; kit cards hand-insert lines · evidence: COPIES-AC-14 guards the root CLAUDE.md Commands block; new task:watch / --outcome lines were inserted by hand; the generator re-pads every line when the longest command grows
+- F-040 · 2026-12-19 · command-failed · - · task:watch · M7 release v0.6.0 blocked in CI because TGATE-AC-03 assumes only one spelling of Git UTC. · evidence: GitHub Actions run 50485752294, Ubuntu 22 job 155777308471, test/unit/time-gates.test.mjs:193 expected +00:00 and saw Z at the same UTC instant.
+- F-040 → carded · 2026-12-19 · T-M7-30
+- F-040 → fixed · 2026-12-19 · T-M7-30
+- F-041 · 2026-12-19 · command-failed · - · worktrees · Windows worktree recognition breaks pause and cross-provider handoff. · evidence: GitHub Actions 50485683573 Windows job 155777095889: PAUSE-AC-01..06 and BRIDGE-AC-03..04 fail on temp worktrees.
+- F-042 · 2026-12-19 · command-failed · - · portability · Windows path casing, shell quoting and an invalid control byte in a test directory fail CI. · evidence: GitHub Actions 50485683573 Windows job 155777095889: EXT-AC-03, EXT-AC-05 and PACK-AC-11.
+- F-041 → carded · 2026-12-19 · T-M7-31
+- F-042 → carded · 2026-12-19 · T-M7-32
+- F-042 → fixed · 2026-12-19 · T-M7-32
+- F-041 → fixed · 2026-12-19 · T-M7-31

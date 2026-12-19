@@ -1,0 +1,30 @@
+{
+  "id": "T-M7-31",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:29:00.837Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Reject linked worktree ancestors in dry-run, pause and resume and cover junctions before removing or creating a lane.",
+      "axis": "spec",
+      "head": "84c8d755d094ca225a89237fe30fdbecea4c38da",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:27:33.171Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T12:32:16.139Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed native Windows path comparisons, ancestor checks including missing lanes, pause, resume and handoff.",
+      "axis": "spec",
+      "head": "fdf91b638fe621289112aada1023608431f2e56f",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T12:31:00.619Z"
+    }
+  ]
+}

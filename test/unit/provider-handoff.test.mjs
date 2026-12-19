@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, symlinkSync } from "node:fs";
+import childProcess, { spawnSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { existsSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, gitRepo, lib, planRepo, write } from "../helpers.mjs";
@@ -65,6 +66,42 @@ test("BRIDGE-AC-03 both directions see the same interrupted work without reading
   assert.deepEqual(state.touch, ["src/**"]);
   assert.ok(state.criteria.length);
   assert.match(state.next, /task:verify/);
+});
+
+test("BRIDGE-AC-03 identifies the lane when Git lists its short path", async (t) => {
+  const { root, lane } = await fixture();
+  const short = join(root, "SAFLAN~1").replaceAll("\\", "/");
+  const native = realpathSync.native;
+  const spawn = childProcess.spawnSync;
+  t.mock.method(realpathSync, "native", (path) => path === short ? native(lane) : native(path));
+  t.mock.method(childProcess, "spawnSync", (file, args, options) => {
+    const result = spawn(file, args, options);
+    if (file === "git" && args.includes("worktree") && args.includes("list")) {
+      result.stdout = result.stdout.split("\0").map((entry) =>
+        entry.startsWith("worktree ") && native(entry.slice(9)) === native(lane) ? `worktree ${short}` : entry).join("\0");
+    }
+    return result;
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+
+  write(lane, "src/unfinished.ts", "work in progress");
+  assert.match(handoff(root)[0].changes ?? "", /unfinished.ts/);
+});
+
+test("BRIDGE-AC-03 keeps an alias that redirects the lane uninspected", async () => {
+  const { root, lane } = await fixture();
+  const alias = join(root, "redirected");
+  symlinkSync(lane, alias, "junction");
+  const evidence = `docs/plan/evidence/${id}.json`;
+  write(root, evidence, { ...JSON.parse(read(root, evidence)), worktree: "redirected" });
+
+  const [state] = handoff(root);
+  assert.match(state.next, /Missing or unexpected worktree/);
+  assert.equal(state.head, undefined);
 });
 
 test("BRIDGE-AC-04 stale and failed evidence never suggests a review pass", async () => {
