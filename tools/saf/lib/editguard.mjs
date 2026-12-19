@@ -1,5 +1,5 @@
 import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import nativePath, { basename, dirname, join, resolve } from "node:path";
 import { findRoot, loadConfig } from "./config.mjs";
 import { globToRegExp, toGlob } from "./glob.mjs";
 import { activeCards, alwaysAllowed, EVIDENCE_DIR, loadPlan } from "./plan.mjs";
@@ -75,12 +75,17 @@ export function realTarget(abs, state = { links: 0 }) {
 }
 
 /** The path as `/`-separated text relative to `root`, or null when it is not inside it (`ci`: the letters are compared in lower case, the text keeps the case it was written in). */
-export function insideOf(root, abs, ci) {
-  const fold = (p) => (ci ? p.toLowerCase() : p);
-  const rel = relative(fold(root), fold(abs));
-  if (rel === "") return "";
-  if (isAbsolute(rel) || rel === ".." || rel.startsWith("../") || rel.startsWith("..\\")) return null;
-  return abs.slice(abs.length - rel.length).split(/[\\/]+/).join("/");
+export function insideOf(root, abs, ci, path = nativePath) {
+  const fold = (part) => (ci ? part.toLowerCase() : part);
+  // Resolve dot segments with the host path rules, then compare components
+  // ourselves: win32.relative compares them case-insensitively in both modes.
+  const base = path.resolve(root).split(path.sep);
+  const target = path.resolve(abs).split(path.sep);
+  if (base.at(-1) === "") base.pop(); // a volume root ends in a separator
+  if (!base.every((part, i) => target[i] !== undefined && fold(part) === fold(target[i]))) return null;
+  const rel = target.slice(base.length).join("/");
+  if (rel.startsWith("..\\")) return null;
+  return rel.split(/[\\/]+/).join("/");
 }
 
 const matcher = (globs, ci) => {
