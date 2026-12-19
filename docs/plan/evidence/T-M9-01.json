@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 1,
   "branch": "card/T-M9-01",
   "worktree": ".claude/worktrees/T-M9-01",
   "verified": {
-    "at": "2026-12-19T12:50:29.303Z",
-    "head": "fd4a12a7782daa86ff23017b22c5aafccd7641da",
+    "at": "2026-12-19T12:51:51.955Z",
+    "head": "562dddd1849a8cf45874533fa53570a91138f6b9",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/discovery-decision.test.mjs",
         "exit": 0,
-        "ms": 2359,
+        "ms": 4745,
         "tail": [
           "ok 6 - DISC-AC-04 discovery without decision_output uses the ordinary output check",
           "  ---",
-          "  duration_ms: 86.933828",
+          "  duration_ms: 181.983634",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
           "ok 7 - DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
           "  ---",
-          "  duration_ms: 108.436334",
+          "  duration_ms: 231.966466",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -46,23 +46,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2324.50439"
+          "# duration_ms 4675.79281"
         ]
       },
       {
         "cmd": "node --test test/unit/sdlc-brief.test.mjs",
         "exit": 0,
-        "ms": 591,
+        "ms": 1414,
         "tail": [
           "ok 9 - B-152 a file outside touch that dont_touch also forbids is counted once",
           "  ---",
-          "  duration_ms: 50.099642",
+          "  duration_ms: 125.938772",
           "  type: 'test'",
           "  ...",
           "# Subtest: B-153 the evidence page says commit is and commits are for the plan-only files",
           "ok 10 - B-153 the evidence page says commit is and commits are for the plan-only files",
           "  ---",
-          "  duration_ms: 0.582951",
+          "  duration_ms: 1.100981",
           "  type: 'test'",
           "  ...",
           "1..10",
@@ -73,23 +73,23 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 559.844139"
+          "# duration_ms 1356.361321"
         ]
       },
       {
         "cmd": "node --test test/unit/task-new.test.mjs",
         "exit": 0,
-        "ms": 977,
+        "ms": 2304,
         "tail": [
           "ok 4 - PAR-AC-06 every refusal says why and writes nothing",
           "  ---",
-          "  duration_ms: 267.502883",
+          "  duration_ms: 641.156489",
           "  type: 'test'",
           "  ...",
           "# Subtest: rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "ok 5 - rule 7: task:new is refused in a lane worktree, like the other plan-writing commands",
           "  ---",
-          "  duration_ms: 175.368294",
+          "  duration_ms: 477.513795",
           "  type: 'test'",
           "  ...",
           "1..5",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 944.038172"
+          "# duration_ms 2246.429659"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 258,
+        "ms": 518,
         "tail": [
           "> super-agent-framework@0.6.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 618,
+        "ms": 1149,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 238,
+        "ms": 422,
         "tail": [
           "> super-agent-framework@0.6.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 316,
+        "ms": 596,
         "tail": [
           "> super-agent-framework@0.6.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,17 +163,17 @@
       {
         "cmd": "node --test 'test/unit/discovery-decision.test.mjs'",
         "exit": 0,
-        "ms": 2310,
+        "ms": 4350,
         "tail": [
           "ok 6 - DISC-AC-04 discovery without decision_output uses the ordinary output check",
           "  ---",
-          "  duration_ms: 85.149096",
+          "  duration_ms: 132.506818",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
           "ok 7 - DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs",
           "  ---",
-          "  duration_ms: 109.297423",
+          "  duration_ms: 165.773051",
           "  type: 'test'",
           "  ...",
           "1..7",
@@ -184,7 +184,7 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2279.566038"
+          "# duration_ms 4299.349764"
         ]
       }
     ],
@@ -192,6 +192,7 @@
       "changed": [
         "docs/discovery.md",
         "docs/plan/tasks/_template.md",
+        "examples/todo-api/docs/plan/tasks/_template.md",
         "kit/tools-saf/bin/discovery.mjs",
         "kit/tools-saf/lib/discovery.mjs",
         "kit/tools-saf/lib/plan.mjs",
@@ -205,6 +206,7 @@
       "hashes": {
         "docs/discovery.md": "0c569174abf44326f96c4339ba670ffc99cfc1e0",
         "docs/plan/tasks/_template.md": "2aeeb943bea0fd7be25f652b4cc5348a47b53907",
+        "examples/todo-api/docs/plan/tasks/_template.md": "c92683374746fd4acb8a82f3dfc7a0f2118c87eb",
         "kit/tools-saf/bin/discovery.mjs": "e2eb3db14e44c03f00e3d1da9a5489a164e08ad3",
         "kit/tools-saf/lib/discovery.mjs": "0eca88dacd8ea07a7662e00e8eb0d168bc05ad66",
         "kit/tools-saf/lib/plan.mjs": "73d768a297aabc15aeef2fcac8cc7c77d51f5e42",
@@ -226,7 +228,7 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 490,
+        "lines": 491,
         "cap": 800,
         "stop": 1600
       },
