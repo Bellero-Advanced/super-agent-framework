@@ -360,3 +360,7 @@ Small review findings that do not justify another review round: a stale comment,
 - B-257 · 2026-12-19 · T-M9-02 · kit/tools-saf/lib/parallel.mjs · - · Update the module comment on disk access. Scheduling now reads decision files through ownerWait and discoveryHold.
 - B-258 · 2026-12-19 · T-M10-01 · scripts/lwf-bridge.mjs · lintable · Replace the inherited /saf-plan M1 milestone template hint with the planning steps in docs/saf-plan/README.md in the bridge.
 - B-259 · 2026-12-19 · T-M9-03 · docs/discovery.md · - · Clarify in both languages that the checker validates declared numbers. Reviewers distinguish forecasts from measured costs and contribution.
+- B-260 · 2026-12-19 · T-M8-05 · kit/tools-saf/lib/codex.mjs · lintable · Cover runtime stderr diagnostics separately from guard warnings and plain description comments in tests.
+- B-261 · 2026-12-19 · T-M8-05 · kit/tools-saf/lib/codex.mjs · - · Clarify QA role name matching and document sync when the project adds a local plan skill later.
+- B-262 · 2026-12-19 · T-M8-05 · test/unit/codex-parity.test.mjs · lintable · Report skipped file link coverage explicitly when symlinks are unsupported and verify Gemini explicit-only policy integration.
+- B-263 · 2026-12-19 · T-M8-05 · README.md · - · Document that retired wrappers remain and align setup guidance in Thai.
