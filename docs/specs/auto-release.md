@@ -176,7 +176,7 @@ on a commit nobody could tag.
     failed guard of rule 10). For `--tag` nothing changes: G-ci reads the release commit as before. The guard list of
     the prepare step therefore reads G-switch, G-branch, G-milestone, G-version, G-ci.
 
-### Changelog fragments (T-M11-08 — waits for the owner's answer on [D-045](../DECISIONS.md))
+### Changelog fragments (T-M11-08 — option a of [D-045](../DECISIONS.md))
 
 Rules 29–32 apply only if the owner picks option (a) of D-045; until then they are the plan of T-M11-08 and no code
 reads them. Why: every card adds a line to `CHANGELOG.md`, so the file sits in every card's `touch` (friction F-022,
