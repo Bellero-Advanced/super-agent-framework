@@ -375,3 +375,9 @@ Small review findings that do not justify another review round: a stale comment,
 - B-225 → folded · 2026-12-19 · T-M11-06
 - B-265 · 2026-12-19 · T-M11-01 · test/unit/codex-session-start.test.mjs · lintable · Cases 2 and 3 create temp git repos with gitRepo() and never clean up (no after(cleanup)); the injected invoke does not need a repo at all
 - B-266 · 2026-12-19 · T-M11-01 · test/unit/codex-session-start.test.mjs · - · No test pins rule 11's sentence that a failed session-start run still throws; add one assert.throws with status 1
+- B-267 · 2026-12-19 · T-M11-02 · docs/releasing.md · - · ciWorkflow row and G-ci text still say green on the release commit only; since REL rule 28 it must also be green on the commit you release from
+- B-268 · 2026-12-19 · T-M11-02 · kit/tools-saf/lib/choices.mjs · - · policies.release.ciWorkflow note (en, th) says on the release commit before a tag; incomplete since REL rule 28 (prepare also checks CI)
+- B-269 · 2026-12-19 · T-M11-02 · kit/tools-saf/templates/th/commands/saf.md · - · Releases step 1 Thai wording reads awkwardly; prefer: commit ที่ใช้เริ่มปล่อยเวอร์ชัน
+- B-270 · 2026-12-19 · T-M11-02 · docs/releasing.md · lintable · Lines edited by T-M11-02 (about 45-46, 75) are not wrapped like the rest of the file
+- B-271 · 2026-12-19 · T-M11-02 · test/unit/release-checks.test.mjs · - · greenGh block sits under the old Real git doc comment; two stacked doc comments, the first no longer describes the code under it
+- B-272 · 2026-12-19 · T-M11-02 · test/unit/release-guards.test.mjs · - · CLI dry runs (here and merge-lock.test.mjs) now start the real gh through G-ci; run them with a PATH without gh or a fake gh so a set GH_REPO can never reach the network
