@@ -7,6 +7,8 @@ This file = unbreakable rules + commands + where to start. Everything else lives
 
 ## Start every session
 
+When switching from Codex, run `node tools/saf/bin/handoff.mjs` first. Inspect the reported worktree and review holds. Keep the same card, work and verification gates.
+
 1. Current work: the SessionStart hook injects a summary into every session (milestone · card in progress · criteria · files you may touch) · full view `docs/plan/STATE.md` · how cards work `docs/plan/README.md`
 2. Find the home of your topic in `docs/INDEX.md` and read only that section — do not read everything
 3. Conflicting information → precedence in `docs/DECISIONS.md` §0: latest owner order → DECISIONS → the topic's home · `docs/archive/` is history, never a source of truth
