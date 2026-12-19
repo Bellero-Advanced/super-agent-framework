@@ -114,7 +114,9 @@ and `gemini` adds GEMINI.md and shared skill references under .agents/skills.
 For first setup in Codex or Gemini, open the project and follow .claude/skills/saf-setup/SKILL.md.
 
 After a rate limit, open the same Git checkout with the other client. Run
-`node tools/saf/bin/handoff.mjs` from main or a card worktree. The command reads the main plan
+`node tools/saf/bin/handoff.mjs` from main or a card worktree. If a release is in flight (its version commit is made,
+but the local tag is not), the command names it first and gives the next step: `npm run task:release -- <M>`.
+The command reads the main plan
 and inspects the actual lane, including uncommitted changes. Read the listed card and review history,
 check staged and unstaged diffs, then resume in the reported worktree. Stop the previous writer first.
 In Codex or Gemini, read the matching .claude/rules before editing and keep the same checks,
