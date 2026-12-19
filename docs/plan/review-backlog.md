@@ -382,3 +382,6 @@ Small review findings that do not justify another review round: a stale comment,
 - B-271 · 2026-12-19 · T-M11-02 · test/unit/release-checks.test.mjs · - · greenGh block sits under the old Real git doc comment; two stacked doc comments, the first no longer describes the code under it
 - B-272 · 2026-12-19 · T-M11-02 · test/unit/release-guards.test.mjs · - · CLI dry runs (here and merge-lock.test.mjs) now start the real gh through G-ci; run them with a PATH without gh or a fake gh so a set GH_REPO can never reach the network
 - B-273 · 2026-12-19 · T-M11-02 · test/unit/release-prepare-ci.test.mjs · - · Release files compared as UTF-8 text; spec says byte-identical, compare Buffers
+- B-274 · 2026-12-19 · T-M11-03 · README.md · - · Handoff sentence (and README.th.md) gives the fixed npm run task:release -- <M>; the code prints the project's package-manager form; say task:release <M> with the project's package manager
+- B-275 · 2026-12-19 · T-M11-03 · kit/tools-saf/lib/providers.mjs · - · releaseInFlight: a failed git tag --list silently returns [] and a failed git log prints 'not in HEAD's history'; tell a git failure apart from a real answer
+- B-276 · 2026-12-19 · T-M11-03 · test/unit/handoff-release.test.mjs · - · No test for the failed commit count line, nor a byte-exact check of the cards-without-release output
