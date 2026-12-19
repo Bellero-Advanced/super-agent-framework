@@ -402,12 +402,58 @@ for (const reverse of [false, true]) for (const extra of [false, true]) {
       }
     }
     generate(root, answers(current));
+    assert.ok(!existsSync(at(root, ".claude/skills/alpha/SKILL.md")));
+    const settled = tree(root, ".claude/skills");
     refreshKitFiles(root);
+    assert.deepEqual(tree(root, ".claude/skills"), settled);
     assert.deepEqual(tree(root, ".claude/skills/beta"), beta);
     rmSync(b.path, { recursive: true });
     refreshKitFiles(root);
     assert.deepEqual(tree(root, ".claude/skills/beta"), beta);
     generate(root, answers());
     assert.ok(!existsSync(at(root, ".claude/skills/beta/SKILL.md")));
+  });
+}
+
+for (const upgrade of [false, true]) {
+  test(`PACK-AC-11 historical owner keeps an edited sibling after source loss (upgrade=${upgrade})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha", "beta"] });
+    write(dir, "first/skills/beta/notes.md", "original");
+    const a = entry(join(dir, "first"));
+    generate(root, answers(a));
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    write(root, ".saf/manifest.json", m);
+    write(root, ".claude/skills/beta/notes.md", "edited");
+    const original = tree(root, ".claude/skills/beta");
+    if (upgrade) refreshKitFiles(root);
+    else generate(root, answers(a));
+    assert.equal(manifestOf(root).skillOwners.beta, a.path);
+    rmSync(a.path, { recursive: true });
+    refreshKitFiles(root);
+    generate(root, answers(a));
+    assert.deepEqual(tree(root, ".claude/skills/beta"), original);
+    generate(root, answers());
+    assert.deepEqual(tree(root, ".claude/skills/beta"), { ".claude/skills/beta/notes.md": "edited" });
+  });
+
+  test(`PACK-AC-11 first mismatch warning identifies removed files after recovery (upgrade=${upgrade})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha", "beta"], second: ["gamma"] });
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a, b));
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    delete m.skillOwners;
+    write(root, ".saf/manifest.json", m);
+    const info = JSON.parse(read(a.path, "saf-pack.json"));
+    write(a.path, "saf-pack.json", { ...info, skills: ["alpha"] });
+    rmSync(join(a.path, "skills/beta"), { recursive: true });
+    const report = upgrade ? refreshKitFiles(root) : generate(root, answers(a, b));
+    const message = report.warnings.find((w) => w.includes("content hash is now"));
+    assert.match(message, /beta\/SKILL.md/);
+    assert.doesNotMatch(message, /gamma\/SKILL.md/);
   });
 }
