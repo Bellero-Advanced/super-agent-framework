@@ -2,15 +2,16 @@
   "id": "M9",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T13:14:50.008Z",
-    "head": "e9acac0c4c34ece5d6127e16a4916c4137571548",
+    "at": "2026-12-19T14:03:25.073Z",
+    "head": "5a09e7501e2ba1da9df0ccb5586aa46d89450ca0",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
     },
     "deferredCards": [
       "T-M9-01",
-      "T-M9-02"
+      "T-M9-02",
+      "T-M9-03"
     ],
     "gates": [
       {
@@ -31,7 +32,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 676,
+            "ms": 624,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -52,13 +53,13 @@
               "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
               "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
-              "464 scenario(s) in 53 spec(s) · with test 463 · gaps 1 · gaps of started cards 0"
+              "472 scenario(s) in 54 spec(s) · with test 471 · gaps 1 · gaps of started cards 0"
             ]
           },
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 215,
+            "ms": 211,
             "tail": [
               "> super-agent-framework@0.6.1 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
@@ -68,7 +69,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 163,
+            "ms": 158,
             "tail": [
               "> super-agent-framework@0.6.1 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
@@ -84,7 +85,7 @@
           {
             "cmd": "npm run saf:refresh -- --check",
             "exit": 0,
-            "ms": 250,
+            "ms": 254,
             "tail": [
               "> super-agent-framework@0.6.1 saf:refresh",
               "> node scripts/refresh-copies.mjs --check",
@@ -94,48 +95,48 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 36364,
+            "ms": 30553,
             "tail": [
-              "ok 1345 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "ok 1358 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 58.462837",
+              "  duration_ms: 57.354155",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
-              "ok 1346 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1359 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 146.541574",
+              "  duration_ms: 145.247459",
               "  type: 'test'",
               "  ...",
-              "1..1346",
-              "# tests 1346",
+              "1..1359",
+              "# tests 1359",
               "# suites 0",
-              "# pass 1345",
+              "# pass 1358",
               "# fail 0",
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 36068.846828"
+              "# duration_ms 30365.250484"
             ]
           },
           {
             "cmd": "npm run docs:check",
             "exit": 0,
-            "ms": 478,
+            "ms": 225,
             "tail": [
               "> super-agent-framework@0.6.1 docs:check",
               "> node tools/saf/bin/saf.mjs docs-check",
-              "✓ docs:check passed — 462 markdown file(s) · 717 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+              "✓ docs:check passed — 469 markdown file(s) · 727 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
             ]
           },
           {
             "cmd": "npm run check-secrets",
             "exit": 0,
-            "ms": 546,
+            "ms": 316,
             "tail": [
               "> super-agent-framework@0.6.1 check-secrets",
               "> node tools/saf/bin/saf.mjs check-secrets",
-              "✓ check-secrets: <redacted> findings in 1208 scanned file(s)"
+              "✓ check-secrets: <redacted> findings in 1227 scanned file(s)"
             ]
           }
         ]
