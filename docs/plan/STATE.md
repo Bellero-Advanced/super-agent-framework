@@ -47,12 +47,12 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | every card of M7 passed task:verify and has a spec review pass round recorded with task:review (or the owner's recorded accept after a held review) | manual check |
-| owner-slice | the owner has seen, on his own machine: two milestones set active at once, task:next --parallel interleaving their cards, STATE.md and the session summary showing both, a card of each running side by side, and saf doctor (npm run task:doctor) reporting the lane room that lanes.code auto used | ✓ passed 2026-12-19 12:22 |
-| matrix | every acceptance scenario of the M7 cards has a passing test | ✓ passed 2026-12-19 12:22 |
-| lint | every card that has not started yet (M7 and later) passes card lint | ✓ passed 2026-12-19 12:22 |
-| approvals | no owner-approved file changed after its approval | ✓ passed 2026-12-19 12:22 |
-| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step, and its registry wait fits the job | ✓ passed 2026-12-19 12:22 |
-| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | ✓ passed 2026-12-19 12:22 |
+| owner-slice | the owner has seen, on his own machine: two milestones set active at once, task:next --parallel interleaving their cards, STATE.md and the session summary showing both, a card of each running side by side, and saf doctor (npm run task:doctor) reporting the lane room that lanes.code auto used | ✓ passed 2026-12-19 12:33 |
+| matrix | every acceptance scenario of the M7 cards has a passing test | ✓ passed 2026-12-19 12:33 |
+| lint | every card that has not started yet (M7 and later) passes card lint | ✓ passed 2026-12-19 12:33 |
+| approvals | no owner-approved file changed after its approval | ✓ passed 2026-12-19 12:33 |
+| release-workflow | the release workflow publishes only through npm trusted publishing on a v* tag, after the guards step, and its registry wait fits the job | ✓ passed 2026-12-19 12:33 |
+| project-checks | the project's own checks pass on Linux, macOS and Windows (CI matrix green) | ✓ passed 2026-12-19 12:33 |
 | owner | the owner tried, in this repository or one of his projects, two active milestones through their exit gates, saf doctor, pause and resume, the idea bank, the live-action log, the privacy lint, the self-driving loop, a quick fix round, a project Bash rule in tools/saf-local, the creative pack's art review page and one domain pack, and accepts them | manual check |
 
 ## Latest evidence
