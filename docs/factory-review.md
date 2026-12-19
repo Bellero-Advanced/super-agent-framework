@@ -11,7 +11,7 @@ node tools/saf/bin/factory.mjs M7 --json
 
 A finding kind recurs when it appears in at least two distinct failed rounds of the same listed card. The report shows those round numbers and a check to repeat before the next independent review. A later pass preserves earlier failures. Cards without reviews and cards with unreadable histories appear separately. Unreadable histories make the review counts incomplete.
 
-In this repository, the M7 commands show 42 failed rounds, five cards with recurring findings, and zero added rework cards. For example, `T-M7-08` repeats `missing-test` and `docs` in rounds 1 and 2. Added rework counts extra cards marked `review-bounce` or `fix`. Failed rounds count review attempts within a card.
+Run the M7 command above and find `T-M7-08`. It shows `missing-test` and `docs` recurring in rounds 1 and 2. At the archived M7 audit baseline `57494cd`, 42 rounds failed, five cards had recurring findings, and zero rework cards were added. Added rework counts extra cards marked `review-bounce` or `fix`. Failed rounds count review attempts within a card.
 
 ## ภาษาไทย
 
@@ -24,4 +24,4 @@ node tools/saf/bin/factory.mjs M7 --json
 
 ข้อทักท้วงถือว่าซ้ำเมื่อพบประเภทเดียวกันในรอบรีวิวที่ไม่ผ่านอย่างน้อยสองรอบของการ์ดเดียวกันที่อยู่ในไมล์สโตน รายงานแสดงหมายเลขรอบและขั้นตอนที่ควรตรวจซ้ำก่อนส่งให้ผู้รีวิวอิสระอีกครั้ง รอบที่ผ่านภายหลังยังเก็บประวัติรอบที่ไม่ผ่านไว้ รายงานแสดงการ์ดที่ไม่มีประวัติรีวิวแยกจากการ์ดที่อ่านประวัติไม่ได้ หากมีประวัติที่อ่านไม่ได้ ยอดรีวิวจะยังไม่ครบ
 
-เมื่อรันคำสั่งสำหรับ M7 ใน repo นี้ จะเห็นรอบรีวิวที่ไม่ผ่าน 42 รอบ การ์ดที่มีข้อทักท้วงซ้ำ 5 ใบ และการ์ดแก้งานที่เพิ่ม 0 ใบ เช่น `T-M7-08` พบ `missing-test` และ `docs` ซ้ำในรอบ 1 และ 2 ยอดการ์ดแก้งานที่เพิ่มนับการ์ดใหม่ที่ระบุ `review-bounce` หรือ `fix` ส่วนยอดรอบที่ไม่ผ่านนับการรีวิวภายในการ์ดเดิม
+รันคำสั่งสำหรับ M7 ด้านบนแล้วดูการ์ด `T-M7-08` จะพบ `missing-test` และ `docs` ซ้ำในรอบ 1 และ 2 ในข้อมูล ณ จุดตรวจสอบ M7 ที่บันทึกไว้ในคอมมิต `57494cd` มีรอบรีวิวที่ไม่ผ่าน 42 รอบ การ์ดที่มีข้อทักท้วงซ้ำ 5 ใบ และการ์ดแก้งานที่เพิ่ม 0 ใบ ยอดการ์ดแก้งานที่เพิ่มนับการ์ดใหม่ที่ระบุ `review-bounce` หรือ `fix` ส่วนยอดรอบที่ไม่ผ่านนับการรีวิวภายในการ์ดเดิม
