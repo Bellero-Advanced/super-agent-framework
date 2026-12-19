@@ -37,6 +37,32 @@ Change packs by re-running `/saf-setup` (or `node tools/saf/bin/saf.mjs setup --
 if you did not edit it; edited skill files are kept. Your own skills in `.claude/skills/` are never touched, and a pack
 from another repository never replaces one: a pack that lists a skill you wrote by hand is not installed (the run says so).
 
+## Packs SAF ships — `saf pack add`
+
+SAF can carry packs of its own. They sit in `tools/saf/packs/<name>/` (the engine copy brings them with every init and
+upgrade) and are never installed by themselves: you choose one, and the normal pack install above does the rest.
+
+```bash
+node tools/saf/bin/saf.mjs pack list                    # every shipped pack, its description, and whether this project has an entry for it
+node tools/saf/bin/saf.mjs pack add <name>              # shows the pack the way `pack show` does; writes nothing, ends with the --yes command
+node tools/saf/bin/saf.mjs pack add <name> --yes        # copies it to packs/<name>/ and adds its entry (path and hash) to saf.config.json
+node tools/saf/bin/saf.mjs pack add <name> --update     # shows how packs/<name>/ differs from the shipped pack; writes nothing
+node tools/saf/bin/saf.mjs pack add <name> --update --yes   # replaces the folder and the hash
+```
+
+Run them from the project root. `pack add` never fetches or runs anything; it copies SAF's own files. It writes nothing
+and exits 1, naming the reason, whenever something is not as it expects: a name that is not one of the shipped names (the
+refusal lists them), a `packs/<name>/` that exists and differs (use `--update`), a `packs` folder, pack folder or
+`saf.config.json` that is a symbolic link or not what it should be, a config that cannot be read as a JSON object or that
+the entry would make invalid, and a shipped pack that cannot be read. A wrong flag, a repeated flag or a wrong number of
+names is a usage error (exit 2). SAF refuses to replace a folder containing Git metadata (a `.git` directory or file)
+or files that cannot be compared safely. If a write is interrupted, retry the same command with `--yes` to recover.
+If recovery stops, keep the backup at the reported path until you have checked the folder and config. Running `--yes` again after success changes
+nothing. The skills themselves are installed by the next setup or `upgrade`, like any `skills.external` entry. The copy is
+your project's from then on: put it in your git, and a newer SAF never changes it; `--update` is how you take a newer
+shipped version, after reading the difference. `/saf-setup` offers these packs in group 5 with `pack list` and
+`pack add`, and installs one only after you answer yes.
+
 ## Packs from other repositories
 
 A team can keep its own skills in one folder, share it across projects and look at it before it is trusted. This page
