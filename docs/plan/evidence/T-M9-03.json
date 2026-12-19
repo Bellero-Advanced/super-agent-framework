@@ -1,0 +1,20 @@
+{
+  "id": "T-M9-03",
+  "milestone": "M9",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-19T13:55:35.581Z",
+    "base": "7834bde8f410b529c3344dc29aad58c5b5f857fa",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 2,
+  "branch": "card/T-M9-03",
+  "worktree": ".claude/worktrees/T-M9-03"
+}
