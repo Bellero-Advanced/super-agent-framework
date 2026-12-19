@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { fileHash } from "./git.mjs";
 import { loadConfig } from "./config.mjs";
 import { activeCards, loadPlan } from "./plan.mjs";
 import { stopState } from "./reviews.mjs";
@@ -87,11 +88,12 @@ export function handoff(cwd) {
     const ev = JSON.parse(readFileSync(join(lane, path), "utf8"));
     const v = ev.verified;
     const clean = !changes && ev.id === id && ev.status === "done" && v?.pass &&
+      Array.isArray(v.files?.changed) && v.files.changed.every((file) => v.files.hashes?.[file] === fileHash(lane, file)) &&
       /^[a-f0-9]{40,64}$/.test(v.head) && git(lane, "merge-base", v.head, head) === v.head &&
       !git(lane, "diff", "--name-only", v.head, head, "--", ".", `:(exclude)${path}`);
     const last = reviews.filter((r) => r.axis !== "ux").at(-1);
     let next = `Inspect changes, finish work and run task:verify -- ${id} in the worktree`;
-    if (clean && !(last?.result === "fail" && last.verifyAt === v.at)) {
+    if (clean && !reviews.some((r) => r.result === "fail" && r.verifyAt === v.at && r.verifyAttempts === ev.attempts)) {
       next = last?.result === "pass" && last.head === head
         ? "Check remaining gates and required reviews in main"
         : `From main run task:diff -- ${id} for a fresh independent reviewer`;
