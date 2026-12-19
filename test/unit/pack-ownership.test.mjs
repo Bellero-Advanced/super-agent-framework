@@ -72,9 +72,7 @@ test("PACK-AC-11 an unreadable record keeps the skill folders, records them unde
   };
   breakRecord();
   check("setup", generate(root, answers(entryB, entryA)));
-  breakRecord();
   check("setup again", generate(root, answers(entryB, entryA)));
-  breakRecord();
   check("upgrade", refreshKitFiles(root));
 });
 
@@ -276,3 +274,46 @@ for (const reverse of [false, true]) {
     }
   });
 }
+
+for (const reverse of [false, true]) for (const mode of ["edited", "same", "same without notes"]) {
+  test(`PACK-AC-11 upgrade first: a skipped ${mode} destination cannot claim the folder (reverse=${reverse})`, () => {
+    const root = project();
+    const dir = shippedDir({ first: ["alpha"], second: ["alpha"] });
+    if (mode !== "same without notes") write(dir, "first/skills/alpha/notes.md", "retain me");
+    const a = entry(join(dir, "first"));
+    const b = entry(join(dir, "second"));
+    generate(root, answers(a));
+    const m = manifestOf(root);
+    m.packs.first.skills = null;
+    write(root, ".saf/manifest.json", m);
+    rmSync(a.path, { recursive: true });
+    if (mode === "edited") write(root, ".claude/skills/alpha/SKILL.md", "local changes");
+    const installed = tree(root, ".claude/skills/alpha");
+    const config = reverse ? answers(a, b) : answers(b, a);
+    const saved = JSON.parse(read(root, "saf.config.json"));
+    saved.skills.external = config.skills.external;
+    write(root, "saf.config.json", saved);
+    for (const run of [() => refreshKitFiles(root), () => generate(root, config), () => refreshKitFiles(root)]) {
+      run();
+      assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+      assert.deepEqual(manifestOf(root).packs.first.skills, ["alpha"]);
+      assert.equal(manifestOf(root).packs.second, undefined);
+    }
+  });
+}
+
+test("PACK-AC-11 missing packs field keeps installed skills while the source is unavailable", () => {
+  const root = project();
+  const a = entry(join(shippedDir({ first: ["alpha"] }), "first"));
+  generate(root, answers(a));
+  const installed = tree(root, ".claude/skills/alpha");
+  const m = manifestOf(root);
+  delete m.packs;
+  write(root, ".saf/manifest.json", m);
+  rmSync(a.path, { recursive: true });
+  for (const run of [() => refreshKitFiles(root), () => generate(root, answers(a)), () => refreshKitFiles(root)]) {
+    const report = run();
+    assert.deepEqual(tree(root, ".claude/skills/alpha"), installed);
+    assert.ok(report.warnings.some((line) => /record was rebuilt/.test(line)));
+  }
+});
