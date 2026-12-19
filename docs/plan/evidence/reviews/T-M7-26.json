@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-26",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T10:07:35.813Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Compare verified file hashes and check failed UX and spec rounds against clean evidence.",
+      "axis": "spec",
+      "head": "c5ee1a025077da4bae8a228a3efdfa71f0f0e500",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T10:06:30.512Z"
+    }
+  ]
+}
