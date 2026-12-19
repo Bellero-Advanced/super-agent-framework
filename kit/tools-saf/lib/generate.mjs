@@ -379,6 +379,7 @@ const PACK_TEXT = {
   outside: (dest) => `${dest} would leave .claude/skills/<skill>/`,
   linked: (who, dest) => `skill pack ${who}: ${dest} is a symbolic link — SAF never writes through a link, so that file was not installed or updated`,
   rebuilt: (who, skills) => `skill pack ${who}: its record in ${MANIFEST} could not be read — the record was rebuilt from the installed skill folders no other pack owns (${skills.join(", ")}); they stay until the pack installs again or its entry is removed`,
+  pending: (who, skills) => `skill pack ${who}: the record was rebuilt provisionally. Ownership is still uncertain for ${skills.join(", ")}. Keeping these folders until the remaining packs install or are removed.`,
   notRendered: `a file cannot be rendered with the project's settings`,
   missing: "the folder does not exist",
 };
@@ -416,7 +417,11 @@ function handWrittenSkills(root, files) {
 
 /** The record of a pack that was installed before: the manifest entry whose path resolves to `abs` or whose key is the pack's name (B-116). */
 const priorRecord = (root, before, abs, name) =>
-  Object.entries(before).find(([key, r]) => isObject(r) && ((typeof r.path === "string" && resolve(root, r.path) === abs) || (name !== undefined && key === name)));
+  Object.entries(before).find(([, r]) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)
+  ?? (name !== undefined && Object.hasOwn(before, name) ? [name, before[name]] : undefined);
+
+// A provisional list is a recovery hint, never proof of ownership (rules 10–11).
+const ownsSkills = (r) => Array.isArray(r?.skills) && !Array.isArray(r.pending);
 
 const isLink = (abs) => {
   try {
@@ -448,52 +453,80 @@ function packFiles(root, config, data, packs) {
   const takenSkills = new Set();
   const handWritten = handWrittenSkills(root, packs.files);
   const entries = config.skills.external;
-  let listed; // lazy: the skills each entry's pack lists now, read before any entry is looked at (a later entry's skills are not this entry's)
-  const listedBy = () => (listed ??= entries.map((e) => readPack(resolve(root, e.path), { project: root }).skills.map((x) => x.name)));
-  const listBefore = (index) => new Set(listedBy().slice(0, index).flat()); // the skills earlier entries list: they win a name
   const shipped = new Set([...CORE_SKILLS, ...SKILL_PACKS, "saf-setup"]);
   const folders = new Set(Object.keys(packs.files).filter((rel) => rel.startsWith(".claude/skills/")).map((rel) => rel.split("/")[2]));
+  const configured = new Set(entries.map((entry) => resolve(root, entry.path)));
+  const deferred = []; // entries whose record is unreadable: handled after the loop (rule 11 "owns")
+  const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
+  const keepSkill = (skill) => {
+    let any = false;
+    for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && keep(rel) !== false) any = true;
+    return any;
+  };
   /** A record under `key` for `skills` — under a key no pack can have (`~`) when `key` is already used this run, so kept files always keep a record. */
   const addRecord = (key, base, skills) => {
-    if (!skills.length) return;
+    if (!skills.length && !base.pending?.length) return;
     let at = key;
     for (let n = 2; packs.record[at]; n++) at = `${key}~${n}`;
     packs.record[at] = { ...base, skills };
   };
-  for (const [index, entry] of entries.entries()) {
+  // Rebuild only after installs and valid records have claimed their folders. A null
+  // record has no path. Even a successful install under the old name could
+  // be a different pack, so a name match cannot consume that recovery hint.
+  const rebuildRecords = (waiting) => {
+    const orphans = Object.entries(packs.before).filter(([, r]) => !ownsSkills(r) && typeof r?.path !== "string");
+    const active = new Set(Object.values(packs.record).filter((r) => typeof r.path === "string").map((r) => resolve(root, r.path)));
+    const queue = waiting.filter((w) => {
+      if (active.has(w.abs) || (!w.prior && !packs.unknownRecord && !orphans.length)) return false;
+      active.add(w.abs);
+      return true;
+    });
+    if (!queue.length) return;
+    const unmatched = queue.filter((w) => !w.prior);
+    if (orphans.length === 1 && unmatched.length === 1) unmatched[0].prior = orphans[0];
+
+    const given = new Set([...Object.values(packs.record), ...Object.values(packs.before).filter(ownsSkills)].flatMap(skillsOf));
+    const available = [...folders].filter((x) => !shipped.has(x) && !given.has(x) && keepSkill(x)).sort();
+    if (!available.length) return;
+    // No failed entry can settle ownership. Keep every plausible path in the
+    // manifest, even one with an empty list. Re-evaluate after each install or
+    // removal until a single candidate remains. Never break ties by config order.
+    const pending = queue.length > 1;
+    const allReadable = queue.every((w) => w.pack.name !== undefined);
+    for (const w of queue) w.mine = [];
+    for (const x of available) {
+      const listed = queue.filter((w) => w.pack.skills.some((sk) => sk.name === x));
+      if (!pending) queue[0].mine.push(x);
+      else if (listed.length === 1 && allReadable) listed[0].mine.push(x);
+    }
+    for (const w of queue) {
+      const readable = w.pack.name !== undefined;
+      const old = isObject(w.prior?.[1]) ? w.prior[1] : {};
+      // a key no later pack can be named: a name pattern has no ":"
+      const key = w.prior?.[0] ?? w.pack.name ?? `unreadable:${w.entry.path}`;
+      const base = { path: w.entry.path };
+      if (pending) base.pending = available;
+      if (typeof old.version === "string") base.version = old.version;
+      if (typeof old.sha256 === "string") base.sha256 = old.sha256;
+      addRecord(key, base, w.mine);
+      const who = readable ? `"${safe(w.pack.name)}" (${w.given})` : `"${w.given}"`;
+      const message = pending ? PACK_TEXT.pending : PACK_TEXT.rebuilt;
+      packs.warnings.push(message(who, available.map((k) => safe(k, 200))));
+    }
+  };
+  for (const entry of entries) {
     const abs = resolve(root, entry.path);
     let prior; // known once the pack is read (its name can match the record too)
     let pack;
     const carry = () => {
-      const claimed = Object.values(packs.record);
-      // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
-      if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
-      const taken = new Set(claimed.flatMap(skillsOf));
-      const keep = (rel) => !out.some((f) => f.dest === rel) && packs.carried.add(rel);
-      const keepSkill = (skill) => {
-        let any = false;
-        for (const rel of Object.keys(packs.files)) if (rel.startsWith(`.claude/skills/${skill}/`) && keep(rel) !== false) any = true;
-        return any;
-      };
-      if (prior && Array.isArray(prior[1].skills)) {
+      if (prior && ownsSkills(prior[1])) {
+        const claimed = Object.values(packs.record);
+        // an entry of the same folder already installed this run: its files and record are the truth, never an older twin's
+        if (claimed.some((r) => isObject(r) && typeof r.path === "string" && resolve(root, r.path) === abs)) return;
+        const taken = new Set(claimed.flatMap(skillsOf));
         const own = skillsOf(prior[1]).filter((x) => !taken.has(x));
         addRecord(prior[0], prior[1], own.filter(keepSkill));
-      } else if (prior || packs.unknownRecord) {
-        // the manifest's record of the pack is not readable, so which files the pack installed is guessed (rule 10 keeps them, rule 11 retires what no entry owns):
-        // rule 11: rule 10 wins — a readable pack owns the skills it lists now plus the folders nobody else owns, an unreadable one the folders nobody else owns.
-        // Never what another valid record or another entry lists.
-        const others = new Set(Object.entries(packs.before).filter(([key, r]) => key !== prior?.[0] && isObject(r) && Array.isArray(r.skills)).flatMap(([, r]) => skillsOf(r)));
-        const readable = pack.name !== undefined;
-        const elsewhere = new Set(listedBy().flatMap((l, j) => (j === index ? [] : l)));
-        const listedNow = new Set(readable ? pack.skills.map((x) => x.name) : []); // this pack's own list wins over a later entry that lists the same name (that entry is the one refused)
-        const own = [...new Set([...listedNow, ...folders])].filter((x) => folders.has(x) && !shipped.has(x) && !taken.has(x) && !others.has(x) && (listedNow.has(x) || !elsewhere.has(x)) && !(listedNow.has(x) && listBefore(index).has(x)));
-        const old = isObject(prior?.[1]) ? prior[1] : {};
-        // a key no later pack can be named: a name pattern has no ":"
-        const key = prior?.[0] ?? pack.name ?? `unreadable:${entry.path}`;
-        const kept = own.filter(keepSkill).sort();
-        addRecord(key, { path: entry.path, ...(typeof old.version === "string" ? { version: old.version } : {}), ...(typeof old.sha256 === "string" ? { sha256: old.sha256 } : {}) }, kept);
-        if (kept.length) packs.warnings.push(PACK_TEXT.rebuilt(readable ? `"${safe(pack.name)}" (${given})` : `"${given}"`, kept));
-      }
+      } else deferred.push({ abs, entry, prior, pack, given });
     };
     const skip = (who, why) => {
       packs.warnings.push(PACK_TEXT.skipped(who, why));
@@ -502,12 +535,15 @@ function packFiles(root, config, data, packs) {
     const given = safe(entry.path, 200);
     pack = readPack(abs, { takenPacks: [...takenPacks], takenSkills: [...takenSkills], handWritten, project: root });
     prior = priorRecord(root, packs.before, abs, pack.name);
+    // A name may be reused while its old path is still configured under a new name.
+    const priorPath = typeof prior?.[1]?.path === "string" ? resolve(root, prior[1].path) : undefined;
+    if (priorPath && priorPath !== abs && configured.has(priorPath)) prior = undefined;
     // whatever this entry names, or installed before, is taken from here on — even when the entry is then skipped
     if (pack.name) takenPacks.add(pack.name);
     for (const sk of pack.skills ?? []) takenSkills.add(sk.name);
     if (prior) {
       takenPacks.add(prior[0]);
-      for (const sk of skillsOf(prior[1])) takenSkills.add(sk);
+      if (ownsSkills(prior[1])) for (const sk of skillsOf(prior[1])) takenSkills.add(sk);
     }
     if (!pack.ok) {
       skip(`"${given}"`, !existsSync(abs) ? PACK_TEXT.missing : pack.problems.slice(0, 3).map((p) => safe(p, 200)).join("; "));
@@ -541,9 +577,17 @@ function packFiles(root, config, data, packs) {
       packs.carried.add(f.dest);
       packs.warnings.push(PACK_TEXT.linked(who, safe(f.dest, 200)));
     }
-    packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills: pack.skills.map((x) => x.name) };
-    out.push(...files.filter((f) => !linked.includes(f)));
+    // Skipping a symlink keeps the file in the manifest, but it cannot give
+    // this entry ownership of a folder that only another pack installed.
+    const writable = files.filter((f) => !linked.includes(f));
+    const written = new Set(writable.map((f) => f.dest.split("/")[2]));
+    const previous = ownsSkills(prior?.[1]) ? skillsOf(prior[1]) : [];
+    const skills = pack.skills.map((x) => x.name).filter((x) => written.has(x) || previous.includes(x));
+    if (skills.length) packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
+    else if (prior || packs.unknownRecord) carry();
+    out.push(...writable);
   }
+  rebuildRecords(deferred);
   return out;
 }
 
