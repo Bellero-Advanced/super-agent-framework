@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { CORE_SKILLS, SKILL_PACKS } from "../kit/tools-saf/lib/config.mjs";
 import { installProvider, provider, providerChoices, PROVIDERS } from "../kit/tools-saf/lib/providers.mjs";
-import { init, kitVersion, upgrade } from "../src/install.mjs";
+import { init, kitVersion, SKILL_DEST, upgrade } from "../src/install.mjs";
 
 const HELP = `SAF — Super Agent Framework
 
@@ -35,11 +36,19 @@ async function main() {
   const target = provider(argv.includes("--provider") ? flag("--provider") ?? "" : undefined);
   const clients = PROVIDERS[target];
   if (clients.gemini && ["init", "upgrade"].includes(cmd)) {
-    // The shared installer copies the engine and setup skill before provider sync.
-    for (const dir of ["tools", ".claude", ".claude/skills"]) {
+    // The shared installer writes the shipped tools and skill files before Gemini sync.
+    const skills = cmd === "upgrade" || flag("--answers")
+      ? [SKILL_DEST, ...[...CORE_SKILLS, ...SKILL_PACKS].map((name) => `.claude/skills/${name}`)]
+      : [SKILL_DEST];
+    for (const dir of ["tools", ".claude", ".claude/skills", ...skills]) {
       const path = resolve(root, dir);
       const info = lstatSync(path, { throwIfNoEntry: false });
       if (info && !info.isDirectory()) throw new Error(`Unsafe directory: ${path}`);
+    }
+    for (const dir of skills) {
+      const path = resolve(root, dir, "SKILL.md");
+      const info = lstatSync(path, { throwIfNoEntry: false });
+      if (info && !info.isFile()) throw new Error(`Unsafe file: ${path}`);
     }
   }
   switch (cmd) {

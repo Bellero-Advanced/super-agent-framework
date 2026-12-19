@@ -1,5 +1,5 @@
 ---
-name: saf-gemini
+name: safgemini
 description: Set up SAF or resume and review a card in a Gemini client.
 ---
 

@@ -10,7 +10,7 @@ const read = (root, path) => readFileSync(join(root, path), "utf8");
 const run = (cwd, script, ...args) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
 const cli = (root, command, ...args) => run(root, join(REPO, "bin", "cli.mjs"), command, "--dir", root, ...args);
 const sync = (root) => run(root, join("tools", "saf", "bin", "gemini.mjs"), "sync");
-const geminiSkill = ".agents/skills/saf-gemini/SKILL.md";
+const geminiSkill = ".agents/skills/safgemini/SKILL.md";
 const setupSkill = ".agents/skills/saf-saf-setup/SKILL.md";
 const ok = (result) => assert.equal(result.status, 0, result.stderr);
 
@@ -179,4 +179,57 @@ test("GEM-AC-04 Gemini handoff stays read-only and respects dirty, stale, verifi
     }
   }
   assert.equal(relevantLane(/Stop.*owner decision/).stop, "held");
+});
+
+test("GEM-AC-02 a kit-only upgrade still gives first setup instructions", () => {
+  const root = gitRepo();
+  ok(cli(root, "init"));
+  const upgraded = cli(root, "upgrade", "--provider", "gemini");
+  ok(upgraded);
+  assert.match(upgraded.stdout, /Gemini.*\.claude\/skills\/saf-setup\/SKILL.md/);
+  assert.doesNotMatch(upgraded.stdout, /Gemini:.*to resume/);
+  assert.ok(existsSync(join(root, ".saf", "manifest.json")));
+  assert.ok(!existsSync(join(root, "docs", "plan", "STATE.md")));
+});
+
+test("GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order", () => {
+  const shared = ".agents/skills/saf-gemini/SKILL.md";
+  for (const target of ["both", "gemini"]) {
+    const root = gitRepo();
+    ok(cli(root, "init", "--provider", target));
+    write(root, ".claude/skills/gemini/SKILL.md", "Project skill for Gemini");
+    if (target === "both") ok(run(root, join("tools", "saf", "bin", "codex.mjs"), "sync"));
+    ok(cli(root, "upgrade", "--provider", "all"));
+    ok(sync(root));
+    assert.match(read(root, shared), /\.claude\/skills\/gemini\/SKILL.md/);
+    assert.match(read(root, geminiSkill), /Read GEMINI\.md/);
+  }
+});
+
+test("GEM-AC-03 installation refuses linked core skill directories or files before writing", (t) => {
+  for (const command of ["init", "upgrade"]) {
+    for (const kind of ["folder", "file"]) {
+      const root = gitRepo();
+      const external = gitRepo();
+      ok(cli(root, "init"));
+      write(root, "answers.json", { stack: { packageManager: "npm" } });
+      const skill = join(root, ".claude", "skills", "handoff");
+      const destination = join(external, "SKILL.md");
+      if (kind === "file") write(root, ".claude/skills/handoff/README.md", "custom");
+      try {
+        if (kind === "folder") symlinkSync(external, skill, "junction");
+        else symlinkSync(destination, join(skill, "SKILL.md"), "file");
+      } catch (error) {
+        if (!["EPERM", "EACCES", "ENOSYS"].includes(error.code)) throw error;
+        t.skip("Creating symlinks is unavailable");
+        return;
+      }
+      const answers = command === "init" ? ["--answers", join(root, "answers.json")] : [];
+      const result = cli(root, command, "--provider", "gemini", ...answers);
+      assert.notEqual(result.status, 0, `${command} followed a linked skill ${kind}`);
+      assert.match(result.stderr, /Unsafe.*handoff/);
+      assert.ok(!existsSync(destination));
+      assert.ok(!existsSync(join(root, "GEMINI.md")));
+    }
+  }
 });

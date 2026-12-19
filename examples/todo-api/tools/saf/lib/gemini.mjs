@@ -37,7 +37,7 @@ main and use task:merge after all required gates pass.
 `;
 
 const skill = `---
-name: saf-gemini
+name: safgemini
 description: Set up SAF or resume and review a card in a Gemini client.
 ---
 
@@ -52,10 +52,13 @@ export function installGemini(root, log = () => {}) {
     log(`Preserved custom ${path}. Reference ${workflow} and run ${handoff} to resume.`);
   });
   add("GEMINI.md", instructions);
-  add(".agents/skills/saf-gemini/SKILL.md", skill);
+  add(".agents/skills/safgemini/SKILL.md", skill);
   addSharedSkills(root, add);
 
-  if (lstatSync(join(root, ".saf", "manifest.json"), { throwIfNoEntry: false })?.isFile()) {
+  // A kit-only upgrade can create a manifest without generating project instructions or a plan.
+  const configured = ["CLAUDE.md", "docs/plan/README.md"].every((path) =>
+    lstatSync(join(root, path), { throwIfNoEntry: false })?.isFile());
+  if (configured) {
     log(`Gemini: open this project and run ${handoff} to resume. Read GEMINI.md for the workflow.`);
   } else {
     log(`Gemini: open this project and follow ${setup} for first setup.`);
