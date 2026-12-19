@@ -8,7 +8,7 @@ Run `npm run task:report -- M1 --html` with your milestone ID to write both the 
 
 Delivery evidence and outcome evidence answer different questions. The product summary suggests planning an outcome check when the milestone has no outcome gate and collecting a baseline while the milestone awaits release.
 
-After release, run `npm run task:watch -- M1` to see the complete signal and the approval command. Ask the owner what changed, then record their answer with the approval command.
+Once the release tag exists, run `npm run task:watch -- M1` to see the complete signal. Watch displays the existing outcome answer when one has been recorded. If the outcome gate is awaiting an answer, watch shows the approval command. Ask the owner what changed, then use the command to record their answer.
 
 ```sh
 npm run task:approve -- M1 --outcome unclear --said "Two sessions finished. I still need to see a handoff."

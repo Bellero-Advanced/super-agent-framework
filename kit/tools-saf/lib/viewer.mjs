@@ -31,6 +31,7 @@ const arr = (v) => (Array.isArray(v) ? v : []);
 
 export const CSS = `body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#fafafa;color:#1b1b1b}
 main{max-width:64rem;margin:0 auto;padding:1rem}
+.product-summary{overflow-wrap:anywhere}
 h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ccc}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#eee}
 details{border:1px solid #ccc;border-radius:.4rem;margin:.5rem 0;padding:.3rem .6rem;background:#fff}summary{cursor:pointer;font-weight:600}
@@ -42,7 +43,7 @@ function productSection(summary) {
   const paragraph = (text) => el("p", "", esc(text));
   const groups = summary.groups.map(({ title, items }) =>
     el("h3", "", esc(title)) + el("ul", "", items.map((item) => el("li", "", esc(item))).join("")));
-  return el("section", "", el("h2", "", esc(summary.title)) + paragraph(summary.signal) + summary.decision.map(paragraph).join("") + groups.join(""));
+  return el("section", "product-summary", el("h2", "", esc(summary.title)) + paragraph(summary.signal) + summary.decision.map(paragraph).join("") + groups.join(""));
 }
 
 export function renderEvidencePage(plan, mid, input = {}) {

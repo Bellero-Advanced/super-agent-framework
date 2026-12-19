@@ -83,11 +83,11 @@ function measurements(src, copy) {
   return Object.entries(copy.fields).map(([key, label]) => `${label}: ${values.get(key) ?? copy.unknown}`);
 }
 
-function briefEvidence({ files, read, isRegularFile }, m, copy, report) {
+function briefEvidence({ files, has, read, isRegularFile }, m, copy, report) {
   const file = m.brief;
   if (!file) return { signal: copy.noBrief, measurements: [] };
   if (!briefPathAllowed(file)) return { signal: copy.invalid(file), measurements: [] };
-  if (files && !files.includes(file)) return { signal: copy.missing(file), measurements: [] };
+  if (has ? !has(file) : files && !files.includes(file)) return { signal: copy.missing(file), measurements: [] };
   try {
     if (isRegularFile && !isRegularFile(file)) throw new Error("brief must be a regular file");
     const src = read(file);

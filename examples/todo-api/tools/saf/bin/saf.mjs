@@ -404,8 +404,7 @@ async function task(sub, rest) {
       const plan = loadPlan(root, config);
       const milestone = plan.milestones.find((m) => m.id === id);
       if (!milestone) throw new TaskError(`no milestone ${id}`);
-      const { read, isRegularFile } = diskIo(root);
-      const input = { plan, files: listRepoFiles(root), read, isRegularFile };
+      const input = { plan, files: listRepoFiles(root), ...diskIo(root) };
       input.product = productSummary(plan, milestone, input);
       const text = renderReport(input, id);
       const file = join(root, reportPath(id));

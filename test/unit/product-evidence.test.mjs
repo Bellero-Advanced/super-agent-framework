@@ -72,6 +72,16 @@ test("PROD-AC-02 localized template fields appear in both reports and HTML keeps
   }
 });
 
+test("PROD-AC-02 the offline product summary can wrap unbroken measurement text", async () => {
+  const p = await project();
+  const source = `https://example.invalid/${"a".repeat(1700)}`;
+  write(p.root, BRIEF, `${read(p.root, BRIEF)}\n## Measurement\n\n- Source: ${source}\n`);
+  const [, html] = forms(p);
+  const summary = html.match(/<section class="product-summary">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(summary?.includes(source), "the full measurement is inside the wrapping section");
+  assert.match(html, /\.product-summary\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});
+
 test("PROD-AC-03 product summary includes only this milestone's promotions and each discovery outcome once", async () => {
   const p = await project();
   write(p.root, MILESTONE, milestone({ cards: [ID], sideCards: [ID], brief: true }));
@@ -124,6 +134,17 @@ test("PROD-AC-05 old, absent, missing, unsafe, unreadable and empty briefs have 
   excludes(forms(p), "Outside brief data", "Check what to retain");
   write(p.root, MILESTONE, milestone({ cards: [ID], brief: false }));
   includes(forms(p), "No brief is configured");
+});
+
+test("PROD-AC-05 reporting reads a valid ignored brief that watch can read", async () => {
+  const p = await project();
+  const ignored = "docs/plan/briefs/local.md";
+  write(p.root, ".gitignore", `${read(p.root, ".gitignore")}\n${ignored}\n`);
+  write(p.root, ignored, read(p.root, BRIEF).replace("## Outcome signal\n\nx", "## Outcome signal\n\nLocal evidence from the owner."));
+  write(p.root, MILESTONE, milestone({ cards: [ID], brief: true }).replace(BRIEF, ignored));
+  assert.ok(!listRepoFiles(p.root).includes(ignored), "the brief is omitted from the Git inventory");
+  execFileSync(process.execPath, [join(REPO, "kit", "tools-saf", "bin", "saf.mjs"), "task", "report", "M1", "--html"], { cwd: p.root, encoding: "utf8" });
+  includes(["md", "html"].map((ext) => read(p.root, `docs/plan/reports/M1.${ext}`)), "Local evidence from the owner.");
 });
 
 test("B-190 a malformed gate verification date is displayed safely", async () => {
