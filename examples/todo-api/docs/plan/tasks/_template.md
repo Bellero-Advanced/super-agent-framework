@@ -17,6 +17,7 @@ dont_touch: []
 # kind: discovery  # a card that finds out whether to build at all: it touches only docs/** and may end in "do not build" (default: build)
 # output:  # a discovery card names the files it must write — verify fails while one is missing or empty
 #   - docs/discovery/<topic>.md
+# decision_output: docs/discovery/<topic>.json  # opt into a JSON decision check by listing this exact path in output and touch
 # dev_server: required  # a card that changes UI files or is judged by sight: required = the agent starts the project's dev server before the screenshot evidence, allowed = it may, none = no server is needed (task:lint warns when a UI card says nothing)
 keep: []  # output lines of a "Done when" command to keep in the evidence, as regular expressions (the limits: `KEEP_LIMITS` in `tools/saf/lib/run.mjs`) — e.g. ["p95=\\d+"]
 scenarios:
