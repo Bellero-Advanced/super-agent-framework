@@ -1,0 +1,8 @@
+{
+  "name": "db-migration",
+  "version": "1.0.0",
+  "description": "Rehearse and verify a database migration and its rollback.",
+  "skills": [
+    "migration-rehearsal-checklist"
+  ]
+}

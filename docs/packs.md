@@ -2,9 +2,20 @@
 
 Use `node tools/saf/bin/saf.mjs pack list` to see the shipped packs. Preview a pack with `node tools/saf/bin/saf.mjs pack add <name>`, then add `--yes` to copy it into the project and record its content hash. Setup or upgrade installs the pack's skills. See [Skills](skills.md#packs-saf-ships--saf-pack-add) for installation and updates.
 
+For Codex, run `node tools/saf/bin/codex.mjs sync` after setup or upgrade to make installed skills and enabled roles available. Claude Code reads the skills installed in `.claude/skills/`.
+
+- `node tools/saf/bin/saf.mjs pack add creative` — For teams commissioning generated images who need briefs, budget tracking, and art review.
+- `node tools/saf/bin/saf.mjs pack add mobile-release` — For teams preparing App Store or Google Play releases.
+- `node tools/saf/bin/saf.mjs pack add hardware` — For teams integrating devices, drivers, and external protocols.
+- `node tools/saf/bin/saf.mjs pack add owner-switches` — For teams with owner-only switches for regulated integrations.
+- `node tools/saf/bin/saf.mjs pack add ops-runbooks` — For teams planning maintenance, backups, and recovery drills.
+- `node tools/saf/bin/saf.mjs pack add submodule-deploy` — For teams whose submodule pushes deploy production.
+- `node tools/saf/bin/saf.mjs pack add db-migration` — For teams rehearsing database migrations and their rollback.
+- `node tools/saf/bin/saf.mjs pack add security-scanners` — For teams reviewing scanner versions and checksums in their own tooling.
+
 ## Creative
 
-The creative pack contains `art-brief`, `art-ledger` and `art-review`. Preview it with `node tools/saf/bin/saf.mjs pack add creative`. Enable the `art-producer` and `art-reviewer` roles in `roles.enabled` and rerun SAF setup to render their files. For Codex, run `node tools/saf/bin/codex.mjs sync` after setup to make the roles and skills available there.
+The creative pack contains `art-brief`, `art-ledger` and `art-review`. Enable the `art-producer` and `art-reviewer` roles in `roles.enabled` and rerun SAF setup to render their files.
 
 Configure the image ledger and budget before generating. Include the ledger, image outputs, review `.md` and generated `.html` paths in the card's `touch`. This example allows 12 ledger entries per milestone and keeps the default shared changelog.
 

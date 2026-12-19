@@ -1,0 +1,8 @@
+{
+  "name": "hardware",
+  "version": "1.0.0",
+  "description": "Record hardware and protocol quirks and protect vendor binaries.",
+  "skills": [
+    "hardware-quirk-log"
+  ]
+}

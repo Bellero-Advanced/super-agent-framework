@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Seven optional [domain packs](docs/packs.md) add project checklists for mobile store releases, hardware quirks, owner-only switches, maintenance and disaster recovery, submodule deployments, database migrations, and scanner version and checksum policy.
+
 - The [creative pack](docs/packs.md#creative) adds image briefs, a budgeted ledger and an art review workflow for Codex and Claude Code. The workflow uses native GPT image generation or a brief and file handoff to a GPT session with image generation, without an API key. The new `art-reviewer` role writes a five-axis review, and `task:page` renders it in English or Thai. Set `workflow.images` to verify image hashes and track the milestone budget, including when parallel lanes merge.
 
 - Packs SAF ships (D-040, skill-packs rules 18-22): they live in `kit/tools-saf/packs/<name>/` (`PACKS_SHIPPED`, `PACKS_DIR` in `lib/packs.mjs`), so the engine copy carries them to `tools/saf/packs/`. `saf pack list` prints each with its description and whether this project has an entry for it; `saf pack add <name>` prints the `pack show` output and writes nothing, `--yes` copies the folder to `packs/<name>/` and adds the `skills.external` entry with its hash, and `--update` shows the difference (with `--yes`, replaces the folder and the hash). It refuses a folder that exists and differs, a link, an unknown name (the refusal lists the shipped names) and a config it cannot read, before anything is written; a second `--yes` changes nothing. The setup skill offers shipped packs in group 5 and installs one only after a yes.
