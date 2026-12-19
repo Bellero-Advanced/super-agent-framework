@@ -395,3 +395,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-284 · 2026-12-19 · T-M11-05 · test/unit/card-lint-docs.test.mjs · lintable · Agent-loaded-first sort is not proven (CLAUDE.md sorts first anyway); use a fixture with docs/INDEX.md and README.md
 - B-285 · 2026-12-19 · T-M11-05 · kit/tools-saf/lib/lint.mjs · - · touchDocs: with a glob in stack.commands.testFiles helpers are never listed; no size/binary guard; follows symlinks; git ls-files twice per card; ownTestGlobs/readOrNull duplicate code; lintCard comment omits touch-docs
 - B-286 · 2026-12-19 · T-M11-05 · docs/card-lifecycle.md · lintable · touch-docs entry omits CHANGELOG.md and the touch/dont_touch exclusion; one ~300-char unwrapped line
+- B-287 · 2026-12-19 · T-M11-06 · kit/tools-saf/schema/docs-rules.schema.json · - · The at-least-one-list rule (mustContain or mustNotContain) is only in the description; an editor validating against the schema accepts {file} alone
+- B-288 · 2026-12-19 · T-M11-06 · kit/tools-saf/lib/retro.mjs · - · Split from B-189: retro ageNote is printed even with no card in progress (the taste-range half of B-189 was folded by T-M11-06)
