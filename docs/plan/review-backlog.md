@@ -352,3 +352,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-249 → folded · 2026-12-19 · T-M8-02
 - B-175 → folded · 2026-12-19 · T-M8-03
 - B-190 → folded · 2026-12-19 · T-M8-03
+- B-252 · 2026-12-19 · T-M8-01 · kit/tools-saf/lib/gemini.mjs · lintable · Test adoption with pre-existing CLAUDE.md and docs/plan/README.md. Check a generated SAF marker for setup guidance.
