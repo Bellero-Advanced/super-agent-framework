@@ -461,6 +461,7 @@ function packFiles(root, config, data, packs) {
   const deferred = []; // entries whose record is unreadable: handled after the loop (rule 11 "owns")
   const installs = [];
   const carries = [];
+  const mismatches = [];
   const keepSkill = (skill) => {
     let any = false;
     for (const rel of Object.keys(packs.files)) {
@@ -495,7 +496,8 @@ function packFiles(root, config, data, packs) {
     if (orphans.length === 1 && unmatched.length === 1) unmatched[0].prior = orphans[0];
 
     const given = new Set([...Object.values(packs.record), ...Object.values(packs.before)].flatMap(confirmedSkills));
-    const available = [...folders].filter((x) => !shipped.has(x) && !given.has(x) && keepSkill(x)).sort();
+    const wanted = (x) => queue.some((w) => !w.installing || w.pack.skills.some((sk) => sk.name === x));
+    const available = [...folders].filter((x) => !shipped.has(x) && !given.has(x) && wanted(x) && keepSkill(x)).sort();
     if (!available.length) return;
     // No failed entry can settle ownership. Keep every plausible path in the
     // manifest, even one with an empty list. Re-evaluate after each install or
@@ -585,11 +587,17 @@ function packFiles(root, config, data, packs) {
       continue;
     }
     if (pack.hash !== entry.sha256) {
-      const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
-      for (const rel of prior ? Object.keys(packs.files) : []) {
-        if (skillsOf(prior[1]).some((sk) => rel.startsWith(`.claude/skills/${sk}/`)) && !files.some((f) => f.dest === rel)) changed.push(rel);
-      }
-      packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
+      // A damaged list can hide dropped files until recovery has finished.
+      mismatches.push(() => {
+        const record = Object.values(packs.record).find((r) => typeof r.path === "string" && resolve(root, r.path) === abs);
+        const mine = new Set([...confirmedSkills(prior?.[1]), ...confirmedSkills(record)]);
+        for (const [name, path] of packs.owners) if (resolve(root, path) === abs) mine.add(name);
+        const changed = files.filter((f) => sha(f.content) !== packs.files[f.dest]).map((f) => f.dest);
+        for (const rel of Object.keys(packs.files)) {
+          if (rel.startsWith(".claude/skills/") && mine.has(rel.split("/")[2]) && !files.some((f) => f.dest === rel)) changed.push(rel);
+        }
+        packs.warnings.push(PACK_TEXT.mismatch(who, pack.hash, changed.map((c) => safe(c, 200))));
+      });
       carry();
       continue;
     }
@@ -613,9 +621,7 @@ function packFiles(root, config, data, packs) {
         // renew an unchanged install with independent evidence for this path.
         if (Object.values(packs.before).some((r) => confirmedSkills(r).includes(name))) return false;
         const owner = packs.owners.get(name);
-        return owner !== undefined && resolve(root, owner) === abs
-          && paths.length && paths.every((rel) => packs.same.has(rel))
-          && Object.keys(packs.files).every((rel) => !rel.startsWith(prefix) || paths.includes(rel));
+        return folders.has(name) && owner !== undefined && resolve(root, owner) === abs;
       });
       if (skills.length) {
         packs.record[pack.name] = { path: entry.path, version: pack.version, sha256: pack.hash, skills };
@@ -634,6 +640,7 @@ function packFiles(root, config, data, packs) {
     for (const carry of carries) carry();
     // Resolve failed and unchanged entries together, regardless of order.
     rebuildRecords(deferred);
+    for (const warn of mismatches) warn();
   };
   return out;
 }
@@ -907,7 +914,6 @@ const packState = (manifest) => ({
   owners: new Map(Object.entries(isObject(manifest.skillOwners) ? manifest.skillOwners : {})
     .filter(([, path]) => typeof path === "string" && path.length > 0)),
   written: new Set(),
-  same: new Set(),
   record: {},
   carried: new Set(),
   warnings: [],
@@ -1503,7 +1509,7 @@ export function planSetup(root, answers, opts = {}) {
       report.warnings.push(asked.has(f.dest) ? `${f.dest} kept as you asked (--keep) — the new settings did not reach it` : `${f.dest} has your edits — kept, the new settings did not reach it`);
       continue;
     }
-    if (f.pack) (action === "same" ? packs.same : packs.written).add(f.dest);
+    if (f.pack && action !== "same") packs.written.add(f.dest);
     next.files[f.dest] = sha(f.content);
     report.written.push(f.dest);
   }
@@ -1711,7 +1717,6 @@ export function refreshKitFiles(root) {
     if (existsSync(abs)) {
       const cur = readText(abs);
       if (cur === f.content) {
-        if (f.pack) packs.same.add(f.dest);
         manifest.files[f.dest] = sha(f.content);
         continue;
       }
