@@ -113,6 +113,7 @@ export const ROLE_LIBRARY = {
   implementer: { core: true, tier: "builder", lane: "code", effort: "high", tools: "", summary: "Takes one card, writes code and tests, runs task:verify until it passes." },
   "qa-runner": { core: true, tier: "builder", lane: "code", effort: "medium", tools: "Read, Grep, Glob, Bash", summary: "Runs real tests (e2e, load, perf, screenshots) and reports real numbers. Never fixes code to pass." },
   "art-producer": { core: false, tier: "builder", lane: "main", effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "Produces images and media from approved briefs; logs every asset." },
+  "art-reviewer": { core: false, tier: "planner", lane: "main", effort: "high", tools: "Read, Grep, Glob, Write, Bash", summary: "Reviews images against the brief, references, quality, consistency and rights. Writes one review file." },
   "db-guardian": { core: false, tier: "builder", lane: "code", effort: "high", tools: "", summary: "Writes and rehearses schema migrations, access rules and data fixes. Never applies to production." },
   "release-operator": { core: false, tier: "builder", lane: "main", laneLocked: true, effort: "medium", tools: "Read, Grep, Glob, Write, Edit, Bash", summary: "The only role that touches live systems — only on an explicit owner order, dry run first, logged." },
   "security-auditor": { core: false, tier: "planner", lane: "main", effort: "high", tools: "Read, Grep, Glob, Bash", summary: "Audits code and config for security issues and reports by severity. Never fixes outside a card." },
@@ -383,7 +384,16 @@ export function loadSchema() {
 
 /** Validate a raw (possibly partial) config/answers object. @returns {string[]} */
 export function validateConfig(raw) {
-  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw), ...privacyProblems(raw?.workflow?.privacy)];
+  return [...validate(loadSchema(), raw), ...laneKeyErrors(raw), ...variantNameErrors(raw), ...lintRequiresErrors(raw), ...patternErrors(raw), ...imagePathErrors(raw), ...privacyProblems(raw?.workflow?.privacy)];
+}
+
+/** The ledger uses plain project-relative paths with / even on Windows. */
+export const imagePath = (path) => typeof path === "string" && !/^[A-Za-z]:|[\\\x00-\x1f\x7f]/.test(path) &&
+  path.split("/").every((part) => part && part !== "." && part !== "..");
+
+function imagePathErrors(raw) {
+  const file = raw?.workflow?.images?.ledger;
+  return typeof file === "string" && !imagePath(file) ? ["$.workflow.images.ledger: must be a project-relative file path using /"] : [];
 }
 
 /** Rules 4 and 6 of docs/specs/fix-rounds.md: every `workflow.keepDefault` and `workflow.infraErrors` entry compiles and is at most `KEEP_LIMITS.patternChars` long; `keepDefault` holds at most `KEEP_LIMITS.patterns` (the limits of a card's `keep:`). */

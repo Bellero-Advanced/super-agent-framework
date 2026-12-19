@@ -11,6 +11,7 @@ tool list; with `models.effort: by-size` some roles also get a second file, see 
 | `implementer` (core) | builder | code | high | all | one card: tests first, code inside `touch`, `task:verify` until it passes |
 | `qa-runner` (core) | builder | code | medium | Read · Grep · Glob · Bash | real runs and real numbers; never fixes code to pass |
 | `art-producer` | builder | main | medium | Read · Grep · Glob · Write · Edit · Bash | briefs → generation → post-processing → asset log |
+| `art-reviewer` | planner | main | high | Read · Grep · Glob · Write · Bash | checks the brief, references, quality, consistency and rights in one review file before owner approval. See [the creative pack](packs.md#creative) |
 | `db-guardian` | builder | code | high | all | migrations, access rules, data fixes rehearsed on test databases |
 | `release-operator` | builder | main | medium | Read · Grep · Glob · Write · Edit · Bash | the only role that touches live systems, on explicit owner order |
 | `security-auditor` | planner | main | high | Read · Grep · Glob · Bash | audits by severity; fixes go through cards |

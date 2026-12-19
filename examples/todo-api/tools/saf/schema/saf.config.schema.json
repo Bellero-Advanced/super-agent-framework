@@ -203,6 +203,16 @@
         },
         "perfBudgets": { "type": "string" },
         "alwaysAllowed": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dirs", "ledger", "budget"],
+          "properties": {
+            "dirs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "ledger": { "type": "string", "minLength": 1 },
+            "budget": { "type": "integer", "minimum": 0 }
+          }
+        },
         "sharedAppend": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "commandTimeoutMs": { "type": "integer", "minimum": 1000 },
         "selfFix": { "enum": ["off", "on"] },
