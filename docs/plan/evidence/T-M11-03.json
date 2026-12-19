@@ -1,7 +1,7 @@
 {
   "id": "T-M11-03",
   "milestone": "M11",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T23:18:58.791Z",
     "base": "aceb11ce35bc808127bda1a4b34a3aa7180d743d",
@@ -13,8 +13,206 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M11-03",
-  "worktree": ".claude/worktrees/T-M11-03"
+  "worktree": ".claude/worktrees/T-M11-03",
+  "verified": {
+    "at": "2026-12-19T23:19:57.583Z",
+    "head": "885fab8c9feca5f9f95b01c76af98f0d1065aeb1",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/handoff-release.test.mjs",
+        "exit": 0,
+        "ms": 1057,
+        "tail": [
+          "ok 5 - BRIDGE-AC-05 (5) without the origin remote the same lines appear",
+          "  ---",
+          "  duration_ms: 225.835921",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "ok 6 - BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "  ---",
+          "  duration_ms: 116.133383",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1022.101075"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 2185,
+        "tail": [
+          "ok 8 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 196.641446",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 9 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 162.514171",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2153.52441"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 278,
+        "tail": [
+          "> super-agent-framework@0.7.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 697,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "495 scenario(s) in 55 spec(s) · with test 481 · gaps 14 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 252,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 483 markdown file(s) · 747 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 363,
+        "tail": [
+          "> super-agent-framework@0.7.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1255 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/handoff-release.test.mjs'",
+        "exit": 0,
+        "ms": 1083,
+        "tail": [
+          "ok 5 - BRIDGE-AC-05 (5) without the origin remote the same lines appear",
+          "  ---",
+          "  duration_ms: 214.075259",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "ok 6 - BRIDGE-AC-05 a release commit missing from HEAD's history is said so",
+          "  ---",
+          "  duration_ms: 106.7871",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1049.117827"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "README.md",
+        "README.th.md",
+        "kit/tools-saf/bin/handoff.mjs",
+        "kit/tools-saf/lib/providers.mjs",
+        "test/unit/handoff-release.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "7833f03787345397cfa5db4613005036b38a3838",
+        "README.md": "e5084f72965ee441ee7004b8de3bb7e649725279",
+        "README.th.md": "5700060faa2bd170a0e19713124ef3b905a744cc",
+        "kit/tools-saf/bin/handoff.mjs": "35cbd55ef77dd86b77cac3e0b61dc656744c184d",
+        "kit/tools-saf/lib/providers.mjs": "e6b76c3dd7236b0eab7b340836873e657ed3d177",
+        "test/unit/handoff-release.test.mjs": "b9097fb896d0124514ccf44a43826e67d3ca9aa2"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "BRIDGE-AC-05"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 42,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 71,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/handoff-release.test.mjs"
+      ]
+    }
+  }
 }
