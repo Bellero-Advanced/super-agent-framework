@@ -359,3 +359,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-256 · 2026-12-19 · T-M8-03 · kit/tools-saf/lib/product.mjs · lintable · Use the plan reader for ignored discovery cards to show an existing outcome even when Git inventory omits the card. Add a regression test.
 - B-257 · 2026-12-19 · T-M9-02 · kit/tools-saf/lib/parallel.mjs · - · Update the module comment on disk access. Scheduling now reads decision files through ownerWait and discoveryHold.
 - B-258 · 2026-12-19 · T-M10-01 · scripts/lwf-bridge.mjs · lintable · Replace the inherited /saf-plan M1 milestone template hint with the planning steps in docs/saf-plan/README.md in the bridge.
+- B-259 · 2026-12-19 · T-M9-03 · docs/discovery.md · - · Clarify in both languages that the checker validates declared numbers. Reviewers distinguish forecasts from measured costs and contribution.
