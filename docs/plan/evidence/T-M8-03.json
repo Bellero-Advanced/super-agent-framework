@@ -1,7 +1,7 @@
 {
   "id": "T-M8-03",
   "milestone": "M8",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T12:30:04.047Z",
     "base": "2dd7df71584d9644d75e4ef5842cab0f1064bf39",
@@ -13,8 +13,272 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 1,
   "branch": "card/T-M8-03",
-  "worktree": ".claude/worktrees/T-M8-03"
+  "worktree": ".claude/worktrees/T-M8-03",
+  "verified": {
+    "at": "2026-12-19T12:34:38.217Z",
+    "head": "67dee345e6649c0c144b34368199a9a3fecc5877",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/product-evidence.test.mjs",
+        "exit": 0,
+        "ms": 483,
+        "tail": [
+          "ok 6 - PROD-AC-05 old, absent, missing, unsafe, unreadable and empty briefs have accurate reports",
+          "  ---",
+          "  duration_ms: 35.710597",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-190 a malformed gate verification date is displayed safely",
+          "ok 7 - B-190 a malformed gate verification date is displayed safely",
+          "  ---",
+          "  duration_ms: 20.807541",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 450.961013"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/sdlc-brief.test.mjs",
+        "exit": 0,
+        "ms": 516,
+        "tail": [
+          "ok 9 - B-152 a file outside touch that dont_touch also forbids is counted once",
+          "  ---",
+          "  duration_ms: 45.177091",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-153 the evidence page says commit is and commits are for the plan-only files",
+          "ok 10 - B-153 the evidence page says commit is and commits are for the plan-only files",
+          "  ---",
+          "  duration_ms: 0.543377",
+          "  type: 'test'",
+          "  ...",
+          "1..10",
+          "# tests 10",
+          "# suites 0",
+          "# pass 10",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 486.595797"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/time-gates.test.mjs",
+        "exit": 0,
+        "ms": 3448,
+        "tail": [
+          "ok 32 - TGATE-AC-06 a post-ship gate with no card that has an after-release item is a plan issue naming the milestone",
+          "  ---",
+          "  duration_ms: 27.569897",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
+          "ok 33 - TGATE-AC-05 the mark is a final '— after release: <who>' segment: words after release inside another mark are not it",
+          "  ---",
+          "  duration_ms: 30.777698",
+          "  type: 'test'",
+          "  ...",
+          "1..33",
+          "# tests 33",
+          "# suites 0",
+          "# pass 33",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 3417.184976"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/evidence-viewer.test.mjs",
+        "exit": 0,
+        "ms": 582,
+        "tail": [
+          "ok 5 - VIEW-AC-01 a milestone without any evidence lists every card as not started and every gate as not checked",
+          "  ---",
+          "  duration_ms: 0.679524",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
+          "ok 6 - VIEW-AC-02 every plan or evidence string the page prints is escaped: a marker tag in each field never survives as a tag",
+          "  ---",
+          "  duration_ms: 2.695192",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 549.028283"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 541,
+        "tail": [
+          "> super-agent-framework@0.6.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 1212,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "456 scenario(s) in 52 spec(s) · with test 451 · gaps 5 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 450,
+        "tail": [
+          "> super-agent-framework@0.6.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 451 markdown file(s) · 700 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 597,
+        "tail": [
+          "> super-agent-framework@0.6.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1165 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/product-evidence.test.mjs'",
+        "exit": 0,
+        "ms": 966,
+        "tail": [
+          "ok 6 - PROD-AC-05 old, absent, missing, unsafe, unreadable and empty briefs have accurate reports",
+          "  ---",
+          "  duration_ms: 76.951412",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: B-190 a malformed gate verification date is displayed safely",
+          "ok 7 - B-190 a malformed gate verification date is displayed safely",
+          "  ---",
+          "  duration_ms: 50.470884",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 909.638071"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "docs/plan/briefs/_template.md",
+        "docs/product-evidence.md",
+        "kit/tools-saf/bin/saf.mjs",
+        "kit/tools-saf/lib/plan.mjs",
+        "kit/tools-saf/lib/product.mjs",
+        "kit/tools-saf/lib/report.mjs",
+        "kit/tools-saf/lib/viewer.mjs",
+        "kit/tools-saf/templates/en/docs/plan/briefs/_template.md",
+        "kit/tools-saf/templates/th/docs/plan/briefs/_template.md",
+        "test/unit/product-evidence.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "docs/plan/briefs/_template.md": "5305a209a4d9407eee6283f6a530e4ab4f3e5958",
+        "docs/product-evidence.md": "47e45c4eef7d49219a1b5e328b3b732cfb26ff51",
+        "kit/tools-saf/bin/saf.mjs": "4a31e15a02563c1538bdd4ee4ca99d0ea48d3215",
+        "kit/tools-saf/lib/plan.mjs": "d550936d215fd92872227e55e5bdffcb40619feb",
+        "kit/tools-saf/lib/product.mjs": "b179c9a96ad0063e1d1a3b12e4cd881bd405087c",
+        "kit/tools-saf/lib/report.mjs": "6cce34d909346bc3b3c2bf002ff5924e07c23ed8",
+        "kit/tools-saf/lib/viewer.mjs": "8fa1676d7f59983af71d1c36ca2b08b2f3e621d8",
+        "kit/tools-saf/templates/en/docs/plan/briefs/_template.md": "280ffc27161bf0b309fdfae294c2cc169477f89b",
+        "kit/tools-saf/templates/th/docs/plan/briefs/_template.md": "d766ce5acf6de324534f50bf1830c1235c8f9b69",
+        "test/unit/product-evidence.test.mjs": "7ffc534481d6069aa2c85b312c155c705e1e18e5"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "PROD-AC-01",
+        "PROD-AC-02",
+        "PROD-AC-03",
+        "PROD-AC-04",
+        "PROD-AC-05"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 303,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 135,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/product-evidence.test.mjs"
+      ]
+    }
+  }
 }
