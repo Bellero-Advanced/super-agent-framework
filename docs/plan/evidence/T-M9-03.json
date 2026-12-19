@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M9-03",
   "worktree": ".claude/worktrees/T-M9-03",
   "verified": {
-    "at": "2026-12-19T13:58:24.572Z",
-    "head": "1ee1e0d0ac11447be8ef031130dbf25353ead748",
+    "at": "2026-12-19T14:01:00.208Z",
+    "head": "71d18e59dfcc3612bf9c87560cce0910f7ea23a0",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/discovery-market.test.mjs",
         "exit": 0,
-        "ms": 3619,
+        "ms": 4020,
         "tail": [
-          "ok 4 - DISC-AC-11 insufficient channel evidence blocks build and permits iteration or stopping",
+          "ok 5 - DISC-AC-11 a missing or zero paying count shows how to correct a build in both languages",
           "  ---",
-          "  duration_ms: 2261.94859",
+          "  duration_ms: 340.192994",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-11 verification and dependent readiness use the same sales evidence",
-          "ok 5 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "ok 6 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
           "  ---",
-          "  duration_ms: 183.294774",
+          "  duration_ms: 192.107243",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..6",
+          "# tests 6",
           "# suites 0",
-          "# pass 5",
+          "# pass 6",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3575.579655"
+          "# duration_ms 3981.659881"
         ]
       },
       {
         "cmd": "node --test test/unit/discovery-decision.test.mjs test/unit/discovery-hold.test.mjs",
         "exit": 0,
-        "ms": 10250,
+        "ms": 10415,
         "tail": [
           "ok 20 - DISC-AC-08 regular owner waits and held reviews still stop the loop beside a discovery hold",
           "  ---",
-          "  duration_ms: 115.234233",
+          "  duration_ms: 120.181755",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
           "ok 21 - DISC-AC-08 all nearest decisions count through build dependencies and legacy discovery stays eligible",
           "  ---",
-          "  duration_ms: 1318.395189",
+          "  duration_ms: 1376.092506",
           "  type: 'test'",
           "  ...",
           "1..21",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 10214.876261"
+          "# duration_ms 10380.973542"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 295,
+        "ms": 298,
         "tail": [
           "> super-agent-framework@0.6.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 693,
+        "ms": 730,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 258,
+        "ms": 278,
         "tail": [
           "> super-agent-framework@0.6.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 358,
+        "ms": 377,
         "tail": [
           "> super-agent-framework@0.6.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/discovery-market.test.mjs'",
         "exit": 0,
-        "ms": 3538,
+        "ms": 3965,
         "tail": [
-          "ok 4 - DISC-AC-11 insufficient channel evidence blocks build and permits iteration or stopping",
+          "ok 5 - DISC-AC-11 a missing or zero paying count shows how to correct a build in both languages",
           "  ---",
-          "  duration_ms: 2214.202147",
+          "  duration_ms: 344.789784",
           "  type: 'test'",
           "  ...",
           "# Subtest: DISC-AC-11 verification and dependent readiness use the same sales evidence",
-          "ok 5 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
+          "ok 6 - DISC-AC-11 verification and dependent readiness use the same sales evidence",
           "  ---",
-          "  duration_ms: 180.763791",
+          "  duration_ms: 187.343659",
           "  type: 'test'",
           "  ...",
-          "1..5",
-          "# tests 5",
+          "1..6",
+          "# tests 6",
           "# suites 0",
-          "# pass 5",
+          "# pass 6",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 3503.965076"
+          "# duration_ms 3933.498985"
         ]
       }
     ],
@@ -174,11 +174,11 @@
       "forbidden": [],
       "hashes": {
         ".claude/commands/saf-plan.md": "a0e6705d14fde2856920915a103d90515b572d2b",
-        "docs/discovery.md": "45f990314ec5949547d122601c27eb7ce3749780",
-        "kit/tools-saf/lib/discovery.mjs": "4119211a067d99514fe9a7df5babaa6fdbfb4f84",
+        "docs/discovery.md": "fc4d638b5ff696013085bd5f7324b1d2732d2999",
+        "kit/tools-saf/lib/discovery.mjs": "98ce32d5440c135661c7cb28101b959f7c20dc7d",
         "kit/tools-saf/templates/en/commands/saf-plan.md": "9b73d79b20b4e2124f4c76a07507236c790f7fba",
         "kit/tools-saf/templates/th/commands/saf-plan.md": "d62ec67e59ad8d4d6c5cca2e3c639f8d1720eb59",
-        "test/unit/discovery-market.test.mjs": "b78b95ef5eaa35b01bfd6d7034997500113c7fab"
+        "test/unit/discovery-market.test.mjs": "8b9d61e8eeee03e8724c4d3495221a79d644a281"
       }
     },
     "scenarios": {
@@ -192,12 +192,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 214,
+        "lines": 240,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 139,
+        "lines": 156,
         "cap": 600,
         "stop": 1200
       },
