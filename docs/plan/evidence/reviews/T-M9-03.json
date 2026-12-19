@@ -1,0 +1,19 @@
+{
+  "id": "T-M9-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T13:59:43.914Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Compare assisted and self-service sales with a cheap test and stop rule. For zero customers require observed positive count or iterate/stop. Test both languages.",
+      "axis": "spec",
+      "head": "2569a039b4d05bccc0ef9aad791ec592724bf3b7",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T13:58:24.572Z"
+    }
+  ]
+}
