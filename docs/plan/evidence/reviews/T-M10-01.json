@@ -1,0 +1,19 @@
+{
+  "id": "T-M10-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T13:28:54.780Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Keep LWF exclusions literal when rendering native templates. Refuse staged and unstaged local deletions. Always give explicit native Node instructions in handoff.",
+      "axis": "spec",
+      "head": "0916bad008545c7f411ab1e648f4dea52668acbd",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T13:26:49.411Z"
+    }
+  ]
+}
