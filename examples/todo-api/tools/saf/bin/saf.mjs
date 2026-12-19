@@ -23,13 +23,14 @@ import { blockingGaps, buildMatrix, completeGaps, countsHere, renderMatrix, summ
 import { EXIT_REFUSED, lockPathFor, measureStatus, runMeasured } from "../lib/measure.mjs";
 import { doctorProbe, doctorReport, machineRoom } from "../lib/capacity.mjs";
 import { LANE_NAME, heldLane, ownerWaiting, pickParallel, sideIds, startableCards } from "../lib/parallel.mjs";
-import { BRIEF_DIR, CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
+import { diskIo, BRIEF_DIR, CARD_ID, MILESTONE_ID, activeCards, activeMilestones, alwaysAllowed, cardStatus, formatTime, isSideCard, loadPlan, titleOf } from "../lib/plan.mjs";
 import { packShowLines, readPack, safe } from "../lib/packs.mjs";
 import { pause, resume } from "../lib/pause.mjs";
 import { privacyExit, privacyLines, scanPrivacy, trackedFiles } from "../lib/privacy.mjs";
 import { prerunCard } from "../lib/prerun.mjs";
 import { TIME_GATE, watchMilestone } from "../lib/timegates.mjs";
 import { commandRunner, prepareRelease, runRelease, tagRelease } from "../lib/release.mjs";
+import { productSummary } from "../lib/product.mjs";
 import { renderReport, reportPath } from "../lib/report.mjs";
 import { RetroError, writeRetro } from "../lib/retro.mjs";
 import { writeReviewDiff } from "../lib/reviewdiff.mjs";
@@ -401,15 +402,17 @@ async function task(sub, rest) {
       refuseInLane(ctx, "task:report");
       const id = requireId();
       const plan = loadPlan(root, config);
-      if (!plan.milestones.some((m) => m.id === id)) throw new TaskError(`no milestone ${id}`);
-      const read = (rel) => readFileSync(join(root, rel), "utf8");
-      const text = renderReport({ plan, files: listRepoFiles(root), read }, id);
+      const milestone = plan.milestones.find((m) => m.id === id);
+      if (!milestone) throw new TaskError(`no milestone ${id}`);
+      const input = { plan, files: listRepoFiles(root), ...diskIo(root) };
+      input.product = productSummary(plan, milestone, input);
+      const text = renderReport(input, id);
       const file = join(root, reportPath(id));
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, text);
       out(`wrote ${reportPath(id)}`);
       if (flag("--html")) {
-        writeFileSync(join(root, htmlPath(id)), renderEvidencePage(plan, id));
+        writeFileSync(join(root, htmlPath(id)), renderEvidencePage(plan, id, input));
         out(`wrote ${htmlPath(id)}`);
       }
       return 0;

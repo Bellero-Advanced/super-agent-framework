@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIZES, roleTable, scriptCommand } from "./config.mjs";
 import { approvalsDir, parseApprovals } from "./approvals.mjs";
@@ -18,7 +18,7 @@ import { stripComment } from "./yaml.mjs";
 import { parseYaml } from "./yaml.mjs";
 import { FULL_SUITE_GATE } from "./testmode.mjs";
 import { textFor } from "./text.mjs";
-import { TIME_GATE, parseAfterMark, parseTimeGateFields, parseWatch, postShipItems, releasesOf, timeGateState, watchPath, afterReleaseOf } from "./timegates.mjs";
+import { TIME_GATE, linkIn, parseAfterMark, parseTimeGateFields, parseWatch, postShipItems, releasesOf, timeGateState, watchPath, afterReleaseOf } from "./timegates.mjs";
 
 /**
  * Card-based plan — reads docs/plan/ and computes status from evidence only.
@@ -61,6 +61,7 @@ export const OPTIONS_HEADINGS = ["Options", "ตัวเลือก"];
 export const MILESTONE_HEADINGS = { goal: ["Goal", "เป้าหมาย"], scope: ["Scope", "ขอบเขต"], risks: ["Risks", "ความเสี่ยง"] };
 /** Rules 1-2 of docs/specs/sdlc-artifacts.md: the brief of a milestone lives in this folder; its headings, written in each document language (data, not logic). */
 export const BRIEF_DIR = `${PLAN_DIR}/briefs`;
+export const briefPathAllowed = (file) => file.startsWith(`${BRIEF_DIR}/`) && !/[\\:\x00-\x1f]/.test(file) && file.split("/").every((part) => part && part !== "." && part !== "..");
 export const BRIEF_HEADINGS = {
   who: { en: "Who it is for", th: "ใครคือผู้ใช้" },
   job: { en: "Job story", th: "งานของผู้ใช้" },
@@ -346,6 +347,7 @@ export function parseMilestone(src, file) {
 /** The plan as files on disk: `has(rel)` → does the path exist (links followed), `list(rel)` → [{ name, isDirectory }] (empty when the folder is missing; links are left out), `read(rel)` → text. */
 export const diskIo = (root) => ({
   has: (rel) => existsSync(join(root, rel)),
+  isRegularFile: (rel) => !linkIn(root, rel) && lstatSync(join(root, rel), { throwIfNoEntry: false })?.isFile() === true,
   read: (rel) => readFileSync(join(root, rel), "utf8"),
   links: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isSymbolicLink()).map((e) => e.name) : []), // the names `list` leaves out
   list: (rel) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel), { withFileTypes: true }).filter((e) => e.isDirectory() || e.isFile()).map((e) => ({ name: e.name, isDirectory: e.isDirectory() })) : []),
@@ -466,15 +468,25 @@ export function loadPlan(root, config, io = diskIo(root)) {
 
 const headingNames = (key) => Object.values(BRIEF_HEADINGS[key]);
 
-/** The first non-empty line of a section of `src` (a list mark is dropped), or null: the brief's outcome signal, a discovery card's outcome. */
+/** The first non-empty line of a section of `src` (a list mark is dropped), or null. */
 function firstLineOf(src, names) {
   const body = findSection(sections(src), names) ?? [];
   const line = body.filter((l) => !l.inFence).map((l) => l.text.trim()).find(Boolean);
   return line ? line.replace(/^(?:[-*]|\d+[.)])\s+/, "") : null;
 }
 
-/** Rule 4: the outcome-signal line of a brief text, or null. */
-export const briefOutcome = (src) => firstLineOf(src, headingNames("outcome"));
+/** Product-evidence rule 1: keep the first outcome paragraph, including wrapped lines. */
+export function briefOutcome(src) {
+  const lines = [];
+  const listMark = /^(?:[-*+]|\d+[.)])\s+/;
+  for (const { text, inFence } of findSection(sections(src), headingNames("outcome")) ?? []) {
+    const line = text.trim();
+    if (!inFence && /^#{1,6}(?:\s|$)/.test(line)) break;
+    if (lines.length && (inFence || !line || listMark.test(line))) break;
+    if (!inFence && line) lines.push(line.replace(listMark, ""));
+  }
+  return lines.length ? lines.join(" ") : null;
+}
 
 /** Rule 7: the first line of the `## Outcome` section of a discovery card text, or null. */
 export const cardOutcome = (src) => firstLineOf(src, OUTCOME_HEADINGS);
@@ -486,11 +498,11 @@ function promotedIssues(plan, io) {
     const m = plan.milestones.find((y) => y.id === x.milestone);
     const where = `${IDEAS_FILE}:${x.closeLine}: ${x.id} is promoted to ${x.milestone}`;
     if (!m) issues.push(`${where}, which is not a milestone of the plan`);
-    else if (!m.brief || !io.has(m.brief)) issues.push(`${where}, which has no brief file to hold its line`);
+    else if (!m.brief || !briefPathAllowed(m.brief) || !io.has(m.brief)) issues.push(`${where}, which has no brief file to hold its line`);
     else {
       let text = "";
       try {
-        text = io.read(m.brief);
+        text = readBrief(io, m.brief);
       } catch {
         issues.push(`${where}, whose brief cannot be read`);
         continue;
@@ -501,17 +513,22 @@ function promotedIssues(plan, io) {
   return issues;
 }
 
+function readBrief(io, file) {
+  if (io.isRegularFile && !io.isRegularFile(file)) throw new Error("brief must be a regular file");
+  return io.read(file);
+}
+
 /** Rule 2: one issue per milestone whose `brief:` is outside the brief folder, missing, or lacks a heading of BRIEF_HEADINGS. */
 function briefIssues(plan, io) {
   const issues = [];
   for (const m of plan.milestones.filter((x) => x.brief)) {
     const where = `${m.file}: brief ${m.brief}`;
-    if (!m.brief.startsWith(`${BRIEF_DIR}/`) || m.brief.split("/").includes("..")) issues.push(`${where} is not under ${BRIEF_DIR}/`);
+    if (!briefPathAllowed(m.brief)) issues.push(`${where} is not under ${BRIEF_DIR}/`);
     else if (!io.has(m.brief)) issues.push(`${where} does not exist`);
     else {
       let parts;
       try {
-        parts = sections(io.read(m.brief));
+        parts = sections(readBrief(io, m.brief));
       } catch {
         issues.push(`${where} cannot be read`);
         continue;
