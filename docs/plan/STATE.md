@@ -2,15 +2,37 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-No active milestone (a file in `milestones/` with `status: active`).
+## M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/4
+
+- In progress: none
+- Next: none — all cards done, check the exit gates with npm run task:verify -- M8
+- budget 4 · planned 4 · added 0
+
+| Card | Work | Status | Evidence |
+|---|---|---|---|
+| [T-M8-01](tasks/M8/T-M8-01.md) | Resume SAF work in Google Gemini with the same gates | ✓ passed | [T-M8-01.json](evidence/T-M8-01.json) · passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate |
+| [T-M8-02](tasks/M8/T-M8-02.md) | Require a UX page for UX review evidence | ✓ passed | [T-M8-02.json](evidence/T-M8-02.json) · passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate |
+| [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | ✓ passed | [T-M8-03.json](evidence/T-M8-03.json) · passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate |
+| [T-M8-04](tasks/M8/T-M8-04.md) | Explain repeated review failures and rework by card | ✓ passed | [T-M8-04.json](evidence/T-M8-04.json) · passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate |
+
+### Exit gates of M8 (checked with `npm run task:verify -- M8`)
+
+| Gate | Criterion | Result |
+|---|---|---|
+| cards | Every M8 card passed verification and independent review or has an explicit owner resolution of a held review. | manual check |
+| owner-slice | Show the owner the Gemini entry point and a run refusing a same-card art page as UX evidence. | ✓ passed 2026-12-19 12:41 |
+| proof | Acceptance coverage, card lint and owner approvals are current. | ✓ passed 2026-12-19 12:41 |
+| quality | The installed copies match the kit and all project checks pass. | ✓ passed 2026-12-19 12:41 |
+| owner | The owner can inspect M7's full signal, the missing outcome evidence and repeated review causes, and accepts M8. | manual check |
+| outcome | The owner records whether the cross-provider walkthrough in the brief worked. | pending: after release (waiting for the owner's answer) |
 
 ## Latest evidence
 
+- T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
+- T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
 - T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — passed 2026-12-19 12:31 (6 commands) · full suite deferred to gate
 - T-M7-32 Keep edit, merge-lock and pack warning checks portable on Windows — passed 2026-12-19 12:29 (6 commands) · full suite deferred to gate
-- T-M7-30 Check the Git release instant with either UTC spelling in the time-gate test — passed 2026-12-19 12:19 (5 commands) · full suite deferred to gate
-- T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration — passed 2026-12-19 12:02 (6 commands) · full suite deferred to gate
-- T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page — passed 2026-12-19 11:54 (8 commands) · full suite deferred to gate
+- T-M8-01 Resume SAF work in Google Gemini with the same gates — passed 2026-12-19 12:27 (8 commands) · full suite deferred to gate
 
 ## Other milestones
 
@@ -22,3 +44,4 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M5 The owner sees progress, and work cannot bloat — done
 - M6 AI-SDLC: the UX/UI loop and field fixes — done
 - M7 Several active milestones, machine room, packs and live work — done
+- M9 Decide what deserves a build — planned

@@ -1,0 +1,16 @@
+{
+  "id": "T-M8-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:21:15.082Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed UX page checks and friction axis. Full lane suite 1295 passed 1 skipped.",
+      "axis": "spec",
+      "head": "d63196e9964022d4b160a9645503471a46b6921f",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:19:59.274Z"
+    }
+  ]
+}

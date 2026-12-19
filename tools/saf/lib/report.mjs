@@ -5,7 +5,8 @@ import { groupFriction } from "./friction.mjs";
 import { imageUsage } from "./images.mjs";
 import { buildMatrix, isSpecFile } from "./matrix.mjs";
 import { DEFAULT_AXIS, REVIEW_AXES, parseReviews, reviewsPath, stopState } from "./reviews.mjs";
-import { EVIDENCE_DIR, PLAN_DIR, RISK_LEVELS, briefOutcome, budgetLine, cardOutcome, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
+import { EVIDENCE_DIR, PLAN_DIR, RISK_LEVELS, budgetLine, cardStatus, formatTime, gateResults, gateWord, sliceOf, titleOf, undeclaredGates } from "./plan.mjs";
+import { productSummary } from "./product.mjs";
 import { TEXT, textFor } from "./text.mjs";
 import { POST_SHIP_KEY, TIME_GATE, dayList, latestPostShip, postShipItems } from "./timegates.mjs";
 
@@ -57,7 +58,7 @@ export function renderReport(input, mid) {
     if (pages.length) cellText += ` · ${r.reviewPage(pages.map(cell).join(", "))}`;
     return stopState(got.rounds, plan.approvals ?? { targets: new Map() }, id) === "accept" ? `${cellText} · ${t.stop.accepted}` : cellText;
   };
-  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), ...briefRows(input, m, r, t), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
+  const out = [r.title(m.id, m.title), "", r.note(c("task:report", m.id)), "", ...ownerSeeRows(plan, m, r, tz), ...productRows(input.product ?? productSummary(plan, m, input)), r.cards, "", r.cardsTable, "|---|---|---|---|---|---|"];
   const reviewed = [];
   const roundsOf = new Map();
   const unreadable = new Set();
@@ -78,7 +79,7 @@ export function renderReport(input, mid) {
   const done = m.cards.filter((id) => ["done", "legacy"].includes(cardStatus(plan, id))).length;
   out.push("", r.doneLine(done, m.cards.length), "", r.gates, "");
   const gates = plan.gateEvidence.get(m.id)?.verified;
-  out.push(gates ? r.gatesChecked(formatTime(gates.at, tz), String(gates.head ?? "").slice(0, 7)) : r.gatesNot(c("task:verify", m.id)), "");
+  out.push(gates ? r.gatesChecked(shownTime(gates.at, tz), String(gates.head ?? "").slice(0, 7)) : r.gatesNot(c("task:verify", m.id)), "");
   out.push(t.gatesTable, "|---|---|---|");
   const results = gateResults(plan.gateEvidence.get(m.id));
   for (const g of m.gates) out.push(`| ${g.id} | ${cell(g.text)} | ${gateWord(t, g, results.find((x) => x.id === g.id))} |`);
@@ -256,36 +257,14 @@ function ownerSeeRows(plan, m, r, tz) {
   return out;
 }
 
-/**
- * Spec sdlc-artifacts rules 4 and 7: the brief's outcome-signal line (when the milestone has a brief) and the milestone's
- * discovery cards with the first line of their `## Outcome`. Each part ends with a blank line; nothing when there is neither.
- */
-function briefRows(input, m, r, t) {
-  const { plan } = input;
-  const out = [];
-  if (m.brief) {
-    let line = null;
-    try {
-      line = input.files.includes(m.brief) ? briefOutcome(input.read(m.brief)) : null;
-    } catch {
-      line = null;
-    }
-    out.push(line ? r.outcomeSignal(line) : r.outcomeSignalNone(m.brief), "");
-  }
-  const found = m.cards.map((id) => plan.cards.get(id)).filter((c) => c?.kind === "discovery");
-  if (found.length) {
-    const rows = found.map((c) => {
-      let line = null;
-      try {
-        line = input.files.includes(c.file) ? cardOutcome(input.read(c.file)) : null;
-      } catch {
-        line = null;
-      }
-      return r.discoveryRow(c.id, c.title, t.status[cardStatus(plan, c.id)], line ?? r.discoveryNoOutcome);
-    });
-    out.push(r.discoveryTitle, "", ...rows, "");
-  }
-  return out;
+function productRows(summary) {
+  const data = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\[/g, "&#91;").replace(/\]/g, "&#93;");
+  return [
+    `## ${summary.title}`, "",
+    data(summary.signal), "",
+    ...summary.decision.flatMap((line) => [data(line), ""]),
+    ...summary.groups.flatMap(({ title, items }) => [`### ${title}`, "", ...items.map((item) => `- ${data(item)}`), ""]),
+  ];
 }
 
 /** The "Where the effort went" section (spec owner-progress rules 15-16): counts from evidence only; old evidence counts as zero. */

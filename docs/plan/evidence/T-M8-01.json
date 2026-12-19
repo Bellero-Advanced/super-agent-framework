@@ -1,0 +1,257 @@
+{
+  "id": "T-M8-01",
+  "milestone": "M8",
+  "status": "done",
+  "started": {
+    "at": "2026-12-19T12:18:30.193Z",
+    "base": "7d9e86b1cf16bae5d38ea3d5d2b14719ebe13717",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 3,
+  "lane": 1,
+  "merges": 1,
+  "branch": "card/T-M8-01",
+  "worktree": ".claude/worktrees/T-M8-01",
+  "verified": {
+    "at": "2026-12-19T12:27:41.175Z",
+    "head": "532ca917c195f25c558493bf2fc05a2397ea50af",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/gemini-provider.test.mjs",
+        "exit": 0,
+        "ms": 4998,
+        "tail": [
+          "ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order",
+          "  ---",
+          "  duration_ms: 556.415972",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "ok 7 - GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "  ---",
+          "  duration_ms: 636.295635",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4963.122471"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/provider-handoff.test.mjs",
+        "exit": 0,
+        "ms": 1849,
+        "tail": [
+          "ok 6 - BRIDGE-AC-04 a failed spec round blocks review even on a clean verified lane",
+          "  ---",
+          "  duration_ms: 187.027152",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "ok 7 - BRIDGE-AC-04 a verified edit reverted before commit invalidates evidence",
+          "  ---",
+          "  duration_ms: 149.527883",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1819.18129"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/codex-native.test.mjs",
+        "exit": 0,
+        "ms": 781,
+        "tail": [
+          "ok 3 - NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permissions",
+          "  ---",
+          "  duration_ms: 493.045593",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "ok 4 - NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "  ---",
+          "  duration_ms: 4.397371",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 751.395276"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 249,
+        "tail": [
+          "> super-agent-framework@0.6.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 600,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "456 scenario(s) in 52 spec(s) · with test 444 · gaps 12 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 221,
+        "tail": [
+          "> super-agent-framework@0.6.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 450 markdown file(s) · 696 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 311,
+        "tail": [
+          "> super-agent-framework@0.6.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1154 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/gemini-provider.test.mjs'",
+        "exit": 0,
+        "ms": 4698,
+        "tail": [
+          "ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order",
+          "  ---",
+          "  duration_ms: 522.837518",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "ok 7 - GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "  ---",
+          "  duration_ms: 612.639446",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4666.830217"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".agents/skills/safgemini/SKILL.md",
+        "GEMINI.md",
+        "README.md",
+        "README.th.md",
+        "bin/cli.mjs",
+        "kit/tools-saf/bin/gemini.mjs",
+        "kit/tools-saf/lib/codex.mjs",
+        "kit/tools-saf/lib/gemini.mjs",
+        "kit/tools-saf/lib/providers.mjs",
+        "test/unit/gemini-provider.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".agents/skills/safgemini/SKILL.md": "b6c4326bc3cfd6bf63f0c6da5ac801210bcdb2f3",
+        "GEMINI.md": "65a3bbe8d4c3ebd55cfa46d109b101e50e152a79",
+        "README.md": "1bab78029d41b727f1c57a379aa57016ce2a7743",
+        "README.th.md": "ce15eb6ad6459a15636f0e0e5b9aea1d64d5e501",
+        "bin/cli.mjs": "401a41e132147701a1867903675e4f9b88bb110c",
+        "kit/tools-saf/bin/gemini.mjs": "7c78d5c6c9125c6421225bba27c1a92c2101d8e5",
+        "kit/tools-saf/lib/codex.mjs": "35253cce97a4c279f0773846306e175b5821ab15",
+        "kit/tools-saf/lib/gemini.mjs": "c7d3ffe6b5d1b5b8d534f869a2cbb8f43d9b7d6d",
+        "kit/tools-saf/lib/providers.mjs": "ec9bdbfe6bda3a6ee4e6eae7f48bfc2e7583dc43",
+        "test/unit/gemini-provider.test.mjs": "da19c72cf278417f3d252a43104a972c00b96f1e"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "GEM-AC-01",
+        "GEM-AC-02",
+        "GEM-AC-03",
+        "GEM-AC-04"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 272,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 235,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/gemini-provider.test.mjs"
+      ]
+    }
+  }
+}

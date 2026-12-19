@@ -11,23 +11,26 @@ const hooks = Object.fromEntries(events.map((event) => [event, [{
   hooks: [{ type: "command", command: 'node "$(git rev-parse --show-toplevel)/tools/saf/bin/codex.mjs" hook', timeout: 60 }],
 }]]));
 
-// Keep the files additive. A local role or hook may contain project policy.
-export function installCodex(root, log = () => {}) {
-  function add(rel, body) {
-    const parts = rel.split("/");
-    const name = parts.pop();
-    let dir = root;
-    for (const part of parts) {
-      dir = join(dir, part);
-      const info = stat(dir);
-      if (info && !info.isDirectory()) throw new Error(`Unsafe directory: ${dir}`);
-      if (!info) mkdirSync(dir);
-    }
-    const path = join(dir, name);
-    const info = stat(path);
-    if (!info) writeFileSync(path, body, { flag: "wx" });
-    else if (!info.isFile() || readFileSync(path, "utf8") !== body) log(`Preserved custom ${rel}. Review its SAF integration manually.`);
+// Additive provider files may contain local policy.
+export function addProviderFile(root, rel, body, onConflict) {
+  const parts = rel.split("/");
+  const name = parts.pop();
+  let dir = root;
+  for (const part of parts) {
+    dir = join(dir, part);
+    const info = stat(dir);
+    if (info && !info.isDirectory()) throw new Error(`Unsafe directory: ${dir}`);
+    if (!info) mkdirSync(dir);
   }
+  const path = join(dir, name);
+  const info = stat(path);
+  if (!info) writeFileSync(path, body, { flag: "wx" });
+  else if (!info.isFile() || readFileSync(path, "utf8") !== body) onConflict(rel, info);
+}
+
+export function installCodex(root, log = () => {}) {
+  const add = (rel, body) => addProviderFile(root, rel, body,
+    () => log(`Preserved custom ${rel}. Review its SAF integration manually.`));
   add(".codex/hooks.json", JSON.stringify({ hooks }, null, 2) + "\n");
   const shared = join(root, ".claude");
   if (!stat(shared)?.isDirectory()) return;
@@ -46,6 +49,14 @@ export function installCodex(root, log = () => {}) {
     };
     add(`.codex/agents/${name}.toml`, Object.entries(fields).map(([k, v]) => `${k} = ${JSON.stringify(v)}\n`).join(""));
   }
+  addSharedSkills(root, add);
+  log("Review Codex hooks with /hooks. After setup or skill changes run node tools/saf/bin/codex.mjs sync.");
+}
+
+// Both providers use one reference per installed skill. Only follow real source directories and files.
+export function addSharedSkills(root, add) {
+  const shared = join(root, ".claude");
+  if (!stat(shared)?.isDirectory()) return;
   const skills = join(shared, "skills");
   for (const name of names(skills)) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(name) || !stat(join(skills, name))?.isDirectory() || !stat(join(skills, name, "SKILL.md"))?.isFile()) continue;
@@ -57,7 +68,6 @@ description: Use the shared SAF ${name} skill when requested.
 Read .claude/skills/${name}/SKILL.md first. Follow its instructions with the same role and approval limits. Resolve its references relative to .claude/skills/${name}/.
 `);
   }
-  log("Review Codex hooks with /hooks. After setup or skill changes run node tools/saf/bin/codex.mjs sync.");
 }
 
 export function runHook(root, input, invoke = (name, data) => spawnSync(process.execPath,

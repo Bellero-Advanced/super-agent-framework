@@ -1,0 +1,30 @@
+{
+  "id": "T-M8-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:26:04.044Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Prevent linked nested core skill writes during upgrade and init with answers. Do not infer setup from an upgrade manifest. Separate Gemini entry from a skill named gemini and test both orders.",
+      "axis": "spec",
+      "head": "8fc927a10c9c2317b235c6723480c294d75dc0b7",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T12:23:15.484Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T12:29:16.293Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed mixed installs, setup guidance, linked destinations, role and skill references and handoff after three regression fixes.",
+      "axis": "spec",
+      "head": "e50cb41de5a2827afd915c34f8ef27800a17393e",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-19T12:27:41.175Z"
+    }
+  ]
+}

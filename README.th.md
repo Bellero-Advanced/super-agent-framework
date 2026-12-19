@@ -83,24 +83,38 @@ bun หรือไม่มี package manager · ทดสอบบน Linux �
 
 เอกสารของตัว framework เป็นภาษาอังกฤษ ([ตาราง](README.md#documentation)) ส่วนเอกสารที่ SAF สร้างในโปรเจคเป็นภาษาที่คุณเลือก
 (ไทยได้ทั้งหมด) · [การ์ดและสาย](docs/card-lifecycle.md) · [คำถามตั้งค่า](docs/setup-questions.md) ·
-[skill](docs/skills.md) · [ร่วมพัฒนา](CONTRIBUTING.md) · [แผนต่อไป](ROADMAP.md)
+[skill](docs/skills.md) · [ย้ายโปรเจคจากเครื่องมืออื่นมาใช้ SAF](docs/migrate.md) · [ร่วมพัฒนา](CONTRIBUTING.md) · [แผนต่อไป](ROADMAP.md)
 
 ## สัญญาอนุญาต
 
 [MIT](LICENSE)
 
-## สลับระหว่าง Claude Code และ Codex
+## สลับระหว่าง Claude Code, Codex และ Gemini
 
 โครงการใหม่ใช้ `saf init --provider both` โครงการที่ใช้ SAF อยู่แล้วใช้ `saf upgrade --provider both`
-ค่าเริ่มต้นคือ `claude` ส่วน `codex` และ `both` เพิ่ม AGENTS.md และสกิล SAF ของ Codex
-ทั้งสองค่ายใช้บทบาท กฎ และสกิลชุดเดียวกันใน .claude ระบบเก็บไฟล์คำสั่งที่คุณเขียนเองไว้
-ถ้าติดตั้งครั้งแรกใน Codex ให้สั่งทำตาม .claude/skills/saf-setup/SKILL.md
+ถ้าใช้ Gemini ให้รัน `saf init --provider gemini` หรือ `saf upgrade --provider gemini`
+ทั้งสองคำสั่งใช้ `--provider all` ได้เมื่อต้องการเพิ่มทั้ง Codex และ Gemini ค่าเริ่มต้นคือ `claude`
+ทุกโหมดติดตั้งไฟล์ SAF ชุดเดียวกัน ส่วน `codex` และ `both` เพิ่มการรองรับ Codex
+และ `gemini` เพิ่ม GEMINI.md กับไฟล์อ้างอิงสกิลใน .agents/skills
+ถ้าตั้งค่าครั้งแรกใน Codex หรือ Gemini ให้เปิดโปรเจคแล้วทำตาม .claude/skills/saf-setup/SKILL.md
 
 เมื่อชนลิมิต ให้หยุดตัวที่กำลังเขียนงาน แล้วเปิดอีกค่ายที่รีโปเดิม
 รัน `node tools/saf/bin/handoff.mjs` จาก main หรือ worktree ของการ์ด
 อ่านการ์ดและประวัติตรวจงาน ตรวจทั้งไฟล์ที่ stage แล้วและยังไม่ได้ stage แล้วทำต่อใน worktree ที่แสดง
-Codex ต้องอ่านกฎที่เกี่ยวกับไฟล์เอง เพราะ hook ของ Claude ไม่ทำงานอัตโนมัติใน Codex
-ใช้เกณฑ์ทดสอบ การอนุมัติของเจ้าของ และผู้ตรวจอิสระตามเดิม คำสั่งนี้ไม่ส่งบทสนทนาหรือเปิด session ใหม่
+ใน Codex หรือ Gemini ให้อ่านกฎใน .claude/rules ที่ตรงกับไฟล์ก่อนแก้ไข
+ใช้เกณฑ์ทดสอบ การอนุมัติของเจ้าของ และผู้ตรวจอิสระตามเดิม คำสั่ง handoff อ่านข้อมูลจาก Git worktree และหลักฐานของ SAF
+
+ให้ commit ไฟล์งานก่อนรัน `npm run task:verify -- <id>` แล้วค่อย commit หลักฐานแยก
+ถ้า commit ไฟล์งานกับหลักฐานพร้อมกันหลังตรวจแล้ว handoff อาจให้ตรวจใหม่แม้ค่าแฮชของไฟล์ยังตรงกัน
+ให้รันคำสั่งเดิมโดยที่ worktree ไม่มีไฟล์งานค้าง แล้ว commit เฉพาะหลักฐานใหม่ก่อนส่งให้ผู้ตรวจ
+
+### ตั้งค่า Gemini
+
+อ่านขั้นตอนใน GEMINI.md แล้วใช้บทบาทจาก .claude/agents และสกิลจาก .claude/skills
+หลังตั้งค่าหรือแก้สกิล ให้รัน `node tools/saf/bin/gemini.mjs sync` เพื่อเพิ่มไฟล์อ้างอิงสกิลที่ยังขาด
+คำสั่งนี้เก็บไฟล์ที่คุณแก้เองไว้ ถ้ามีข้อความแจ้งว่า GEMINI.md หรือสกิลเป็นไฟล์ที่คุณแก้เอง
+ให้เพิ่ม .claude/commands/saf.md และ `node tools/saf/bin/handoff.mjs` ในคำสั่งของโปรเจค
+Gemini ใช้ไฟล์คำสั่งของโปรเจค โดย SAF ไม่ติดตั้ง hook หรือบทบาทเฉพาะของ Gemini
 
 ### ตั้งค่า Codex
 

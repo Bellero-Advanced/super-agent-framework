@@ -1,4 +1,5 @@
 import { installCodex } from "./codex.mjs";
+import { installGemini } from "./gemini.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -7,8 +8,17 @@ import { loadConfig } from "./config.mjs";
 import { activeCards, loadPlan } from "./plan.mjs";
 import { stopState } from "./reviews.mjs";
 
+export const PROVIDERS = {
+  claude: { claude: true },
+  codex: { codex: true },
+  both: { claude: true, codex: true },
+  gemini: { gemini: true },
+  all: { claude: true, codex: true, gemini: true },
+};
+export const providerChoices = Object.keys(PROVIDERS).join("|");
+
 export function provider(value = "claude") {
-  if (!["claude", "codex", "both"].includes(value)) throw new Error("Expected --provider claude|codex|both");
+  if (!Object.hasOwn(PROVIDERS, value)) throw new Error(`Expected --provider ${providerChoices}`);
   return value;
 }
 
@@ -45,7 +55,12 @@ ${instructions}`;
 
 // Both clients consume the same role and skill sources. Never replace user instructions.
 export function installProvider(root, value, log = () => {}) {
-  if (provider(value) === "claude") return;
+  const { codex, gemini } = PROVIDERS[provider(value)];
+  if (gemini) installGemini(root, log);
+  if (codex) installCodexProvider(root, log);
+}
+
+function installCodexProvider(root, log) {
   let dir = root;
   for (const part of [".agents", "skills", "saf"]) {
     dir = join(dir, part);
