@@ -42,6 +42,20 @@
       "head": "a24fb4e95c9858c8dc922855b8aea2e84511d868",
       "verifyAttempts": 6,
       "verifyAt": "2026-12-19T10:19:30.719Z"
+    },
+    {
+      "round": 4,
+      "at": "2026-12-19T10:53:00.061Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Reused pack name at another path consumes a null record while original renamed source mismatches. Skipped symlink-only install claims the folder and retires notes from a missing configured pack.",
+      "axis": "spec",
+      "head": "ff71d554565d80806c1bfe544f33ddaea9587669",
+      "verifyAttempts": 7,
+      "verifyAt": "2026-12-19T10:51:10.016Z"
     }
   ]
 }
