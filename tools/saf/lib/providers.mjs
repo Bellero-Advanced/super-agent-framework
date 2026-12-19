@@ -1,8 +1,8 @@
 import { installCodex } from "./codex.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { fileHash } from "./git.mjs";
+import { dirname, join, resolve } from "node:path";
+import { fileHash, samePath } from "./git.mjs";
 import { loadConfig } from "./config.mjs";
 import { activeCards, loadPlan } from "./plan.mjs";
 import { stopState } from "./reviews.mjs";
@@ -69,9 +69,17 @@ function git(root, ...args) {
   return result.stdout.trimEnd();
 }
 
+/** Refuse redirected lanes even when the link target is a registered worktree. */
+function isUnredirectedDirectory(lane) {
+  for (let path = lane; dirname(path) !== path; path = dirname(path)) {
+    if (!lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) return false;
+  }
+  return true;
+}
+
 export function handoff(cwd) {
   const trees = git(cwd, "worktree", "list", "--porcelain", "-z").split("\0").filter((s) => s.startsWith("worktree ")).map((s) => s.slice(9));
-  const root = realpathSync(trees[0]);
+  const root = realpathSync.native(trees[0]);
   const plan = loadPlan(root, loadConfig(root));
   if (plan.issues.length) throw new Error(`Plan needs attention: ${plan.issues.join(", ")}`);
   return activeCards(plan).map((card) => {
@@ -82,7 +90,7 @@ export function handoff(cwd) {
     const stop = stopState(reviews, plan.approvals, id);
     const summary = { id, title: card.title, role: card.role, effort: start.started?.effort, lane, card: card.file,
       specs: card.spec, touch: card.touch, dontTouch: card.dontTouch, criteria: card.criteria, reviews, stop };
-    if (!existsSync(lane) || !trees.includes(realpathSync(lane)) || realpathSync(lane) !== lane) {
+    if (!existsSync(lane) || !isUnredirectedDirectory(lane) || !trees.some((path) => samePath(path, lane))) {
       return { ...summary, next: "Missing or unexpected worktree. Inspect task:resume from main." };
     }
     const branch = git(lane, "branch", "--show-current");
