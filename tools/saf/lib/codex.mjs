@@ -71,8 +71,13 @@ export function runHook(root, input, invoke = (name, data) => spawnSync(process.
   };
   if (event === "SessionStart") return call("session-start");
   if (event === "Stop") {
-    const message = JSON.parse(call("check-stop") || "{}").hookSpecificOutput?.additionalContext;
-    return JSON.stringify(message ? { systemMessage: message } : {});
+    // Exit 2 would instruct Codex to continue. A failed advisory check must never do that.
+    try {
+      const message = JSON.parse(call("check-stop") || "{}").hookSpecificOutput?.additionalContext;
+      return JSON.stringify(typeof message === "string" ? { systemMessage: message } : {});
+    } catch {
+      return JSON.stringify({ systemMessage: "SAF Stop check unavailable. Check the card evidence manually." });
+    }
   }
   if (event !== "PreToolUse") throw new Error("Unknown Codex hook");
   if (input.tool_name === "Bash") call("pre-bash");
