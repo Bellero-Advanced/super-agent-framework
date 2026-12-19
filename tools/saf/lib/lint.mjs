@@ -3,6 +3,7 @@ import { UI_PATHS, hasUiRule } from "./config.mjs";
 import { rowsForCard } from "./backlog.mjs";
 import { diskIo } from "./plan.mjs";
 import { listRepoFiles } from "./git.mjs";
+import { isAgentLoaded } from "./docs.mjs";
 import { expandBraces, globToRegExp, matchesAny, toGlob, touchOverlaps } from "./glob.mjs";
 import { codeSpans, findSection, sections } from "./markdown.mjs";
 import { parseSpecScenarios } from "./matrix.mjs";
@@ -27,6 +28,7 @@ export const LINT_RULES = {
   "scenario-unknown": { level: "error", message: (id) => `scenario ${id} is in the acceptance table of none of the card's specs` },
   "scenario-no-spec": { level: "warn", message: () => "the card has scenarios but no spec: — the ids cannot be checked" },
   "touch-tests": { level: "warn", message: (list) => `these tests read files this card changes — add them to touch if the change breaks them: ${list}` },
+  "touch-docs": { level: "warn", message: (list) => `these docs and test helpers name files this card changes — add them to touch if the change makes them wrong: ${list}` },
   "backlog-open": { level: "warn", message: (row) => `open review-backlog row ${row.id} on ${row.file} (${row.note}) — fold it in and name ${row.id} in the card, or leave it open` },
   "approved-file": { level: "warn", message: (path, a) => `${path} has a current owner approval (${a.target} #${a.n}) — changing it needs a new owner approval` },
   "live-order": { level: "warn", message: () => "role release-operator without live: true — a card that acts on a live system sets live: true and names the active allow orders in orders: (docs/plan/orders.md)" },
@@ -47,13 +49,16 @@ export const LINT_RULES = {
 export const LINT_LIMITS = { listed: 8 };
 
 /** Rule 15 of docs/specs/sdlc-artifacts.md: the rules about the card as a whole that a "Done when" line can silence with `— lint ok: <rule>: <reason>` (`ready-pick` and `ready-question` cannot — only the owner's answer clears them, and a mark naming one is a `lint-mark` error). */
-export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios", "package-unreadable"];
+export const LINT_SILENCEABLE = ["dev-server", "path-requires", "ready-scenarios", "package-unreadable", "touch-docs"];
 
 /** Rule 9: file names so common that a test mentioning one says nothing about the card (`touch-tests` leaves them out). */
 export const LINT_COMMON_NAMES = ["package.json", "package-lock.json", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", ".gitignore", "index.js", "index.mjs", "index.ts"];
 
 /** Rule 9: where a project's test files are when `stack.commands.testFiles` holds no glob. */
 export const LINT_TEST_GLOBS = ["test/**", "**/*.test.*"];
+
+/** Rule 15: Markdown files `touch-docs` leaves out — the designer owns the plan, the archive and the specs, and the card already edits the changelog. */
+export const LINT_DOC_SKIP = ["docs/plan/**", "docs/archive/**", "docs/specs/**", "CHANGELOG.md"];
 
 /** Rule 4: words of a package manager's own commands that are not a script name (`pnpm install` is not a script). */
 const PM_COMMANDS = ["install", "i", "add", "remove", "rm", "update", "up", "exec", "dlx", "init", "publish", "pack", "link", "unlink", "audit", "outdated", "list", "ls", "why", "cache", "config", "create", "workspace", "workspaces", "global", "info", "login", "logout", "version"];
@@ -238,26 +243,57 @@ const testGlobs = (config) => {
   return own.length ? own : LINT_TEST_GLOBS;
 };
 
-/**
- * Rule 9 (`touch-tests`): the test files outside the card's touch that name a file the card's touch lists — all of them, in
- * the order of `io.files()`. `task:verify --quick` (docs/specs/fix-rounds.md rule 1) runs them with the card's own tests.
- */
-export function touchTests(plan, card, io, read = (rel) => {
+/** Rules 9 and 15: the file names of the non-test, non-glob entries of the card's touch that a text can name (`LINT_COMMON_NAMES` left out). */
+function changedNames(plan, card) {
+  return card.touch
+    .filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)))
+    .map((t) => t.split("/").pop())
+    .filter((n) => !LINT_COMMON_NAMES.includes(n));
+}
+
+const ownTestGlobs = (config) => String(config?.stack?.commands?.testFiles ?? "").split(/\s+/).filter((w) => /[*?]/.test(w));
+
+const readOrNull = (io) => (rel) => {
   try {
     return io.read(rel);
   } catch {
     return null;
   }
-}) {
-  const changed = card.touch.filter((t) => !/[*?{]/.test(t) && !t.endsWith("/") && !isTestFile(t) && !matchesAny(t, testGlobs(plan.config)));
-  if (!changed.length || !io.files) return [];
-  const own = String(plan.config?.stack?.commands?.testFiles ?? "").split(/\s+/).filter((w) => /[*?]/.test(w));
+};
+
+/**
+ * Rule 9 (`touch-tests`): the test files outside the card's touch that name a file the card's touch lists — all of them, in
+ * the order of `io.files()`. `task:verify --quick` (docs/specs/fix-rounds.md rule 1) runs them with the card's own tests.
+ */
+export function touchTests(plan, card, io, read = readOrNull(io)) {
+  const names = changedNames(plan, card);
+  if (!names.length || !io.files) return [];
+  const own = ownTestGlobs(plan.config);
   const tests = io.files().filter((f) => (isTestFile(f) || matchesAny(f, own)) && !matchesAny(f, card.touch) && !matchesAny(f, card.dontTouch));
-  const names = changed.map((t) => t.split("/").pop()).filter((n) => !LINT_COMMON_NAMES.includes(n));
   return tests.filter((f) => {
     const text = read(f);
     return text !== null && names.some((n) => mentions(text, n));
   });
+}
+
+/**
+ * Rule 15 (`touch-docs`): the Markdown files (outside `LINT_DOC_SKIP`) and the test helpers outside the card's touch and
+ * dont_touch that name a file the card's touch lists — agent-loaded docs first, then the order of `io.files()`. Reads only.
+ */
+export function touchDocs(plan, card, io, read = readOrNull(io)) {
+  const names = changedNames(plan, card);
+  if (!names.length || !io.files) return [];
+  const globs = testGlobs(plan.config);
+  const own = ownTestGlobs(plan.config);
+  const hits = io.files().filter((f) => {
+    if (matchesAny(f, card.touch) || matchesAny(f, card.dontTouch)) return false;
+    const doc = f.endsWith(".md") && !matchesAny(f, LINT_DOC_SKIP);
+    const helper = !f.endsWith(".md") && matchesAny(f, globs) && !isTestFile(f) && !matchesAny(f, own);
+    if (!doc && !helper) return false;
+    const text = read(f);
+    return text !== null && names.some((n) => mentions(text, n));
+  });
+  return [...hits.filter(isAgentLoaded), ...hits.filter((f) => !isAgentLoaded(f))];
 }
 
 /**
@@ -364,6 +400,12 @@ export function lintCard(plan, card, io) {
   if (hits.length) {
     const shown = hits.slice(0, LINT_LIMITS.listed);
     add("touch-tests", `${shown.join(", ")}${hits.length > shown.length ? `, and ${hits.length - shown.length} more` : ""}`);
+  }
+
+  const docs = touchDocs(plan, card, io, read);
+  if (docs.length) {
+    const shown = docs.slice(0, LINT_LIMITS.listed);
+    addCard("touch-docs", `${shown.join(", ")}${docs.length > shown.length ? `, and ${docs.length - shown.length} more` : ""}`);
   }
 
   for (const row of rowsForCard(card, plan.backlog?.rows ?? [])) if (!new RegExp(`(?<![\\w-])${row.id}(?!\\d)`).test(src)) add("backlog-open", row);
