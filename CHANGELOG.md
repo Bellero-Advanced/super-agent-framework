@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Added
+
+- Set up Gemini alongside Claude Code and Codex with `--provider all`, or select `--provider gemini`. Resume existing cards with the shared handoff command.
+- Use `$saf-plan` in Codex to plan a milestone. Generated roles and skill references now include trigger descriptions from their source files. Sync updates recognized older generated files and reports local overrides.
+- Check a discovery decision before building. Record actual use and payment separately, and optionally compare acquisition costs including sales time against contribution per customer. Dependent builds wait for a verified build decision and approval of the current evidence.
+- Inspect product decisions and outcomes in milestone reports. Run `node tools/saf/bin/factory.mjs M8` to identify recurring review findings and follow-up checks.
+- The source repository includes a local migration tool for installing SAF beside active LWF work. See [the migration guide](docs/migrate.md) for supported projects and limitations.
+
+### Fixed
+
+- Codex now displays warnings from SAF guards on allowed commands and patch edits. A denied operation still stops immediately.
+- UX review evidence must reference a UX review page. An art review page for the same card no longer qualifies.
+
 ## 0.6.1 — 2026-12-19
 
 ### Fixed
