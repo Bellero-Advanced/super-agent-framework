@@ -249,3 +249,17 @@ test("ART-AC-07 the templates and creative skills explain the review and key-fre
     assert.match(text.replace(/\s+/g, " "), /pass(?:es)?[^.]*before[^.]*owner/i);
   }
 });
+
+test("ART-AC-07 a read-only Codex reviewer hands the full Markdown to the main session", () => {
+  const reviewer = read(KIT, "templates/agents/art-reviewer.md");
+  const skill = read(PACK, "skills/art-review/SKILL.md");
+  const docs = read(REPO, "docs/packs.md");
+  for (const source of [reviewer, skill, docs]) {
+    const text = source.replace(/\s+/g, " ");
+    assert.match(text, /Codex[^.]*read-only/i);
+    assert.match(text, /return[^.]*complete[^.]*Markdown/i);
+    assert.match(text, /main session saves[^.]*unchanged[^.]*and renders/i);
+    assert.match(text, /Claude Code[^.]*writes are allowed[^.]*review/i);
+    assert.match(text, /review `\.md`[^.]*generated `\.html`[^.]*`touch`/i);
+  }
+});
