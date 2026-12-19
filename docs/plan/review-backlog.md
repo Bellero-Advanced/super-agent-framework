@@ -373,3 +373,5 @@ Small review findings that do not justify another review round: a stale comment,
 - B-252 → folded · 2026-12-19 · T-M11-06
 - B-189 → folded · 2026-12-19 · T-M11-06
 - B-225 → folded · 2026-12-19 · T-M11-06
+- B-265 · 2026-12-19 · T-M11-01 · test/unit/codex-session-start.test.mjs · lintable · Cases 2 and 3 create temp git repos with gitRepo() and never clean up (no after(cleanup)); the injected invoke does not need a repo at all
+- B-266 · 2026-12-19 · T-M11-01 · test/unit/codex-session-start.test.mjs · - · No test pins rule 11's sentence that a failed session-start run still throws; add one assert.throws with status 1
