@@ -1,0 +1,16 @@
+{
+  "id": "T-M11-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T23:34:52.648Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (data, text, refactor): rules 22-25 met; edited files kept; second run no-op; fakes moved without loss. Brief template manifest hash checked equal.",
+      "axis": "spec",
+      "head": "2d4b7bdec194d32dcd9369d791caa36b2211375b",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:30:28.040Z"
+    }
+  ]
+}
