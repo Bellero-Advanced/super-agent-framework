@@ -1,10 +1,18 @@
 import { createHash } from "node:crypto";
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { currentFileApprovals } from "./approvals.mjs";
+import { scriptCommand } from "./config.mjs";
 
-// discovery-decision rules 1–7. Diagnostics carry field names and fixed guidance only.
+// discovery-decision rules 1–11. Diagnostics carry field names and fixed guidance only.
 const text = {
   en: {
+    holdDeclaration: "Restore decision_output and verify the discovery again.",
+    holdVerify: (verify) => `The current decision needs passing verification. Run ${verify} (restart a passed discovery first).`,
+    holdConclusion: (choice) => `The decision is ${choice}. Run a new experiment or drop the build.`,
+    holdComma: "Rename the decision file to remove commas, update decision_output, output and touch, then verify again before seeking approval.",
+    holdApproval: (approve) => `The current decision needs explicit owner approval. From main, after the owner agrees, run ${approve}.`,
+    holdLaneApproval: (file) => `${file} changed in the lane. Undo the lane's approval edit and record the owner's approval from main.`,
     usage: "Run node tools/saf/bin/discovery.mjs <discovery-id>.",
     unknown: "Use the ID of a card in docs/plan/tasks/.",
     project: "Check saf.config.json and the project plan, then rerun the checker from the project folder.",
@@ -44,6 +52,12 @@ const text = {
     },
   },
   th: {
+    holdDeclaration: "คืนค่า decision_output แล้วตรวจการ์ดสำรวจอีกครั้ง",
+    holdVerify: (verify) => `ต้องตรวจผลการตัดสินใจฉบับปัจจุบันให้ผ่าน รัน ${verify} (ถ้าการ์ดสำรวจผ่านแล้ว ให้เริ่มใหม่ด้วย --restart ก่อน)`,
+    holdConclusion: (choice) => `ผลการตัดสินใจคือ ${choice} ให้ทดลองใหม่หรือยกเลิกการสร้างฟีเจอร์นี้`,
+    holdComma: "เปลี่ยนชื่อไฟล์ผลให้ไม่มีจุลภาค อัปเดต decision_output, output และ touch แล้วตรวจให้ผ่านอีกครั้งก่อนขออนุมัติ",
+    holdApproval: (approve) => `ต้องได้รับอนุมัติผลฉบับปัจจุบันจากเจ้าของงาน เมื่อเจ้าของงานตกลง ให้รัน ${approve} จากโฟลเดอร์หลัก`,
+    holdLaneApproval: (file) => `${file} ถูกแก้ในเลน ให้คืนไฟล์แล้วบันทึกคำอนุมัติของเจ้าของงานจากโฟลเดอร์หลัก`,
     usage: "ใช้คำสั่ง node tools/saf/bin/discovery.mjs <รหัสการ์ด discovery>",
     unknown: "ใช้รหัสการ์ดที่อยู่ใน docs/plan/tasks/",
     project: "ตรวจ saf.config.json และแผนงาน แล้วรันคำสั่งนี้อีกครั้งจากโฟลเดอร์โปรเจกต์",
@@ -199,6 +213,54 @@ export function readDiscoveryDecision(root, card) {
   const errors = fieldErrors(document, card.outcome);
   if (errors.length) return { errors };
   return { errors, document, decision: { path, sha256: createHash("sha256").update(bytes).digest("hex") } };
+}
+
+// Keep prior opt-ins visible when the declaration is removed or verification is restarted.
+export const previouslyOptedIn = (evidence) => evidence?.decisionRecorded === true || evidence?.verified?.decision !== undefined;
+export const optedInDiscovery = (card, evidence) => card?.decisionOutput !== undefined || previouslyOptedIn(evidence);
+
+/** Rules 8–10: first unsatisfied decision among the nearest discoveries on the build's dependency branches. */
+export function discoveryHold(plan, card) {
+  if (card.kind !== "build") return null;
+  const { config, root, cards, evidence, approvals } = plan;
+  const lang = config.people.docLanguage;
+  const t = discoveryText(lang);
+  const command = (name, args) => scriptCommand(config.stack.packageManager, name, args);
+  const visited = new Set([card.id]);
+  const queue = [...card.depends];
+  let current;
+  for (const id of queue) {
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const dependency = cards.get(id);
+    if (!dependency) continue;
+    const ev = evidence.get(id);
+    if (!optedInDiscovery(dependency, ev)) {
+      if (dependency.kind === "build") queue.push(...dependency.depends);
+      continue;
+    }
+    const path = dependency.decisionOutput;
+    if (!path) return `${id} · ${t.holdDeclaration}`;
+    const verify = command("task:verify", id);
+    if (ev?.status !== "done" || ev.verified?.pass !== true) return `${id} · ${t.holdVerify(verify)}`;
+    const checked = readDiscoveryDecision(root, dependency);
+    if (checked.errors.length) return `${id} · ${discoveryErrorLine(checked.errors[0], lang)} ${t.holdVerify(verify)}`;
+    if (checked.decision.path !== ev.verified.decision?.path || checked.decision.sha256 !== ev.verified.decision.sha256) {
+      return `${id} · ${t.holdVerify(verify)}`;
+    }
+    const choice = checked.document.decision;
+    if (choice !== "build") return `${id} · ${t.holdConclusion(choice)}`;
+    current ??= currentFileApprovals(approvals);
+    const approval = current.get(path);
+    const record = approval?.target === id ? approvals.targets.get(id)?.[approval.n - 1] : null;
+    if (record?.pick !== "build" || !record.said.trim() || approval.sha256 !== checked.decision.sha256) {
+      if (path.includes(",")) return `${id} · ${t.holdComma}`;
+      const shownPath = /[$`%!]/u.test(path) ? "<decision-file>" : path;
+      const approve = command("task:approve", `${id} --files "${shownPath}" --pick build --said "<owner words>"`);
+      return `${id} · ${t.holdApproval(approve)}`;
+    }
+  }
+  return null;
 }
 
 export const discoveryErrorLine = (error, lang) => `${error.field} · ${discoveryText(lang)[error.problem]}`;

@@ -88,6 +88,31 @@ node tools/saf/bin/discovery.mjs T-M1-01
 
 Describe interviews, praise and stated intent as `reported`. Use an anonymized source for `reported` or `observed` signals. Explain `unknown` in the signal's note. Choose `stop` if the stop rule was triggered and record what would justify reconsidering in `nextStep`. If the card has an Outcome line, start it with `build`, `iterate`, or `stop` to match the decision. For `stop`, `do not build` also works. Verification checks the same fields and records the checked file path and SHA-256 digest when it passes.
 
+### Link the build and record the owner's choice
+
+Add the discovery ID to the build card's dependencies. Use a filename without commas for the decision so the approval command can address it.
+
+```yaml
+kind: build
+depends: [T-M1-01]
+```
+
+If the discovery concludes `iterate` or `stop`, or the evidence misses the threshold, run a new experiment or drop the build. A follow-up discovery can depend on the earlier experiment. Link a build based on the new result to the follow-up discovery. Unrelated work remains eligible.
+
+When verification has passed with `build` and the owner explicitly approves the evidence and slice, record the decision from the main folder. Replace the quoted example with the owner's actual words and commit the approval file the command prints. `--pick build` is the decision. A milestone Go leaves this file approval outstanding.
+
+```sh
+npm run task:approve -- T-M1-01 --files docs/discovery/repair-export.json --pick build --said "<owner words>"
+```
+
+If the decision file moves, update `decision_output`, `output` and `touch` together. Restore an accidentally removed declaration. For changed evidence, restart the passed discovery and verify the current bytes again. Show the changes to the owner and record a fresh approval. If verify reports an older approval on the edited file, record the fresh approval after the owner agrees, then rerun verify. Both checks must pass before a dependent build can start, resume or merge.
+
+```sh
+npm run task:start -- T-M1-01 --restart
+npm run task:verify -- T-M1-01
+npm run task:next -- --parallel
+```
+
 ## ภาษาไทย
 
 ก่อนทดสอบความต้องการ ให้เพิ่มข้อมูลต่อไปนี้ในการ์ดสำรวจ ถ้ามีรายการ `output` และ `touch` อยู่แล้ว ให้เพิ่มพาธไฟล์ในรายการเดิม
@@ -175,3 +200,28 @@ node tools/saf/bin/discovery.mjs T-M1-01
 ```
 
 ใช้ `reported` สำหรับข้อมูลจากการสัมภาษณ์ คำชม และความตั้งใจที่ผู้ใช้บอก ระบุแหล่งข้อมูลที่ไม่เปิดเผยตัวบุคคลสำหรับ `reported` และ `observed` ถ้าเป็น `unknown` ให้อธิบายในหมายเหตุ เมื่อเข้าเงื่อนไขหยุด ให้เลือก `stop` และเขียนใน `nextStep` ว่าหลักฐานอะไรจะทำให้พิจารณาอีกครั้ง ถ้าการ์ดมีบรรทัดผลที่ได้ ให้ขึ้นต้นด้วย `build`, `iterate` หรือ `stop` ให้ตรงกับผลใน JSON สำหรับ `stop` ใช้ `do not build` ได้เช่นกัน ตอน verify ระบบตรวจข้อมูลชุดเดียวกัน และเมื่อผ่านจะบันทึกพาธไฟล์ที่ตรวจพร้อมค่า SHA-256 ของไฟล์
+
+### เชื่อมการ์ดสร้างงานและบันทึกคำอนุมัติของเจ้าของงาน
+
+เพิ่มรหัสการ์ดสำรวจในรายการงานที่การ์ดสร้างงานต้องรอ ตั้งชื่อไฟล์ผลโดยไม่มีจุลภาคเพื่อให้คำสั่งอนุมัติระบุไฟล์ได้
+
+```yaml
+kind: build
+depends: [T-M1-01]
+```
+
+ถ้าผลเป็น `iterate` หรือ `stop` หรือหลักฐานไม่ถึงเป้า ให้ทดลองใหม่หรือยกเลิกการสร้างฟีเจอร์ การ์ดสำรวจรอบใหม่สามารถรอการ์ดสำรวจเดิมได้ ถ้าจะสร้างจากผลรอบใหม่ ให้การ์ดสร้างงานระบุการ์ดสำรวจรอบใหม่ใน `depends` งานที่ไม่เกี่ยวข้องยังเริ่มได้
+
+เมื่อการ์ดสำรวจตรวจผ่านด้วยผล `build` และเจ้าของงานอนุมัติหลักฐานและขอบเขตงานอย่างชัดเจน ให้บันทึกจากโฟลเดอร์หลัก แทนที่ข้อความตัวอย่างในเครื่องหมายคำพูดด้วยคำพูดจริงของเจ้าของงาน แล้ว commit ไฟล์อนุมัติที่คำสั่งแสดง `--pick build` คือผลที่เลือก การบอกให้เริ่ม milestone ยังไม่ได้อนุมัติไฟล์นี้
+
+```sh
+npm run task:approve -- T-M1-01 --files docs/discovery/repair-export.json --pick build --said "<คำพูดของเจ้าของงาน>"
+```
+
+ถ้าย้ายไฟล์ผล ให้แก้ `decision_output`, `output` และ `touch` พร้อมกัน ถ้าเผลอลบการประกาศ ให้คืนค่าเดิม เมื่อหลักฐานเปลี่ยน ให้เริ่มการ์ดสำรวจที่เคยผ่านใหม่และตรวจไฟล์ปัจจุบันอีกครั้ง แสดงส่วนที่เปลี่ยนให้เจ้าของงานเห็นและบันทึกคำอนุมัติใหม่ ถ้า verify แจ้งว่าไฟล์ที่แก้เคยได้รับอนุมัติ ให้รอเจ้าของงานตกลงก่อนบันทึกคำอนุมัติใหม่ แล้วรัน verify อีกครั้ง การ์ดสร้างงานจะเริ่ม เปิดเลนที่พักไว้ หรือรวมงานได้เมื่อผ่านทั้งการตรวจและการอนุมัติ
+
+```sh
+npm run task:start -- T-M1-01 --restart
+npm run task:verify -- T-M1-01
+npm run task:next -- --parallel
+```
