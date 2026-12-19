@@ -1,0 +1,19 @@
+{
+  "id": "T-M7-29",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T11:08:59.056Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Skipped edited files grant ownership before upgrade writes. Missing packs field loses installed files. Rebuilt warning disappears on subsequent runs. Test both orders and uninterrupted recovery.",
+      "axis": "spec",
+      "head": "5c3f549303a9a4818e818398c1dec6b9c23c473b",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T11:06:38.638Z"
+    }
+  ]
+}
