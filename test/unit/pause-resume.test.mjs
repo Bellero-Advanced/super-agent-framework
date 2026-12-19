@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import childProcess, { spawnSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { lockPath } from "../../kit/tools-saf/lib/mergelock.mjs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { REPO, cleanup, commitAll, fakeCtx, git, lib, planRepo, tmp, write } from "../helpers.mjs";
 
@@ -92,6 +93,59 @@ test("PAUSE-AC-01 --dry-run lists every action and changes no file, branch or wo
   assert.equal(existsSync(join(p.root, RESUME_FILE)), false);
   assert.equal(existsSync(join(p.root, "dist/out.js")), true);
 });
+
+test("PAUSE-AC-01 recognizes a short Git path and keeps a different directory separate", async (t) => {
+  const { root, ctx, laneA, laneB } = await project();
+  const other = tmp("saf-different-worktree-");
+  const short = join(root, "SAFLAN~1").replaceAll("\\", "/");
+  const native = realpathSync.native;
+  const exec = childProcess.execFileSync;
+  t.mock.method(realpathSync, "native", (path) => path === short ? native(laneA) : native(path));
+  t.mock.method(childProcess, "execFileSync", (file, args, options) => {
+    const output = exec(file, args, options);
+    if (file !== "git" || args[0] !== "worktree" || args[1] !== "list" || options.cwd !== root) return output;
+    return output.replace(/(^|\0)worktree ([^\r\n\0]+)/gm, (line, prefix, path) => {
+      if (native(path) === native(laneA)) return `${prefix}worktree ${short}`;
+      if (native(path) === native(laneB)) return `${prefix}worktree ${other}`;
+      return line;
+    });
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+
+  const { lines, exit } = pause(ctx, { dryRun: true });
+  const out = lines.join("\n");
+  assert.match(out, /would close .*T-M1-01/);
+  assert.match(out, /T-M2-01 is not a worktree of this repository/);
+  assert.equal(exit, 1);
+});
+
+for (const dryRun of [true, false]) {
+  const scenario = dryRun ? "PAUSE-AC-01 dry run" : "PAUSE-AC-03 pause";
+  test(`${scenario} keeps registered lanes behind a linked worktree directory`, async () => {
+    const p = await project();
+    const outside = tmp("saf-linked-worktrees-");
+    const base = dirname(p.laneA);
+    write(p.root, ".gitignore", readFileSync(join(p.root, ".gitignore"), "utf8") + ".claude/worktrees\n");
+    commitAll(p.root, "ignore linked worktree base");
+    for (const lane of [p.laneA, p.laneB]) git(p.root, "worktree", "move", lane, join(outside, basename(lane)));
+    rmSync(base, { recursive: true, force: true });
+    symlinkSync(outside, base, "junction");
+
+    const registeredLanes = () => trees(p.root).split(/\r?\n\r?\n/).slice(1);
+    const before = registeredLanes();
+    const { lines, exit } = pause(p.ctx, { dryRun });
+    const out = lines.join("\n");
+    assert.equal(exit, 1, out);
+    assert.match(out, /T-M1-01: ✗ \.claude\/worktrees is a link .*worktree kept/);
+    assert.match(out, /T-M2-01: ✗ \.claude\/worktrees is a link .*worktree kept/);
+    assert.deepEqual(registeredLanes(), before);
+    assert.equal(readFileSync(join(outside, basename(p.laneA), "src/alpha.txt"), "utf8"), "alpha\n");
+  });
+}
 
 test("PAUSE-AC-02 pause writes the note (milestone counts, three cards with lane and next step, the budget ask), closes both worktrees, keeps branches, marks the evidence", async () => {
   const p = await project();
@@ -253,6 +307,26 @@ test("PAUSE-AC-05 resume prints the note and puts both worktrees back on their b
   const again = resume(p.ctx);
   assert.match(again.lines.join("\n"), /no paused card — nothing to reopen/);
   assert.equal(again.exit, 0);
+});
+
+test("PAUSE-AC-05 resume keeps missing lanes paused behind a linked worktree directory", async () => {
+  const p = await project();
+  const { exit } = pause(p.ctx, {});
+  assert.equal(exit, 0);
+  const outside = tmp("saf-linked-worktrees-");
+  const base = dirname(p.laneA);
+  rmSync(base, { recursive: true, force: true });
+  symlinkSync(outside, base, "junction");
+
+  const before = trees(p.root);
+  const result = resume(p.ctx);
+  const out = result.lines.join("\n");
+  assert.equal(result.exit, 1, out);
+  assert.match(out, /T-M1-01 not reopened: \.claude\/worktrees is a link/);
+  assert.match(out, /T-M2-01 not reopened: \.claude\/worktrees is a link/);
+  assert.equal(trees(p.root), before);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.equal(typeof evOf(p.root, "T-M1-01").paused, "string");
 });
 
 test("PAUSE-AC-05 a card whose branch is gone is listed with the reason and left; the others are reopened (exit 1)", async () => {
