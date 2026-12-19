@@ -365,3 +365,11 @@ Small review findings that do not justify another review round: a stale comment,
 - B-262 · 2026-12-19 · T-M8-05 · test/unit/codex-parity.test.mjs · lintable · Report skipped file link coverage explicitly when symlinks are unsupported and verify Gemini explicit-only policy integration.
 - B-263 · 2026-12-19 · T-M8-05 · README.md · - · Document that retired wrappers remain and align setup guidance in Thai.
 - B-264 · 2026-12-19 · T-M10-02 · docs/migrate.md · - · The bridge target note names a link, a junction and a short name; on Windows a different letter case (such as a lower-case drive letter) is refused too — say 'real path with the exact letter case'
+- B-216 → folded · 2026-12-19 · T-M11-02
+- B-178 → folded · 2026-12-19 · T-M11-02
+- B-035 → folded · 2026-12-19 · T-M11-04
+- B-194 → folded · 2026-12-19 · T-M11-04
+- B-073 → folded · 2026-12-19 · T-M11-06
+- B-252 → folded · 2026-12-19 · T-M11-06
+- B-189 → folded · 2026-12-19 · T-M11-06
+- B-225 → folded · 2026-12-19 · T-M11-06

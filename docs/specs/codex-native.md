@@ -15,6 +15,12 @@
 
 10. When a shared skill declares `disable-model-invocation: true` on one line (plain or quoted, optional trailing comment), add a Codex policy file under its wrapper with `allow_implicit_invocation: false`. Preserve local policies and report conflicts. Keep it for manual review after the flag is removed.
 
+### SessionStart output Codex accepts (T-M11-01)
+
+Codex reads SessionStart stdout that starts with `[` or `{` as JSON, and a hook whose JSON is not an object fails and its text is dropped. The SAF session text starts with `[` (`sessionHead` in `kit/tools-saf/lib/text.mjs`), so a live Codex session (codex-cli 0.179.0, 2026-12-19) showed `hook: SessionStart Failed` and the model got no SAF status block, while PreToolUse and Stop completed.
+
+11. For `SessionStart` the Codex adapter (`runHook` in `kit/tools-saf/lib/codex.mjs`) returns one JSON object: `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<text>"}}`, where `<text>` is the stdout of `saf hook session-start` with only surrounding white space removed — every character inside it, the line breaks included, is kept. Empty text → `{}`. A failed `session-start` run keeps today's behaviour (the adapter throws, so Codex shows the hook as failed). The output of `saf hook session-start` itself, which Claude Code reads, does not change.
+
 ## Acceptance scenarios
 
 | ID | Given | When | Then | Test |
@@ -29,3 +35,6 @@
 | NATIVE-AC-08 | a project with the designer role and no shared plan skill, one with a shared plan skill, one without the designer role | sync | the first gets the native planning skill with its triggers and pointers and no copied duties, the second gets only the wrapper under that name, the third gets none | unit |
 | NATIVE-AC-09 | files exactly as an earlier kit generated them, an edited wrapper, an edited role, an edited hooks file and a link in place of a wrapper | sync twice | the old files hold the current form, the edited files and the link are byte-identical and each is reported once per run with its path, nothing is deleted or renamed, the second run writes nothing | unit |
 | NATIVE-AC-10 | this repository | compare the committed files with the generator output for its sources | every wrapper, the planning skill and every role file match, and the README states the reviewer limit is an instruction and not a sandbox | unit |
+| NATIVE-AC-11 | this repository's real engine: `node tools/saf/bin/codex.mjs hook` with stdin `{"hook_event_name":"SessionStart"}` at the repository root; then `runHook` with a fake `session-start` that prints nothing and one whose text holds a quote, a backslash and a line break | Codex SessionStart | the real stdout parses with `JSON.parse` as an object whose `hookSpecificOutput.hookEventName` is `SessionStart` and whose `additionalContext` equals the trimmed stdout of `node tools/saf/bin/saf.mjs hook session-start` at the same root and starts with `[`; the empty case is `{}`; the special characters read back unchanged; `saf hook session-start` itself still prints plain text starting with `[` | unit |
+
+NATIVE-AC-11 fails on the code before T-M11-01: `runHook` returns the plain session text, which `JSON.parse` refuses. The NATIVE-AC-03 test that expects the plain text `summary` back changes with the card.

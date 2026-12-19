@@ -64,6 +64,17 @@ SAF never writes, the Bash hook applies the project's rules as well as the merge
 15. The same check runs for SAF's own rule: every agent file keeps the completion-contract sentence of
     [agent-instructions.md](agent-instructions.md) rule 10 (a line of `AGENT_REQUIRED_TEXT` in `docs.mjs`).
 
+### Text that must not come back (T-M11-06, review backlog B-189, B-225)
+
+Reviews keep finding a number from a code data table written out in a doc (`LINK_LIMIT`'s value in
+`docs/extensions.md`, the `TASTE_LIMITS` range in `docs/ai-sdlc.md`, `docs/card-lifecycle.md` and `docs/roles.md`).
+Once fixed, nothing stops the same words from coming back.
+
+16. A `docs-rules.json` entry may set `mustNotContain: [<text>…]` beside or instead of `mustContain` (at least one of
+    the two, each a non-empty list; the same `DOCS_RULE_LIMITS` per list). `docs:check` fails naming the file and
+    each listed text the file contains, compared as rule 14 compares (line ends as `\n`). An entry with neither list,
+    or with an empty one, is one schema issue naming the entry, as any invalid file is.
+
 ## 3. Data
 
 - `EXTENSION_DIR`, `workflow.editGuard`: `kit/tools-saf/lib/config.mjs`, schema · schemas of the two files:
@@ -90,8 +101,11 @@ SAF never writes, the Bash hook applies the project's rules as well as the merge
 | EXT-AC-08 | `docs-rules.json` asking `CLAUDE.md` to contain "never force-push"; the text removed | `docs:check` | fails naming `CLAUDE.md` and the text | unit |
 | EXT-AC-10 | a lane worktree with a card in progress | `pre-edit` input for `docs/plan/evidence/reviews/T-M1-01.json`, `docs/plan/evidence/approvals/M1.json`, `docs/plan/evidence/T-M1-01.json`, the card's own file; the same inputs with the hook started from the main folder and absolute lane paths; the same after the card's evidence says `done` | exit 2 for each | unit |
 | EXT-AC-09 | an agent file without the completion-contract sentence | `docs:check` | fails naming the agent file | unit |
+| EXT-AC-11 | `docs-rules.json` with `{ "file": "docs/a.md", "mustNotContain": ["more than 40 links"] }` and `{ "file": "docs/b.md", "mustContain": ["keep"], "mustNotContain": ["two or three"] }`; `docs/a.md` holding the phrase with a CRLF line end inside the file, `docs/b.md` holding both texts; then both phrases removed; then an entry with neither list | `docs:check` | first: fails naming `docs/a.md` with its text and `docs/b.md` with `two or three`, nothing about `keep`; second: passes; third: one issue naming `tools/saf-local/docs-rules.json` and the entry | unit |
 
-Every row fails on today's code: no extension folder is read, the Bash hook only knows the merge lock and misses the
+EXT-AC-11 fails on the code before T-M11-06: the schema refuses `mustNotContain` and requires `mustContain`.
+
+EXT-AC-01 to EXT-AC-10 failed on the code before their cards: no extension folder is read, the Bash hook only knows the merge lock and misses the
 B-185/B-187 cases, there is no `pre-edit` hook and `docs:check` has no mandatory-text check.
 
 ## 6. Out of scope

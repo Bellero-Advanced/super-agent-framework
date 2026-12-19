@@ -60,6 +60,36 @@ a card with an error. The designer runs it before the hand-over.
     every error before the hand-over; read the warnings. `docs/card-lifecycle.md` has a section "Card lint"; the CLAUDE
     templates list `task:lint` in Commands.
 
+### Docs and test helpers that name a touched file (T-M11-05, friction F-015, F-030, field feedback G6)
+
+Cards kept missing the docs and the shared test helpers that describe or read what they change — a new config leaf
+needs `docs/config-reference.md`, a renamed command needs the agent docs, a changed helper shape breaks
+`test/helpers.mjs` — and the builder learned it only when `task:verify` refused a file outside `touch` (T-M3-18,
+T-M6-07, T-M6-11). Rule 9 finds test files only.
+
+Why a lint warning and not a new command: the designer already runs `task:lint` on every new card before the
+hand-over (rule 14) and `task:start` runs it again (rule 13), so the list appears where the decision to widen `touch`
+is made, at no new step to remember. A separate command would repeat rule 9's search and be skipped exactly when it is
+needed. The warning reads the same files rule 9 reads and runs nothing.
+
+15. `touch-docs` (warn): files of the project that are not in `touch` or `dont_touch`, whose text contains the file
+    name of a non-test file in `touch` (the same name matching and `LINT_COMMON_NAMES` exclusion as rule 9, glob
+    entries skipped), and that are either
+    - a Markdown file (`*.md`) outside `LINT_DOC_SKIP` (`kit/tools-saf/lib/lint.mjs`: the plan folder, the archive,
+      the specs and `CHANGELOG.md` — the designer owns the first three, the card already edits the last), or
+    - a test helper: a file under the test globs of rule 9 that is not itself a test file.
+    Listed together in file order, agent-loaded docs first (`isAgentLoaded` in `kit/tools-saf/lib/docs.mjs`:
+    `CLAUDE.md`, `.claude/rules|agents|commands/`, `docs/INDEX.md`):
+    `these docs and test helpers name files this card changes — add them to touch if the change makes them wrong: …`,
+    at most `LINT_LIMITS.listed` names, then `and <n> more`.
+16. `touch-docs` never changes what rule 9 lists, and `task:verify --quick` (fix-rounds rule 1) still runs only the
+    files of rule 9. `touch-docs` joins `LINT_SILENCEABLE` (`kit/tools-saf/lib/lint.mjs`), so a
+    `— lint ok: touch-docs: <reason>` mark after any "Done when" command silences it for the card — a doc that is
+    named but stays right is common, unlike a test that reads a changed file (`touch-tests` stays not silenceable).
+17. The designer template (`kit/tools-saf/templates/agents/designer.md`, step "Before a card is handed over") and
+    `docs/card-lifecycle.md` "Card lint" name `touch-docs` beside `touch-tests`: a doc or helper it lists goes in
+    `touch` when the card's change makes its text or code wrong.
+
 ## 3. Data
 
 - `LINT_RULES`, `LINT_LIMITS`, `lintCard(plan, card, io)`, `lintPlan(plan, ids)`, `unquotedPipe(cmd)`:
@@ -89,8 +119,12 @@ a card with an error. The designer runs it before the hand-over.
 | LINT-AC-07 | an open backlog row on a touched file not named in the card; an approved touched file | `task:lint` | `backlog-open` and `approved-file` warns; exit 0 | unit |
 | LINT-AC-08 | a card with a `pipe` error; then the item marked `— lint ok: pipe: tail only trims output`; then marked `— lint ok: piep: x` | `task:start` / `task:lint` | start refused with the finding, no evidence written · lint clean and start works · `lint-mark` error | integration |
 | LINT-AC-09 | a plan with a done card holding an error, an active milestone's card without evidence and a planned milestone's card | `task:lint` (no id) | lints the last two only | unit |
+| LINT-AC-10 | touch `lib/thing.mjs`; `CLAUDE.md` and `docs/guide.md` mention `thing.mjs`; `docs/plan/notes/x.md`, `docs/specs/thing.md`, `CHANGELOG.md` and `docs/other.md` (in `dont_touch`) mention it too; `test/helpers.mjs` imports `../lib/thing.mjs`; `test/thing.test.mjs` imports it | `task:lint` | one `touch-docs` warn listing `CLAUDE.md`, `docs/guide.md`, `test/helpers.mjs` in that order and nothing else; the `touch-tests` warn lists only `test/thing.test.mjs`; exit 0 | unit |
+| LINT-AC-11 | the card of LINT-AC-10 with eleven more docs naming `thing.mjs`; then with `— lint ok: touch-docs: wording only` after a "Done when" command | `task:lint` | the warn lists `LINT_LIMITS.listed` names then `and <n> more`; with the mark no `touch-docs` finding | unit |
 
-Every row fails on the code before T-M5-09: `task:lint` does not exist and `task:start` runs no lint.
+LINT-AC-10 and LINT-AC-11 fail on the code before T-M11-05: no rule lists docs or helpers.
+
+LINT-AC-01 to LINT-AC-09 fail on the code before T-M5-09: `task:lint` does not exist and `task:start` runs no lint.
 
 ## 6. Out of scope
 

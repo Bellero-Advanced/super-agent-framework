@@ -2,7 +2,8 @@
 
 Decision: [D-015](../DECISIONS.md) (decided, amends D-004). Cards: T-M3-09 (`task:release` dry run and guards) ·
 T-M3-10 (`--prepare` and `--tag`) · T-M3-11 (release workflow with npm trusted publishing, `release-check`, docs) ·
-T-M5-01 (release checks before the commit, this repository's version copies — friction F-019, [D-030](../DECISIONS.md)).
+T-M5-01 (release checks before the commit, this repository's version copies — friction F-019, [D-030](../DECISIONS.md)) ·
+T-M11-02 (CI proof before the version bump, rule 28) · T-M11-08 (changelog fragments, rules 29–32 — waits for [D-045](../DECISIONS.md)).
 **Security-relevant:** every card of this spec is built and reviewed with the `security-review` skill — it pushes to
 `main`, creates tags and publishes packages.
 
@@ -48,14 +49,14 @@ the owner's tag ruleset is what stops the rest (rule 21).
    current version; the next version is greater than every version of each package on the registry
    (`npm view <name> versions --json`; unreachable registry → guard fails) and no tag `v<next>` exists locally or on
    origin.
-8. **G-ci** (only for `--tag`): the newest run of `ciWorkflow` for the exact HEAD commit (`gh run list --commit`) is
+8. **G-ci** (for `--tag`, and since T-M11-02 for the prepare step too — rule 28): the newest run of `ciWorkflow` for the exact HEAD commit (`gh run list --commit`) is
    completed with conclusion `success`, and every job of that run (`gh run view --json jobs`) concluded `success` — a
    skipped, cancelled or missing job fails the guard. `gh` missing or not logged in → guard fails with the reason.
 9. **G-log** (only for `--tag`): the release log has the entry for `<next>` written by `--prepare` (rule 10).
 
 ### `--prepare` and `--tag`
 
-10. `task:release <M> --prepare` runs only when rules 4–7 hold. It sets `<next>` in the `version` of every released
+10. `task:release <M> --prepare` runs only when rules 4–7 and 28 hold. It sets `<next>` in the `version` of every released
     package, in each dependency of one released package on another (exact version), and in every version file;
     renames `## Unreleased` to `## <next> — <date>` and adds a new empty `## Unreleased` above it; appends to the
     release log `docs/plan/releases.md` (append-only, created with a header on first use) one entry:
@@ -159,6 +160,48 @@ the owner's tag ruleset is what stops the rest (rule 21).
     runs stops the check's whole process group and the supervisor exits with 130 (`SIGINT`) or 143 (the others);
     `task:release` reports the check as stopped, not as failed by its own exit.
 
+### CI proof before the version bump (T-M11-02)
+
+v0.6.0 and v0.7.0 were prepared — the version commit pushed — and never tagged, because the Windows jobs of CI failed
+on the release commit (CI run 50543931730 on 558b340; `CHANGELOG.md` 0.6.1 and Unreleased; `docs/plan/releases.md`).
+The same jobs were already red, or never ran, on the commit `--prepare` started from, so the version number was spent
+on a commit nobody could tag.
+
+28. **G-ci applies to the prepare step too.** The dry run for the prepare step and `--prepare` evaluate G-ci (rule 8)
+    on HEAD — the commit the release starts from, which G-branch (rule 5) requires to equal
+    `origin/<release branch>` — with exactly the reading of rule 8: the newest run of `ciWorkflow` for that exact
+    commit is completed with conclusion `success` and every one of its jobs concluded `success`; a run still in
+    progress, a skipped, cancelled, failed or missing job, no run at all, or `gh` missing or not logged in fails the
+    guard with the reason. `--prepare` writes, stages, commits and pushes nothing while G-ci fails (exit 1, as for any
+    failed guard of rule 10). For `--tag` nothing changes: G-ci reads the release commit as before. The guard list of
+    the prepare step therefore reads G-switch, G-branch, G-milestone, G-version, G-ci.
+
+### Changelog fragments (T-M11-08 — waits for the owner's answer on [D-045](../DECISIONS.md))
+
+Rules 29–32 apply only if the owner picks option (a) of D-045; until then they are the plan of T-M11-08 and no code
+reads them. Why: every card adds a line to `CHANGELOG.md`, so the file sits in every card's `touch` (friction F-022,
+field feedback G3, G13, G15). Since T-M6-01 `workflow.sharedAppend` stops it from blocking the parallel pick and
+`task:merge` keeps both sides' lines, but a merge of `main` into a lane by hand still conflicts on it, the union keeps
+lines in whatever order the two sides had, and every card still counts the file in its size and review diff.
+
+29. A card that changes what users see writes its changelog lines in its own file `<fragments dir>/<card id>.md`
+    (`RELEASE.fragments` in `kit/tools-saf/lib/release.mjs`) instead of editing `CHANGELOG.md`. The file holds one or
+    more `### <Section>` headings (the sub-section names of `## Unreleased`: `Breaking`, `Added`, `Changed`, `Fixed`,
+    …), each followed by `- ` list lines; blank lines are allowed. Anything else in it (text outside a list, a heading
+    of another level, an empty section) is a malformed fragment.
+30. G-version (rule 7) reads the bump from the `## Unreleased` section **and** every fragment together: a `### Breaking`
+    line in either → major (minor while the major is 0), and so on as rule 7. Unreleased empty and no fragment → "nothing
+    to release" as today. A malformed fragment fails G-version naming the file and the line.
+31. `--prepare` (rule 10) writes the new version section from the Unreleased lines and the fragment lines together:
+    one `### <Section>` per name in the order `Breaking`, `Added`, `Changed`, `Fixed`, then any other name in
+    alphabetical order; inside a section the Unreleased lines first, then the fragments' lines in file-name order, each
+    line unchanged. It deletes every fragment file it folded, and the release commit holds those deletions with the
+    other release files. A failed release check (rule 23) or commit puts every fragment file back byte-identical.
+32. G-milestone (rule 6) counts files under the fragments folder as release files. `CHANGELOG.md` stays in
+    `workflow.sharedAppend` (default) for projects and cards that still edit it: a project with no fragments releases
+    exactly as before. `docs/plan/README.md` (templates en and th, this repository and the example) and
+    `docs/releasing.md` say where a card writes its changelog lines.
+
 ## 3. Data
 
 - `nextVersion`, `releaseGuards`, `readChangelog`, `RELEASE_LOG`, `appendReleaseLog`: `kit/tools-saf/lib/release.mjs`
@@ -214,6 +257,14 @@ the owner's tag ruleset is what stops the rest (rule 21).
 | REL-AC-15 | an injected registry that answers "not found" until the injected clock passes 150 s, then the version; then one that never answers | `published . <v> --wait` with an injected sleep that advances the clock | exit 0 after the clock passed 150 s; then exit 1 after the sum of sleeps reached `POLICY.wait.totalMs` and not before, the sleeps growing and never above `POLICY.wait.maxDelayMs`; the `workflow` check fails for a `POLICY.wait.totalMs` whose two waits pass the job's `timeout-minutes` | unit |
 | REL-AC-16 | a release check that prints `saf-check-timeout` on stderr and exits 1; one that exits 0 just as the timer fires | `task:release --prepare` check run | the first is reported as a failure with exit 1 and its line shown (not a timeout); the second passes | unit |
 | REL-AC-17 | POSIX only: a release check that starts a child sleeping 60 s | `SIGINT` to the supervisor | the child process group is gone, the supervisor exits 130 | integration |
+| REL-AC-18 | guards 4–7 hold, a bare origin, HEAD = `origin/main`; the injected `gh` reports for HEAD: (1) the newest run completed with a failed job named `test (windows-latest · node 22)`, (2) the newest run `in_progress`, (3) no run, (4) `gh` not found, (5) every job `success` | the dry run, then `--prepare` | (1)–(4): the dry run prints `✗ G-ci` with the reason (naming the failed job in (1), `in_progress` in (2)) and exits 1; `--prepare` exits 1, every release file byte-identical, nothing staged, HEAD and origin unchanged; (5): G-ci ✓ and `--prepare` commits and pushes as REL-AC-05 | integration |
+| REL-AC-19 | `## Unreleased` empty and one fragment with `### Added`; only `### Fixed` fragments; a `### Breaking` fragment at 0.x; no fragment; a fragment with a line outside a list | G-version / `nextVersion` | minor; patch; minor; "nothing to release"; G-version ✗ naming the fragment file and line | unit |
+| REL-AC-20 | Unreleased with one `### Fixed` line; fragments `T-M1-02.md` (`### Added`) and `T-M1-01.md` (`### Fixed`); then the same with a release check that exits 1 | `--prepare` | the new version section reads `### Added` (the T-M1-02 line), then `### Fixed` (the Unreleased line, then the T-M1-01 line); both fragment files are deleted in the release commit; a new empty `## Unreleased`; second run: both fragments and `CHANGELOG.md` byte-identical, nothing staged | integration |
+| REL-AC-21 | a fragment file added after the gate head, nothing else changed | the dry run | G-milestone ✓ (the fragment is a release file) | integration |
+
+REL-AC-18 fails on the code before T-M11-02: the prepare step evaluates no G-ci and `--prepare` commits on a red
+HEAD. REL-AC-19 to REL-AC-21 fail on the code before T-M11-08: no code reads fragments. They are written now so the
+owner sees the whole of D-045 option (a); T-M11-08 starts only after the owner's answer.
 
 REL-AC-12 (rule 22) is covered today by the `REL-AC-09` tests in `test/unit/release-check.test.mjs` ("the release log entry, the commit subject, the tag commit and the branch are checked by G-commit") until a later card adds the id REL-AC-12 to their names; no card names REL-AC-12 yet, so `spec:matrix -- --check` lists it as a gap without failing.
 

@@ -25,3 +25,4 @@ No active milestone (a file in `milestones/` with `status: active`).
 - M8 Gemini handoff, trustworthy reviews and product decisions — done
 - M9 Decide what deserves a build — done
 - M10 Keep active work when adding SAF — done
+- M11 Field upgrades: safer releases, provider parity, cheaper cards — planned

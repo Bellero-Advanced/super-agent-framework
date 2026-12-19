@@ -100,6 +100,34 @@ project"; in the example the restore of rule 4 put back every `.claude/**` file 
 20. The output names every re-rendered root file (`re-rendered: <n>` with the paths); a second run re-renders nothing.
 21. `--check` fails when such a root file differs from its rendering, naming it.
 
+### The example's plan docs and the root Commands block (T-M11-04, F-007, F-034, F-038, F-039)
+
+Why: rule 13 re-renders only the example's `CLAUDE.md` and agents, so a kit change to the plan README, the card or
+brief template or a path rule left the example stale until someone copied it by hand with its manifest hash
+(T-M7-13, T-M7-18, T-M7-24; on 2026-12-19 `planSetup` plans `replace-edited` for the example's
+`docs/plan/briefs/_template.md`, an older kit text). Rule 16 only *checks* the root Commands block, so kit cards
+inserted new command lines into `CLAUDE.md` by hand (T-M7-17). F-007 (manifest files rewritten outside `touch`) is
+already closed by rules 12 and 14; this section keeps it closed with a test.
+
+22. The example re-render of rule 13 also covers `docs/plan/README.md`, `docs/plan/tasks/_template.md`,
+    `docs/plan/briefs/_template.md` and every path under `.claude/rules/` — `TABLE.rerender.only` in
+    `scripts/refresh-copies.mjs` — with the same `update`-only behaviour and output. The four example paths join the
+    owned list of rule 12 (`TABLE.ownedGlobs`) and this repository's `workflow.alwaysAllowed`, so the restore never
+    puts them back and kit cards do not list them in `touch`.
+23. Sync test, the example's plan docs: `planSetup` on `examples/todo-api` plans `same` for each path of rule 22
+    (B-194). The card makes it true once by writing the rendering of every rule-22 path whose action is not `same` and
+    recording its hash in the example manifest — the example edits SAF files only through `kit/`, as this repository
+    does (rule 19).
+24. Step (a) also syncs this repository's `CLAUDE.md` Commands block: when the comparison of rule 16 finds a
+    difference, the script replaces the lines of the first ```` ```bash ```` block under `## Commands` with the
+    rendered block's lines, byte for byte, and prints `commands block synced: CLAUDE.md`. No other line of `CLAUDE.md`
+    changes; a file whose `## Commands` heading or block is missing is not written and the script prints
+    `kept (no commands block): CLAUDE.md`. `--check` fails naming `CLAUDE.md` while the blocks differ. A second run
+    prints nothing for it. A kit card that changes the commands block still lists `CLAUDE.md` in `touch` (rule 16).
+25. Table test (B-035): every path `TABLE.rerender.only` accepts for the example, prefixed with the example folder, is
+    matched by a glob of `TABLE.ownedGlobs`; and every glob of `TABLE.ownedGlobs` is in `workflow.alwaysAllowed`
+    (COPIES-AC-12, which also keeps F-007 closed).
+
 ## 3. Data
 
 - The example folder, the excluded globs and the compared folder pairs are one table at the top of
@@ -146,6 +174,14 @@ temporary folders.
 | COPIES-AC-15 | `examples/todo-api` | `planSetup` dry plan | no `update` action for `CLAUDE.md`, `.claude/commands/*`, `.claude/skills/*`, `.claude/agents/*` | unit |
 | COPIES-AC-16 | a temp copy of this repository's layout where `.claude/agents/implementer.md` and `.claude/rules/tests.md` differ from their rendering and the root manifest marks one as edited | `saf:refresh` | both re-rendered and named under `re-rendered:`; a second run re-renders nothing | integration |
 | COPIES-AC-17 | the same with a hand edit in `docs/INDEX.md` | `saf:refresh`; `saf:refresh --check` | `docs/INDEX.md` byte-equal (kept); `--check` passes for it and fails naming the agent file of AC-16 before the refresh | integration |
+| COPIES-AC-18 | a temporary copy of the example whose `docs/plan/README.md` and `.claude/rules/tests.md` are unedited (manifest hash = file) but older than the rendering, and whose `docs/plan/tasks/_template.md` was edited (hash differs); the fake upgrades write nothing | `saf:refresh` | the two unedited files equal `planSetup`'s content and the manifest holds their new hashes; the template is unchanged and printed `kept (edited): docs/plan/tasks/_template.md`; `example re-rendered: 2`; a second run re-renders nothing | unit |
+| COPIES-AC-19 | `examples/todo-api` | `planSetup` dry plan | the action for `docs/plan/README.md`, `docs/plan/tasks/_template.md`, `docs/plan/briefs/_template.md` and each `.claude/rules/*` file is `same` | unit |
+| COPIES-AC-20 | a temporary copy of this repository's layout whose `CLAUDE.md` Commands block misses one rendered line and has one line with other spacing, with a hand-written line elsewhere in the file; then one with no `## Commands` heading | `saf:refresh`, then `saf:refresh -- --check` | first: the block equals the rendered block, every other line byte-equal, output `commands block synced: CLAUDE.md`, a second run prints no sync line, `--check` passes; before the run `--check` fails naming `CLAUDE.md`. Second: the file byte-equal and `kept (no commands block): CLAUDE.md` | integration |
+| COPIES-AC-21 | this repository | read the script's table and `saf.config.json` | every example path `TABLE.rerender.only` accepts lies under a glob of `TABLE.ownedGlobs`, and each of those globs is in `workflow.alwaysAllowed` | unit |
+
+COPIES-AC-18 … AC-21 fail on the code before T-M11-04: the re-render skips plan docs and rules (AC-18); the example's
+brief template plans `replace-edited` (AC-19); the script never writes `CLAUDE.md` (AC-20); `TABLE.ownedGlobs` lacks
+`examples/todo-api/.claude/rules/**` and the plan docs that `rerender.only` will accept (AC-21).
 
 COPIES-AC-01 and AC-02 were reworded by T-M3-33 (rule 12 now keeps `.claude/commands/**` and `.claude/skills/**`):
 they still pass on the restore code — the behaviour for files SAF does not own is unchanged. AC-09 … AC-15 fail on
@@ -159,6 +195,7 @@ the example plans `update` for `CLAUDE.md`, both commands and three agents (AC-1
 - Any product command (`task:*`) for refreshing — users have no `kit/`.
 - The `.gitignore` lines that must match here and in the example (F-006) — a later card if it recurs.
 - Re-rendering this repository's agent files or `CLAUDE.md` (setup re-run, not upgrade): the agents are kept equal by
-  AGENT-AC-03, the `CLAUDE.md` Commands block by rule 16; this repository's `CLAUDE.md` is never written by the script.
-- Re-rendering the example's other generated docs (`docs/DECISIONS.md`, `docs/plan/README.md`, templates) — they are
-  project docs a real user refreshes by re-running setup.
+  AGENT-AC-03; of this repository's `CLAUDE.md` the script writes only the Commands block (rule 24).
+- Re-rendering the example's other generated docs (`docs/DECISIONS.md`, `docs/INDEX.md`) — they are project docs a
+  real user refreshes by re-running setup. The plan README, the card and brief templates and the rules are re-rendered
+  since T-M11-04 (rule 22).

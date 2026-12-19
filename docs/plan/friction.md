@@ -86,3 +86,10 @@ Earlier record, from before this log existed: [notes/M2-review-notes.md](notes/M
 - F-042 → carded · 2026-12-19 · T-M7-32
 - F-042 → fixed · 2026-12-19 · T-M7-32
 - F-041 → fixed · 2026-12-19 · T-M7-31
+- F-007 → carded · 2026-12-19 · T-M11-04
+- F-034 → carded · 2026-12-19 · T-M11-04
+- F-038 → carded · 2026-12-19 · T-M11-04
+- F-039 → carded · 2026-12-19 · T-M11-04
+- F-015 → carded · 2026-12-19 · T-M11-05
+- F-030 → carded · 2026-12-19 · T-M11-05
+- F-022 → carded · 2026-12-19 · T-M11-08
