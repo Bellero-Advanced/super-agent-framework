@@ -56,6 +56,20 @@
       "head": "a98547f9e6e07288044cce2412325d35548404e1",
       "verifyAttempts": 4,
       "verifyAt": "2026-12-19T11:23:36.768Z"
+    },
+    {
+      "round": 5,
+      "at": "2026-12-19T11:28:26.747Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Handle removed owner and identical successor before source loss, legacy first mismatch, and immediate retirement of obsolete notes after healthy restoration.",
+      "axis": "spec",
+      "head": "6866f66606e9582d8519dd67069300f6bda5ebdb",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-19T11:26:20.491Z"
     }
   ]
 }
