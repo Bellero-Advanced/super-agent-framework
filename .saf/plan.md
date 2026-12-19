@@ -93,7 +93,7 @@ G18 (1)(2), E4, E18, G23 (2) — see the [brief](../briefs/M7.md) "Out of scope"
 - [x] T-M7-15 Privacy lint finds personal data in fixtures, screenshots and logs before a repository goes public — passed 2026-12-17 22:08 (6 commands) · full suite deferred to gate
 - [x] T-M7-17 Gates that need time after release: clean days, a missed scheduled run, the outcome check, post-ship evidence — passed 2026-12-17 22:35 (7 commands) · full suite deferred to gate
 - [x] T-M7-28 Safely preview, install and update shipped skill packs — passed 2026-12-19 11:03 (7 commands) · full suite deferred to gate
-- [ ] T-M7-29 Recover installed skill ownership without retiring configured packs — started 2026-12-19 11:05 · not verified yet · lane 2 · .claude/worktrees/T-M7-29
+- [x] T-M7-29 Recover installed skill ownership without retiring configured packs — passed 2026-12-19 11:38 (7 commands) · full suite deferred to gate
 - [ ] T-M7-23 Creative pack: art-producer, art-reviewer, an image ledger with a budget and the art review page
 - [ ] T-M7-25 Domain packs: store release, hardware quirks, owner switches, maintenance and DR, submodule deploy, DB migration
 - [x] T-M7-24 saf:refresh re-renders this repo's own files, and the friction and backlog rows left from M6 are closed — passed 2026-12-15 14:01 (9 commands) · full suite deferred to gate
