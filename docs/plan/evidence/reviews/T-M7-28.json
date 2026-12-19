@@ -14,6 +14,17 @@
       "head": "79c271330432ce1a05fd7e5afc5e53df8c1b4a3e",
       "verifyAttempts": 1,
       "verifyAt": "2026-12-19T11:01:02.578Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T11:04:41.846Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent round 2 passed rules 18–22, including preview, registry fixtures and bounded diagnostics.",
+      "axis": "spec",
+      "head": "97a19ac7385d17d67c26d505139537e2e70f8b6f",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T11:03:15.871Z"
     }
   ]
 }
