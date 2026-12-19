@@ -43,9 +43,9 @@ Extend existing discovery cards and file approvals. Keep legacy plans working, p
 
 ## Done When
 - [ ] cards Each M9 card passed verification and independent review or has an explicit owner resolution of a held review. (manual check)
-- [ ] owner-slice Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment. (manual check)
-- [ ] proof The decision and build holds have coverage and current approvals.
-- [ ] quality The installed copies match the kit and the project checks pass.
+- [x] owner-slice Show the owner why repeat use alone cannot justify a paid feature and how to choose the next experiment.
+- [x] proof The decision and build holds have coverage and current approvals.
+- [x] quality The installed copies match the kit and the project checks pass.
 - [ ] owner The owner sees a stopped build, an unrelated fix still offered and a small approved build held again after the evidence changes. (manual check)
 - [ ] outcome The owner reports whether the brief's decision walkthrough worked on a real proposal.
 
