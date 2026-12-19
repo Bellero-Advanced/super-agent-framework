@@ -14,6 +14,20 @@
       "head": "b6586f592b94da1bc25d1ca92922a799b8ea4847",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-17T22:45:39.084Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-19T09:52:52.853Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Print pack preview before writes. Recover a null record by pack name on mismatch.",
+      "axis": "spec",
+      "head": "b8977939df46d4fab29c084d96e7bb7fb16320c0",
+      "verifyAttempts": 5,
+      "verifyAt": "2026-12-19T09:50:59.533Z"
     }
   ]
 }
