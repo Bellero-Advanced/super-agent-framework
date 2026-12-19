@@ -1,0 +1,19 @@
+{
+  "id": "T-M8-01",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:26:04.044Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Prevent linked nested core skill writes during upgrade and init with answers. Do not infer setup from an upgrade manifest. Separate Gemini entry from a skill named gemini and test both orders.",
+      "axis": "spec",
+      "head": "8fc927a10c9c2317b235c6723480c294d75dc0b7",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-19T12:23:15.484Z"
+    }
+  ]
+}
