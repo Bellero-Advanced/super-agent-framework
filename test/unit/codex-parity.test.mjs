@@ -96,9 +96,13 @@ test("NATIVE-AC-06 a wrapper description reads back as the simple source descrip
   skill(root, "bare", null);
   skill(root, "manual", "description: Only on request\ndisable-model-invocation: true\n");
   skill(root, "continued", "description: Only part\n  of a sentence\n");
+  skill(root, "empty", "description:   \n");
+  skill(root, "missing", "other: yes\n");
+  skill(root, "explicit", "description: Run manually\ndisable-model-invocation: 'true' # explicit\n");
   sync(root);
+  assert.match(read(root, ".agents/skills/saf-explicit/agents/openai.yaml"), /allow_implicit_invocation: false/);
   assert.match(read(root, ".agents/skills/saf-manual/agents/openai.yaml"), /allow_implicit_invocation: false/);
-  for (const [name, description] of Object.entries({ alpha: text, block: genericSkill("block"), bare: genericSkill("bare") })) {
+  for (const [name, description] of Object.entries({ alpha: text, block: genericSkill("block"), bare: genericSkill("bare"), empty: genericSkill("empty"), missing: genericSkill("missing"), continued: genericSkill("continued") })) {
     const made = wrapper(root, name);
     assert.equal(made.name, `saf-${name}`);
     assert.equal(made.description, description);
@@ -204,4 +208,29 @@ test("NATIVE-AC-10 this repository carries the generator output for its own sour
   assert.ok(made.some(([rel]) => rel.startsWith(".codex/agents/")), "role files are generated");
   for (const [rel, text] of made) assert.equal(existsSync(join(REPO, rel)) ? read(REPO, rel) : null, text, `${rel} matches the generator`);
   assert.match(read(REPO, "README.md"), /instruction[^.\n]*\bnot\b[^.\n]*sandbox|\bnot\b[^.\n]*sandbox[^.\n]*instruction/i);
+});
+
+test("NATIVE-AC-09 a parent link is reported once without directing removal through it", (t) => {
+  const root = gitRepo();
+  skill(root, "demo", "description: Example\ndisable-model-invocation: true\n");
+  const link = ".agents/skills/saf-demo";
+  write(root, "owned/SKILL.md", oldWrapper("demo"));
+  mkdirSync(join(root, ".agents/skills"), { recursive: true });
+  try { symlinkSync(join(root, "owned"), join(root, link), "dir"); }
+  catch (e) { if (["EPERM", "EACCES", "ENOSYS"].includes(e.code)) return t.skip(e.code); throw e; }
+  const logs = sync(root).filter((msg) => msg.includes(link));
+  assert.equal(logs.length, 1);
+  assert.ok(!logs[0].includes(link + "/"));
+  assert.equal(read(root, "owned/SKILL.md"), oldWrapper("demo"));
+  assert.deepEqual(readdirSync(join(root, "owned")), ["SKILL.md"]);
+});
+
+test("NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits", () => {
+  const root = gitRepo();
+  role(root, "qa-runner", "tools: Read, Grep, Glob, Bash\n");
+  sync(root);
+  const qa = roleFile(root, "qa-runner").developer_instructions;
+  assert.match(qa, /assigned checks and evidence/);
+  assert.match(qa, /apply_patch/);
+  assert.doesNotMatch(qa, /Do not run shell commands that write/);
 });

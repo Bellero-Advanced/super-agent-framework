@@ -138,6 +138,8 @@ Gemini support uses project instructions and installs no native roles or hooks.
 After setup or a change to skills or roles, run `node tools/saf/bin/codex.mjs sync`.
 It adds missing skill wrappers in .agents/skills and roles in .codex/agents.
 Each uses the source's single-line `description` as its trigger, with a generic fallback.
+Codex sync sets `allow_implicit_invocation: false` for an explicit-only skill with `disable-model-invocation: true`.
+Review this local policy manually if the source later removes the flag.
 With the designer role and no shared `plan` skill, sync adds a native `saf-plan` planning skill.
 
 Sync updates a file only when its bytes match an earlier generated form for the current source.
@@ -146,8 +148,9 @@ Back up the conflicting file, remove it and rerun sync to take the generated for
 
 Opus roles use GPT-6.3 Astra, Sonnet roles use GPT-6.2 Sol. Other roles inherit the session model.
 Check model access before delegating. Roles whose explicit tool lists omit Write and Edit get a read-only paragraph.
+QA runners with Bash retain their assigned checks and evidence collection.
 The read-only instruction does not provide sandbox isolation.
 
-Review .codex/hooks.json with `/hooks`. Once trusted, they run the SAF session summary, Bash guard,
+Review the hooks in .codex/hooks.json with `/hooks`. Once trusted, they run the SAF session summary, Bash guard,
 patch file checks and advisory Stop messages. Warnings from allowed calls appear unchanged as a system message.
 Read matching .claude/rules manually. Shell writes and other tools still need the normal verification gate.

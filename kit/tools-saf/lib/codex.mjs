@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, relative, sep } from "node:path";
 
 const stat = (path) => lstatSync(path, { throwIfNoEntry: false });
 const names = (dir) => stat(dir)?.isDirectory() ? readdirSync(dir).sort() : [];
@@ -112,6 +112,10 @@ function roleForms(file, text) {
   const generic = `SAF ${name} role from ${source}`;
   const general = `Read AGENTS.md, ${source} and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only.`;
   const limit = `\n\nThis role is read-only. Do not create, change, move or delete files. Do not use apply_patch. Do not run shell commands that write. Read, Grep and Glob in ${source} mean reading and searching files with Codex's own read-only means. This instruction adds no sandbox or permissions.`;
+  const tools = field(own, "tools");
+  const evidenceOnly = /^qa-runner(?:-|$)/.test(name) && /\bBash\b/.test(tools);
+  const qa = `\n\nRun only the assigned checks and evidence collection allowed by ${source}. Do not edit source files or use apply_patch. Read, Grep and Glob mean read-only file inspection and search in Codex.`;
+  const instructions = readOnly(tools) ? (evidenceOnly ? qa : limit) : "";
   const toml = (description, developer_instructions) => Object.entries({
     name, description,
     ...(family && { model: models[family] }),
@@ -119,7 +123,7 @@ function roleForms(file, text) {
     developer_instructions,
   }).map(([k, v]) => `${k} = ${JSON.stringify(v)}\n`).join("");
   return [
-    toml(scalar(field(own, "description")) || generic, general + (readOnly(field(own, "tools")) ? limit : "")),
+    toml(scalar(field(own, "description")) || generic, general + instructions),
     toml(generic, general),
   ];
 }
@@ -141,12 +145,21 @@ export function installCodex(root, log = () => {}) {
   const conflict = (rel) => {
     if (reported.has(rel)) return;
     reported.add(rel);
-    log(`Conflict: preserved custom ${rel}. To take the generated form, remove it and run ${sync} again.`);
+    log(`Conflict: preserved custom ${rel}. To take the generated form, back up and remove only the conflicting entry, then run ${sync} again.`);
   };
   // A link or file where a directory belongs is a conflict as well. Nothing is written through it.
-  const add = (rel, body) => {
-    if (locate(root, rel).unsafe) conflict(rel);
-    else addProviderFile(root, rel, body, conflict);
+  const add = (rel, body, earlier = []) => {
+    const { unsafe } = locate(root, rel);
+    if (unsafe) conflict(relative(root, unsafe).split(sep).join("/"));
+    else {
+      try {
+        if (earlier.length) refresh(root, rel, body, earlier);
+        addProviderFile(root, rel, body, conflict);
+      } catch (error) {
+        if (!["EACCES", "EPERM"].includes(error.code) || !stat(join(root, rel))) throw error;
+        conflict(rel);
+      }
+    }
   };
   add(".codex/hooks.json", JSON.stringify({ hooks }, null, 2) + "\n");
   const shared = join(root, ".claude");
@@ -156,8 +169,7 @@ export function installCodex(root, log = () => {}) {
     if (!/^[a-z0-9][a-z0-9_-]*\.md$/.test(file) || !stat(join(agents, file))?.isFile()) continue;
     const rel = `.codex/agents/${file.slice(0, -3)}.toml`;
     const [body, ...earlier] = roleForms(file, readFileSync(join(agents, file), "utf8"));
-    refresh(root, rel, body, earlier);
-    add(rel, body);
+    add(rel, body, earlier);
   }
   addSharedSkills(root, add);
   // A shared plan skill owns the saf-plan name through its wrapper.
@@ -179,7 +191,7 @@ export function addSharedSkills(root, add) {
     const block = front(readFileSync(join(skills, name, "SKILL.md"), "utf8"));
     const own = scalar(field(block, "description"));
     // Preserve explicit-only invocation when making triggers more discoverable.
-    if (field(block, "disable-model-invocation") === "true") {
+    if (/^(?:true|'true'|"true")(?:\s+#.*)?$/i.test(field(block, "disable-model-invocation"))) {
       add(`.agents/skills/saf-${name}/agents/openai.yaml`, "policy:\n  allow_implicit_invocation: false\n");
     }
     const wrapper = (description) => `---
@@ -192,8 +204,7 @@ Read ${source}/SKILL.md first. Follow its instructions with the same role and ap
     const rel = `.agents/skills/saf-${name}/SKILL.md`;
     // A JSON string is a YAML double-quoted value, so the source text reads back unchanged.
     const body = wrapper(own ? JSON.stringify(own) : generic);
-    refresh(root, rel, body, [wrapper(generic)]);
-    add(rel, body);
+    add(rel, body, [wrapper(generic)]);
   }
 }
 
