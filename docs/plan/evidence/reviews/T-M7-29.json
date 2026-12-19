@@ -84,6 +84,20 @@
       "head": "d9b59fb25e28cf46240b5f5bd04a74a4a42e4a31",
       "verifyAttempts": 6,
       "verifyAt": "2026-12-19T11:30:16.048Z"
+    },
+    {
+      "round": 7,
+      "at": "2026-12-19T11:34:30.231Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "missing-test"
+      ],
+      "note": "Preserve old hashes for matching local edits. A missing individual record must still recover using per-folder history.",
+      "axis": "spec",
+      "head": "af33dd6eda5bfd2f6a1eac1ed5820011292f6119",
+      "verifyAttempts": 7,
+      "verifyAt": "2026-12-19T11:32:46.967Z"
     }
   ]
 }
