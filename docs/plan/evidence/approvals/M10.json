@@ -1,0 +1,13 @@
+{
+  "target": "M10",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-19T13:33:20.811Z",
+      "kind": "slice",
+      "said": "ดังนั้น M10 ขอโจทย์คือไปอัพเกรด framework ให้ ่jinkin-erp gps aetherfall ด้วยให้เหมือน saf ปัจจุบัน",
+      "gate": "owner-slice",
+      "head": "f5b47270a1aef8708c954b71f4b908deaef984a0"
+    }
+  ]
+}
