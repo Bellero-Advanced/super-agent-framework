@@ -2,11 +2,11 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## Active milestone M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/4
+## Active milestone M8 Gemini handoff, trustworthy reviews and product decisions — cards done 4/5
 
 - In progress: none
-- Next: none — all cards done, check the exit gates with npm run task:verify -- M8
-- budget 4 · planned 4 · added 0
+- Next: T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync
+- budget 4 · planned 4 · added 1 (scope 1)
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
@@ -14,6 +14,7 @@
 | [T-M8-02](tasks/M8/T-M8-02.md) | Require a UX page for UX review evidence | ✓ passed | [T-M8-02.json](evidence/T-M8-02.json) · passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate |
 | [T-M8-03](tasks/M8/T-M8-03.md) | Show the product decision and complete outcome signal in milestone reports | ✓ passed | [T-M8-03.json](evidence/T-M8-03.json) · passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate |
 | [T-M8-04](tasks/M8/T-M8-04.md) | Explain repeated review failures and rework by card | ✓ passed | [T-M8-04.json](evidence/T-M8-04.json) · passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate |
+| [T-M8-05](tasks/M8/T-M8-05.md) | See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync | · not started | – |
 
 ### Exit gates of M8 (checked with `npm run task:verify -- M8`)
 

@@ -2,7 +2,7 @@
 # Plan: Super Agent Framework — M8 Gemini handoff, trustworthy reviews and product decisions
 Status: active
 Source: `docs/plan/milestones/M8.md` · full status: `docs/plan/STATE.md` · a card becomes done only through `npm run task:verify -- <id>`
-budget 4 · planned 4 · added 0
+budget 4 · planned 4 · added 1 (scope 1)
 
 ## Goal
 Use the same SAF gates with Google Gemini and understand both the cost of fixing work and what changed for the user. This is the new milestone after M7. The former M8 scope shipped in M7 under D-036.
@@ -23,6 +23,7 @@ Use the M7 report and existing approved evidence formats. Preserve legacy provid
 - [x] T-M8-02 Require a UX page for UX review evidence — passed 2026-12-19 12:19 (9 commands) · full suite deferred to gate
 - [x] T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - [x] T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
+- [ ] T-M8-05 See the same SAF warnings, skill triggers and reviewer limits in Codex after a safe sync
 
 ## Risks
 - Trigger: A provider reads more than one instruction file. What we do: Keep the role, skill and verification sources shared and test mixed installs.
