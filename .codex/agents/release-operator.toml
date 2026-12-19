@@ -1,0 +1,5 @@
+name = "release-operator"
+description = "SAF release-operator role from .claude/agents/release-operator.md"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Read AGENTS.md, .claude/agents/release-operator.md and matching .claude/rules before working. Follow the role's duties and tool restrictions. Keep the SAF approval, verification and independent review gates. Reviewers must be fresh and read-only."

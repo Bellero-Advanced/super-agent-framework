@@ -117,3 +117,15 @@ and inspects the actual lane, including uncommitted changes. Read the listed car
 check staged and unstaged diffs, then resume in the reported worktree. Stop the previous writer first.
 Claude hooks do not run in Codex. Read the matching rules before editing and keep the same checks,
 owner approvals and independent review. This command does not transfer conversations or start an AI session.
+
+### Native Codex setup
+
+After the setup interview or a change to skills or roles, run `node tools/saf/bin/codex.mjs sync`.
+It adds missing entries under .agents/skills and .codex/agents. Existing files stay in place.
+Review customized or retired entries manually when the shared definitions change.
+Opus roles use GPT-6.3 Astra, Sonnet roles use GPT-6.2 Sol. Other roles inherit the session model.
+Check model access before delegating. The current session's model stays unchanged.
+
+Review .codex/hooks.json with `/hooks` in Codex. Once trusted, the hooks use the existing SAF
+session summary, Bash guard, file checks for patch operations and advisory Stop messages.
+Read matching .claude/rules manually. Shell writes and other tools still require the normal verification gate.
