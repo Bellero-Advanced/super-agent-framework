@@ -13,56 +13,56 @@
       "source": "repo"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "lane": 2,
   "branch": "card/T-M7-29",
   "worktree": ".claude/worktrees/T-M7-29",
   "verified": {
-    "at": "2026-12-19T11:06:38.638Z",
-    "head": "e86c3f9560b48cf0c044ad0fe820328898e25b8c",
+    "at": "2026-12-19T11:11:05.176Z",
+    "head": "5eccec8dc6ebdabe4d70a6d061d5f121931687e2",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/pack-ownership.test.mjs",
         "exit": 0,
-        "ms": 889,
+        "ms": 1160,
         "tail": [
-          "ok 12 - PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=false)",
+          "ok 19 - PACK-AC-11 upgrade first: a skipped same without notes destination cannot claim the folder (reverse=true)",
           "  ---",
-          "  duration_ms: 32.235607",
+          "  duration_ms: 29.813883",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=true)",
-          "ok 13 - PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=true)",
+          "# Subtest: PACK-AC-11 missing packs field keeps installed skills while the source is unavailable",
+          "ok 20 - PACK-AC-11 missing packs field keeps installed skills while the source is unavailable",
           "  ---",
-          "  duration_ms: 30.941821",
+          "  duration_ms: 27.155483",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..20",
+          "# tests 20",
           "# suites 0",
-          "# pass 13",
+          "# pass 20",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 853.987923"
+          "# duration_ms 1127.390057"
         ]
       },
       {
         "cmd": "node --test test/unit/skill-packs-install.test.mjs test/unit/pack-install-safety.test.mjs",
         "exit": 0,
-        "ms": 675,
+        "ms": 719,
         "tail": [
           "ok 32 - PACK-AC-08 a .claude/skills/<skill> folder that is a link to somewhere else gets no pack file: the entry installs nothing and the target stays empty",
           "  ---",
-          "  duration_ms: 11.985631",
+          "  duration_ms: 13.009631",
           "  type: 'test'",
           "  ...",
           "# Subtest: PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "ok 33 - PACK-AC-04 packs.mjs opens each file once without following a link and checks the handle; the schema and defaults carry skills.external",
           "  ---",
-          "  duration_ms: 1.201491",
+          "  duration_ms: 1.293107",
           "  type: 'test'",
           "  ...",
           "1..33",
@@ -73,13 +73,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 640.627655"
+          "# duration_ms 686.808353"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 252,
+        "ms": 237,
         "tail": [
           "> super-agent-framework@0.5.1 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -89,7 +89,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 569,
+        "ms": 549,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 236,
+        "ms": 209,
         "tail": [
           "> super-agent-framework@0.5.1 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -126,7 +126,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 305,
+        "ms": 290,
         "tail": [
           "> super-agent-framework@0.5.1 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -136,28 +136,28 @@
       {
         "cmd": "node --test 'test/unit/pack-ownership.test.mjs'",
         "exit": 0,
-        "ms": 894,
+        "ms": 998,
         "tail": [
-          "ok 12 - PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=false)",
+          "ok 19 - PACK-AC-11 upgrade first: a skipped same without notes destination cannot claim the folder (reverse=true)",
           "  ---",
-          "  duration_ms: 31.63391",
+          "  duration_ms: 24.786898",
           "  type: 'test'",
           "  ...",
-          "# Subtest: PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=true)",
-          "ok 13 - PACK-AC-11 a skipped link cannot claim another owner's notes (reverse=true, extra=true)",
+          "# Subtest: PACK-AC-11 missing packs field keeps installed skills while the source is unavailable",
+          "ok 20 - PACK-AC-11 missing packs field keeps installed skills while the source is unavailable",
           "  ---",
-          "  duration_ms: 33.076979",
+          "  duration_ms: 23.863373",
           "  type: 'test'",
           "  ...",
-          "1..13",
-          "# tests 13",
+          "1..20",
+          "# tests 20",
           "# suites 0",
-          "# pass 13",
+          "# pass 20",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 863.520276"
+          "# duration_ms 968.819388"
         ]
       }
     ],
@@ -172,9 +172,9 @@
       "forbidden": [],
       "hashes": {
         "CHANGELOG.md": "11bddf489e2b77c2566d90a0b16e48dc6b2a7757",
-        "docs/skills.md": "7e7ec0c9b434291959de08cfea438d9b78983eaa",
-        "kit/tools-saf/lib/generate.mjs": "aa52e36235a6e35a7ce0b7a2d8eb85bd7cc57220",
-        "test/unit/pack-ownership.test.mjs": "1e7aa30e8ed05a6515d7cd9a61b3c322dd7d5177"
+        "docs/skills.md": "8491069869bb6aad80a230042f4eea3beae1eee9",
+        "kit/tools-saf/lib/generate.mjs": "e242a6f178b0afdfe9201f73c9fcfae2f4ced33a",
+        "test/unit/pack-ownership.test.mjs": "8a25f9acfa169d44021bc91ecf56fdb3224a14d9"
       }
     },
     "scenarios": {
@@ -186,12 +186,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 122,
+        "lines": 175,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 278,
+        "lines": 319,
         "cap": 600,
         "stop": 1200
       },
