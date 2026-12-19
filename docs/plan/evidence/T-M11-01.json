@@ -1,7 +1,7 @@
 {
   "id": "T-M11-01",
   "milestone": "M11",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-19T23:03:12.837Z",
     "base": "02c2062e9d034f608dddb96469b844a983c554c8",
@@ -13,8 +13,258 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M11-01",
-  "worktree": ".claude/worktrees/T-M11-01"
+  "worktree": ".claude/worktrees/T-M11-01",
+  "verified": {
+    "at": "2026-12-19T23:03:53.168Z",
+    "head": "ea4695abb2744a0de6eef0e638777c62b03caaf1",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/codex-session-start.test.mjs",
+        "exit": 0,
+        "ms": 465,
+        "tail": [
+          "ok 2 - NATIVE-AC-11 empty text gives an empty object",
+          "  ---",
+          "  duration_ms: 6.067356",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-11 quote, backslash and line break read back unchanged",
+          "ok 3 - NATIVE-AC-11 quote, backslash and line break read back unchanged",
+          "  ---",
+          "  duration_ms: 5.155865",
+          "  type: 'test'",
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 429.924098"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/codex-native.test.mjs",
+        "exit": 0,
+        "ms": 892,
+        "tail": [
+          "ok 3 - NATIVE-AC-03 session, stop and Bash adapt SAF without granting tool permissions",
+          "  ---",
+          "  duration_ms: 567.245554",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "ok 4 - NATIVE-AC-03 Stop stays advisory on error, timeout and malformed output",
+          "  ---",
+          "  duration_ms: 4.732403",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 859.240047"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/codex-parity.test.mjs",
+        "exit": 0,
+        "ms": 195,
+        "tail": [
+          "ok 8 - NATIVE-AC-09 a parent link is reported once without directing removal through it",
+          "  ---",
+          "  duration_ms: 5.422617",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
+          "ok 9 - NATIVE-AC-07 QA runner keeps assigned evidence duties without source edits",
+          "  ---",
+          "  duration_ms: 4.808858",
+          "  type: 'test'",
+          "  ...",
+          "1..9",
+          "# tests 9",
+          "# suites 0",
+          "# pass 9",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 164.582416"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 274,
+        "tail": [
+          "> super-agent-framework@0.7.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 695,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "495 scenario(s) in 55 spec(s) · with test 479 · gaps 16 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/gemini-provider.test.mjs",
+        "exit": 0,
+        "ms": 5386,
+        "tail": [
+          "ok 6 - GEM-AC-02 a shared skill named gemini coexists with the Gemini entry in either installation order",
+          "  ---",
+          "  duration_ms: 620.482839",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "ok 7 - GEM-AC-03 installation refuses linked core skill directories or files before writing",
+          "  ---",
+          "  duration_ms: 682.456854",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 5352.32108"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 245,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 483 markdown file(s) · 745 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 350,
+        "tail": [
+          "> super-agent-framework@0.7.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1248 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/codex-native.test.mjs' 'test/unit/codex-session-start.test.mjs'",
+        "exit": 0,
+        "ms": 895,
+        "tail": [
+          "ok 6 - NATIVE-AC-11 empty text gives an empty object",
+          "  ---",
+          "  duration_ms: 6.162055",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: NATIVE-AC-11 quote, backslash and line break read back unchanged",
+          "ok 7 - NATIVE-AC-11 quote, backslash and line break read back unchanged",
+          "  ---",
+          "  duration_ms: 6.000019",
+          "  type: 'test'",
+          "  ...",
+          "1..7",
+          "# tests 7",
+          "# suites 0",
+          "# pass 7",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 862.321354"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "kit/tools-saf/lib/codex.mjs",
+        "test/unit/codex-native.test.mjs",
+        "test/unit/codex-session-start.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "3cdf5e9547a5b12a9ee1c9aa7918ce520d5f2983",
+        "kit/tools-saf/lib/codex.mjs": "1291bd36593a8fb775862eed568ebb55ac43e25b",
+        "test/unit/codex-native.test.mjs": "72e8e492ad39795fd1a80a19e33459008df67e61",
+        "test/unit/codex-session-start.test.mjs": "1d0e66e9f08527b15f94d56c5d1d7c7e6ee27efd"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "NATIVE-AC-11"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 7,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 34,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/codex-native.test.mjs",
+        "test/unit/codex-session-start.test.mjs"
+      ]
+    }
+  }
 }
