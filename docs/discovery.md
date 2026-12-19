@@ -88,6 +88,39 @@ node tools/saf/bin/discovery.mjs T-M1-01
 
 Describe interviews, praise and stated intent as `reported`. Use an anonymized source for `reported` or `observed` signals. Explain `unknown` in the signal's note. Choose `stop` if the stop rule was triggered and record what would justify reconsidering in `nextStep`. If the card has an Outcome line, start it with `build`, `iterate`, or `stop` to match the decision. For `stop`, `do not build` also works. Verification checks the same fields and records the checked file path and SHA-256 digest when it passes.
 
+### Test a sales channel before building
+
+Compare a pilot with assisted sales and a self-service pilot on customer access, willingness to pay, time spent selling, acquisition cost, expected repeat contribution and the reachable market. Before the experiment, name who sells, choose the lowest-cost way to test the channel with a timebox and stop rule, and commit those assumptions. Use `null` for measurements you lack. Record forecasts as `reported` and keep observed results in an anonymized source.
+
+For a paid experiment, add the optional `goToMarket` object at the top level of the decision JSON. This fictional example shows an assisted pilot after the test.
+
+```json
+{
+  "goToMarket": {
+    "seller": "Founder",
+    "channel": "Trade directory",
+    "unit": "THB",
+    "horizon": "Three months",
+    "requiresSelfService": false,
+    "selfService": false,
+    "evidence": {
+      "status": "observed",
+      "note": "Two shops from the directory paid for the pilot.",
+      "source": "Anonymized pilot tally"
+    },
+    "cash": 100,
+    "minutes": 60,
+    "hourlyRate": 300,
+    "customers": 2,
+    "contribution": 250
+  }
+}
+```
+
+Keep the monetary unit and cohort consistent. Count time and cash spent on prospects who did not buy. Divide total acquisition cost, including labor, by new paying customers to get CAC. Here, CAC is 200 THB. Contribution is 250 THB per customer over the stated period after variable delivery and support costs, before acquisition. The difference excludes fixed costs and cannot establish overall profitability.
+
+Choose `iterate` to test an unobserved channel or a different sales process, or `stop` when warranted. For `build`, the checker requires observed acquisition, measured inputs, a positive paying customer count, known self-service outcome, and contribution strictly above CAC. Set `requiresSelfService` to true if the model depends on customers buying without human selling. Then the experiment must show they can. The same check runs during verification and when SAF checks whether a dependent build can start.
+
 ### Link the build and record the owner's choice
 
 Add the discovery ID to the build card's dependencies. Use a filename without commas for the decision so the approval command can address it.
@@ -200,6 +233,39 @@ node tools/saf/bin/discovery.mjs T-M1-01
 ```
 
 ใช้ `reported` สำหรับข้อมูลจากการสัมภาษณ์ คำชม และความตั้งใจที่ผู้ใช้บอก ระบุแหล่งข้อมูลที่ไม่เปิดเผยตัวบุคคลสำหรับ `reported` และ `observed` ถ้าเป็น `unknown` ให้อธิบายในหมายเหตุ เมื่อเข้าเงื่อนไขหยุด ให้เลือก `stop` และเขียนใน `nextStep` ว่าหลักฐานอะไรจะทำให้พิจารณาอีกครั้ง ถ้าการ์ดมีบรรทัดผลที่ได้ ให้ขึ้นต้นด้วย `build`, `iterate` หรือ `stop` ให้ตรงกับผลใน JSON สำหรับ `stop` ใช้ `do not build` ได้เช่นกัน ตอน verify ระบบตรวจข้อมูลชุดเดียวกัน และเมื่อผ่านจะบันทึกพาธไฟล์ที่ตรวจพร้อมค่า SHA-256 ของไฟล์
+
+### ทดสอบช่องทางขายก่อนสร้าง
+
+เปรียบเทียบการทดลองแบบมีคนช่วยขายกับแบบลูกค้าซื้อเอง ดูการเข้าถึงลูกค้า ความเต็มใจจ่าย เวลาที่ใช้ขาย ต้นทุนการได้ลูกค้า กำไรส่วนเกินที่คาดว่าจะเกิดซ้ำ และขนาดตลาดที่เข้าถึงได้ ก่อนทดลองให้ระบุว่าใครขาย เลือกวิธีทดสอบช่องทางที่ต้นทุนต่ำที่สุด กำหนดกรอบเวลาและเงื่อนไขหยุด แล้วบันทึกสมมติฐานลง Git ใส่ `null` ในช่องที่ยังวัดไม่ได้ ใช้ `reported` สำหรับตัวเลขคาดการณ์ และอ้างแหล่งข้อมูลที่ไม่ระบุตัวบุคคลสำหรับผลที่สังเกตได้จริง
+
+ถ้าเป็นการทดลองแบบเก็บเงิน ให้เพิ่มออบเจ็กต์เสริม `goToMarket` ที่ระดับบนสุดของไฟล์ JSON ผลสำรวจ ตัวอย่างสมมตินี้แสดงผลหลังทดลองขายแบบมีคนช่วยขาย
+
+```json
+{
+  "goToMarket": {
+    "seller": "ผู้ก่อตั้ง",
+    "channel": "ทำเนียบธุรกิจ",
+    "unit": "บาท",
+    "horizon": "สามเดือน",
+    "requiresSelfService": false,
+    "selfService": false,
+    "evidence": {
+      "status": "observed",
+      "note": "ร้านสองแห่งจากทำเนียบจ่ายเงินเพื่อทดลองใช้",
+      "source": "สรุปผลทดลองที่ไม่ระบุตัวบุคคล"
+    },
+    "cash": 100,
+    "minutes": 60,
+    "hourlyRate": 300,
+    "customers": 2,
+    "contribution": 250
+  }
+}
+```
+
+ใช้หน่วยเงินและกลุ่มลูกค้าชุดเดียวกัน นับทั้งเงินและเวลาที่ใช้กับผู้สนใจที่ยังไม่ซื้อ หารต้นทุนการหาลูกค้ารวมค่าแรงด้วยจำนวนลูกค้าใหม่ที่จ่ายเงิน จะได้ต้นทุนต่อรายหรือ CAC ในตัวอย่างนี้เท่ากับ 200 บาท กำไรส่วนเกินต่อลูกค้าเท่ากับ 250 บาทในช่วงที่กำหนด โดยหักต้นทุนผันแปรด้านส่งมอบและช่วยเหลือแล้ว ส่วนต่างยังไม่รวมต้นทุนคงที่ จึงใช้สรุปกำไรทั้งธุรกิจไม่ได้
+
+เลือก `iterate` เพื่อทดสอบช่องทางที่ยังไม่มีหลักฐานหรือวิธีขายแบบอื่น หรือเลือก `stop` เมื่อมีเหตุผล ส่วน `build` ต้องมีหลักฐานว่าได้ลูกค้าจริง มีข้อมูลที่วัดครบ มีลูกค้าใหม่จ่ายอย่างน้อยหนึ่งราย ทราบว่าลูกค้าซื้อเองได้หรือไม่ และมีกำไรส่วนเกินต่อลูกค้าสูงกว่า CAC ถ้าธุรกิจต้องให้ลูกค้าซื้อได้เองโดยไม่มีคนช่วยขาย ให้ตั้ง `requiresSelfService` เป็น true และทดสอบว่าลูกค้าซื้อเองได้จริง SAF ตรวจเกณฑ์เดียวกันตอน verify และตอนตรวจว่างานสร้างที่ผูกกับผลสำรวจเริ่มได้หรือไม่
 
 ### เชื่อมการ์ดสร้างงานและบันทึกคำอนุมัติของเจ้าของงาน
 

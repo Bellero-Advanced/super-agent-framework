@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { currentFileApprovals } from "./approvals.mjs";
 import { scriptCommand } from "./config.mjs";
 
-// discovery-decision rules 1–11. Diagnostics carry field names and fixed guidance only.
+// discovery-decision rules 1–15. Diagnostics carry field names and fixed guidance only.
 const text = {
   en: {
     holdDeclaration: "Restore decision_output and verify the discovery again.",
@@ -43,7 +43,30 @@ const text = {
     unknownCount: "unknown",
     yes: "yes",
     no: "no",
+    marketPaid: "Use a paid experiment to record sales channel evidence.",
+    nullableBoolean: "Enter true, false, or null if unknown.",
+    marketSource: "Cite an anonymized source for the observed or reported acquisition.",
+    marketInteger: "Enter a safe whole number or null if unknown.",
+    marketNonnegative: "Enter a safe nonnegative whole number or null if unknown.",
+    marketPositive: "Enter a safe positive whole number or null if unknown.",
+    marketKnown: "Measure this input before choosing build. Otherwise choose iterate or stop.",
+    marketObserved: "Record observed customer acquisition before choosing build. Otherwise choose iterate or stop.",
+    marketSelfService: "Observe customers buying without human selling before choosing build. Otherwise choose iterate or stop.",
+    marketContribution: "Contribution per customer must exceed CAC before choosing build. Otherwise choose iterate or stop.",
     labels: {
+      seller: "Seller",
+      channel: "Sales channel",
+      unit: "Monetary unit",
+      horizon: "Payback horizon",
+      requiresSelfService: "Requires self-service",
+      selfService: "Observed self-service",
+      evidence: "Channel evidence",
+      cash: "Cash spent on acquisition",
+      minutes: "Human acquisition minutes",
+      hourlyRate: "Loaded hourly rate",
+      customers: "New paying customers",
+      contribution: "Contribution per customer",
+      cac: "CAC",
       segment: "Target segment", pain: "Recurring problem", currentAlternative: "Current alternative",
       use: "Use", payment: "Payment", source: "source", uncertainty: "Uncertainty", contradictions: "Contradictions",
       test: "Experiment", metric: "Metric", paid: "Paid proposal", timebox: "Timebox", stopRule: "Stop rule",
@@ -88,7 +111,30 @@ const text = {
     unknownCount: "ยังไม่ทราบ",
     yes: "ใช่",
     no: "ไม่ใช่",
+    marketPaid: "ใช้การทดลองแบบเก็บเงินเพื่อบันทึกหลักฐานช่องทางการขาย",
+    nullableBoolean: "ระบุ true, false หรือ null ถ้ายังไม่ทราบ",
+    marketSource: "อ้างแหล่งข้อมูลการหาลูกค้าที่สังเกตหรือได้รับรายงาน โดยไม่ระบุตัวบุคคล",
+    marketInteger: "ระบุจำนวนเต็มในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
+    marketNonnegative: "ระบุจำนวนเต็มตั้งแต่ศูนย์ขึ้นไปในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
+    marketPositive: "ระบุจำนวนเต็มบวกในช่วงที่ปลอดภัย หรือ null ถ้ายังไม่ทราบ",
+    marketKnown: "วัดค่านี้ก่อนเลือก build หากยังไม่ทราบให้เลือก iterate หรือ stop",
+    marketObserved: "บันทึกหลักฐานการได้ลูกค้าจริงก่อนเลือก build หากยังไม่มีให้เลือก iterate หรือ stop",
+    marketSelfService: "ทดสอบว่าลูกค้าซื้อเองได้ก่อนเลือก build หากยังไม่ได้ให้เลือก iterate หรือ stop",
+    marketContribution: "กำไรส่วนเกินต่อลูกค้าต้องสูงกว่าต้นทุนการได้ลูกค้า (CAC) ก่อนเลือก build มิฉะนั้นให้เลือก iterate หรือ stop",
     labels: {
+      seller: "ผู้รับผิดชอบการขาย",
+      channel: "ช่องทางการขาย",
+      unit: "หน่วยเงิน",
+      horizon: "ระยะคืนทุน",
+      requiresSelfService: "ต้องให้ลูกค้าซื้อเอง",
+      selfService: "ลูกค้าซื้อเองได้จริง",
+      evidence: "หลักฐานช่องทางการขาย",
+      cash: "เงินสดที่ใช้หาลูกค้า",
+      minutes: "เวลาหาลูกค้า (นาที)",
+      hourlyRate: "ต้นทุนแรงงานต่อชั่วโมง",
+      customers: "ลูกค้าใหม่ที่ชำระเงิน",
+      contribution: "กำไรส่วนเกินต่อลูกค้า",
+      cac: "CAC",
       segment: "กลุ่มเป้าหมาย", pain: "ปัญหาที่เกิดซ้ำ", currentAlternative: "วิธีที่ใช้อยู่",
       use: "การใช้งาน", payment: "การชำระเงิน", source: "แหล่งข้อมูล", uncertainty: "สิ่งที่ยังไม่แน่ใจ", contradictions: "ข้อมูลที่ขัดกัน",
       test: "การทดลอง", metric: "ตัวชี้วัด", paid: "ข้อเสนอแบบเก็บเงิน", timebox: "เวลาทดลอง", stopRule: "เงื่อนไขหยุด",
@@ -142,6 +188,64 @@ const embeddedPlaceholder = /\{\{[^{}]+\}\}|<[ \t]*(?:\p{L}[\p{L}\p{M}\p{N}_. \t
 const specific = (v) => typeof v === "string" && Boolean(v.trim()) && !placeholder.test(v.trim()) && !embeddedPlaceholder.test(v);
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+const MARKET_DETAILS = ["seller", "channel", "unit", "horizon"];
+const MARKET_FIELDS = {
+  cash: [0, "marketNonnegative"],
+  minutes: [0, "marketNonnegative"],
+  hourlyRate: [1, "marketPositive"],
+  customers: [0, "marketNonnegative"],
+  contribution: [Number.MIN_SAFE_INTEGER, "marketInteger"],
+};
+
+function checkSignal(signal, field, sourceProblem, require) {
+  require(object(signal), field, "object");
+  if (!object(signal)) return;
+  require(STATUSES.includes(signal.status), `${field}.status`, "status");
+  require(specific(signal.note), `${field}.note`, "specific");
+  if (signal.status === "observed" || signal.status === "reported") {
+    require(specific(signal.source), `${field}.source`, sourceProblem);
+  }
+}
+
+function marketShape(market, exp, require) {
+  require(exp?.paid === true, "experiment.paid", "marketPaid");
+  require(object(market), "goToMarket", "object");
+  if (!object(market)) return;
+  for (const field of MARKET_DETAILS) require(specific(market[field]), `goToMarket.${field}`, "specific");
+  require(typeof market.requiresSelfService === "boolean", "goToMarket.requiresSelfService", "boolean");
+  require(market.selfService === null || typeof market.selfService === "boolean", "goToMarket.selfService", "nullableBoolean");
+  checkSignal(market.evidence, "goToMarket.evidence", "marketSource", require);
+  for (const [field, [minimum, problem]] of Object.entries(MARKET_FIELDS)) {
+    const value = market[field];
+    require(value === null || (Number.isSafeInteger(value) && value >= minimum), `goToMarket.${field}`, problem);
+  }
+}
+
+// Use a rational value so neither rounding nor integer overflow affects eligibility.
+function acquisitionCost({ cash, minutes, hourlyRate, customers }) {
+  if ([cash, minutes, hourlyRate, customers].includes(null) || customers === 0) return null;
+  return {
+    numerator: BigInt(cash) * 60n + BigInt(minutes) * BigInt(hourlyRate),
+    denominator: 60n * BigInt(customers),
+  };
+}
+
+function checkMarketBuild(market, require) {
+  require(market.evidence.status === "observed", "goToMarket.evidence.status", "marketObserved");
+  require(market.selfService !== null, "goToMarket.selfService", "marketKnown");
+  if (market.requiresSelfService && market.selfService !== null) {
+    require(market.selfService, "goToMarket.selfService", "marketSelfService");
+  }
+  for (const field of Object.keys(MARKET_FIELDS)) {
+    require(market[field] !== null, `goToMarket.${field}`, "marketKnown");
+  }
+  if (market.customers !== null) require(market.customers > 0, "goToMarket.customers", "marketPositive");
+  const cost = acquisitionCost(market);
+  if (cost && market.contribution !== null) {
+    require(BigInt(market.contribution) * cost.denominator > cost.numerator, "goToMarket.contribution", "marketContribution");
+  }
+}
+
 function fieldErrors(doc, outcome) {
   if (!object(doc)) return [{ field: "JSON", problem: "object" }];
   const errors = [];
@@ -155,16 +259,9 @@ function fieldErrors(doc, outcome) {
     require(Number.isSafeInteger(exp.threshold) && exp.threshold > 0, "experiment.threshold", "threshold");
     require(exp.observed === null || (Number.isSafeInteger(exp.observed) && exp.observed >= 0), "experiment.observed", "observed");
   }
-  for (const name of ["use", "payment"]) {
-    const signal = doc[name];
-    require(object(signal), name, "object");
-    if (!object(signal)) continue;
-    require(STATUSES.includes(signal.status), `${name}.status`, "status");
-    require(specific(signal.note), `${name}.note`, "specific");
-    if (signal.status === "observed" || signal.status === "reported") {
-      require(specific(signal.source), `${name}.source`, `${name}Source`);
-    }
-  }
+  for (const name of ["use", "payment"]) checkSignal(doc[name], name, `${name}Source`, require);
+  const hasMarket = Object.hasOwn(doc, "goToMarket");
+  if (hasMarket) marketShape(doc.goToMarket, exp, require);
   require(DECISIONS.includes(doc.decision), "decision", "choice");
   if (outcome && DECISIONS.includes(doc.decision)) {
     const leading = /^(do not build|build|iterate|stop)(?![\p{L}\p{N}_])/iu.exec(outcome)?.[1].toLowerCase();
@@ -176,6 +273,7 @@ function fieldErrors(doc, outcome) {
     require(doc.use.status === "observed", "use.status", "useBuild");
     require(!exp.paid || doc.payment.status === "observed", "payment.status", "paymentBuild");
     require(exp.observed !== null && exp.observed >= exp.threshold, "experiment.observed", "reached");
+    if (hasMarket) checkMarketBuild(doc.goToMarket, require);
   }
   return errors;
 }
@@ -268,15 +366,35 @@ export const discoveryErrorLine = (error, lang) => `${error.field} · ${discover
 // JSON text can contain terminal escape sequences. Keep the printed summary to plain lines.
 const plain = (s) => s.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ");
 
+function formatAcquisitionCost(cost) {
+  if (!cost) return null;
+  const { numerator, denominator } = cost;
+  const scale = 1000n;
+  const scaled = numerator * scale / denominator;
+  const whole = scaled / scale;
+  const fraction = (scaled % scale).toString().padStart(3, "0").replace(/0+$/u, "");
+  const approx = numerator * scale % denominator === 0n ? "" : "≈";
+  return `${approx}${whole}${fraction ? `.${fraction}` : ""}`;
+}
+
 export function discoveryLines(doc, lang) {
   const t = discoveryText(lang);
   const exp = doc.experiment;
   const line = (key, value) => `${t.labels[key]} · ${plain(String(value))}`;
-  const signal = (key) => {
-    const { status, note, source } = doc[key];
+  const signal = (key, { status, note, source } = doc[key]) => {
     const reference = specific(source) ? ` (${t.labels.source} · ${source})` : "";
     return line(key, `${status} — ${note}${reference}`);
   };
+  const market = doc.goToMarket;
+  const boolean = (value) => value === null ? t.unknownCount : value ? t.yes : t.no;
+  const marketLines = market ? [
+    ...MARKET_DETAILS.map((key) => line(key, market[key])),
+    line("requiresSelfService", boolean(market.requiresSelfService)),
+    line("selfService", boolean(market.selfService)),
+    signal("evidence", market.evidence),
+    ...Object.keys(MARKET_FIELDS).map((key) => line(key, market[key] ?? t.unknownCount)),
+    line("cac", formatAcquisitionCost(acquisitionCost(market)) ?? t.unknownCount),
+  ] : [];
   return [
     ...DETAILS.slice(0, 3).map((key) => line(key, doc[key])),
     signal("use"), signal("payment"),
@@ -285,6 +403,7 @@ export function discoveryLines(doc, lang) {
     line("paid", exp.paid ? t.yes : t.no),
     line("threshold", exp.threshold), line("observed", exp.observed ?? t.unknownCount),
     line("stopTriggered", exp.stopTriggered ? t.yes : t.no),
+    ...marketLines,
     ...["decision", "reason", "nextStep", "smallestSlice", "nonGoals"].map((key) => line(key, doc[key])),
   ];
 }
