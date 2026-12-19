@@ -1,0 +1,16 @@
+{
+  "id": "T-M7-32",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-19T12:30:21.769Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review passed POSIX, drive and UNC boundaries, nested Bash targeting and ESC sanitization in pack recovery.",
+      "axis": "spec",
+      "head": "03a9ecbb2296bea4d7fde7f32dbc675bacd233af",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T12:29:04.910Z"
+    }
+  ]
+}
