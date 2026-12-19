@@ -188,7 +188,7 @@ test("DISC-AC-04 discovery without decision_output uses the ordinary output chec
 
 test("DISC-AC-04 verify checks a linked output created by a criterion and still checks ordinary outputs", async () => {
   const outside = tmp("saf-criterion-outside-");
-  write(outside, "repair-export.json", "private marker");
+  write(outside, "export.json", "private marker");
   const script = `
 import { symlinkSync } from "node:fs";
 symlinkSync(${JSON.stringify(outside)}, "docs/discovery", ${JSON.stringify(process.platform === "win32" ? "junction" : "dir")});
