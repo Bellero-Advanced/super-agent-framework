@@ -358,3 +358,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-255 · 2026-12-19 · T-M8-03 · kit/tools-saf/lib/viewer.mjs · - · Existing lower report tables overflow narrow screens on M8 at 320 and 390px in Chrome. Keep tables readable without widening the full page.
 - B-256 · 2026-12-19 · T-M8-03 · kit/tools-saf/lib/product.mjs · lintable · Use the plan reader for ignored discovery cards to show an existing outcome even when Git inventory omits the card. Add a regression test.
 - B-257 · 2026-12-19 · T-M9-02 · kit/tools-saf/lib/parallel.mjs · - · Update the module comment on disk access. Scheduling now reads decision files through ownerWait and discoveryHold.
+- B-258 · 2026-12-19 · T-M10-01 · scripts/lwf-bridge.mjs · lintable · Replace the inherited /saf-plan M1 milestone template hint with the planning steps in docs/saf-plan/README.md in the bridge.
