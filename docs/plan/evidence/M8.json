@@ -2,8 +2,8 @@
   "id": "M8",
   "kind": "milestone",
   "verified": {
-    "at": "2026-12-19T21:37:16.981Z",
-    "head": "722cc01ce1dcd136bea4c8707681d83fd401a126",
+    "at": "2026-12-19T21:45:11.302Z",
+    "head": "2b5840f10a0a24a5ff9e97538236e6b5e3334fe6",
     "testMode": {
       "mode": "targeted",
       "source": "repo"
@@ -34,7 +34,7 @@
           {
             "cmd": "npm run spec:matrix -- --check",
             "exit": 0,
-            "ms": 615,
+            "ms": 610,
             "tail": [
               "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
               "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -61,7 +61,7 @@
           {
             "cmd": "npm run task:lint",
             "exit": 0,
-            "ms": 200,
+            "ms": 203,
             "tail": [
               "> super-agent-framework@0.6.1 task:lint",
               "> node tools/saf/bin/saf.mjs task lint",
@@ -71,7 +71,7 @@
           {
             "cmd": "npm run task:approve -- --check",
             "exit": 0,
-            "ms": 150,
+            "ms": 148,
             "tail": [
               "> super-agent-framework@0.6.1 task:approve",
               "> node tools/saf/bin/saf.mjs task approve --check",
@@ -87,7 +87,7 @@
           {
             "cmd": "npm run saf:refresh -- --check",
             "exit": 0,
-            "ms": 239,
+            "ms": 240,
             "tail": [
               "> super-agent-framework@0.6.1 saf:refresh",
               "> node scripts/refresh-copies.mjs --check",
@@ -97,17 +97,17 @@
           {
             "cmd": "npm test",
             "exit": 0,
-            "ms": 28587,
+            "ms": 29750,
             "tail": [
               "ok 1367 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
               "  ---",
-              "  duration_ms: 54.183958",
+              "  duration_ms: 56.963994",
               "  type: 'test'",
               "  ...",
               "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "ok 1368 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
               "  ---",
-              "  duration_ms: 141.351697",
+              "  duration_ms: 145.323872",
               "  type: 'test'",
               "  ...",
               "1..1368",
@@ -118,13 +118,13 @@
               "# cancelled 0",
               "# skipped 1",
               "# todo 0",
-              "# duration_ms 28409.908787"
+              "# duration_ms 29572.64501"
             ]
           },
           {
             "cmd": "npm run docs:check",
             "exit": 0,
-            "ms": 213,
+            "ms": 215,
             "tail": [
               "> super-agent-framework@0.6.1 docs:check",
               "> node tools/saf/bin/saf.mjs docs-check",
@@ -134,7 +134,7 @@
           {
             "cmd": "npm run check-secrets",
             "exit": 0,
-            "ms": 317,
+            "ms": 311,
             "tail": [
               "> super-agent-framework@0.6.1 check-secrets",
               "> node tools/saf/bin/saf.mjs check-secrets",
