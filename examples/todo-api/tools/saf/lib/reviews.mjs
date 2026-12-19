@@ -191,9 +191,10 @@ export function listRounds(ctx, id) {
 
 /**
  * The review page a round names (rules 14-15): `rel` is a project-relative path of an existing review file whose card is `id` and whose
- * computed verdict equals `result` (parseReviewFile refuses a verdict that differs from the computed one). → the path, or a TaskError.
+ * computed verdict equals `result` (parseReviewFile refuses a verdict that differs from the computed one). The ux axis requires
+ * a ux page (docs/specs/ux-evidence.md rule 1). → the path, or a TaskError.
  */
-function checkPage(ctx, plan, id, result, rel) {
+function checkPage(ctx, plan, id, result, axis, rel) {
   const { root } = ctx;
   const norm = String(rel).split("\\").join("/").replace(/^\.\//, "");
   const abs = join(root, norm);
@@ -224,6 +225,7 @@ function checkPage(ctx, plan, id, result, rel) {
   if (got.problems) throw new TaskError(`${got.problems.join(" · ")} — nothing written`);
   if (got.review.card !== id) throw new TaskError(`--page ${norm} is the review of ${got.review.card}, not ${id} — nothing written`);
   if (got.review.verdict !== result) throw new TaskError(`--page ${norm} has the verdict ${got.review.verdict}, the result is ${result} — a ${result} needs a page that computes ${result}; nothing written`);
+  if (axis === "ux" && got.review.kind !== "ux") throw new TaskError(`--page ${norm} has kind ${got.review.kind}; axis ux needs kind ux — nothing written`);
   return norm;
 }
 
@@ -274,7 +276,7 @@ export function recordReview(ctx, id, result, opts = {}) {
   if (result === "pass" && lastFail?.result === "fail" && lastFail.head === head && lastFail.verifyAt === seen.verified.at && lastFail.verifyAttempts === seen.attempts) {
     throw new TaskError(`round ${lastFail.round} failed on this commit (${String(head).slice(0, 7)}) and no ${verifyCmd} ran since — fix the card, run ${verifyCmd}, commit the evidence, then record the pass`);
   }
-  const page = opts.page === undefined ? null : checkPage(ctx, plan, id, result, opts.page);
+  const page = opts.page === undefined ? null : checkPage(ctx, plan, id, result, axis, opts.page);
   const now = (ctx.now?.() ?? new Date()).toISOString();
   const row = { round: old.rounds.length + 1, at: now, result, kinds, note, axis, ...(page ? { page } : {}), head, verifyAttempts: seen.attempts, verifyAt: seen.verified.at };
   let friction = null;
@@ -284,7 +286,7 @@ export function recordReview(ctx, id, result, opts = {}) {
     try {
       friction = appendEntry(
         root,
-        { kind: "review-bounce", area, card: id, summary: `the spec review of ${id} bounced on a gap in SAF`, evidence: `review round ${row.round} of ${id}${note ? `: ${note}` : ""}` },
+        { kind: "review-bounce", area, card: id, summary: `the ${axis} review of ${id} bounced on a gap in SAF`, evidence: `review round ${row.round} of ${id}${note ? `: ${note}` : ""}` },
         { today: formatTime(now, config.people.timeZone).slice(0, 10), cards: (x) => plan.cards.has(x), header: text.frictionHeader(FRICTION_MARKER, c("task:friction", FRICTION_ADD)) },
       );
     } catch (e) {
