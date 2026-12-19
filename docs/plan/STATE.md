@@ -50,13 +50,13 @@
 
 ## Active milestone M10 Keep active work when adding SAF — cards done 0/1
 
-- In progress: none
-- Next: T-M10-01 Install current SAF beside active LWF work without moving cards
+- In progress: **T-M10-01** Install current SAF beside active LWF work without moving cards — started 2026-12-19 13:20 · not verified yet · lane 2 · .claude/worktrees/T-M10-01
+- Next: none — only cards in progress remain
 - budget 1 · planned 1 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | · not started | – |
+| [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | ▶ in progress | [T-M10-01.json](evidence/T-M10-01.json) · started 2026-12-19 13:20 · not verified yet |
 
 ### Exit gates of M10 (checked with `npm run task:verify -- M10`)
 
@@ -71,11 +71,11 @@
 
 ## Latest evidence
 
+- T-M10-01 Install current SAF beside active LWF work without moving cards — started 2026-12-19 13:20 · not verified yet
 - T-M9-02 Hold dependent builds until the owner approves the evidence — passed 2026-12-19 13:12 (9 commands) · full suite deferred to gate
 - T-M9-01 Check a discovery decision before committing to a feature — passed 2026-12-19 12:58 (8 commands) · full suite deferred to gate
 - T-M8-03 Show the product decision and complete outcome signal in milestone reports — passed 2026-12-19 12:38 (9 commands) · full suite deferred to gate
 - T-M8-04 Explain repeated review failures and rework by card — passed 2026-12-19 12:34 (6 commands) · full suite deferred to gate
-- T-M7-31 Recognize Windows worktrees in pause, resume and provider handoff — passed 2026-12-19 12:31 (6 commands) · full suite deferred to gate
 
 ## Other milestones
 
