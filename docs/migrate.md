@@ -33,8 +33,10 @@ The name replaces `lwf` in the inputs the bridge requires (`.acme/plan.md` and `
 in the paths SAF protects (`.acme/**` and `.agents/skills/acme/**`) and, in upper case, in the marker `SAF alongside ACME`
 and in the guidance, handoff and diagnostic texts. Without the option the name is `lwf`. The name starts with a letter or
 a digit and then holds only letters, digits, `-` and `_`, at most 64 characters; anything else is refused before the target
-is read. The options may come in any order, and each may appear once. Give the same name on every rerun: the installed
-handoff holds the paths of the first install, so a rerun with another name is refused as a conflicting file before writing.
+is read. The options may come in any order, and each may appear once. Match the name's case to both legacy directories.
+The bridge reports the spelling on disk if either entry differs only in case. Give the same name on every rerun.
+A different name with missing inputs produces a missing-input error. When both sets of inputs exist, the installed
+handoff conflicts with the new paths. The bridge refuses either case before writing.
 
 | Work | LWF | SAF |
 |---|---|---|
