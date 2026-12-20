@@ -1,0 +1,16 @@
+{
+  "id": "T-M12-02",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T07:46:50.387Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "",
+      "axis": "spec",
+      "head": "7dd59c2234ed0223d8ea4036c16c0443287ccf83",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-20T07:44:59.748Z"
+    }
+  ]
+}
