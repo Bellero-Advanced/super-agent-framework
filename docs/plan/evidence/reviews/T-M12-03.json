@@ -1,0 +1,19 @@
+{
+  "id": "T-M12-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T12:49:49.909Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch",
+        "docs"
+      ],
+      "note": "Handle fragment directory and late read errors through G-version before any write. Use own heading lookup for Constructor and clarify direct .md files in guard summary.",
+      "axis": "spec",
+      "head": "e3224b005970d77930e845050938dcce6179bf1d",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-20T12:47:02.549Z"
+    }
+  ]
+}
