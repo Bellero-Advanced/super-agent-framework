@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { cleanup, commitAll, git, gitRepo, lib, milestone, card, tmp, write } from "../helpers.mjs";
@@ -149,4 +149,52 @@ test("REL-AC-21 a code file changed after the gate head still fails G-milestone,
   assert.equal(r.code, 1);
   assert.match(r.text, /✗ G-milestone — src\/code\.js changed since the gate evidence/);
   assert.doesNotMatch(r.lines.find((l) => l.includes("G-milestone")), /changelog\.d/, "only the code file is named");
+});
+
+for (const path of ["sub/x.md", "x.txt"]) {
+  test(`REL-AC-23 ${path} added after the gate fails G-milestone`, () => {
+    const f = fixture({ late: { [path]: "not a direct fragment\n" } });
+    const r = go(rel.runRelease, f);
+    assert.equal(r.code, 1, r.text);
+    assert.ok(r.lines.some((line) => line.startsWith(`✗ G-milestone — ${DIR}/${path} changed`)), r.text);
+  });
+}
+
+test("REL-AC-23 direct fragments preview reordering and fold canonical and custom headings", () => {
+  const f = fixture({
+    unreleased: "### field Notes\n- original note  \n\n### FIELD NOTES\n- second note\n\n### field Notes\n- third note\n\n### fIXed\n- original fix\n\n",
+    fragments: {},
+    late: { "maintenance.MD": "### added\n- new item\n\n### FIELD NOTES\n- additional note\n" },
+  });
+  const preview = go(rel.runRelease, f);
+  assert.equal(preview.code, 0, preview.text);
+  assert.match(preview.text, /fold .*maintenance\.MD/u);
+  assert.match(preview.text, /reorder sections.*blank lines and comments.*may be discarded/);
+  assert.equal(git(f.root, "status", "--porcelain"), "");
+  const prepared = go(rel.prepareRelease, f);
+  assert.equal(prepared.code, 0, prepared.text);
+  assert.match(read(f.root, "CHANGELOG.md"), /### Added\n\n- new item\n\n### Fixed\n\n- original fix\n\n### field Notes\n\n- original note  \n- second note\n- third note\n- additional note\n/);
+});
+
+test("REL-AC-24 a real commit hook refusal restores CRLF bytes and leaves nothing staged", () => {
+  const f = fixture({ fragments: { "T-M1-01.md": "### Fixed\r\n\r\n- a fix\r\n" }, checks: ['node -e "console.log(12345)"'] });
+  const changelog = join(f.root, "CHANGELOG.md");
+  write(f.root, "CHANGELOG.md", readFileSync(changelog, "utf8").replace(/\n/g, "\r\n"));
+  commitAll(f.root, "CRLF changelog");
+  // Record the CRLF change in the allowed changelog and ensure the fixture's branch still matches origin.
+  git(f.root, "push", "-q", "origin", "main");
+  const hookPath = ".git/hooks/pre-commit";
+  write(f.root, hookPath, "#!/bin/sh\necho refusing-fixture-commit >&2\nexit 1\n");
+  git(f.root, "config", "core.hooksPath", ".git/hooks");
+  chmodSync(join(f.root, hookPath), 0o755);
+  const fragment = join(f.root, DIR, "T-M1-01.md");
+  const before = snap(f);
+  const bytes = [readFileSync(changelog), readFileSync(fragment)];
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 1, r.text);
+  assert.match(r.text, /git commit failed .*refusing-fixture-commit/);
+  assert.ok(r.lines.some((line) => line.startsWith('$ node -e "console.log(12345)"')), r.text);
+  assert.deepEqual([readFileSync(changelog), readFileSync(fragment)], bytes);
+  assert.deepEqual(snap(f), before);
+  assert.equal(git(f.root, "status", "--porcelain"), "");
 });

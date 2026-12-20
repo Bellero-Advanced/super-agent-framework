@@ -95,8 +95,9 @@ export function commandRunner(cwd, { timeoutMs, shell = false, env = process.env
 // ── CHANGELOG, release log, the bump ─────────────────────────────────────────
 
 /** `{ unreleased: { <sub-section>: [non-blank lines] }, releases: [version] }` — a missing Unreleased section reads as `{}`. */
-export function readChangelog(text) {
-  const out = { unreleased: {}, releases: [] };
+export function readChangelog(text, { folding = false } = {}) {
+  const sections = new Map();
+  const releases = [];
   let inside = false;
   let sub = null;
   for (const line of noCr(text).split("\n")) {
@@ -106,29 +107,43 @@ export function readChangelog(text) {
       inside = /^\[?unreleased\]?$/i.test(h2[1]);
       sub = null;
       const v = h2[1].match(/^\[?v?(\d+\.\d+\.\d+)\]?/);
-      if (v) out.releases.push(v[1]);
+      if (v) releases.push(v[1]);
     } else if (inside && h3) {
       sub = h3[1];
-      out.unreleased[sub] ??= [];
-    } else if (inside && line.trim() && !line.startsWith("# ")) (out.unreleased[sub ?? ""] ??= []).push(line.trimEnd());
+      sectionLines(sections, sub, folding);
+    } else if (inside && line.trim() && !line.startsWith("# ")) sectionLines(sections, sub ?? "", folding).push(folding ? line : line.trimEnd());
   }
-  return out;
+  return { unreleased: Object.fromEntries(sections.values()), releases };
 }
 
-// ── changelog fragments (rules 29-32, D-045) ────────────────────────────────
+// ── changelog fragments (rules 29-35, D-045) ────────────────────────────────
 
-const FRAGMENT_TEXT = { outside: "is outside a list", heading: "is a heading of another level — only ### <Section> is allowed", empty: "is a section with no list line" };
+/** Return the lines for a section, keeping its first spelling and order of appearance. */
+function sectionLines(sections, name, ignoreCase = true) {
+  const key = ignoreCase ? name.toLowerCase() : name;
+  if (!sections.has(key)) sections.set(key, [name, []]);
+  return sections.get(key)[1];
+}
+
+const FRAGMENT_TEXT = {
+  outside: "is outside a list",
+  heading: "is a heading of another level — only ### <Section> is allowed",
+  empty: "is a section with no list line",
+  missing: "is missing a section name",
+};
 const lineProblem = (file, n, kind, line) => `${file} line ${n}: "${oneLine(line).slice(0, 60)}" ${FRAGMENT_TEXT[kind]}`;
 
 /** `{ sections: { <name>: [lines] }, problems }` of one fragment text: `### <Section>` headings, each followed by `- ` list lines (an indented line continues the list item); blank lines are free. */
 export function parseFragment(file, text) {
-  const sections = {};
+  const sections = new Map();
   const problems = [];
+  if (!text.trim()) return { sections: {}, problems: [`${file} line 1: empty fragment`] }; // rule 33
   let name = null;
+  let lines = null;
   let item = false; // the last non-blank line was a list line
   let opened = 0; // the line number of the heading of the open section
   const closeSection = () => {
-    if (name !== null && !sections[name]?.length) problems.push(lineProblem(file, opened, "empty", `### ${name}`));
+    if (name !== null && !item) problems.push(lineProblem(file, opened, "empty", `### ${name}`));
   };
   noCr(text).split("\n").forEach((raw, i) => {
     const line = raw.trimEnd();
@@ -138,15 +153,22 @@ export function parseFragment(file, text) {
       closeSection();
       name = h3[1];
       opened = i + 1;
-      sections[name] ??= [];
+      lines = sectionLines(sections, name);
       item = false;
-    } else if (/^#{1,6}(\s|$)/.test(line)) problems.push(lineProblem(file, i + 1, "heading", line));
-    else if (name !== null && /^- \S/.test(line)) (sections[name].push(line), (item = true));
-    else if (name !== null && item && /^\s+\S/.test(line)) sections[name].push(line);
+    } else if (line === "###") problems.push(lineProblem(file, i + 1, "missing", line));
+    else if (/^#{1,6}(\s|$)/.test(line)) problems.push(lineProblem(file, i + 1, "heading", line));
+    else if (lines && /^- \S/.test(line)) {
+      lines.push(raw);
+      item = true;
+    } else if (item && /^\s+\S/.test(line)) lines.push(raw);
     else problems.push(lineProblem(file, i + 1, "outside", line));
   });
   closeSection();
-  return { sections, problems };
+  return { sections: Object.fromEntries(sections.values()), problems };
+}
+
+function isFragmentPath(file) {
+  return posix.dirname(file) === RELEASE.fragments && RELEASE.fragmentFile.test(posix.basename(file));
 }
 
 /** The fragments of `root`: `{ fragments: [{ file, text, sections }], problems }` in file-name order; a missing folder reads as none. `problems` name the file and the line. */
@@ -162,11 +184,17 @@ export function readFragments(root) {
   const problems = [];
   for (const name of names) {
     const file = `${RELEASE.fragments}/${name}`;
-    if (links.has(name) || lstatSync(join(root, file)).isDirectory()) {
-      problems.push(`${file} is not a plain file`);
+    let text;
+    try {
+      if (links.has(name) || !lstatSync(join(root, file)).isFile()) {
+        problems.push(`${file} is not a plain file`);
+        continue;
+      }
+      text = readFileSync(join(root, file), "utf8");
+    } catch (e) {
+      problems.push(`${file} could not be read: ${oneLine(e.message)}`);
       continue;
     }
-    const text = readFileSync(join(root, file), "utf8");
     const parsed = parseFragment(file, text);
     problems.push(...parsed.problems);
     fragments.push({ file, text, sections: parsed.sections });
@@ -177,10 +205,15 @@ export function readFragments(root) {
 /** `changelog` with the fragment lines added to its Unreleased sections (the Unreleased lines of a name first, then the fragments' in the order given); the input is not changed. */
 export function withFragments(changelog, fragments) {
   if (!fragments?.length) return changelog;
-  const unreleased = Object.fromEntries(Object.entries(changelog.unreleased).map(([k, v]) => [k, [...v]]));
-  const key = (name) => Object.keys(unreleased).find((k) => k.toLowerCase() === name.toLowerCase()) ?? name;
-  for (const f of fragments) for (const [name, lines] of Object.entries(f.sections)) (unreleased[key(name)] ??= []).push(...lines);
-  return { ...changelog, unreleased };
+  const sections = new Map();
+  for (const source of [changelog.unreleased, ...fragments.map((f) => f.sections)]) {
+    for (const [name, lines] of Object.entries(source)) {
+      const lower = name.toLowerCase();
+      const heading = RELEASE.sectionOrder.includes(lower) ? lower[0].toUpperCase() + lower.slice(1) : name;
+      sectionLines(sections, heading).push(...lines);
+    }
+  }
+  return { ...changelog, unreleased: Object.fromEntries(sections.values()) };
 }
 
 /** Rule 31: `[[name, lines]]` in the order Breaking, Added, Changed, Fixed, then any other name alphabetically; a name with no line is left out and lines under no heading come first. */
@@ -283,8 +316,8 @@ function describe(ctx, step) {
   if (!problems.length && versions.length > 1) problems.push(`package versions differ: ${packages.map((p) => `${p.name} ${p.version}`).join(" · ")}`);
   const current = problems.length ? null : versions[0];
   const changelog = readText(ctx, RELEASE.changelog);
-  const own = changelog === null ? null : readChangelog(changelog);
   const found = step === "tag" ? { fragments: [], problems: [] } : readFragments(ctx.root); // the release commit holds no fragment: at the tag step they are not read
+  const own = changelog === null ? null : readChangelog(changelog, { folding: found.fragments.length > 0 });
   const parsed = own && withFragments(own, found.fragments);
   let bump = null;
   let next = null;
@@ -378,7 +411,7 @@ function guardMilestone(ctx, s, plan, mid, d) {
       if (diff.code !== 0) problems.push(`cannot compare the gate commit with HEAD (${why(diff)}) — run task:verify ${mid}`);
       else {
         const allowed = new Set([RELEASE.changelog, RELEASE.mirror, ...d.packages.map((x) => x.file), ...s.versionFiles.filter(safeDir).map((f) => asPath(".", f))]);
-        const other = diff.out.split("\0").filter((f) => f && !allowed.has(f) && !f.startsWith(RELEASE.planDir) && !f.startsWith(`${RELEASE.fragments}/`)); // rule 32: the fragments are release files
+        const other = diff.out.split("\0").filter((f) => f && !allowed.has(f) && !f.startsWith(RELEASE.planDir) && !isFragmentPath(f)); // rule 32: only direct fragments are release files
         if (other.length) problems.push(`${other.map(oneLine).join(", ")} changed since the gate evidence (${head.slice(0, RELEASE.shortHead)}) — run task:verify ${mid} again`);
       }
     }
@@ -544,7 +577,7 @@ export function planRelease(ctx, mid, { step = "prepare" } = {}) {
     ...d.packages.flatMap((p) => names.filter((n) => n !== p.name && RELEASE.dependencyKeys.some((k) => p.json?.[k]?.[n] !== undefined)).map((n) => `set ${n} to ${d.next} in ${p.file}`)),
     ...d.s.versionFiles.map((f) => `set version ${d.next} in ${f}`),
     `rename "## Unreleased" to "## ${d.next} — ${date}" in ${RELEASE.changelog} and add a new empty "## Unreleased" above it`,
-    ...(d.fragments.length ? [foldLine(d.fragments)] : []),
+    ...(d.fragments.length ? [foldLine(d.fragments), "reorder sections in Unreleased when folding fragments (blank lines and comments may be discarded)"] : []),
     `append to ${RELEASE_LOG}: ${line}`,
     ...d.s.checks.map((c) => `run release check: ${oneLine(c)}`),
     `git commit those files as "${RELEASE.subject(d.next, mid)}"`,
@@ -631,7 +664,7 @@ function bumpedPackage(text, own, names, next) {
 /** The files --prepare changes: `Map<path, { before, after }>` and the reasons it cannot (nothing is written here). */
 function releaseFiles(ctx, mid, d, date) {
   const files = new Map();
-  const problems = [];
+  const problems = [...d.fragmentProblems];
   const names = d.packages.map((p) => p.name);
   for (const p of d.packages) files.set(p.file, { before: readText(ctx, p.file), after: null });
   for (const p of d.packages) {

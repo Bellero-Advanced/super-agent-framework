@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { cleanup, commitAll, git, gitRepo, lib, milestone, card, tmp, write } from "../helpers.mjs";
@@ -117,4 +119,47 @@ test("REL-AC-19 nextVersion over Unreleased and fragments together", () => {
   const merged = rel.withFragments(parsed, rel.readFragments(fixture({ fragments: { "T-M1-01.md": "### Added\n\n- a\n" } }).root).fragments);
   assert.equal(rel.nextVersion("0.4.0", merged), "0.5.0");
   assert.equal(rel.nextVersion("0.4.0", rel.withFragments(parsed, [])), null);
+});
+
+for (const [label, text, line, reason] of [
+  ["empty", "", 1, /empty fragment/],
+  ["blank", " \r\n\t\r\n", 1, /empty fragment/],
+  ["bare heading", "### Fixed\n- first\n###\n", 3, /missing a section name/],
+]) {
+  test(`REL-AC-22 ${label} direct fragment fails preview with file and line`, () => {
+    const file = `${DIR}/maintenance.md`;
+    const f = fixture({ fragments: { "maintenance.md": text } });
+    const lines = [];
+    assert.equal(rel.runRelease(ctxOf(f), "M1", { out: (line) => lines.push(line) }), 1);
+    const finding = lines.find((line) => line.startsWith("✗ G-version"));
+    assert.ok(finding?.includes(`${file} line ${line}`), lines.join("\n"));
+    assert.match(finding, reason);
+    assert.equal(git(f.root, "status", "--porcelain"), "");
+  });
+}
+
+test("REL-AC-22 unreadable direct fragment fails preview and prepare with its cause before any changes", (t) => {
+  const file = `${DIR}/maintenance.md`;
+  const f = fixture({ fragments: { "maintenance.md": "### Fixed\n- a fix\n" } });
+  const head = git(f.root, "rev-parse", "HEAD");
+  const read = fs.readFileSync;
+  const mock = t.mock.method(fs, "readFileSync", (path, ...args) => {
+    if (path === join(f.root, file)) throw Object.assign(new Error("fixture denies reading"), { code: "EACCES" });
+    return read(path, ...args);
+  });
+  syncBuiltinESMExports();
+  try {
+    for (const run of [rel.runRelease, rel.prepareRelease]) {
+      const lines = [];
+      assert.equal(run(ctxOf(f), "M1", { out: (line) => lines.push(line) }), 1);
+      const finding = lines.find((line) => line.startsWith("✗ G-version"));
+      assert.ok(finding?.includes(file), lines.join("\n"));
+      assert.match(finding, /fixture denies reading/);
+    }
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(git(f.root, "status", "--porcelain"), "");
+  assert.equal(git(f.root, "rev-parse", "HEAD"), head);
 });

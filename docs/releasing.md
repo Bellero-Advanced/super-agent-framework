@@ -58,15 +58,18 @@ a fragment is a major bump (minor while the major is 0), any other filled sectio
 
 ### Where the release notes come from
 
-A card that changes what users see writes its lines in its own file `changelog.d/<card id>.md` — one or more
-`### <Section>` headings (`Breaking`, `Added`, `Changed`, `Fixed`, …), each followed by `- ` lines — so no two cards share a
-release file. `--prepare` writes the new version section from the lines under `## Unreleased` and every fragment together:
-the sections in the order Breaking, Added, Changed, Fixed, then any other name alphabetically; inside a section the
-`## Unreleased` lines first, then the fragments in file-name order, each line unchanged. It deletes the fragment files it
-folded, and the release commit holds those deletions. A fragment with text outside a list, a heading of another level or a
-section with no line fails G-version naming the file and the line; a failed release check or commit puts every fragment
-file back byte for byte. A project that has no `changelog.d/` folder, or still writes under `## Unreleased`, releases
-exactly as before.
+A card that changes what users see writes its lines in its own file `changelog.d/<card id>.md`. A fragment contains one
+or more `### <Section>` headings, each followed by `- ` lines. Use one of the standard names, such as `Fixed`, or give
+a section a custom name.
+
+`--prepare` reads every Markdown file directly inside `changelog.d/`. It writes a new version section that combines
+its `## Unreleased` lines first with the fragment lines in file-name order. The headings appear as Breaking, Added,
+Changed, Fixed, then other names alphabetically. The preview explains that folding reorders sections and that blank
+lines and comments in `## Unreleased` may be discarded. The release commit deletes the files it folded. With no
+fragments, the release uses the existing `## Unreleased` content as before.
+
+G-version rejects a malformed fragment and identifies the file and line. For a file it cannot read, it reports the
+file and cause. A failed release check or commit restores every fragment file byte for byte.
 
 ## After the release: gates that need time
 
