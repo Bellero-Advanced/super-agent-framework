@@ -1,0 +1,13 @@
+{
+  "target": "T-M12-04",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-20T12:52:32.416Z",
+      "kind": "stop",
+      "said": "more — ให้ designer ตรวจสเปกแล้วแก้และตรวจอีกหนึ่งรอบ (แนะนำ)",
+      "pick": "more",
+      "head": "94d6909ffedbcacfb8f4c08892c64b856aaf62b4"
+    }
+  ]
+}
