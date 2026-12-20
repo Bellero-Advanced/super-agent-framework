@@ -17,7 +17,7 @@ The owner approved cleanup and the next milestone on 2026-12-20 with “ลบ�
 
 ## Task List
 - [x] T-M12-01 Remove the approved old CI logs and local backup bundles — passed 2026-12-20 07:42 (5 commands)
-- [ ] T-M12-02 Show each spec rule with its code and test before review
+- [ ] T-M12-02 Show each spec rule with its code and test before review — started 2026-12-20 07:43 · not verified yet · lane 2 · .claude/worktrees/T-M12-02
 - [ ] T-M12-03 Check fragments before release and restore them after failure
 - [ ] T-M12-04 Match the legacy folder spelling and explain rerun failures
 
