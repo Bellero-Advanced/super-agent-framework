@@ -1,0 +1,18 @@
+{
+  "id": "T-M12-04",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T12:47:56.116Z",
+      "result": "fail",
+      "kinds": [
+        "missing-test"
+      ],
+      "note": "AC-06 must compare legacy handoff bytes immediately after first apply, before overwriting and restoring the script.",
+      "axis": "spec",
+      "head": "91651e9adb1bb5213dd9f6b95b61e08bbf3a5d19",
+      "verifyAttempts": 2,
+      "verifyAt": "2026-12-20T12:46:13.073Z"
+    }
+  ]
+}
