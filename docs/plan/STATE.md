@@ -24,10 +24,10 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | Every card that started passed task:verify and an independent spec review; T-M11-08 only after the owner decided D-045 (cut or rewritten when the answer is not option a). | manual check |
-| owner-slice | Show the owner, after the first two cards: a Codex session in this repository that opens with the SAF status block (hook completed, not Failed), and a release dry run that refuses with ✗ G-ci naming the red job while the commit's CI is not green. | manual check |
-| proof | The new scenarios of cards 1–6 have passing tests, every started card names tested scenarios, lint and owner approvals hold. | not checked |
-| discovery | The fix-round cost note exists and the discovery card's Outcome names a verdict (build an option, or do not build). | not checked |
-| quality | The installed copies match the kit and the project checks pass. | not checked |
+| owner-slice | Show the owner, after the first two cards: a Codex session in this repository that opens with the SAF status block (hook completed, not Failed), and a release dry run that refuses with ✗ G-ci naming the red job while the commit's CI is not green. | ✓ passed 2026-12-20 00:17 |
+| proof | The new scenarios of cards 1–6 have passing tests, every started card names tested scenarios, lint and owner approvals hold. | ✓ passed 2026-12-20 00:17 |
+| discovery | The fix-round cost note exists and the discovery card's Outcome names a verdict (build an option, or do not build). | ✓ passed 2026-12-20 00:17 |
+| quality | The installed copies match the kit and the project checks pass. | ✓ passed 2026-12-20 00:17 |
 
 ## Latest evidence
 

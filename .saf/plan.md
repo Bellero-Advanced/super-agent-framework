@@ -33,10 +33,10 @@ command beside `task:lint`, the legacy workflow bridge's output, and any release
 
 ## Done When
 - [ ] cards Every card that started passed task:verify and an independent spec review; T-M11-08 only after the owner decided D-045 (cut or rewritten when the answer is not option a). (manual check)
-- [ ] owner-slice Show the owner, after the first two cards: a Codex session in this repository that opens with the SAF status block (hook completed, not Failed), and a release dry run that refuses with ✗ G-ci naming the red job while the commit's CI is not green. (manual check)
-- [ ] proof The new scenarios of cards 1–6 have passing tests, every started card names tested scenarios, lint and owner approvals hold.
-- [ ] discovery The fix-round cost note exists and the discovery card's Outcome names a verdict (build an option, or do not build).
-- [ ] quality The installed copies match the kit and the project checks pass.
+- [x] owner-slice Show the owner, after the first two cards: a Codex session in this repository that opens with the SAF status block (hook completed, not Failed), and a release dry run that refuses with ✗ G-ci naming the red job while the commit's CI is not green.
+- [x] proof The new scenarios of cards 1–6 have passing tests, every started card names tested scenarios, lint and owner approvals hold.
+- [x] discovery The fix-round cost note exists and the discovery card's Outcome names a verdict (build an option, or do not build).
+- [x] quality The installed copies match the kit and the project checks pass.
 
 ## Task List
 - [x] T-M11-01 Codex sessions start with the SAF status block — passed 2026-12-19 23:03 (9 commands) · full suite deferred to gate

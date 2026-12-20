@@ -1,0 +1,364 @@
+{
+  "id": "M11",
+  "kind": "milestone",
+  "verified": {
+    "at": "2026-12-20T00:17:19.039Z",
+    "head": "427955efedf9c3f8d06ea5121f11425e341525ce",
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferredCards": [
+      "T-M11-01",
+      "T-M11-02",
+      "T-M11-03",
+      "T-M11-04",
+      "T-M11-05",
+      "T-M11-06",
+      "T-M11-08"
+    ],
+    "gates": [
+      {
+        "id": "cards",
+        "pass": null,
+        "commands": []
+      },
+      {
+        "id": "owner-slice",
+        "pass": true,
+        "by": "approval 1",
+        "commands": []
+      },
+      {
+        "id": "proof",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "node --test test/unit/codex-session-start.test.mjs",
+            "exit": 0,
+            "ms": 484,
+            "tail": [
+              "ok 2 - NATIVE-AC-11 empty text gives an empty object",
+              "  ---",
+              "  duration_ms: 5.307711",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: NATIVE-AC-11 quote, backslash and line break read back unchanged",
+              "ok 3 - NATIVE-AC-11 quote, backslash and line break read back unchanged",
+              "  ---",
+              "  duration_ms: 5.228281",
+              "  type: 'test'",
+              "  ...",
+              "1..3",
+              "# tests 3",
+              "# suites 0",
+              "# pass 3",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 445.44219"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/release-prepare-ci.test.mjs",
+            "exit": 0,
+            "ms": 1029,
+            "tail": [
+              "ok 4 - REL-AC-18 gh not found: the dry run prints ✗ G-ci and --prepare writes, stages, commits and pushes nothing",
+              "  ---",
+              "  duration_ms: 166.73132",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: REL-AC-18 every job green: G-ci passes in the dry run and --prepare commits and pushes",
+              "ok 5 - REL-AC-18 every job green: G-ci passes in the dry run and --prepare commits and pushes",
+              "  ---",
+              "  duration_ms: 201.281173",
+              "  type: 'test'",
+              "  ...",
+              "1..5",
+              "# tests 5",
+              "# suites 0",
+              "# pass 5",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 997.930657"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/handoff-release.test.mjs",
+            "exit": 0,
+            "ms": 2069,
+            "tail": [
+              "ok 8 - BRIDGE-AC-05 an unreadable release log means no release in flight",
+              "  ---",
+              "  duration_ms: 27.589259",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: BRIDGE-AC-05 active cards are printed after the release lines",
+              "ok 9 - BRIDGE-AC-05 active cards are printed after the release lines",
+              "  ---",
+              "  duration_ms: 197.001474",
+              "  type: 'test'",
+              "  ...",
+              "1..9",
+              "# tests 9",
+              "# suites 0",
+              "# pass 9",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 2036.697258"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/refresh-plan-docs.test.mjs",
+            "exit": 0,
+            "ms": 328,
+            "tail": [
+              "ok 2 - COPIES-AC-19 the example's plan docs and every rule file are planned `same` by the setup",
+              "  ---",
+              "  duration_ms: 7.542975",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: COPIES-AC-21 every example path the re-render accepts lies under an owned glob, and each owned glob is in workflow.alwaysAllowed",
+              "ok 3 - COPIES-AC-21 every example path the re-render accepts lies under an owned glob, and each owned glob is in workflow.alwaysAllowed",
+              "  ---",
+              "  duration_ms: 6.309954",
+              "  type: 'test'",
+              "  ...",
+              "1..3",
+              "# tests 3",
+              "# suites 0",
+              "# pass 3",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 294.432962"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/refresh-commands-block.test.mjs",
+            "exit": 0,
+            "ms": 368,
+            "tail": [
+              "ok 1 - COPIES-AC-20 refresh syncs the Commands block of CLAUDE.md line by line, touches nothing else, and --check names the file before",
+              "  ---",
+              "  duration_ms: 158.013235",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: COPIES-AC-20 a CLAUDE.md with no Commands heading stays byte-equal and prints the kept line",
+              "ok 2 - COPIES-AC-20 a CLAUDE.md with no Commands heading stays byte-equal and prints the kept line",
+              "  ---",
+              "  duration_ms: 73.045362",
+              "  type: 'test'",
+              "  ...",
+              "1..2",
+              "# tests 2",
+              "# suites 0",
+              "# pass 2",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 332.950893"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/card-lint-docs.test.mjs",
+            "exit": 0,
+            "ms": 238,
+            "tail": [
+              "ok 1 - LINT-AC-10 touch-docs: docs and test helpers that name a touched file are listed, agent-loaded first, and touch-tests stays tests only",
+              "  ---",
+              "  duration_ms: 40.619453",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+              "ok 2 - LINT-AC-11 touch-docs: the list is cut at LINT_LIMITS.listed and a lint ok mark silences it",
+              "  ---",
+              "  duration_ms: 63.922511",
+              "  type: 'test'",
+              "  ...",
+              "1..2",
+              "# tests 2",
+              "# suites 0",
+              "# pass 2",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 205.534992"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/source-hygiene.test.mjs",
+            "exit": 0,
+            "ms": 165,
+            "tail": [
+              "ok 2 - HYG-AC-02 every named import of the source folders is used again in its file",
+              "  ---",
+              "  duration_ms: 35.821476",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: HYG-AC-03 the checks name a name exported twice and an unused import, and stay silent once the allow entry and the use are added",
+              "ok 3 - HYG-AC-03 the checks name a name exported twice and an unused import, and stay silent once the allow entry and the use are added",
+              "  ---",
+              "  duration_ms: 2.863992",
+              "  type: 'test'",
+              "  ...",
+              "1..3",
+              "# tests 3",
+              "# suites 0",
+              "# pass 3",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 131.23519"
+            ]
+          },
+          {
+            "cmd": "node --test test/unit/docs-rules-forbid.test.mjs",
+            "exit": 0,
+            "ms": 100,
+            "tail": [
+              "TAP version 13",
+              "# Subtest: EXT-AC-11 mustNotContain fails docs:check naming the file and each forbidden text it holds, CRLF included; an entry with neither list is one issue",
+              "ok 1 - EXT-AC-11 mustNotContain fails docs:check naming the file and each forbidden text it holds, CRLF included; an entry with neither list is one issue",
+              "  ---",
+              "  duration_ms: 5.509682",
+              "  type: 'test'",
+              "  ...",
+              "1..1",
+              "# tests 1",
+              "# suites 0",
+              "# pass 1",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 0",
+              "# todo 0",
+              "# duration_ms 69.258836"
+            ]
+          },
+          {
+            "cmd": "npm run spec:matrix -- --check",
+            "exit": 0,
+            "ms": 685,
+            "tail": [
+              "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+              "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+              "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+              "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+              "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+              "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+              "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+              "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+              "495 scenario(s) in 55 spec(s) · with test 494 · gaps 1 · gaps of started cards 0"
+            ]
+          },
+          {
+            "cmd": "npm run task:lint",
+            "exit": 0,
+            "ms": 224,
+            "tail": [
+              "0 cards · 0 errors · 0 warnings"
+            ]
+          },
+          {
+            "cmd": "npm run task:approve -- --check",
+            "exit": 0,
+            "ms": 178,
+            "tail": [
+              "no approved files"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "discovery",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "node -e \"const o = require('fs').readFileSync('docs/plan/tasks/M11/T-M11-07.md', 'utf8').split('\\n## Outcome')[1].split('\\n## Out of scope')[0].trim(); process.exit(o === '' || o.startsWith('(the first line') ? 1 : 0)\"",
+            "exit": 0,
+            "ms": 23,
+            "tail": []
+          }
+        ]
+      },
+      {
+        "id": "quality",
+        "pass": true,
+        "commands": [
+          {
+            "cmd": "npm run saf:refresh -- --check",
+            "exit": 0,
+            "ms": 316,
+            "tail": [
+              "check: 3 copies equal kit/"
+            ]
+          },
+          {
+            "cmd": "npm test",
+            "exit": 0,
+            "ms": 32492,
+            "tail": [
+              "ok 1416 - VEV-AC-11 a file outside touch that already counts fails the card before any command runs",
+              "  ---",
+              "  duration_ms: 60.760075",
+              "  type: 'test'",
+              "  ...",
+              "# Subtest: VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "ok 1417 - VEV-AC-08 (rule 6) the evidence page and the report list the files that were not counted, per card, with the reason, and show the kept lines",
+              "  ---",
+              "  duration_ms: 150.270654",
+              "  type: 'test'",
+              "  ...",
+              "1..1417",
+              "# tests 1417",
+              "# suites 0",
+              "# pass 1416",
+              "# fail 0",
+              "# cancelled 0",
+              "# skipped 1",
+              "# todo 0",
+              "# duration_ms 32281.404057"
+            ]
+          },
+          {
+            "cmd": "npm run docs:check",
+            "exit": 0,
+            "ms": 249,
+            "tail": [
+              "✓ docs:check passed — 484 markdown file(s) · 764 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+            ]
+          },
+          {
+            "cmd": "npm run check-secrets",
+            "exit": 0,
+            "ms": 344,
+            "tail": [
+              "✓ check-secrets: <redacted> findings in 1276 scanned file(s)"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
