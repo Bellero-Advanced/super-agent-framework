@@ -1,0 +1,16 @@
+{
+  "id": "T-M10-03",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T06:13:12.537Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (security, data, text): rules 7-9 met; name validated before target read, anchored regex; default bytes unchanged; checks intact.",
+      "axis": "spec",
+      "head": "fb4333d1253a03e0acfdd817d5e11a614c7a9433",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-20T06:08:22.388Z"
+    }
+  ]
+}
