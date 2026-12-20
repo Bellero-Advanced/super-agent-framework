@@ -4,8 +4,8 @@
 
 ## M12 Review evidence and safe maintenance — cards done 2/4
 
-- In progress: **T-M12-03** Check fragments before release and restore them after failure — started 2026-12-20 12:43 · not verified yet · lane 2 · .claude/worktrees/T-M12-03
-- Next: T-M12-04 Match the legacy folder spelling and explain rerun failures
+- In progress: **T-M12-03** Check fragments before release and restore them after failure — started 2026-12-20 12:43 · not verified yet · lane 2 · .claude/worktrees/T-M12-03 · **T-M12-04** Match the legacy folder spelling and explain rerun failures — started 2026-12-20 12:44 · not verified yet · lane 3 · .claude/worktrees/T-M12-04
+- Next: none — only cards in progress remain
 - budget 4 · planned 4 · added 0
 
 | Card | Work | Status | Evidence |
@@ -13,7 +13,7 @@
 | [T-M12-01](tasks/M12/T-M12-01.md) | Remove the approved old CI logs and local backup bundles | ✓ passed | [T-M12-01.json](evidence/T-M12-01.json) · passed 2026-12-20 07:42 (5 commands) |
 | [T-M12-02](tasks/M12/T-M12-02.md) | Show each spec rule with its code and test before review | ✓ passed | [T-M12-02.json](evidence/T-M12-02.json) · passed 2026-12-20 07:44 (7 commands) · full suite deferred to gate |
 | [T-M12-03](tasks/M12/T-M12-03.md) | Check fragments before release and restore them after failure | ▶ in progress | [T-M12-03.json](evidence/T-M12-03.json) · started 2026-12-20 12:43 · not verified yet |
-| [T-M12-04](tasks/M12/T-M12-04.md) | Match the legacy folder spelling and explain rerun failures | · not started | – |
+| [T-M12-04](tasks/M12/T-M12-04.md) | Match the legacy folder spelling and explain rerun failures | ▶ in progress | [T-M12-04.json](evidence/T-M12-04.json) · started 2026-12-20 12:44 · not verified yet |
 
 ### Exit gates of M12 (checked with `npm run task:verify -- M12`)
 
@@ -25,11 +25,11 @@
 
 ## Latest evidence
 
+- T-M12-04 Match the legacy folder spelling and explain rerun failures — started 2026-12-20 12:44 · not verified yet
 - T-M12-03 Check fragments before release and restore them after failure — started 2026-12-20 12:43 · not verified yet
 - T-M12-02 Show each spec rule with its code and test before review — passed 2026-12-20 07:44 (7 commands) · full suite deferred to gate
 - T-M12-01 Remove the approved old CI logs and local backup bundles — passed 2026-12-20 07:42 (5 commands)
 - T-M10-03 Take the legacy workflow name as a run-time bridge option — passed 2026-12-20 06:08 (5 commands) · full suite deferred to gate
-- T-M11-08 Cards write changelog fragments that the release folds in — passed 2026-12-20 00:10 (9 commands) · full suite deferred to gate
 
 ## Other milestones
 

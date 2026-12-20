@@ -1,0 +1,20 @@
+{
+  "id": "T-M12-04",
+  "milestone": "M12",
+  "status": "in_progress",
+  "started": {
+    "at": "2026-12-20T12:44:07.911Z",
+    "base": "f5f05042c7b62f23810bcf7b8a39428b829d73fc",
+    "dirty": {},
+    "effort": {
+      "agent": "implementer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 0,
+  "lane": 3,
+  "branch": "card/T-M12-04",
+  "worktree": ".claude/worktrees/T-M12-04"
+}

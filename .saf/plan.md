@@ -19,7 +19,7 @@ The owner approved cleanup and the next milestone on 2026-12-20 with “ลบ�
 - [x] T-M12-01 Remove the approved old CI logs and local backup bundles — passed 2026-12-20 07:42 (5 commands)
 - [x] T-M12-02 Show each spec rule with its code and test before review — passed 2026-12-20 07:44 (7 commands) · full suite deferred to gate
 - [ ] T-M12-03 Check fragments before release and restore them after failure — started 2026-12-20 12:43 · not verified yet · lane 2 · .claude/worktrees/T-M12-03
-- [ ] T-M12-04 Match the legacy folder spelling and explain rerun failures
+- [ ] T-M12-04 Match the legacy folder spelling and explain rerun failures — started 2026-12-20 12:44 · not verified yet · lane 3 · .claude/worktrees/T-M12-04
 
 ## Risks
 - Trigger: A deletion target is ambiguous. What we do: Leave it intact and report the mismatch.
