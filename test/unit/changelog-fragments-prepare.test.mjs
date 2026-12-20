@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { cleanup, commitAll, git, gitRepo, lib, milestone, card, tmp, write } from "../helpers.mjs";
+
+const rel = await lib("release.mjs");
+const config = await lib("config.mjs");
+after(cleanup);
+
+// REL-AC-20 and REL-AC-21 (rules 31 and 32): --prepare folds `changelog.d/*.md` into the new version section and deletes the
+// files in the release commit; a failed release check puts every file back; G-milestone counts the folder as release files.
+// Real git in temp repos with a bare temp remote; the registry and `gh` are fakes (no network).
+const DIR = rel.RELEASE.fragments;
+const HEAD_OF_LOG = "docs/plan/releases.md";
+const FAIL = `node -e "console.log('check says no'); process.exit(1)"`;
+const read = (root, file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : null);
+const FRAGMENTS = { "T-M1-02.md": "### Added\n\n- added by 02\n", "T-M1-01.md": "### Fixed\n\n- fixed by 01\n" };
+const UNRELEASED = "### Fixed\n\n- fixed in unreleased\n\n";
+const CHANGELOG = `# Changelog\n\n## Unreleased\n\n${UNRELEASED}## 0.4.0 — 2026-01-01\n\n### Added\n\n- first\n`;
+
+function fixture({ checks = [], fragments = FRAGMENTS, unreleased = UNRELEASED, late = {} } = {}) {
+  const remote = tmp("saf-fragp-remote-");
+  git(remote, "init", "--bare", "-q");
+  const root = gitRepo();
+  const raw = { version: 1, stack: { packageManager: "none" }, policies: { release: { auto: "on", packages: ["."], versionFiles: ["VERSION"], checks } } };
+  write(root, "saf.config.json", raw);
+  write(root, "package.json", { name: "demo-pkg", version: "0.4.0", description: "x" });
+  write(root, "VERSION", "0.4.0\n");
+  write(root, "CHANGELOG.md", `# Changelog\n\n## Unreleased\n\n${unreleased}## 0.4.0 — 2026-01-01\n\n### Added\n\n- first\n`);
+  for (const [name, text] of Object.entries(fragments)) write(root, `${DIR}/${name}`, text);
+  write(root, "docs/plan/milestones/M1.md", milestone({ id: "M1", status: "done", cards: ["T-M1-01"] }));
+  write(root, "docs/plan/tasks/M1/T-M1-01.md", card({ id: "T-M1-01" }));
+  write(root, "docs/plan/evidence/T-M1-01.json", { id: "T-M1-01", status: "done" });
+  const head = commitAll(root, "work");
+  write(root, "docs/plan/evidence/M1.json", { id: "M1", kind: "milestone", verified: { head, gates: [{ id: "cards", pass: true }] } });
+  commitAll(root, "close M1");
+  for (const [name, text] of Object.entries(late)) write(root, `${DIR}/${name}`, text); // after the gate commit
+  if (Object.keys(late).length) commitAll(root, "a fragment after the gate");
+  git(root, "remote", "add", "origin", remote);
+  git(root, "push", "-q", "-u", "origin", "main");
+  return { root, remote, config: config.resolveConfig(raw) };
+}
+const greenGh = () => {
+  let sha = "";
+  return (args) => {
+    if (args[1] === "list") sha = args[args.indexOf("--commit") + 1];
+    const run = { status: "completed", conclusion: "success", headSha: sha };
+    return args[1] === "list" ? { code: 0, out: JSON.stringify([{ databaseId: 77, ...run }]), err: "" } : { code: 0, out: JSON.stringify({ ...run, jobs: [{ name: "test", status: "completed", conclusion: "success" }] }), err: "" };
+  };
+};
+const ctxOf = (f) => {
+  const real = rel.commandRunner(f.root);
+  const gh = greenGh();
+  const run = (cmd, args) => (cmd === "npm" ? { code: 0, out: JSON.stringify(["0.3.0", "0.4.0"]), err: "" } : cmd === "gh" ? gh(args) : real(cmd, args));
+  return { root: f.root, config: f.config, run, now: () => new Date("2026-02-03T10:00:00Z") };
+};
+const go = (fn, f) => {
+  const lines = [];
+  return { code: fn(ctxOf(f), "M1", { out: (s) => lines.push(s) }), text: lines.join("\n"), lines };
+};
+const FILES = ["package.json", "VERSION", "CHANGELOG.md", HEAD_OF_LOG, `${DIR}/T-M1-01.md`, `${DIR}/T-M1-02.md`];
+const snap = (f) => ({ files: FILES.map((x) => read(f.root, x)), staged: git(f.root, "diff", "--cached", "--name-only"), head: git(f.root, "rev-parse", "HEAD"), origin: git(f.remote, "rev-parse", "main") });
+
+const FOLDED = "# Changelog\n\n## Unreleased\n\n## 0.5.0 — 2026-02-03\n\n### Added\n\n- added by 02\n\n### Fixed\n\n- fixed in unreleased\n- fixed by 01\n\n## 0.4.0 — 2026-01-01\n\n### Added\n\n- first\n";
+
+test("REL-AC-20 --prepare folds the fragments in the order of rule 31, deletes both files in the release commit and adds a new empty Unreleased", () => {
+  const f = fixture();
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(read(f.root, "CHANGELOG.md"), FOLDED);
+  assert.equal(existsSync(join(f.root, DIR, "T-M1-01.md")), false);
+  assert.equal(existsSync(join(f.root, DIR, "T-M1-02.md")), false);
+  assert.equal(git(f.root, "log", "-1", "--format=%s"), "chore(release): v0.5.0 (M1)");
+  assert.deepEqual(git(f.root, "show", "--name-status", "--format=", "HEAD").split("\n").sort(), [`D\t${DIR}/T-M1-01.md`, `D\t${DIR}/T-M1-02.md`, "M\tCHANGELOG.md", "M\tVERSION", "M\tpackage.json", `A\t${HEAD_OF_LOG}`].sort());
+  assert.equal(git(f.root, "status", "--porcelain"), "", "nothing else is left dirty");
+  assert.equal(git(f.remote, "rev-parse", "main"), git(f.root, "rev-parse", "HEAD"), "pushed");
+  assert.match(r.text, new RegExp(`${DIR}/T-M1-01\\.md`), "the folded files are named in the output");
+  assert.match(r.text, /fold|folded/i);
+});
+
+test("REL-AC-20 a failing release check puts both fragment files and CHANGELOG.md back byte-identical and stages nothing", () => {
+  const f = fixture({ checks: [FAIL] });
+  const before = snap(f);
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 1, r.text);
+  assert.ok(r.lines.at(-1).startsWith(`✗ release check failed: ${FAIL} (exit 1) — every file is back as it was; nothing was committed or pushed`), r.lines.at(-1));
+  assert.deepEqual(snap(f), before);
+  assert.equal(read(f.root, "CHANGELOG.md"), CHANGELOG);
+  assert.equal(read(f.root, `${DIR}/T-M1-02.md`), FRAGMENTS["T-M1-02.md"]);
+  assert.equal(git(f.root, "status", "--porcelain"), "", "the worktree is clean again");
+});
+
+test("REL-AC-20 the fragments alone are enough: Unreleased empty, a CRLF CHANGELOG.md keeps its line ends", () => {
+  const f = fixture({ unreleased: "", fragments: { "T-M1-01.md": "### Fixed\r\n\r\n- fixed by 01\r\n" } });
+  write(f.root, "CHANGELOG.md", read(f.root, "CHANGELOG.md").replace(/\n/g, "\r\n"));
+  commitAll(f.root, "crlf");
+  git(f.root, "push", "-q", "origin", "main");
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(read(f.root, "CHANGELOG.md"), "# Changelog\n\n## Unreleased\n\n## 0.4.1 — 2026-02-03\n\n### Fixed\n\n- fixed by 01\n\n## 0.4.0 — 2026-01-01\n\n### Added\n\n- first\n".replace(/\n/g, "\r\n"));
+});
+
+test("REL-AC-20 sections: Breaking, Added, Changed, Fixed, then any other name alphabetically; Unreleased lines come before fragment lines", () => {
+  const f = fixture({
+    unreleased: "### Zeta\n\n- z unreleased\n\n### Changed\n\n- c unreleased\n\n",
+    fragments: { "T-M1-01.md": "### Alpha\n\n- alpha\n\n### Fixed\n\n- fix\n\n### Zeta\n\n- z fragment\n", "T-M1-02.md": "### Breaking\n\n- break\n\n### Changed\n\n- c fragment\n" },
+  });
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 0, r.text);
+  const text = read(f.root, "CHANGELOG.md");
+  const section = text.slice(text.indexOf("## 0.5.0"), text.indexOf("## 0.4.0"));
+  assert.equal(section, "## 0.5.0 — 2026-02-03\n\n### Breaking\n\n- break\n\n### Changed\n\n- c unreleased\n- c fragment\n\n### Fixed\n\n- fix\n\n### Alpha\n\n- alpha\n\n### Zeta\n\n- z unreleased\n- z fragment\n\n");
+  assert.match(git(f.root, "log", "-1", "--format=%s"), /v0\.5\.0/);
+});
+
+test("a project without fragments releases as before: no fold line, CHANGELOG.md only renamed", () => {
+  const f = fixture({ fragments: {} });
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(read(f.root, "CHANGELOG.md"), "# Changelog\n\n## Unreleased\n\n## 0.4.1 — 2026-02-03\n\n### Fixed\n\n- fixed in unreleased\n\n## 0.4.0 — 2026-01-01\n\n### Added\n\n- first\n");
+  assert.doesNotMatch(r.text, /fragment/i);
+});
+
+test("a malformed fragment: --prepare refuses at G-version and writes, stages, commits and pushes nothing", () => {
+  const f = fixture({ fragments: { ...FRAGMENTS, "T-M1-03.md": "### Added\n\nloose\n" } });
+  const before = snap(f);
+  const r = go(rel.prepareRelease, f);
+  assert.equal(r.code, 1, r.text);
+  assert.match(r.text, new RegExp(`✗ G-version — .*${DIR}/T-M1-03\\.md line 3`));
+  assert.deepEqual(snap(f), before);
+});
+
+test("REL-AC-21 a fragment file added after the gate head: the dry run says G-milestone ✓ and plans the fold", () => {
+  const f = fixture({ late: { "T-M1-09.md": "### Added\n\n- late card\n" } });
+  const r = go(rel.runRelease, f);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /✓ G-milestone — /);
+  assert.match(r.text, /fold .*T-M1-09\.md/);
+  assert.equal(snap(f).staged, "", "the dry run writes nothing");
+});
+
+test("REL-AC-21 a code file changed after the gate head still fails G-milestone, fragment or not", () => {
+  const f = fixture({ late: { "T-M1-09.md": "### Added\n\n- late card\n" } });
+  write(f.root, "src/code.js", "export {};\n");
+  commitAll(f.root, "code");
+  git(f.root, "push", "-q", "origin", "main");
+  const r = go(rel.runRelease, f);
+  assert.equal(r.code, 1);
+  assert.match(r.text, /✗ G-milestone — src\/code\.js changed since the gate evidence/);
+  assert.doesNotMatch(r.lines.find((l) => l.includes("G-milestone")), /changelog\.d/, "only the code file is named");
+});
