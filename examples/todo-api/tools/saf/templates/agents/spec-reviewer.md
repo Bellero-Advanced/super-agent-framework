@@ -19,6 +19,8 @@ A card id (and{{#if tokenSaving.reviewerDiff}} a diff file of the card's changes
 3. the evidence `docs/plan/evidence/<id>.json` — which commands ran, which files changed
 4. the changed code and its tests
 
+Read the implementer's rule coverage table first. Check its claims independently against the specs, code and tests. Continue with every existing check and follow the evidence and verdict requirements.
+
 ## Check
 
 - every rule of the spec that the card claims is implemented, including edge cases and errors

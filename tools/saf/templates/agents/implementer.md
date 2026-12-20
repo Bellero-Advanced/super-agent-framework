@@ -56,6 +56,7 @@ After the last `{{cmd.taskVerify}}`:
 3. Size: quote the number `task:verify` stored in the evidence (`verified.size`: code and test lines), never your own count.
 4. For every sentence a user reads that the card adds or changes (docs, templates, explanations, CLI messages): list "sentence → the code that makes it true" (file:line, template variable or data entry). None added: write "no user-facing text".
 5. Tests are Windows-safe: paths built with `node:path`, CRLF tolerated when reading text, child processes started with `process.execPath` and an argument array (no shell string), no reliance on file modes or symlinks.
-6. End with one line: `friction: none`, or what in the workflow got in the way and whether it is SAF's gap (the main session records it with `{{cmd.taskFrictionAdd}}`).
+6. After verification and before each review, include a rule coverage table in the report. Write one row per numbered rule in each spec listed on the card. Include the spec name, rule number, code location as `file:line` and test name. Explain each missing code or test entry, including rules outside the card. If there are no numbered rules, say so. Refresh the table after fixes.
+7. End with one line: `friction: none`, or what in the workflow got in the way and whether it is SAF's gap (the main session records it with `{{cmd.taskFrictionAdd}}`).
 
-Report in {{reportLanguageName}}: verify result (pass/fail with numbers) · files changed · the evidence size · the failing-first runs (test → failing run) · the sentence → code list · the `friction:` line · anything the reviewer should look at.
+Report in {{reportLanguageName}}: verify result (pass/fail with numbers) · files changed · the evidence size · the failing-first runs (test → failing run) · the sentence → code list · the rule coverage table · the `friction:` line · anything the reviewer should look at.

@@ -1,7 +1,7 @@
 {
   "id": "T-M12-02",
   "milestone": "M12",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-20T07:43:37.195Z",
     "base": "4b2277f48ffb397d84b453dcb663411dedbc648b",
@@ -13,8 +13,219 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M12-02",
-  "worktree": ".claude/worktrees/T-M12-02"
+  "worktree": ".claude/worktrees/T-M12-02",
+  "verified": {
+    "at": "2026-12-20T07:44:59.748Z",
+    "head": "dfae502f7028caaea126a535288baf853f745f80",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/rule-coverage.test.mjs",
+        "exit": 0,
+        "ms": 240,
+        "tail": [
+          "ok 1 - AGENT-AC-09 both implementer roles report every numbered rule after verify and before each review",
+          "  ---",
+          "  duration_ms: 35.32982",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AGENT-AC-10 both commands hand the table to the reviewer for an independent check",
+          "ok 2 - AGENT-AC-10 both commands hand the table to the reviewer for an independent check",
+          "  ---",
+          "  duration_ms: 69.208806",
+          "  type: 'test'",
+          "  ...",
+          "1..2",
+          "# tests 2",
+          "# suites 0",
+          "# pass 2",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 206.459419"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/agent-instructions.test.mjs",
+        "exit": 0,
+        "ms": 301,
+        "tail": [
+          "ok 3 - AGENT-AC-03 planSetup on this repository reports 'same' for every .claude/agents file of an enabled role",
+          "  ---",
+          "  duration_ms: 82.647505",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AGENT-AC-04 the description line of both roles is unchanged in the template and in the rendering",
+          "ok 4 - AGENT-AC-04 the description line of both roles is unchanged in the template and in the rendering",
+          "  ---",
+          "  duration_ms: 17.905092",
+          "  type: 'test'",
+          "  ...",
+          "1..4",
+          "# tests 4",
+          "# suites 0",
+          "# pass 4",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 269.996204"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 322,
+        "tail": [
+          "> super-agent-framework@0.8.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 708,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "505 scenario(s) in 55 spec(s) · with test 499 · gaps 6 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 254,
+        "tail": [
+          "> super-agent-framework@0.8.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 495 markdown file(s) · 758 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 349,
+        "tail": [
+          "> super-agent-framework@0.8.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1294 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/agent-instructions.test.mjs' 'test/unit/rule-coverage.test.mjs'",
+        "exit": 0,
+        "ms": 288,
+        "tail": [
+          "ok 5 - AGENT-AC-09 both implementer roles report every numbered rule after verify and before each review",
+          "  ---",
+          "  duration_ms: 36.10972",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AGENT-AC-10 both commands hand the table to the reviewer for an independent check",
+          "ok 6 - AGENT-AC-10 both commands hand the table to the reviewer for an independent check",
+          "  ---",
+          "  duration_ms: 70.948186",
+          "  type: 'test'",
+          "  ...",
+          "1..6",
+          "# tests 6",
+          "# suites 0",
+          "# pass 6",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 256.258779"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/agents/implementer-medium.md",
+        ".claude/agents/implementer.md",
+        ".claude/agents/spec-reviewer.md",
+        ".claude/commands/saf.md",
+        "changelog.d/T-M12-02.md",
+        "kit/tools-saf/templates/agents/implementer.md",
+        "kit/tools-saf/templates/agents/spec-reviewer.md",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "test/unit/agent-instructions.test.mjs",
+        "test/unit/rule-coverage.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/agents/implementer-medium.md": "f427d60a04f37692af7b094ce3876fa3626f4b9e",
+        ".claude/agents/implementer.md": "0fec355eb4b6f7a8dd75bee76030789e7b7f4114",
+        ".claude/agents/spec-reviewer.md": "5d740e1971f48a809532601a875f8f63108abddd",
+        ".claude/commands/saf.md": "e44f027446cc623f45824f723a3bd129a85d1bad",
+        "changelog.d/T-M12-02.md": "542b8b97848336dc44f1fc7bed587459e9977c28",
+        "kit/tools-saf/templates/agents/implementer.md": "b13c38fe2b9b21bd9a57d4977d7ebdae0bd42474",
+        "kit/tools-saf/templates/agents/spec-reviewer.md": "480508d0d1be96b7a92037342683ebfe17abe9c4",
+        "kit/tools-saf/templates/en/commands/saf.md": "6d54bcfa12cca6d3cfb0e5358dfb6f03daa707fa",
+        "kit/tools-saf/templates/th/commands/saf.md": "bb32e07ebd196eddaf6b47f9e772e757a8523be3",
+        "test/unit/agent-instructions.test.mjs": "b54343d9f67337c674b824be92101fbf82b0cc56",
+        "test/unit/rule-coverage.test.mjs": "5d063056e10b7fb0f663421b59a791d51b8c011f"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "AGENT-AC-09",
+        "AGENT-AC-10"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 28,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 56,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/agent-instructions.test.mjs",
+        "test/unit/rule-coverage.test.mjs"
+      ]
+    }
+  }
 }
