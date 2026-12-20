@@ -1,7 +1,7 @@
 {
   "id": "T-M10-03",
   "milestone": "M10",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-20T06:05:52.501Z",
     "base": "fd777d25b062fc28321f4ddb79a092d4863f9a53",
@@ -13,8 +13,172 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
   "branch": "card/T-M10-03",
-  "worktree": ".claude/worktrees/T-M10-03"
+  "worktree": ".claude/worktrees/T-M10-03",
+  "verified": {
+    "at": "2026-12-20T06:08:22.388Z",
+    "head": "012c70bd71506aa81aab2bde6ee295eeb103ea4c",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/e2e/lwf-bridge.test.mjs",
+        "exit": 0,
+        "ms": 9548,
+        "tail": [
+          "ok 10 - LWF-AC-07 bad names and bad argument forms refuse before anything is written",
+          "  ---",
+          "  duration_ms: 2486.752877",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LWF-AC-08 the default name equals --legacy-name lwf and argument order does not matter",
+          "ok 11 - LWF-AC-08 the default name equals --legacy-name lwf and argument order does not matter",
+          "  ---",
+          "  duration_ms: 669.075561",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 9509.457284"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 759,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "498 scenario(s) in 55 spec(s) · with test 497 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 276,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 487 markdown file(s) · 755 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 383,
+        "tail": [
+          "> super-agent-framework@0.7.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1281 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/e2e/lwf-bridge.test.mjs'",
+        "exit": 0,
+        "ms": 9714,
+        "tail": [
+          "ok 10 - LWF-AC-07 bad names and bad argument forms refuse before anything is written",
+          "  ---",
+          "  duration_ms: 2590.380157",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: LWF-AC-08 the default name equals --legacy-name lwf and argument order does not matter",
+          "ok 11 - LWF-AC-08 the default name equals --legacy-name lwf and argument order does not matter",
+          "  ---",
+          "  duration_ms: 684.847696",
+          "  type: 'test'",
+          "  ...",
+          "1..11",
+          "# tests 11",
+          "# suites 0",
+          "# pass 11",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 9673.94183"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "changelog.d/T-M10-03.md",
+        "docs/migrate.md",
+        "scripts/lwf-bridge.mjs",
+        "test/e2e/lwf-bridge.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "changelog.d/T-M10-03.md": "e9ff252ebad8cb5a56d8d7be1b8513012c9a98e2",
+        "docs/migrate.md": "a913fc45c3b77643dfc0a2ea14e27eb0cbee140f",
+        "scripts/lwf-bridge.mjs": "0ffbb213a60e59212fe56ee9f52862293b953e08",
+        "test/e2e/lwf-bridge.test.mjs": "34827b4de3f3817fd75cb490750433a28c95ea5b"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "LWF-AC-01",
+        "LWF-AC-02",
+        "LWF-AC-03",
+        "LWF-AC-04",
+        "LWF-AC-05",
+        "LWF-AC-06",
+        "LWF-AC-07",
+        "LWF-AC-08"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 162,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 85,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/e2e/lwf-bridge.test.mjs"
+      ]
+    }
+  }
 }
