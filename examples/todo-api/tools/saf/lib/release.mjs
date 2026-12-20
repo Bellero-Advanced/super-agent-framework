@@ -324,7 +324,13 @@ function describe(ctx, step) {
   const versions = [...new Set(packages.map((p) => p.version))];
   if (!problems.length && versions.length > 1) problems.push(`package versions differ: ${packages.map((p) => `${p.name} ${p.version}`).join(" · ")}`);
   const current = problems.length ? null : versions[0];
-  const changelog = readText(ctx, RELEASE.changelog);
+  let changelogBytes = null;
+  try {
+    changelogBytes = readFileSync(join(ctx.root, RELEASE.changelog));
+  } catch (e) {
+    if (e.code !== "ENOENT") problems.push(`${RELEASE.changelog} could not be read: ${oneLine(e.message)}`);
+  }
+  const changelog = changelogBytes?.toString("utf8") ?? null;
   const found = step === "tag" ? { fragments: [], problems: [] } : readFragments(ctx.root); // the release commit holds no fragment: at the tag step they are not read
   const own = changelog === null ? null : readChangelog(changelog, { folding: found.fragments.length > 0 });
   const parsed = own && withFragments(own, found.fragments);
@@ -335,7 +341,7 @@ function describe(ctx, step) {
     bump = releaseBump(current, parsed);
     next = nextVersion(current, parsed);
   }
-  return { s, problems, packages, current, changelog, parsed, own, fragments: found.fragments, fragmentProblems: found.problems, bump, next };
+  return { s, problems, packages, current, changelog, changelogBytes, parsed, own, fragments: found.fragments, fragmentProblems: found.problems, bump, next };
 }
 
 const git = (ctx, ...args) => ctx.run("git", args);
@@ -514,9 +520,12 @@ function guardLog(ctx, d, mid) {
 
 /** The step the dry run looks at: `tag` when HEAD is already the release commit of the package version, else `prepare`. */
 export function chooseStep(ctx, mid) {
-  const d = describe(ctx, "tag");
+  return stepForVersion(ctx, mid, describe(ctx, "tag").current);
+}
+
+function stepForVersion(ctx, mid, current) {
   const subject = git(ctx, "log", "-1", "--format=%s", "HEAD");
-  return d.current && subject.code === 0 && subject.out.trim() === RELEASE.subject(d.current, mid) ? "tag" : "prepare";
+  return current && subject.code === 0 && subject.out.trim() === RELEASE.subject(current, mid) ? "tag" : "prepare";
 }
 
 /** Every guard of the step as `[{ id, ok, reason }]` — rules 4-9. Reads only; a failed read fails its guard. */
@@ -709,7 +718,7 @@ function releaseFiles(ctx, mid, d, date) {
       const body = sectionList(d.parsed.unreleased).map(([name, ls]) => `${name === "" ? "" : `### ${name}${eol}${eol}`}${ls.join(eol)}${eol}`).join(eol);
       lines.splice(at, (end < 0 ? lines.length : end) - at, `## Unreleased${eol}${eol}## ${d.next} — ${date}${eol}${eol}${body}${end < 0 ? "" : eol}`);
     }
-    files.set(RELEASE.changelog, { before: d.changelog, after: lines.join("") });
+    files.set(RELEASE.changelog, { before: d.changelog, after: lines.join(""), validated: d.changelogBytes });
     for (const f of d.fragments) files.set(f.file, { before: f.text, after: null, remove: true, validated: f.bytes }); // deleted in the release commit; restored byte for byte by `restore`
   }
   const gate = readJson(ctx, `${RELEASE.evidenceDir}${mid}.json`)?.verified?.head;
@@ -718,12 +727,12 @@ function releaseFiles(ctx, mid, d, date) {
   const log = readText(ctx, RELEASE_LOG);
   const eol = log === null ? "\n" : eolOf(log);
   files.set(RELEASE_LOG, { before: log, after: `${log === null ? RELEASE.logHeader : log + (/\n$/.test(log) ? "" : eol)}${entry}${eol}` });
-  // Capture rollback bytes for every file before the first change. A fragment still has to match the validated input.
+  // Capture rollback bytes before the first change. The changelog and fragments must still match the inputs used by G-version.
   for (const [file, f] of files) {
     try {
       const path = join(ctx.root, file);
-      f.bytes = f.remove || existsSync(path) ? readFileSync(path) : null;
-      if (f.remove && !f.bytes.equals(f.validated)) problems.push(`G-version — ${file} changed after validation`);
+      f.bytes = f.validated || existsSync(path) ? readFileSync(path) : null;
+      if (f.validated && !f.bytes.equals(f.validated)) problems.push(`G-version — ${file} changed after validation`);
     } catch (e) {
       problems.push(`G-version — ${file} could not be read for rollback: ${oneLine(e.message)}`);
     }
@@ -808,8 +817,8 @@ export function prepareRelease(ctx, mid, { out: write }) {
 function prepareLocked(ctx, mid, out) {
   const before = git(ctx, "rev-parse", "HEAD");
   const { guards, description: d } = showGuards(ctx, out, mid, "prepare");
-  if (chooseStep(ctx, mid) === "tag") {
-    out(`✗ HEAD is already the release commit "${RELEASE.subject(describe(ctx, "tag").current, mid)}" — there is nothing to prepare: run --tag once CI is green on it (if its push was rejected: ${NEXT_AFTER_REJECTED})`);
+  if (stepForVersion(ctx, mid, d.current) === "tag") {
+    out(`✗ HEAD is already the release commit "${RELEASE.subject(d.current, mid)}" — there is nothing to prepare: run --tag once CI is green on it (if its push was rejected: ${NEXT_AFTER_REJECTED})`);
     return 1;
   }
   if (guards.some((g) => !g.ok)) return out(stopLine(guards)), 1;

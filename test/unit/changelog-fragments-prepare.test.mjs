@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, readFileSync } from "node:fs";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import { chmodSync, existsSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { cleanup, commitAll, git, gitRepo, lib, milestone, card, tmp, write } from "../helpers.mjs";
@@ -198,3 +200,59 @@ test("REL-AC-24 a real commit hook refusal restores CRLF bytes and leaves nothin
   assert.deepEqual(snap(f), before);
   assert.equal(git(f.root, "status", "--porcelain"), "");
 });
+
+for (const includeFragments of [true, false]) {
+  for (const operation of ["edit", "delete"]) {
+    test(`REL-AC-23 prepare preserves a concurrent changelog ${operation} with ${includeFragments ? "fragments" : "no fragments"}`, () => {
+      const f = fixture({ fragments: includeFragments ? FRAGMENTS : {} });
+      const before = snap(f);
+      const path = join(f.root, "CHANGELOG.md");
+      const edited = CHANGELOG.replace("fixed in unreleased", "edited during CI");
+      const ctx = ctxOf(f);
+      let changed = false;
+      const run = ctx.run;
+      ctx.run = (cmd, args) => {
+        if (!changed && cmd === "gh" && args[0] === "run") {
+          if (operation === "edit") write(f.root, "CHANGELOG.md", edited);
+          else unlinkSync(path);
+          changed = true;
+        }
+        return run(cmd, args);
+      };
+      const lines = [];
+      assert.equal(rel.prepareRelease(ctx, "M1", { out: (line) => lines.push(line) }), 1, lines.join("\n"));
+      assert.ok(changed);
+      assert.ok(lines.some((line) => line.startsWith("✗ G-version — CHANGELOG.md")), lines.join("\n"));
+      const after = snap(f);
+      before.files[FILES.indexOf("CHANGELOG.md")] = operation === "edit" ? edited : null;
+      assert.deepEqual(after, before, "only the injected edit or deletion remains");
+      assert.equal(git(f.root, "status", "--porcelain").trim(), operation === "edit" ? "M CHANGELOG.md" : "D CHANGELOG.md");
+    });
+  }
+}
+
+for (const readNumber of [1, 2]) {
+  test(`REL-AC-23 failed changelog read ${readNumber} reports G-version without changing release files`, (t) => {
+    const f = fixture();
+    const before = snap(f);
+    const path = join(f.root, "CHANGELOG.md");
+    let reads = 0;
+    const read = fs.readFileSync;
+    const mock = t.mock.method(fs, "readFileSync", (file, ...args) => {
+      if (file === path && ++reads === readNumber) throw Object.assign(new Error("fixture denies changelog read"), { code: "EACCES" });
+      return read(file, ...args);
+    });
+    syncBuiltinESMExports();
+    try {
+      const r = go(rel.prepareRelease, f);
+      assert.equal(r.code, 1, r.text);
+      assert.match(r.text, /✗ G-version — CHANGELOG\.md.*fixture denies changelog read/);
+      assert.equal(reads, readNumber);
+    } finally {
+      mock.mock.restore();
+      syncBuiltinESMExports();
+    }
+    assert.deepEqual(snap(f), before);
+    assert.equal(git(f.root, "status", "--porcelain"), "");
+  });
+}

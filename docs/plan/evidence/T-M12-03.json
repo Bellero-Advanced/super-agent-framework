@@ -13,29 +13,29 @@
       "source": "repo"
     }
   },
-  "attempts": 2,
+  "attempts": 3,
   "lane": 2,
   "branch": "card/T-M12-03",
   "worktree": ".claude/worktrees/T-M12-03",
   "verified": {
-    "at": "2026-12-20T12:51:53.294Z",
-    "head": "e3224b005970d77930e845050938dcce6179bf1d",
+    "at": "2026-12-20T13:24:59.674Z",
+    "head": "5c2cfb029f4310fa82d5ecf256660bddafccfa6c",
     "pass": true,
     "commands": [
       {
         "cmd": "node --test test/unit/changelog-fragments.test.mjs",
         "exit": 0,
-        "ms": 2868,
+        "ms": 2802,
         "tail": [
           "ok 23 - REL-AC-22 preview uses the validated snapshot and prepare refuses a denied rollback read",
           "  ---",
-          "  duration_ms: 148.790011",
+          "  duration_ms: 151.640407",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
           "ok 24 - REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
           "  ---",
-          "  duration_ms: 154.613116",
+          "  duration_ms: 157.670981",
           "  type: 'test'",
           "  ...",
           "1..24",
@@ -46,50 +46,50 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2833.831935"
+          "# duration_ms 2769.206496"
         ]
       },
       {
         "cmd": "node --test test/unit/changelog-fragments-prepare.test.mjs",
         "exit": 0,
-        "ms": 2168,
+        "ms": 2654,
         "tail": [
-          "ok 11 - REL-AC-23 direct fragments preview reordering and fold canonical and custom headings",
+          "ok 17 - REL-AC-23 failed changelog read 1 reports G-version without changing release files",
           "  ---",
-          "  duration_ms: 184.149975",
+          "  duration_ms: 104.624151",
           "  type: 'test'",
           "  ...",
-          "# Subtest: REL-AC-24 a real commit hook refusal restores CRLF bytes and leaves nothing staged",
-          "ok 12 - REL-AC-24 a real commit hook refusal restores CRLF bytes and leaves nothing staged",
+          "# Subtest: REL-AC-23 failed changelog read 2 reports G-version without changing release files",
+          "ok 18 - REL-AC-23 failed changelog read 2 reports G-version without changing release files",
           "  ---",
-          "  duration_ms: 211.155631",
+          "  duration_ms: 115.010822",
           "  type: 'test'",
           "  ...",
-          "1..12",
-          "# tests 12",
+          "1..18",
+          "# tests 18",
           "# suites 0",
-          "# pass 12",
+          "# pass 18",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2137.326675"
+          "# duration_ms 2620.782348"
         ]
       },
       {
         "cmd": "node --test test/unit/release-guards.test.mjs",
         "exit": 0,
-        "ms": 4129,
+        "ms": 4081,
         "tail": [
           "ok 18 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
           "  ---",
-          "  duration_ms: 0.150985",
+          "  duration_ms: 0.168059",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
           "ok 19 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
           "  ---",
-          "  duration_ms: 444.112693",
+          "  duration_ms: 453.272633",
           "  type: 'test'",
           "  ...",
           "1..19",
@@ -100,13 +100,13 @@
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 4099.511721"
+          "# duration_ms 4052.30348"
         ]
       },
       {
         "cmd": "npm run saf:refresh -- --check",
         "exit": 0,
-        "ms": 303,
+        "ms": 319,
         "tail": [
           "> super-agent-framework@0.8.0 saf:refresh",
           "> node scripts/refresh-copies.mjs --check",
@@ -116,7 +116,7 @@
       {
         "cmd": "npm run spec:matrix -- --check",
         "exit": 0,
-        "ms": 669,
+        "ms": 705,
         "tail": [
           "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
           "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
@@ -143,7 +143,7 @@
       {
         "cmd": "npm run docs:check",
         "exit": 0,
-        "ms": 225,
+        "ms": 237,
         "tail": [
           "> super-agent-framework@0.8.0 docs:check",
           "> node tools/saf/bin/saf.mjs docs-check",
@@ -153,7 +153,7 @@
       {
         "cmd": "npm run check-secrets",
         "exit": 0,
-        "ms": 325,
+        "ms": 337,
         "tail": [
           "> super-agent-framework@0.8.0 check-secrets",
           "> node tools/saf/bin/saf.mjs check-secrets",
@@ -163,28 +163,28 @@
       {
         "cmd": "node --test 'test/unit/changelog-fragments-prepare.test.mjs' 'test/unit/changelog-fragments.test.mjs'",
         "exit": 0,
-        "ms": 2948,
+        "ms": 2818,
         "tail": [
-          "ok 35 - REL-AC-22 preview uses the validated snapshot and prepare refuses a denied rollback read",
+          "ok 41 - REL-AC-22 preview uses the validated snapshot and prepare refuses a denied rollback read",
           "  ---",
-          "  duration_ms: 157.40489",
+          "  duration_ms: 149.761839",
           "  type: 'test'",
           "  ...",
           "# Subtest: REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
-          "ok 36 - REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
+          "ok 42 - REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
           "  ---",
-          "  duration_ms: 155.357022",
+          "  duration_ms: 145.784762",
           "  type: 'test'",
           "  ...",
-          "1..36",
-          "# tests 36",
+          "1..42",
+          "# tests 42",
           "# suites 0",
-          "# pass 36",
+          "# pass 42",
           "# fail 0",
           "# cancelled 0",
           "# skipped 0",
           "# todo 0",
-          "# duration_ms 2919.874751"
+          "# duration_ms 2786.556427"
         ]
       }
     ],
@@ -207,10 +207,10 @@
         "changelog.d/T-M12-03.md": "a7ea7692230adabca3e4c91749ee2e766ba796ee",
         "docs/plan/README.md": "a286cc362ac6dee025297c41ae1a78cb75d5d1f2",
         "docs/releasing.md": "e609963fbc35aa59fed2e973fe729c3ddfddd7d8",
-        "kit/tools-saf/lib/release.mjs": "77a316e9759437e5d06d204c8d5784d0d4f4c346",
+        "kit/tools-saf/lib/release.mjs": "60cbf7b9619bff428a68b83aa8b6f0870e4d57cb",
         "kit/tools-saf/templates/en/docs/plan/README.md": "8f01b40dc0618bd6dedc2b8dc55f818469d84f26",
         "kit/tools-saf/templates/th/docs/plan/README.md": "882c6b0abb98f2d01cd8ccf64ba4fd805b29d104",
-        "test/unit/changelog-fragments-prepare.test.mjs": "1a98f993c46fff835dcc9f0a7957f5531182cd20",
+        "test/unit/changelog-fragments-prepare.test.mjs": "0352dbed55c54f25626de400339bae6196f27b4e",
         "test/unit/changelog-fragments.test.mjs": "6501a578cb53ee184e0458bf5ca57e3f69da28ac"
       }
     },
@@ -225,12 +225,12 @@
     "size": {
       "size": "M",
       "code": {
-        "lines": 189,
+        "lines": 212,
         "cap": 800,
         "stop": 1600
       },
       "test": {
-        "lines": 162,
+        "lines": 220,
         "cap": 600,
         "stop": 1200
       },
