@@ -1,0 +1,18 @@
+{
+  "id": "T-M11-07",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T00:00:31.066Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "Option C and the Outcome propose a stop-on-unasked-behaviour-change rule that already ships in implementer.md:37 and qa-runner.md; the note must list it as in place.",
+      "axis": "spec",
+      "head": "c72292f05c942ff5a4f4b854ec9811c3d4c2382c",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-19T23:56:55.553Z"
+    }
+  ]
+}
