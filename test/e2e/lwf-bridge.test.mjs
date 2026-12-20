@@ -268,11 +268,16 @@ test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff
   assert.match(preview, /docs\/saf-plan\/STATE.md/);
   assert.deepEqual(snapshot(dir), before);
   install(dir, "--apply", 0, name);
+  const installed = snapshot(dir);
+  for (const [file, data] of Object.entries(before)) {
+    const actual = policies.includes(file) ? installed[file].subarray(0, data.length) : installed[file];
+    assert.deepEqual(actual, data, file);
+  }
   const args = ["tools/saf/bin/handoff.mjs"];
   assert.match(run(dir, process.execPath, args), /^ACME lane .*review held\s+[\s\S]*SAF[\s\S]*No active SAF cards/);
   write(dir, handoffOf("acme"), 'console.log("ACME STOP");\nprocess.exitCode = 9;\n');
   assert.match(run(dir, process.execPath, args, 9), /^ACME STOP/);
-  write(dir, handoffOf("acme"), 'console.log("ACME lane .claude/worktrees/T-M1-01 review held");\n');
+  write(dir, handoffOf("acme"), before[handoffOf("acme")]);
   for (const path of policies) {
     assert.match(read(dir, path), /SAF alongside ACME|Run `node tools\/saf\/bin\/handoff\.mjs`/);
     assert.doesNotMatch(read(dir, path), /LWF/);
@@ -283,10 +288,6 @@ test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff
   assert.ok(!forbidden.includes(".lwf/**") && !forbidden.includes(".agents/skills/lwf/**"));
   assert.match(run(dir, process.execPath, ["tools/saf/bin/lwf-status.mjs"]), /ACME remains authoritative/);
   const after = snapshot(dir);
-  for (const [file, data] of Object.entries(before)) {
-    const actual = policies.includes(file) ? after[file].subarray(0, data.length) : after[file];
-    assert.deepEqual(actual, data, file);
-  }
   assert.match(install(dir, "--apply", 0, name), /no changes/i);
   assert.deepEqual(snapshot(dir), after);
 });
