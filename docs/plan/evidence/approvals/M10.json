@@ -8,6 +8,15 @@
       "said": "ดังนั้น M10 ขอโจทย์คือไปอัพเกรด framework ให้ ่jinkin-erp gps aetherfall ด้วยให้เหมือน saf ปัจจุบัน",
       "gate": "owner-slice",
       "head": "f5b47270a1aef8708c954b71f4b908deaef984a0"
+    },
+    {
+      "n": 2,
+      "at": "2026-12-20T06:05:49.893Z",
+      "kind": "budget",
+      "said": "active แล้ว และไปต่อเลย",
+      "pick": "continue",
+      "seen": 2,
+      "head": "f529f7b26ef88e441157e2e88342cb77a708b1e6"
     }
   ]
 }
