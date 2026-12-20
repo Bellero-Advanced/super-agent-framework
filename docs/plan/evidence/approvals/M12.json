@@ -1,0 +1,13 @@
+{
+  "target": "M12",
+  "records": [
+    {
+      "n": 1,
+      "at": "2026-12-20T12:43:50.010Z",
+      "kind": "slice",
+      "said": "เห็นแล้ว ไปต่อ",
+      "gate": "owner-slice",
+      "head": "9fac6527e23a9347dd5425a0fe80d9acf54ae9da"
+    }
+  ]
+}
