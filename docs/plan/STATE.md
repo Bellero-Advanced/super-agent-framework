@@ -4,15 +4,15 @@
 
 ## M10 Keep active work when adding SAF — cards done 2/3
 
-- In progress: none
-- Next: T-M10-03 Take the legacy workflow name as a run-time bridge option
+- In progress: **T-M10-03** Take the legacy workflow name as a run-time bridge option — started 2026-12-20 06:05 · not verified yet · lane 2 · .claude/worktrees/T-M10-03
+- Next: none — only cards in progress remain
 - budget 1 · planned 1 · added 2 (fix 1, scope 1)
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
 | [T-M10-01](tasks/M10/T-M10-01.md) | Install current SAF beside active LWF work without moving cards | ✓ passed | [T-M10-01.json](evidence/T-M10-01.json) · passed 2026-12-19 13:30 (5 commands) · full suite deferred to gate |
 | [T-M10-02](tasks/M10/T-M10-02.md) | Run the LWF bridge tests from the real Windows temporary directory | ✓ passed | [T-M10-02.json](evidence/T-M10-02.json) · passed 2026-12-19 22:06 (5 commands) · full suite deferred to gate |
-| [T-M10-03](tasks/M10/T-M10-03.md) | Take the legacy workflow name as a run-time bridge option | · not started | – |
+| [T-M10-03](tasks/M10/T-M10-03.md) | Take the legacy workflow name as a run-time bridge option | ▶ in progress | [T-M10-03.json](evidence/T-M10-03.json) · started 2026-12-20 06:05 · not verified yet |
 
 ### Exit gates of M10 (checked with `npm run task:verify -- M10`)
 
@@ -27,11 +27,11 @@
 
 ## Latest evidence
 
+- T-M10-03 Take the legacy workflow name as a run-time bridge option — started 2026-12-20 06:05 · not verified yet
 - T-M11-08 Cards write changelog fragments that the release folds in — passed 2026-12-20 00:10 (9 commands) · full suite deferred to gate
 - T-M11-07 Discovery: what fix rounds cost and how to cut it — passed 2026-12-20 00:01 (3 commands)
 - T-M11-06 Checks for copied values, duplicate exports and unused imports — passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate
 - T-M11-05 Lint names the docs that describe a card's touch files — passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate
-- T-M11-04 Refresh keeps the example plan docs and the root commands block in step — passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate
 
 ## Other milestones
 
