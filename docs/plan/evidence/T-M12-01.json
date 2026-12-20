@@ -1,0 +1,120 @@
+{
+  "id": "T-M12-01",
+  "milestone": "M12",
+  "status": "done",
+  "started": {
+    "at": "2026-12-20T07:41:08.540Z",
+    "base": "8ad42bd11d77192f5b1c28e369501e800a96a3f7",
+    "dirty": {
+      ".saf/plan.md": "f19fcc302706d1e6defe72dd97699728ce4ddb05"
+    },
+    "effort": {
+      "agent": "release-operator",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 1,
+  "verified": {
+    "at": "2026-12-20T07:42:20.901Z",
+    "head": "cd858ad5be36c990094aeb968afaa5443b7bbcf3",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node -e \"const s=require('fs').readFileSync('docs/plan/notes/M12-cleanup.md','utf8'); for(const x of ['O-005','2026-12-19','2026-12-20','CI']) require('assert')(s.includes(x))\"",
+        "exit": 0,
+        "ms": 31,
+        "tail": []
+      },
+      {
+        "cmd": "node -e \"const p=require('child_process').execFileSync('git',['worktree','list','--porcelain','-z'],{encoding:'utf8'}).split(String.fromCharCode(0))[0].slice(9); const s=require('fs').readFileSync(require('path').join(p,'docs/plan/live-log.md'),'utf8'); require('assert')(s.split(String.fromCharCode(10)).some(l=>l.includes('T-M12-01')&&l.includes('O-005')))\"",
+        "exit": 0,
+        "ms": 30,
+        "tail": []
+      },
+      {
+        "cmd": "node --test test/unit/audit-logs.test.mjs",
+        "exit": 0,
+        "ms": 7021,
+        "tail": [
+          "ok 23 - AUDIT-AC-08 task:merge refuses a lane branch that changes live-log.md or decision-log.md (task:log is refused in a lane, so it was written by hand), exit 3, the file named",
+          "  ---",
+          "  duration_ms: 461.238149",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "ok 24 - AUDIT rule 7: the plan README templates (en, th), and ours (the example has no lanes, so no lane lines) tell a lane agent to put a log: line in the report",
+          "  ---",
+          "  duration_ms: 0.919217",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 6988.748934"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 264,
+        "tail": [
+          "> super-agent-framework@0.8.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 494 markdown file(s) · 757 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 346,
+        "tail": [
+          "> super-agent-framework@0.8.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1290 scanned file(s)"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "docs/plan/notes/M12-cleanup.md"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "docs/plan/notes/M12-cleanup.md": "d4cf62a733e3535132bb140ec5279795d2867303"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "AUDIT-AC-01"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 26,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 0,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    }
+  }
+}

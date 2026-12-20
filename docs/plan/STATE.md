@@ -2,15 +2,15 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M12 Review evidence and safe maintenance — cards done 0/4
+## M12 Review evidence and safe maintenance — cards done 1/4
 
 - In progress: none
-- Next: T-M12-01 Remove the approved old CI logs and local backup bundles · T-M12-02 Show each spec rule with its code and test before review
+- Next: T-M12-02 Show each spec rule with its code and test before review
 - budget 4 · planned 4 · added 0
 
 | Card | Work | Status | Evidence |
 |---|---|---|---|
-| [T-M12-01](tasks/M12/T-M12-01.md) | Remove the approved old CI logs and local backup bundles | · not started | – |
+| [T-M12-01](tasks/M12/T-M12-01.md) | Remove the approved old CI logs and local backup bundles | ✓ passed | [T-M12-01.json](evidence/T-M12-01.json) · passed 2026-12-20 07:42 (5 commands) |
 | [T-M12-02](tasks/M12/T-M12-02.md) | Show each spec rule with its code and test before review | · not started | – |
 | [T-M12-03](tasks/M12/T-M12-03.md) | Check fragments before release and restore them after failure | · not started | – |
 | [T-M12-04](tasks/M12/T-M12-04.md) | Match the legacy folder spelling and explain rerun failures | · not started | – |
@@ -25,11 +25,11 @@
 
 ## Latest evidence
 
+- T-M12-01 Remove the approved old CI logs and local backup bundles — passed 2026-12-20 07:42 (5 commands)
 - T-M10-03 Take the legacy workflow name as a run-time bridge option — passed 2026-12-20 06:08 (5 commands) · full suite deferred to gate
 - T-M11-08 Cards write changelog fragments that the release folds in — passed 2026-12-20 00:10 (9 commands) · full suite deferred to gate
 - T-M11-07 Discovery: what fix rounds cost and how to cut it — passed 2026-12-20 00:01 (3 commands)
 - T-M11-06 Checks for copied values, duplicate exports and unused imports — passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate
-- T-M11-05 Lint names the docs that describe a card's touch files — passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate
 
 ## Other milestones
 
