@@ -197,10 +197,14 @@ lines in whatever order the two sides had, and every card still counts the file 
     alphabetical order; inside a section the Unreleased lines first, then the fragments' lines in file-name order, each
     line unchanged. It deletes every fragment file it folded, and the release commit holds those deletions with the
     other release files. A failed release check (rule 23) or commit puts every fragment file back byte-identical.
-32. G-milestone (rule 6) counts files under the fragments folder as release files. `CHANGELOG.md` stays in
+32. G-milestone (rule 6) counts only direct children of the fragments folder matching `RELEASE.fragmentFile` as release files there. `CHANGELOG.md` stays in
     `workflow.sharedAppend` (default) for projects and cards that still edit it: a project with no fragments releases
     exactly as before. `docs/plan/README.md` (templates en and th, this repository and the example) and
     `docs/releasing.md` say where a card writes its changelog lines.
+
+33. Inspect every direct fragment, including names other than card IDs. G-version reports an empty or whitespace-only file at line one, a bare `###` as a missing section name on its line, and a read failure with the file and cause. A failed read must leave the release untouched.
+34. When folding fragments, use the canonical spelling of the standard headings in rule 31 regardless of input case. Preserve the first spelling of any other heading, starting with Unreleased. Explain in the dry run that sections are reordered and blank lines and comments in Unreleased may be discarded. With no fragments the existing release path stays unchanged.
+35. Both plan templates and the release guide explain the file selection, custom section names and mixed-source behavior. The Thai template uses `<รหัสการ์ด>` for the suggested file stem.
 
 ## 3. Data
 
@@ -261,12 +265,17 @@ lines in whatever order the two sides had, and every card still counts the file 
 | REL-AC-19 | `## Unreleased` empty and one fragment with `### Added`; only `### Fixed` fragments; a `### Breaking` fragment at 0.x; no fragment; a fragment with a line outside a list | G-version / `nextVersion` | minor; patch; minor; "nothing to release"; G-version ✗ naming the fragment file and line | unit |
 | REL-AC-20 | Unreleased with one `### Fixed` line; fragments `T-M1-02.md` (`### Added`) and `T-M1-01.md` (`### Fixed`); then the same with a release check that exits 1 | `--prepare` | the new version section reads `### Added` (the T-M1-02 line), then `### Fixed` (the Unreleased line, then the T-M1-01 line); both fragment files are deleted in the release commit; a new empty `## Unreleased`; second run: both fragments and `CHANGELOG.md` byte-identical, nothing staged | integration |
 | REL-AC-21 | a fragment file added after the gate head, nothing else changed | the dry run | G-milestone ✓ (the fragment is a release file) | integration |
+| REL-AC-22 | empty, blank, bare `###` and unreadable direct fragments tested separately | preview | G-version reports the specific problem from rule 33 and no file changes | unit |
+| REL-AC-23 | a new `changelog.d/sub/x.md` or `changelog.d/x.txt` after the gate, then a valid direct fragment with `### added` and a custom section alongside Unreleased | preview each case and prepare the valid one | G-milestone rejects both unrelated paths, the valid preview warns of reordering and the release uses `Added` and retains the custom section | integration |
+| REL-AC-24 | a CRLF fragment and a commit that exits unsuccessfully after checks pass | prepare | fragment and changelog bytes are restored and nothing remains staged | integration |
 
 REL-AC-18 fails on the code before T-M11-02: the prepare step evaluates no G-ci and `--prepare` commits on a red
 HEAD. REL-AC-19 to REL-AC-21 fail on the code before T-M11-08: no code reads fragments. They are written now so the
 owner sees the whole of D-045 option (a); T-M11-08 starts only after the owner's answer.
 
 REL-AC-12 (rule 22) is covered today by the `REL-AC-09` tests in `test/unit/release-check.test.mjs` ("the release log entry, the commit subject, the tag commit and the branch are checked by G-commit") until a later card adds the id REL-AC-12 to their names; no card names REL-AC-12 yet, so `spec:matrix -- --check` lists it as a gap without failing.
+
+REL-AC-24 is a regression guard for rule 31. Existing rollback can already restore a fragment but the failed-commit path with CRLF has no test.
 
 ## 6. Out of scope
 

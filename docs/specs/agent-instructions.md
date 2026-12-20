@@ -86,6 +86,11 @@ to a wait loop `until ! pgrep -f "task:verify"` that matched its own command lin
 12. The rule texts live only in the templates; this repository's copies (`.claude/agents/*`, `.claude/rules/tests.md`,
     `.claude/commands/saf.md`) equal their rendering (rule 7).
 
+### Rule coverage before review ([D-046](../DECISIONS.md), option C)
+
+13. After verification and before each review, the implementer includes a table in the report. Each numbered rule of each spec listed on the card gets a row with the spec name, rule number, code location as `file:line` and test name. Explicitly explain each missing code or test entry, including rules outside the card. When there are no numbered rules, say so. Refresh the table after fixes.
+14. The main session forwards the table with the review request. The independent reviewer reads it first and checks the claims against the specs, code and tests. All existing checks, evidence and verdict requirements still apply. This is a reporting instruction with no new automated gate.
+
 ## 3. Data
 
 - Templates: `kit/tools-saf/templates/agents/implementer.md`, `spec-reviewer.md` (English only — agent templates have no
@@ -111,6 +116,8 @@ to a wait loop `until ! pgrep -f "task:verify"` that matched its own command lin
 | AGENT-AC-06 | the same project | read `.claude/agents/implementer.md` and `qa-runner.md` | each forbids `git stash` and names the temporary worktree; the implementer's failing-first check has no `git stash` | unit |
 | AGENT-AC-07 | the same project, en and th | read `.claude/commands/saf.md` | it says the main session waits for the agent's report and never says passed before reading the result | unit |
 | AGENT-AC-08 | a project whose setup writes the `tests` rule | read `.claude/rules/tests.md` | it has the section "Lanes run at the same time" with the three points of rule 11 | unit |
+| AGENT-AC-09 | generated implementer and effort variant | inspect the pre-report checks and report requirements | require every spec and numbered rule, a code file and line, a test name, reasons for absent proof and an explicit empty case before each review | unit |
+| AGENT-AC-10 | generated English and Thai commands plus the reviewer role | inspect the review handoff | both commands pass the table and the reviewer checks it independently before continuing the existing review | unit |
 
 ## 6. Out of scope
 
