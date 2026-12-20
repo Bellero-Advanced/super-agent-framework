@@ -1,0 +1,16 @@
+{
+  "id": "T-M11-08",
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-20T00:15:58.071Z",
+      "result": "pass",
+      "kinds": [],
+      "note": "Independent review (data, text, security): rules 29-32 met; failed prepare restores bytes; no-fragment path unchanged; deletion confined. Example README hash checked.",
+      "axis": "spec",
+      "head": "63bde5e5920c017961b3c99be87a4c402550ca57",
+      "verifyAttempts": 1,
+      "verifyAt": "2026-12-20T00:10:35.629Z"
+    }
+  ]
+}
