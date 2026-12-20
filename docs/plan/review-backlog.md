@@ -410,3 +410,10 @@ Small review findings that do not justify another review round: a stale comment,
 - B-298 · 2026-12-20 · T-M10-03 · test/e2e/lwf-bridge.test.mjs · lintable · LWF-AC-07 asserts on the machine-wide temp folder (/acme/i) — use a private temp parent; AC-06 should check full byte equality of the acme inputs; add a test for a rerun with another name and for a trailing-newline name
 - B-299 · 2026-12-20 · T-M10-03 · scripts/lwf-bridge.mjs · - · On a case-insensitive file system --legacy-name ACME for a real .acme/ folder passes the input checks but protects .ACME/** (git compares with case) — check the name matches the real directory entry's case
 - B-300 · 2026-12-20 · T-M10-03 · docs/migrate.md · - · Rerun with another name: refusal is 'missing required input' unless that name's inputs exist, not always 'a conflicting file' (same wording in spec rule 9)
+- B-294 → folded · 2026-12-20 · T-M12-03
+- B-295 → folded · 2026-12-20 · T-M12-03
+- B-296 → folded · 2026-12-20 · T-M12-03
+- B-297 → folded · 2026-12-20 · T-M12-03
+- B-298 → folded · 2026-12-20 · T-M12-04
+- B-299 → folded · 2026-12-20 · T-M12-04
+- B-300 → folded · 2026-12-20 · T-M12-04
