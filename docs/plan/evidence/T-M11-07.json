@@ -1,0 +1,83 @@
+{
+  "id": "T-M11-07",
+  "milestone": "M11",
+  "status": "done",
+  "started": {
+    "at": "2026-12-19T23:53:45.917Z",
+    "base": "c72292f05c942ff5a4f4b854ec9811c3d4c2382c",
+    "dirty": {},
+    "effort": {
+      "agent": "designer-medium",
+      "effort": "medium",
+      "mode": "by-size",
+      "source": "repo"
+    }
+  },
+  "attempts": 2,
+  "verified": {
+    "at": "2026-12-20T00:01:25.493Z",
+    "head": "b8d08b298a16b7d7d20e314075d57b2e36849389",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node -e \"const o = require('fs').readFileSync('docs/plan/tasks/M11/T-M11-07.md', 'utf8').split('\\n## Outcome')[1].split('\\n## Out of scope')[0].trim(); process.exit(o === '' || o.startsWith('(the first line') ? 1 : 0)\"",
+        "exit": 0,
+        "ms": 32,
+        "tail": []
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 258,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 484 markdown file(s) · 762 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run task:state -- --check",
+        "exit": 0,
+        "ms": 289,
+        "tail": [
+          "> super-agent-framework@0.7.0 task:state",
+          "> node tools/saf/bin/saf.mjs task state --check",
+          "✓ plan is valid · STATE.md and .saf/plan.md match plan + evidence"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "docs/plan/notes/M11-fix-round-cost.md"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "docs/plan/notes/M11-fix-round-cost.md": "f917791508e98f9796c6e45344b23d6e6ed90756"
+      }
+    },
+    "scenarios": {
+      "required": [],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 86,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 0,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    }
+  }
+}

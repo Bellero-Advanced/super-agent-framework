@@ -45,7 +45,7 @@ command beside `task:lint`, the legacy workflow bridge's output, and any release
 - [x] T-M11-04 Refresh keeps the example plan docs and the root commands block in step — passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate
 - [x] T-M11-05 Lint names the docs that describe a card's touch files — passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate
 - [x] T-M11-06 Checks for copied values, duplicate exports and unused imports — passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate
-- [ ] T-M11-07 Discovery: what fix rounds cost and how to cut it
+- [x] T-M11-07 Discovery: what fix rounds cost and how to cut it — passed 2026-12-20 00:01 (3 commands)
 - [ ] T-M11-08 Cards write changelog fragments that the release folds in
 
 ## Risks

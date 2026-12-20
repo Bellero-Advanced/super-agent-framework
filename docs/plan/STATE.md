@@ -2,10 +2,10 @@
 
 > Written by `npm run task:state` · `npm run task:start` · `npm run task:verify` from the files in `docs/plan/` · a card becomes "done" only through `npm run task:verify -- <id>` · how it works: [README.md](README.md)
 
-## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 6/8
+## M11 Field upgrades: safer releases, provider parity, cheaper cards — cards done 7/8
 
 - In progress: none
-- Next: T-M11-07 Discovery: what fix rounds cost and how to cut it
+- Next: T-M11-08 Cards write changelog fragments that the release folds in
 - budget 8 · planned 8 · added 0
 
 | Card | Work | Status | Evidence |
@@ -16,7 +16,7 @@
 | [T-M11-04](tasks/M11/T-M11-04.md) | Refresh keeps the example plan docs and the root commands block in step | ✓ passed | [T-M11-04.json](evidence/T-M11-04.json) · passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate |
 | [T-M11-05](tasks/M11/T-M11-05.md) | Lint names the docs that describe a card's touch files | ✓ passed | [T-M11-05.json](evidence/T-M11-05.json) · passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate |
 | [T-M11-06](tasks/M11/T-M11-06.md) | Checks for copied values, duplicate exports and unused imports | ✓ passed | [T-M11-06.json](evidence/T-M11-06.json) · passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate |
-| [T-M11-07](tasks/M11/T-M11-07.md) | Discovery: what fix rounds cost and how to cut it | · not started | – |
+| [T-M11-07](tasks/M11/T-M11-07.md) | Discovery: what fix rounds cost and how to cut it | ✓ passed | [T-M11-07.json](evidence/T-M11-07.json) · passed 2026-12-20 00:01 (3 commands) |
 | [T-M11-08](tasks/M11/T-M11-08.md) | Cards write changelog fragments that the release folds in | · not started | – |
 
 ### Exit gates of M11 (checked with `npm run task:verify -- M11`)
@@ -31,11 +31,11 @@
 
 ## Latest evidence
 
+- T-M11-07 Discovery: what fix rounds cost and how to cut it — passed 2026-12-20 00:01 (3 commands)
 - T-M11-06 Checks for copied values, duplicate exports and unused imports — passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate
 - T-M11-05 Lint names the docs that describe a card's touch files — passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate
 - T-M11-04 Refresh keeps the example plan docs and the root commands block in step — passed 2026-12-19 23:30 (10 commands) · full suite deferred to gate
 - T-M11-03 Handoff shows a release in flight — passed 2026-12-19 23:24 (7 commands) · full suite deferred to gate
-- T-M11-02 A release is prepared only on a green CI run — passed 2026-12-19 23:09 (13 commands) · full suite deferred to gate
 
 ## Other milestones
 
