@@ -12,8 +12,8 @@ The owner approved cleanup and the next milestone on 2026-12-20 with “ลบ�
 
 ## Done When
 - [ ] cards All four cards passed verification and independent review. (manual check)
-- [ ] owner-slice Show the cleanup audit and a builder report mapping numbered rules to code and tests. (manual check)
-- [ ] quality The installed copies agree, scenarios have tests and the full suite passes.
+- [x] owner-slice Show the cleanup audit and a builder report mapping numbered rules to code and tests.
+- [x] quality The installed copies agree, scenarios have tests and the full suite passes.
 
 ## Task List
 - [x] T-M12-01 Remove the approved old CI logs and local backup bundles — passed 2026-12-20 07:42 (5 commands)

@@ -20,8 +20,8 @@
 | Gate | Criterion | Result |
 |---|---|---|
 | cards | All four cards passed verification and independent review. | manual check |
-| owner-slice | Show the cleanup audit and a builder report mapping numbered rules to code and tests. | manual check |
-| quality | The installed copies agree, scenarios have tests and the full suite passes. | not checked |
+| owner-slice | Show the cleanup audit and a builder report mapping numbered rules to code and tests. | ✓ passed 2026-12-20 13:28 |
+| quality | The installed copies agree, scenarios have tests and the full suite passes. | ✓ passed 2026-12-20 13:28 |
 
 ## Latest evidence
 
