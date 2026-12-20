@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +35,7 @@ function snapshot(dir, root = dir) {
   return Object.fromEntries(readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name === ".git") return [];
     const file = join(dir, entry.name);
-    return entry.isDirectory() ? Object.entries(snapshot(file, root)) : [[relative(root, file), readFileSync(file)]];
+    return entry.isDirectory() ? Object.entries(snapshot(file, root)) : [[relative(root, file).split(sep).join("/"), readFileSync(file)]];
   }));
 }
 
@@ -260,6 +260,7 @@ const policies = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/skills/saf/SKI
 test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff, protection and diagnostics", (t) => {
   const dir = fixture(t, { name: "acme" });
   const before = snapshot(dir);
+  assert.deepEqual(before[handoffOf("acme")], readFileSync(join(dir, handoffOf("acme"))));
   assert.match(install(dir, "--dry-run", 1), /\.lwf\/plan\.md/);
   assert.deepEqual(snapshot(dir), before);
   const name = ["--legacy-name", "acme"];
