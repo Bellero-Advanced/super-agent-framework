@@ -15,11 +15,26 @@ node scripts/lwf-bridge.mjs --dir ../example-project --apply
 Preview is the default. Preview and apply both check the destinations before any write. The target must be the LWF main Git
 checkout and have `tools/workflow/`, `docs/plan/STATE.md`, `docs/plan/evidence/`, `.lwf/plan.md` and
 `.agents/skills/lwf/scripts/handoff.mjs`. Give the target by its real path: a path through a link, a junction or a
-Windows short name is refused. Review the preview and back up any working and staged policy changes before
+Windows short name is refused. Give the path with the exact letter case, because on Windows a different letter case (such
+as a lower-case drive letter) is refused too. Review the preview and back up any working and staged policy changes before
 applying. Coordinate with anyone editing those policy files in the main checkout while you apply.
 You can apply with dirty application files and active LWF worktrees. The installer runs no project scripts and makes no Git
 changes. Repeating the same install produces no changes. Conflicts, linked paths, and pending tracked deletions of
 installer-managed files are refused before writing.
+
+If the legacy workflow of the target project uses another folder name, give that name with `--legacy-name`:
+
+```bash
+node scripts/lwf-bridge.mjs --dir ../example-project --legacy-name acme --dry-run
+node scripts/lwf-bridge.mjs --dir ../example-project --legacy-name acme --apply
+```
+
+The name replaces `lwf` in the inputs the bridge requires (`.acme/plan.md` and `.agents/skills/acme/scripts/handoff.mjs`),
+in the paths SAF protects (`.acme/**` and `.agents/skills/acme/**`) and, in upper case, in the marker `SAF alongside ACME`
+and in the guidance, handoff and diagnostic texts. Without the option the name is `lwf`. The name starts with a letter or
+a digit and then holds only letters, digits, `-` and `_`, at most 64 characters; anything else is refused before the target
+is read. The options may come in any order, and each may appear once. Give the same name on every rerun: the installed
+handoff holds the paths of the first install, so a rerun with another name is refused as a conflicting file before writing.
 
 | Work | LWF | SAF |
 |---|---|---|

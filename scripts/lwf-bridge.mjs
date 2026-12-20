@@ -9,11 +9,12 @@ import { loadPlan, renderMirror, renderState } from "../kit/tools-saf/lib/plan.m
 import { render } from "../kit/tools-saf/lib/template.mjs";
 
 const kit = fileURLToPath(new URL("../kit/tools-saf/", import.meta.url));
-const handoffFile = ".agents/skills/lwf/scripts/handoff.mjs";
+const LEGACY_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const defaultName = "lwf";
+const usageLine = "usage: node scripts/lwf-bridge.mjs --dir <project> [--legacy-name <name>] [--dry-run|--apply]";
 const legacyEvidence = "docs/plan/evidence";
 const instructions = "docs/saf-plan/README.md";
 const policyFiles = ["AGENTS.md", "CLAUDE.md", "GEMINI.md"];
-const marker = "SAF alongside LWF";
 const suffixes = new Map([
   ["docs/plan", "docs/saf-plan"],
   ["docs/specs", "docs/saf-specs"],
@@ -24,7 +25,6 @@ const suffixes = new Map([
   [".claude/worktrees", ".saf/worktrees"],
   [".saf-lane.json", ".saf/lane.json"],
 ]);
-const protectedPaths = ["tools/workflow/**", "docs/plan/**", ".lwf/**", ".agents/skills/lwf/**", ".claude/settings*.json", ".claude/worktrees/**", ...policyFiles];
 const mergeAnchor = '  const laneDirty = changedSince(dir, "HEAD");';
 const requiredReview = String.raw`  const review = (plan.reviews.get(id) ?? []).filter((round) => round.axis !== "ux").at(-1);
   if (review?.result !== "pass" || review.head !== resolveCommit(dir, "HEAD") ||
@@ -38,50 +38,6 @@ const substitutions = (text) => {
   for (const [from, to] of suffixes) text = text.replaceAll(from, to);
   return text;
 };
-const guide = `Run \`node tools/saf/bin/handoff.mjs\` at session start. It runs LWF first, then shows SAF lanes.
-Existing project policies, rules, hooks and approvals remain binding. Resume in the worktree reported by the owning engine.
-Inspect \`git status\`, \`git diff\` and \`git diff --cached\` in that worktree. Respect review holds and owner approvals before edits.
-Check both plans and lane occupancy before planning new, non-overlapping SAF work. Keep LWF cards on the LWF workflow.
-Read \`${instructions}\` for SAF commands and the independent review and merge gates.
-`;
-const policyBlock = `<!-- BEGIN ${marker} -->
-${guide}<!-- END ${marker} -->
-`;
-const nativeGuide = `# SAF alongside LWF
-
-${guide.replace(`Read \`${instructions}\` for SAF commands and the independent review and merge gates.\n`, "")}
-LWF owns \`docs/plan/\`, \`.lwf/plan.md\`, its existing scripts and lanes. SAF uses \`docs/saf-plan/\`,
-\`docs/saf-specs/\`, \`.saf/plan.md\`, \`.saf/worktrees/\` and branches beginning with \`saf-card/\`.
-Use explicit Node commands for SAF. Existing package scripts retain their meaning.
-
-Use \`node tools/saf/bin/lwf-status.mjs\` for a read-only summary of recognized fields in LWF evidence.
-Use \`node tools/saf/bin/saf.mjs config --check\`, \`node tools/saf/bin/saf.mjs task state --check\` and
-\`node tools/saf/bin/saf.mjs task lint\` for read-only native checks.
-
-## New SAF work
-
-1. Ask the designer to draft a milestone and cards after reviewing both plans, worktree paths, branches,
-   open changes and touch scopes. Choose unused milestone and card numbers across both engines.
-   Templates live in the SAF plan and spec directories. Replace their example values and name real project files
-   and checks. Keep local policies binding and record the owner's Go before activating the milestone.
-2. Run \`node tools/saf/bin/saf.mjs task state\` and commit the bridge and native plan before starting a lane.
-   Before Go, use \`node tools/saf/bin/saf.mjs task new M101 --title "Example"\` to scaffold a card in a planned milestone.
-   List the finished card in its milestone. Run \`node tools/saf/bin/saf.mjs task next --parallel\` to see SAF candidates,
-   and recheck LWF occupancy and touch scopes before dispatch.
-3. From the main worktree run \`node tools/saf/bin/saf.mjs task start T-M101-01 --worktree\`.
-   Use the role, effort and worktree reported by SAF. The implementer follows the card's touch limits and test-first workflow.
-   In the lane commit the implementation, run \`node tools/saf/bin/saf.mjs task verify T-M101-01\`, and commit the resulting lane evidence.
-4. From main run \`node tools/saf/bin/saf.mjs task diff T-M101-01\` and give the diff, card and specs to a fresh
-   read-only spec reviewer. Record the actual result with \`node tools/saf/bin/saf.mjs task review T-M101-01 pass\`
-   or use \`fail --kind <kind>\` for findings. Commit the review record. Honor owner and review holds.
-5. Coordinate use of the shared main checkout with LWF. After all gates pass run
-   \`node tools/saf/bin/saf.mjs task merge T-M101-01\` from main. Run
-   \`node tools/saf/bin/saf.mjs task report M101\` to write a native report under \`docs/saf-plan/reports/\`.
-
-The bridge installs no hooks and runs no dependency installer. Configure project checks deliberately before using
-native lanes on work that needs them. Leave ordinary setup, provider sync, adoption and release outside this workflow.
-`;
-
 const rootReader = String.raw`
 import { spawnSync } from "node:child_process";
 import { lstatSync, realpathSync } from "node:fs";
@@ -109,6 +65,56 @@ function regular(root, path, directory = false) {
 }
 `;
 
+/** Everything that names the legacy workflow comes from this one name. */
+function legacyNames(name) {
+const L = name.toUpperCase();
+const handoffFile = `.agents/skills/${name}/scripts/handoff.mjs`;
+const marker = `SAF alongside ${L}`;
+const protectedPaths = ["tools/workflow/**", "docs/plan/**", `.${name}/**`, `.agents/skills/${name}/**`, ".claude/settings*.json", ".claude/worktrees/**", ...policyFiles];
+const guide = `Run \`node tools/saf/bin/handoff.mjs\` at session start. It runs ${L} first, then shows SAF lanes.
+Existing project policies, rules, hooks and approvals remain binding. Resume in the worktree reported by the owning engine.
+Inspect \`git status\`, \`git diff\` and \`git diff --cached\` in that worktree. Respect review holds and owner approvals before edits.
+Check both plans and lane occupancy before planning new, non-overlapping SAF work. Keep ${L} cards on the ${L} workflow.
+Read \`${instructions}\` for SAF commands and the independent review and merge gates.
+`;
+const policyBlock = `<!-- BEGIN ${marker} -->
+${guide}<!-- END ${marker} -->
+`;
+const nativeGuide = `# SAF alongside ${L}
+
+${guide.replace(`Read \`${instructions}\` for SAF commands and the independent review and merge gates.\n`, "")}
+${L} owns \`docs/plan/\`, \`.${name}/plan.md\`, its existing scripts and lanes. SAF uses \`docs/saf-plan/\`,
+\`docs/saf-specs/\`, \`.saf/plan.md\`, \`.saf/worktrees/\` and branches beginning with \`saf-card/\`.
+Use explicit Node commands for SAF. Existing package scripts retain their meaning.
+
+Use \`node tools/saf/bin/lwf-status.mjs\` for a read-only summary of recognized fields in ${L} evidence.
+Use \`node tools/saf/bin/saf.mjs config --check\`, \`node tools/saf/bin/saf.mjs task state --check\` and
+\`node tools/saf/bin/saf.mjs task lint\` for read-only native checks.
+
+## New SAF work
+
+1. Ask the designer to draft a milestone and cards after reviewing both plans, worktree paths, branches,
+   open changes and touch scopes. Choose unused milestone and card numbers across both engines.
+   Templates live in the SAF plan and spec directories. Replace their example values and name real project files
+   and checks. Keep local policies binding and record the owner's Go before activating the milestone.
+2. Run \`node tools/saf/bin/saf.mjs task state\` and commit the bridge and native plan before starting a lane.
+   Before Go, use \`node tools/saf/bin/saf.mjs task new M101 --title "Example"\` to scaffold a card in a planned milestone.
+   List the finished card in its milestone. Run \`node tools/saf/bin/saf.mjs task next --parallel\` to see SAF candidates,
+   and recheck ${L} occupancy and touch scopes before dispatch.
+3. From the main worktree run \`node tools/saf/bin/saf.mjs task start T-M101-01 --worktree\`.
+   Use the role, effort and worktree reported by SAF. The implementer follows the card's touch limits and test-first workflow.
+   In the lane commit the implementation, run \`node tools/saf/bin/saf.mjs task verify T-M101-01\`, and commit the resulting lane evidence.
+4. From main run \`node tools/saf/bin/saf.mjs task diff T-M101-01\` and give the diff, card and specs to a fresh
+   read-only spec reviewer. Record the actual result with \`node tools/saf/bin/saf.mjs task review T-M101-01 pass\`
+   or use \`fail --kind <kind>\` for findings. Commit the review record. Honor owner and review holds.
+5. Coordinate use of the shared main checkout with ${L}. After all gates pass run
+   \`node tools/saf/bin/saf.mjs task merge T-M101-01\` from main. Run
+   \`node tools/saf/bin/saf.mjs task report M101\` to write a native report under \`docs/saf-plan/reports/\`.
+
+The bridge installs no hooks and runs no dependency installer. Configure project checks deliberately before using
+native lanes on work that needs them. Leave ordinary setup, provider sync, adoption and release outside this workflow.
+`;
+
 const bridgeHandoff = `#!/usr/bin/env node
 import { handoff } from "../lib/providers.mjs";
 ${rootReader}
@@ -118,7 +124,7 @@ try {
   const lwf = spawnSync(process.execPath, [script], { cwd: root, stdio: "inherit" });
   if (lwf.error) throw lwf.error;
   process.exitCode = lwf.status ?? 1;
-  if (lwf.signal) console.error("LWF handoff stopped by " + lwf.signal);
+  if (lwf.signal) console.error("${L} handoff stopped by " + lwf.signal);
   try {
     console.log("\\nSAF handoff");
     const cards = handoff(root);
@@ -129,7 +135,7 @@ try {
     process.exitCode ||= 1;
   }
 } catch (error) {
-  console.error("LWF handoff unavailable: " + error.message + ". Check the trusted project's LWF script.");
+  console.error("${L} handoff unavailable: " + error.message + ". Check the trusted project's ${L} script.");
   process.exitCode = 1;
 }
 `;
@@ -147,10 +153,10 @@ try {
   const root = trustedMain();
   const dir = regular(root, evidence, true);
   let unavailable = false;
-  console.log("LWF evidence source: " + evidence + "/*.json");
-  console.log("LWF remains authoritative. This summary supplies no SAF verification.");
+  console.log("${L} evidence source: " + evidence + "/*.json");
+  console.log("${L} remains authoritative. This summary supplies no SAF verification.");
   const files = readdirSync(dir).filter((name) => name.endsWith(".json")).sort();
-  if (!files.length) console.log("No LWF JSON evidence in this directory.");
+  if (!files.length) console.log("No ${L} JSON evidence in this directory.");
   for (const name of files) {
     const source = evidence + "/" + name;
     try {
@@ -169,10 +175,12 @@ try {
   }
   if (unavailable) process.exitCode = 1;
 } catch (error) {
-  console.error("LWF evidence summary unavailable. Inspect " + evidence + " in the trusted project.");
+  console.error("${L} evidence summary unavailable. Inspect " + evidence + " in the trusted project.");
   process.exitCode = 1;
 }
 `;
+return { name, label: L, handoffFile, marker, protectedPaths, guide, policyBlock, nativeGuide, bridgeHandoff, diagnostic };
+}
 
 function entry(path) {
   return lstatSync(path, { throwIfNoEntry: false });
@@ -193,15 +201,15 @@ function inspect(root, rel, kind) {
   }
 }
 
-function target(dir) {
+function target(dir, names) {
   const root = resolve(dir);
   if (realpathSync.native(root) !== root || !entry(join(root, ".git"))?.isDirectory()) {
-    throw new Error("choose the unlinked LWF main Git checkout root");
+    throw new Error(`choose the unlinked ${names.label} main Git checkout root`);
   }
   const git = spawnSync("git", ["--no-optional-locks", "rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" });
   if (git.status !== 0 || realpathSync.native(git.stdout.trimEnd()) !== root) throw new Error("target is not the Git root");
-  for (const [rel, kind] of [["tools/workflow", "directory"], ["docs/plan/STATE.md", "file"], [legacyEvidence, "directory"], [".lwf/plan.md", "file"], [handoffFile, "file"]]) {
-    if (!inspect(root, rel, kind)) throw new Error(`missing required LWF input ${rel}`);
+  for (const [rel, kind] of [["tools/workflow", "directory"], ["docs/plan/STATE.md", "file"], [legacyEvidence, "directory"], [`.${names.name}/plan.md`, "file"], [names.handoffFile, "file"]]) {
+    if (!inspect(root, rel, kind)) throw new Error(`missing required ${names.label} input ${rel}`);
   }
   return root;
 }
@@ -228,7 +236,8 @@ function engineFiles(path = "", result = new Map()) {
   return result;
 }
 
-function desiredFiles(root) {
+function desiredFiles(root, names) {
+  const { guide, nativeGuide, bridgeHandoff, diagnostic, protectedPaths } = names;
   const files = engineFiles();
   const config = {
     $schema: "./tools/saf/schema/saf.config.schema.json",
@@ -262,8 +271,8 @@ function desiredFiles(root) {
   files.set(".saf/.gitignore", "/worktrees/\n/memory/\n/lane.json\n");
   files.set("tools/saf/bin/handoff.mjs", bridgeHandoff);
   files.set("tools/saf/bin/lwf-status.mjs", diagnostic);
-  files.set(".claude/commands/saf.md", "---\ndescription: Use SAF alongside LWF\n---\n\n" + guide);
-  files.set(".agents/skills/saf/SKILL.md", "---\nname: saf\ndescription: Use SAF alongside LWF\n---\n\n" + guide);
+  files.set(".claude/commands/saf.md", `---\ndescription: Use SAF alongside ${names.label}\n---\n\n` + guide);
+  files.set(".agents/skills/saf/SKILL.md", `---\nname: saf\ndescription: Use SAF alongside ${names.label}\n---\n\n` + guide);
   const paths = [...files.keys(), installRecord];
   files.set(installRecord, JSON.stringify({ version: 1, files: paths, policyFiles }, null, 2) + "\n");
   return files;
@@ -283,7 +292,8 @@ function checkPendingDeletions(root, managed) {
   }
 }
 
-function preflight(root, desired) {
+function preflight(root, desired, names) {
+  const { marker, policyBlock } = names;
   checkPendingDeletions(root, new Set([...desired.keys(), ...policyFiles]));
   const changes = [];
   const installed = inspect(root, installRecord, "file");
@@ -371,15 +381,32 @@ function apply(root, changes) {
   }
 }
 
-try {
-  const [flag, dir, mode, ...extra] = process.argv.slice(2);
-  if (flag !== "--dir" || !dir || dir.startsWith("-") || extra.length || ![undefined, "--dry-run", "--apply"].includes(mode)) {
-    throw new Error("usage: node scripts/lwf-bridge.mjs --dir <project> [--dry-run|--apply]");
+/** Any order, each option at most once. The argument after --legacy-name is always its value. */
+function parseArgs(args) {
+  const seen = new Map();
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!["--dir", "--legacy-name", "--dry-run", "--apply"].includes(arg) || seen.has(arg)) throw new Error(usageLine);
+    if (arg === "--dir" || arg === "--legacy-name") {
+      const value = args[++i];
+      if (value === undefined || (arg === "--dir" && (!value || value.startsWith("-")))) throw new Error(usageLine);
+      seen.set(arg, value);
+    } else seen.set(arg, true);
   }
-  const root = target(dir);
-  const changes = preflight(root, desiredFiles(root));
+  if (!seen.has("--dir") || (seen.has("--dry-run") && seen.has("--apply"))) throw new Error(usageLine);
+  return { dir: seen.get("--dir"), name: seen.get("--legacy-name") ?? defaultName, mode: seen.has("--apply") ? "--apply" : seen.has("--dry-run") ? "--dry-run" : undefined };
+}
+
+try {
+  const { dir, name, mode } = parseArgs(process.argv.slice(2));
+  if (!LEGACY_NAME.test(name)) {
+    throw new Error("--legacy-name must start with a letter or a digit and hold only letters, digits, - and _ (at most 64 characters)");
+  }
+  const names = legacyNames(name);
+  const root = target(dir, names);
+  const changes = preflight(root, desiredFiles(root, names), names);
   if (mode === "--apply") apply(root, changes);
-  console.log(`Trusted LWF checkout: ${root}`);
+  console.log(`Trusted ${names.label} checkout: ${root}`);
   console.log(mode === "--apply" ? "SAF side-by-side installation" : "SAF preview. No files were written.");
   if (!changes.length) console.log("No changes.");
   for (const { rel, before } of changes) console.log(`  ${before ? "append" : "create"} ${rel}`);
