@@ -186,11 +186,22 @@ function entry(path) {
   return lstatSync(path, { throwIfNoEntry: false });
 }
 
+function checkEntryCase(parent, part, rel) {
+  const names = readdirSync(parent);
+  if (names.includes(part)) return;
+  const matches = names.filter((name) => name.toLowerCase() === part.toLowerCase()).sort();
+  if (matches.length) {
+    const spellings = matches.map((name) => JSON.stringify(name)).join(", ");
+    throw new Error(`case mismatch at ${rel}. Check the expected spelling: ${spellings}`);
+  }
+}
+
 /** Look at each existing component before opening a file, including dangling links. */
-function inspect(root, rel, kind) {
+function inspect(root, rel, kind, caseIndex) {
   let here = root;
   const parts = rel.split("/");
   for (const [index, part] of parts.entries()) {
+    if (index === caseIndex) checkEntryCase(here, part, rel);
     here = join(here, part);
     const stat = entry(here);
     if (!stat) return undefined;
@@ -208,8 +219,15 @@ function target(dir, names) {
   }
   const git = spawnSync("git", ["--no-optional-locks", "rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" });
   if (git.status !== 0 || realpathSync.native(git.stdout.trimEnd()) !== root) throw new Error("target is not the Git root");
-  for (const [rel, kind] of [["tools/workflow", "directory"], ["docs/plan/STATE.md", "file"], [legacyEvidence, "directory"], [`.${names.name}/plan.md`, "file"], [names.handoffFile, "file"]]) {
-    if (!inspect(root, rel, kind)) throw new Error(`missing required ${names.label} input ${rel}`);
+  const inputs = [
+    ["tools/workflow", "directory"],
+    ["docs/plan/STATE.md", "file"],
+    [legacyEvidence, "directory"],
+    [`.${names.name}/plan.md`, "file", 0],
+    [names.handoffFile, "file", 2],
+  ];
+  for (const [rel, kind, caseIndex] of inputs) {
+    if (!inspect(root, rel, kind, caseIndex)) throw new Error(`missing required ${names.label} input ${rel}`);
   }
   return root;
 }

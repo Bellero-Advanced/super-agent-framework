@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -35,14 +35,16 @@ function snapshot(dir, root = dir) {
   return Object.fromEntries(readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name === ".git") return [];
     const file = join(dir, entry.name);
-    return entry.isDirectory() ? Object.entries(snapshot(file, root)) : [[relative(root, file), readFileSync(file)]];
+    return entry.isDirectory() ? Object.entries(snapshot(file, root)) : [[relative(root, file).split(sep).join("/"), readFileSync(file)]];
   }));
 }
 
 function fixture(t, { keep = false, name = "lwf" } = {}) {
   const label = name.toUpperCase();
-  const dir = mkdtempSync(join(realpathSync.native(tmpdir()), "saf-lwf-"));
-  if (!keep) t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const parent = mkdtempSync(join(realpathSync.native(tmpdir()), "saf-lwf-"));
+  if (!keep) t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const dir = join(parent, "project");
+  mkdirSync(dir);
   git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.name", "Fixture");
   git(dir, "config", "user.email", "fixture" + "@" + "example.invalid");
@@ -77,7 +79,10 @@ test("LWF-AC-01 preview and repeat preserve active LWF and working changes", (t)
   saf(dir, "task", "state", "--check");
   assert.equal(saf(dir, "version").trim(), read(dirname(dirname(bridge)), "kit/tools-saf/VERSION").trim());
   const after = snapshot(dir);
-  for (const [file, data] of Object.entries(before)) assert.deepEqual(after[file].subarray(0, data.length), data, file);
+  for (const [file, data] of Object.entries(before)) {
+    const actual = policies.includes(file) ? after[file].subarray(0, data.length) : after[file];
+    assert.deepEqual(actual, data, file);
+  }
   assert.equal(git(dir, "rev-parse", "HEAD"), head);
   assert.match(install(dir, "--apply"), /no changes/i);
   assert.deepEqual(snapshot(dir), after);
@@ -255,6 +260,7 @@ const policies = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/skills/saf/SKI
 test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff, protection and diagnostics", (t) => {
   const dir = fixture(t, { name: "acme" });
   const before = snapshot(dir);
+  assert.deepEqual(before[handoffOf("acme")], readFileSync(join(dir, handoffOf("acme"))));
   assert.match(install(dir, "--dry-run", 1), /\.lwf\/plan\.md/);
   assert.deepEqual(snapshot(dir), before);
   const name = ["--legacy-name", "acme"];
@@ -263,11 +269,16 @@ test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff
   assert.match(preview, /docs\/saf-plan\/STATE.md/);
   assert.deepEqual(snapshot(dir), before);
   install(dir, "--apply", 0, name);
+  const installed = snapshot(dir);
+  for (const [file, data] of Object.entries(before)) {
+    const actual = policies.includes(file) ? installed[file].subarray(0, data.length) : installed[file];
+    assert.deepEqual(actual, data, file);
+  }
   const args = ["tools/saf/bin/handoff.mjs"];
   assert.match(run(dir, process.execPath, args), /^ACME lane .*review held\s+[\s\S]*SAF[\s\S]*No active SAF cards/);
   write(dir, handoffOf("acme"), 'console.log("ACME STOP");\nprocess.exitCode = 9;\n');
   assert.match(run(dir, process.execPath, args, 9), /^ACME STOP/);
-  write(dir, handoffOf("acme"), 'console.log("ACME lane .claude/worktrees/T-M1-01 review held");\n');
+  write(dir, handoffOf("acme"), before[handoffOf("acme")]);
   for (const path of policies) {
     assert.match(read(dir, path), /SAF alongside ACME|Run `node tools\/saf\/bin\/handoff\.mjs`/);
     assert.doesNotMatch(read(dir, path), /LWF/);
@@ -278,7 +289,6 @@ test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff
   assert.ok(!forbidden.includes(".lwf/**") && !forbidden.includes(".agents/skills/lwf/**"));
   assert.match(run(dir, process.execPath, ["tools/saf/bin/lwf-status.mjs"]), /ACME remains authoritative/);
   const after = snapshot(dir);
-  for (const [file, data] of Object.entries(before)) assert.deepEqual(after[file].subarray(0, data.length), data, file);
   assert.match(install(dir, "--apply", 0, name), /no changes/i);
   assert.deepEqual(snapshot(dir), after);
 });
@@ -286,8 +296,8 @@ test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff
 test("LWF-AC-07 bad names and bad argument forms refuse before anything is written", (t) => {
   const dir = fixture(t);
   const before = snapshot(dir);
-  const outside = () => readdirSync(dirname(dir)).filter((entry) => /acme/i.test(entry));
-  const bad = ["../acme", "acme/x", "acme\\x", "..", ".acme", "-acme", "acme x", "acme.x", "", "a".repeat(200)];
+  const outside = () => readdirSync(dirname(dir)).filter((entry) => entry !== "project");
+  const bad = ["../acme", "acme/x", "acme\\x", "..", ".acme", "-acme", "acme x", "acme.x", "acme\n", "", "a".repeat(200)];
   for (const mode of ["--dry-run", "--apply"]) {
     for (const value of bad) {
       const out = install(dir, mode, 1, ["--legacy-name", value]);
@@ -319,4 +329,37 @@ test("LWF-AC-08 the default name equals --legacy-name lwf and argument order doe
   assert.match(run(dir, process.execPath, [bridge, "--apply", "--dir", dir]), /no changes/i);
   assert.match(run(dir, process.execPath, [bridge, "--legacy-name", "lwf", "--apply", "--dir", dir]), /no changes/i);
   assert.deepEqual(snapshot(dir), after);
+});
+
+test("LWF-AC-09 preview and apply refuse a case mismatch in either legacy directory", (t) => {
+  const dir = fixture(t, { name: "acme" });
+  const check = (name, message) => {
+    const before = snapshot(dir);
+    for (const flag of ["--dry-run", "--apply"]) {
+      assert.match(install(dir, flag, 1, ["--legacy-name", name]), message);
+      assert.deepEqual(snapshot(dir), before);
+    }
+  };
+
+  check("ACME", /case mismatch.*expected spelling: "\.acme"/);
+  const skills = join(dir, ".agents", "skills");
+  // Use an intermediate name so the directory entry changes even on a case-insensitive filesystem.
+  renameSync(join(skills, "acme"), join(skills, "temporary-skill"));
+  renameSync(join(skills, "temporary-skill"), join(skills, "ACME"));
+  check("acme", /case mismatch.*expected spelling: "ACME"/);
+});
+
+test("LWF-AC-10 a different-name rerun refuses missing inputs before checking conflicts", (t) => {
+  const dir = fixture(t, { name: "acme" });
+  install(dir, "--apply", 0, ["--legacy-name", "acme"]);
+  const extra = ["--legacy-name", "another"];
+  const installed = snapshot(dir);
+  assert.match(install(dir, "--apply", 1, extra), /missing required ANOTHER input \.another\/plan\.md/);
+  assert.deepEqual(snapshot(dir), installed);
+
+  write(dir, ".another/plan.md", "Other workflow plan\r\n");
+  write(dir, handoffOf("another"), "console.log('other workflow handoff');\r\n");
+  const withBoth = snapshot(dir);
+  assert.match(install(dir, "--apply", 1, extra), /conflicting file tools\/saf\/bin\/handoff\.mjs/);
+  assert.deepEqual(snapshot(dir), withBoth);
 });
