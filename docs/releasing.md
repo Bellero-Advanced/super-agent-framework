@@ -45,15 +45,28 @@ A milestone can run it as an exit gate (`run: npm run task:privacy`).
 2. Wait until every CI job of HEAD — the commit you release from — has finished green. Then `npm run task:release -- <M>` — a **dry run**: prints every guard with ✓ or ✗, the next version and what the next step
    would do. It writes nothing, and it refuses (G-ci) while CI of HEAD is red, still running or missing.
 3. `npm run task:release -- <M> --prepare` — sets the version everywhere, moves `## Unreleased` to the new version in
-   `CHANGELOG.md`, appends one line to `docs/plan/releases.md`, commits as `chore(release): v<version> (<M>)` and pushes only
+   `CHANGELOG.md` (folding in the card fragments, see below), appends one line to `docs/plan/releases.md`, commits as `chore(release): v<version> (<M>)` and pushes only
    that commit to the release branch: `git push --no-follow-tags origin <release commit>:refs/heads/<branch>` (never `--force`).
 4. Wait for CI on the release commit.
 5. `npm run task:release -- <M> --tag` — creates the annotated tag `v<version>` and pushes only that tag
    (`git push --no-follow-tags origin refs/tags/v<version>`).
 6. Your tag workflow publishes (next section). SAF never runs `npm publish` itself.
 
-The version comes from `CHANGELOG.md`: a `### Breaking` section under `## Unreleased` is a major bump (minor while the
-major is 0), any other filled section except `### Fixed` is minor, only `### Fixed` is patch.
+The version comes from `CHANGELOG.md` and the card fragments together: a `### Breaking` section under `## Unreleased` or in
+a fragment is a major bump (minor while the major is 0), any other filled section except `### Fixed` is minor, only
+`### Fixed` is patch.
+
+### Where the release notes come from
+
+A card that changes what users see writes its lines in its own file `changelog.d/<card id>.md` — one or more
+`### <Section>` headings (`Breaking`, `Added`, `Changed`, `Fixed`, …), each followed by `- ` lines — so no two cards share a
+release file. `--prepare` writes the new version section from the lines under `## Unreleased` and every fragment together:
+the sections in the order Breaking, Added, Changed, Fixed, then any other name alphabetically; inside a section the
+`## Unreleased` lines first, then the fragments in file-name order, each line unchanged. It deletes the fragment files it
+folded, and the release commit holds those deletions. A fragment with text outside a list, a heading of another level or a
+section with no line fails G-version naming the file and the line; a failed release check or commit puts every fragment
+file back byte for byte. A project that has no `changelog.d/` folder, or still writes under `## Unreleased`, releases
+exactly as before.
 
 ## After the release: gates that need time
 
@@ -69,8 +82,8 @@ exit codes are in [card-lifecycle.md](card-lifecycle.md#time-gates-after-a-relea
 - **G-switch** — the kill switch is on, at your checkout and on `origin/<release branch>`
 - **G-branch** — you are on the release branch, the worktree is clean, no card is in progress, HEAD equals the remote branch
 - **G-milestone** — the milestone is done, every card is done, no exit gate failed, and since the gate evidence only release
-  files changed (`CHANGELOG.md`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
-- **G-version** — `Unreleased` has content, all packages share one version, the next version is above everything on the npm
+  files changed (`CHANGELOG.md`, the files in `changelog.d/`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
+- **G-version** — `Unreleased` or a fragment has content, all packages share one version, the next version is above everything on the npm
   registry, and the tag `v<version>` exists nowhere yet
 - **G-ci** (prepare step and tag step) — the newest CI run of HEAD succeeded, every job: checked before the bump, on the commit you release from, and again on the release commit
 - **G-log** (tag step) — the release log has the entry `--prepare` wrote
