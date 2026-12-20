@@ -297,7 +297,7 @@ test("LWF-AC-07 bad names and bad argument forms refuse before anything is writt
       assert.deepEqual(snapshot(dir), before, JSON.stringify(value));
       assert.deepEqual(outside(), [], JSON.stringify(value));
     }
-    assert.match(install(dir, mode, 1, ["--legacy-name"]), usage);
+    assert.match(run(dir, process.execPath, [bridge, mode, "--dir", dir, "--legacy-name"], 1), usage);
     assert.match(install(dir, mode, 1, ["--legacy-name", "lwf", "--legacy-name", "lwf"]), usage);
     assert.match(install(dir, mode, 1, ["--bogus"]), usage);
     assert.match(run(dir, process.execPath, [bridge, mode], 1), usage);
