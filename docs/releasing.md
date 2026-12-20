@@ -58,15 +58,18 @@ a fragment is a major bump (minor while the major is 0), any other filled sectio
 
 ### Where the release notes come from
 
-A card that changes what users see writes its lines in its own file `changelog.d/<card id>.md` — one or more
-`### <Section>` headings (`Breaking`, `Added`, `Changed`, `Fixed`, …), each followed by `- ` lines — so no two cards share a
-release file. `--prepare` writes the new version section from the lines under `## Unreleased` and every fragment together:
-the sections in the order Breaking, Added, Changed, Fixed, then any other name alphabetically; inside a section the
-`## Unreleased` lines first, then the fragments in file-name order, each line unchanged. It deletes the fragment files it
-folded, and the release commit holds those deletions. A fragment with text outside a list, a heading of another level or a
-section with no line fails G-version naming the file and the line; a failed release check or commit puts every fragment
-file back byte for byte. A project that has no `changelog.d/` folder, or still writes under `## Unreleased`, releases
-exactly as before.
+A card that changes what users see writes its lines in its own file `changelog.d/<card id>.md`. A fragment contains one
+or more `### <Section>` headings, each followed by `- ` lines. Use one of the standard names, such as `Fixed`, or give
+a section a custom name.
+
+`--prepare` reads every Markdown file directly inside `changelog.d/`. It writes a new version section that combines
+its `## Unreleased` lines first with the fragment lines in file-name order. The headings appear as Breaking, Added,
+Changed, Fixed, then other names alphabetically. The preview explains that folding reorders sections and that blank
+lines and comments in `## Unreleased` may be discarded. The release commit deletes the files it folded. With no
+fragments, the release uses the existing `## Unreleased` content as before.
+
+G-version rejects a malformed fragment and identifies the file and line. For a file it cannot read, it reports the
+file and cause. A failed release check or commit restores every fragment file byte for byte.
 
 ## After the release: gates that need time
 
@@ -82,7 +85,7 @@ exit codes are in [card-lifecycle.md](card-lifecycle.md#time-gates-after-a-relea
 - **G-switch** — the kill switch is on, at your checkout and on `origin/<release branch>`
 - **G-branch** — you are on the release branch, the worktree is clean, no card is in progress, HEAD equals the remote branch
 - **G-milestone** — the milestone is done, every card is done, no exit gate failed, and since the gate evidence only release
-  files changed (`CHANGELOG.md`, the files in `changelog.d/`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
+  files changed (`CHANGELOG.md`, the Markdown files directly inside `changelog.d/`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
 - **G-version** — `Unreleased` or a fragment has content, all packages share one version, the next version is above everything on the npm
   registry, and the tag `v<version>` exists nowhere yet
 - **G-ci** (prepare step and tag step) — the newest CI run of HEAD succeeded, every job: checked before the bump, on the commit you release from, and again on the release commit

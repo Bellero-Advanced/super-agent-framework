@@ -1,7 +1,7 @@
 {
   "id": "T-M12-03",
   "milestone": "M12",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-20T12:43:55.781Z",
     "base": "4d860f9c2635237f1cea4441cb579adcb658e45f",
@@ -13,8 +13,243 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 3,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M12-03",
-  "worktree": ".claude/worktrees/T-M12-03"
+  "worktree": ".claude/worktrees/T-M12-03",
+  "verified": {
+    "at": "2026-12-20T13:24:59.674Z",
+    "head": "5c2cfb029f4310fa82d5ecf256660bddafccfa6c",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/changelog-fragments.test.mjs",
+        "exit": 0,
+        "ms": 2802,
+        "tail": [
+          "ok 23 - REL-AC-22 preview uses the validated snapshot and prepare refuses a denied rollback read",
+          "  ---",
+          "  duration_ms: 151.640407",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
+          "ok 24 - REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
+          "  ---",
+          "  duration_ms: 157.670981",
+          "  type: 'test'",
+          "  ...",
+          "1..24",
+          "# tests 24",
+          "# suites 0",
+          "# pass 24",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2769.206496"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/changelog-fragments-prepare.test.mjs",
+        "exit": 0,
+        "ms": 2654,
+        "tail": [
+          "ok 17 - REL-AC-23 failed changelog read 1 reports G-version without changing release files",
+          "  ---",
+          "  duration_ms: 104.624151",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-23 failed changelog read 2 reports G-version without changing release files",
+          "ok 18 - REL-AC-23 failed changelog read 2 reports G-version without changing release files",
+          "  ---",
+          "  duration_ms: 115.010822",
+          "  type: 'test'",
+          "  ...",
+          "1..18",
+          "# tests 18",
+          "# suites 0",
+          "# pass 18",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2620.782348"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/release-guards.test.mjs",
+        "exit": 0,
+        "ms": 4081,
+        "tail": [
+          "ok 18 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
+          "  ---",
+          "  duration_ms: 0.168059",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "ok 19 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "  ---",
+          "  duration_ms: 453.272633",
+          "  type: 'test'",
+          "  ...",
+          "1..19",
+          "# tests 19",
+          "# suites 0",
+          "# pass 19",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4052.30348"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 319,
+        "tail": [
+          "> super-agent-framework@0.8.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 705,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "505 scenario(s) in 55 spec(s) · with test 502 · gaps 3 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 237,
+        "tail": [
+          "> super-agent-framework@0.8.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 496 markdown file(s) · 759 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 337,
+        "tail": [
+          "> super-agent-framework@0.8.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1298 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/changelog-fragments-prepare.test.mjs' 'test/unit/changelog-fragments.test.mjs'",
+        "exit": 0,
+        "ms": 2818,
+        "tail": [
+          "ok 41 - REL-AC-22 preview uses the validated snapshot and prepare refuses a denied rollback read",
+          "  ---",
+          "  duration_ms: 149.761839",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
+          "ok 42 - REL-AC-22 preview uses the validated snapshot and prepare refuses a changed rollback read",
+          "  ---",
+          "  duration_ms: 145.784762",
+          "  type: 'test'",
+          "  ...",
+          "1..42",
+          "# tests 42",
+          "# suites 0",
+          "# pass 42",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 2786.556427"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        "CHANGELOG.md",
+        "changelog.d/T-M12-03.md",
+        "docs/plan/README.md",
+        "docs/releasing.md",
+        "kit/tools-saf/lib/release.mjs",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "test/unit/changelog-fragments-prepare.test.mjs",
+        "test/unit/changelog-fragments.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        "CHANGELOG.md": "31b7554facea65950cdd46d1aef864c0d2e1e378",
+        "changelog.d/T-M12-03.md": "a7ea7692230adabca3e4c91749ee2e766ba796ee",
+        "docs/plan/README.md": "a286cc362ac6dee025297c41ae1a78cb75d5d1f2",
+        "docs/releasing.md": "e609963fbc35aa59fed2e973fe729c3ddfddd7d8",
+        "kit/tools-saf/lib/release.mjs": "60cbf7b9619bff428a68b83aa8b6f0870e4d57cb",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "8f01b40dc0618bd6dedc2b8dc55f818469d84f26",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "882c6b0abb98f2d01cd8ccf64ba4fd805b29d104",
+        "test/unit/changelog-fragments-prepare.test.mjs": "0352dbed55c54f25626de400339bae6196f27b4e",
+        "test/unit/changelog-fragments.test.mjs": "6501a578cb53ee184e0458bf5ca57e3f69da28ac"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "REL-AC-22",
+        "REL-AC-23",
+        "REL-AC-24"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "M",
+      "code": {
+        "lines": 212,
+        "cap": 800,
+        "stop": 1600
+      },
+      "test": {
+        "lines": 220,
+        "cap": 600,
+        "stop": 1200
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/changelog-fragments-prepare.test.mjs",
+        "test/unit/changelog-fragments.test.mjs"
+      ]
+    }
+  }
 }

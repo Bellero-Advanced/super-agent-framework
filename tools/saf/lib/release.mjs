@@ -95,8 +95,9 @@ export function commandRunner(cwd, { timeoutMs, shell = false, env = process.env
 // ── CHANGELOG, release log, the bump ─────────────────────────────────────────
 
 /** `{ unreleased: { <sub-section>: [non-blank lines] }, releases: [version] }` — a missing Unreleased section reads as `{}`. */
-export function readChangelog(text) {
-  const out = { unreleased: {}, releases: [] };
+export function readChangelog(text, { folding = false } = {}) {
+  const sections = new Map();
+  const releases = [];
   let inside = false;
   let sub = null;
   for (const line of noCr(text).split("\n")) {
@@ -106,29 +107,43 @@ export function readChangelog(text) {
       inside = /^\[?unreleased\]?$/i.test(h2[1]);
       sub = null;
       const v = h2[1].match(/^\[?v?(\d+\.\d+\.\d+)\]?/);
-      if (v) out.releases.push(v[1]);
+      if (v) releases.push(v[1]);
     } else if (inside && h3) {
       sub = h3[1];
-      out.unreleased[sub] ??= [];
-    } else if (inside && line.trim() && !line.startsWith("# ")) (out.unreleased[sub ?? ""] ??= []).push(line.trimEnd());
+      sectionLines(sections, sub, folding);
+    } else if (inside && line.trim() && !line.startsWith("# ")) sectionLines(sections, sub ?? "", folding).push(folding ? line : line.trimEnd());
   }
-  return out;
+  return { unreleased: Object.fromEntries(sections.values()), releases };
 }
 
-// ── changelog fragments (rules 29-32, D-045) ────────────────────────────────
+// ── changelog fragments (rules 29-35, D-045) ────────────────────────────────
 
-const FRAGMENT_TEXT = { outside: "is outside a list", heading: "is a heading of another level — only ### <Section> is allowed", empty: "is a section with no list line" };
+/** Return the lines for a section, keeping its first spelling and order of appearance. */
+function sectionLines(sections, name, ignoreCase = true) {
+  const key = ignoreCase ? name.toLowerCase() : name;
+  if (!sections.has(key)) sections.set(key, [name, []]);
+  return sections.get(key)[1];
+}
+
+const FRAGMENT_TEXT = {
+  outside: "is outside a list",
+  heading: "is a heading of another level — only ### <Section> is allowed",
+  empty: "is a section with no list line",
+  missing: "is missing a section name",
+};
 const lineProblem = (file, n, kind, line) => `${file} line ${n}: "${oneLine(line).slice(0, 60)}" ${FRAGMENT_TEXT[kind]}`;
 
 /** `{ sections: { <name>: [lines] }, problems }` of one fragment text: `### <Section>` headings, each followed by `- ` list lines (an indented line continues the list item); blank lines are free. */
 export function parseFragment(file, text) {
-  const sections = {};
+  const sections = new Map();
   const problems = [];
+  if (!text.trim()) return { sections: {}, problems: [`${file} line 1: empty fragment`] }; // rule 33
   let name = null;
+  let lines = null;
   let item = false; // the last non-blank line was a list line
   let opened = 0; // the line number of the heading of the open section
   const closeSection = () => {
-    if (name !== null && !sections[name]?.length) problems.push(lineProblem(file, opened, "empty", `### ${name}`));
+    if (name !== null && !item) problems.push(lineProblem(file, opened, "empty", `### ${name}`));
   };
   noCr(text).split("\n").forEach((raw, i) => {
     const line = raw.trimEnd();
@@ -138,38 +153,57 @@ export function parseFragment(file, text) {
       closeSection();
       name = h3[1];
       opened = i + 1;
-      sections[name] ??= [];
+      lines = sectionLines(sections, name);
       item = false;
-    } else if (/^#{1,6}(\s|$)/.test(line)) problems.push(lineProblem(file, i + 1, "heading", line));
-    else if (name !== null && /^- \S/.test(line)) (sections[name].push(line), (item = true));
-    else if (name !== null && item && /^\s+\S/.test(line)) sections[name].push(line);
+    } else if (line === "###") problems.push(lineProblem(file, i + 1, "missing", line));
+    else if (/^#{1,6}(\s|$)/.test(line)) problems.push(lineProblem(file, i + 1, "heading", line));
+    else if (lines && /^- \S/.test(line)) {
+      lines.push(raw);
+      item = true;
+    } else if (item && /^\s+\S/.test(line)) lines.push(raw);
     else problems.push(lineProblem(file, i + 1, "outside", line));
   });
   closeSection();
-  return { sections, problems };
+  return { sections: Object.fromEntries(sections.values()), problems };
+}
+
+function isFragmentPath(file) {
+  return posix.dirname(file) === RELEASE.fragments && RELEASE.fragmentFile.test(posix.basename(file));
 }
 
 /** The fragments of `root`: `{ fragments: [{ file, text, sections }], problems }` in file-name order; a missing folder reads as none. `problems` name the file and the line. */
 export function readFragments(root) {
-  const here = lstatSync(join(root, RELEASE.fragments), { throwIfNoEntry: false });
-  if (!here) return { fragments: [], problems: [] };
-  if (!here.isDirectory()) return { fragments: [], problems: [`${RELEASE.fragments} is not a folder`] };
-  const io = diskIo(root);
-  const links = new Set(io.links(RELEASE.fragments));
-  const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-  const names = [...new Set([...io.list(RELEASE.fragments).map((e) => e.name), ...links])].filter((n) => RELEASE.fragmentFile.test(n)).sort(byName);
+  let links, names;
+  try {
+    const here = lstatSync(join(root, RELEASE.fragments), { throwIfNoEntry: false });
+    if (!here) return { fragments: [], problems: [] };
+    if (!here.isDirectory()) return { fragments: [], problems: [`${RELEASE.fragments} is not a folder`] };
+    const io = diskIo(root);
+    links = new Set(io.links(RELEASE.fragments));
+    const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+    names = [...new Set([...io.list(RELEASE.fragments).map((e) => e.name), ...links])].filter((n) => RELEASE.fragmentFile.test(n)).sort(byName);
+  } catch (e) {
+    return { fragments: [], problems: [`${RELEASE.fragments} could not be inspected: ${oneLine(e.message)}`] };
+  }
   const fragments = [];
   const problems = [];
   for (const name of names) {
     const file = `${RELEASE.fragments}/${name}`;
-    if (links.has(name) || lstatSync(join(root, file)).isDirectory()) {
-      problems.push(`${file} is not a plain file`);
+    let bytes;
+    try {
+      if (links.has(name) || !lstatSync(join(root, file)).isFile()) {
+        problems.push(`${file} is not a plain file`);
+        continue;
+      }
+      bytes = readFileSync(join(root, file));
+    } catch (e) {
+      problems.push(`${file} could not be read: ${oneLine(e.message)}`);
       continue;
     }
-    const text = readFileSync(join(root, file), "utf8");
+    const text = bytes.toString("utf8");
     const parsed = parseFragment(file, text);
     problems.push(...parsed.problems);
-    fragments.push({ file, text, sections: parsed.sections });
+    fragments.push({ file, text, bytes, sections: parsed.sections });
   }
   return { fragments, problems };
 }
@@ -177,10 +211,15 @@ export function readFragments(root) {
 /** `changelog` with the fragment lines added to its Unreleased sections (the Unreleased lines of a name first, then the fragments' in the order given); the input is not changed. */
 export function withFragments(changelog, fragments) {
   if (!fragments?.length) return changelog;
-  const unreleased = Object.fromEntries(Object.entries(changelog.unreleased).map(([k, v]) => [k, [...v]]));
-  const key = (name) => Object.keys(unreleased).find((k) => k.toLowerCase() === name.toLowerCase()) ?? name;
-  for (const f of fragments) for (const [name, lines] of Object.entries(f.sections)) (unreleased[key(name)] ??= []).push(...lines);
-  return { ...changelog, unreleased };
+  const sections = new Map();
+  for (const source of [changelog.unreleased, ...fragments.map((f) => f.sections)]) {
+    for (const [name, lines] of Object.entries(source)) {
+      const lower = name.toLowerCase();
+      const heading = RELEASE.sectionOrder.includes(lower) ? lower[0].toUpperCase() + lower.slice(1) : name;
+      sectionLines(sections, heading).push(...lines);
+    }
+  }
+  return { ...changelog, unreleased: Object.fromEntries(sections.values()) };
 }
 
 /** Rule 31: `[[name, lines]]` in the order Breaking, Added, Changed, Fixed, then any other name alphabetically; a name with no line is left out and lines under no heading come first. */
@@ -206,7 +245,10 @@ export function releaseBump(current, changelog) {
   const now = num(current);
   const named = Object.entries(changelog?.unreleased ?? {}).filter(([, lines]) => lines.length).map(([name]) => name);
   if (!now || !named.length) return null;
-  const kindOf = (name) => RELEASE.sectionBump[name.trim().toLowerCase()] ?? RELEASE.otherBump;
+  const kindOf = (name) => {
+    const key = name.trim().toLowerCase();
+    return Object.hasOwn(RELEASE.sectionBump, key) ? RELEASE.sectionBump[key] : RELEASE.otherBump;
+  };
   const top = RELEASE.bumpOrder.find((k) => named.some((n) => kindOf(n) === k));
   const reason = named.find((n) => kindOf(n) === top);
   return { bump: now[0] === 0 ? (RELEASE.zeroMajor[top] ?? top) : top, reason: oneLine(reason) || "Unreleased" };
@@ -282,9 +324,15 @@ function describe(ctx, step) {
   const versions = [...new Set(packages.map((p) => p.version))];
   if (!problems.length && versions.length > 1) problems.push(`package versions differ: ${packages.map((p) => `${p.name} ${p.version}`).join(" · ")}`);
   const current = problems.length ? null : versions[0];
-  const changelog = readText(ctx, RELEASE.changelog);
-  const own = changelog === null ? null : readChangelog(changelog);
+  let changelogBytes = null;
+  try {
+    changelogBytes = readFileSync(join(ctx.root, RELEASE.changelog));
+  } catch (e) {
+    if (e.code !== "ENOENT") problems.push(`${RELEASE.changelog} could not be read: ${oneLine(e.message)}`);
+  }
+  const changelog = changelogBytes?.toString("utf8") ?? null;
   const found = step === "tag" ? { fragments: [], problems: [] } : readFragments(ctx.root); // the release commit holds no fragment: at the tag step they are not read
+  const own = changelog === null ? null : readChangelog(changelog, { folding: found.fragments.length > 0 });
   const parsed = own && withFragments(own, found.fragments);
   let bump = null;
   let next = null;
@@ -293,7 +341,7 @@ function describe(ctx, step) {
     bump = releaseBump(current, parsed);
     next = nextVersion(current, parsed);
   }
-  return { s, problems, packages, current, changelog, parsed, own, fragments: found.fragments, fragmentProblems: found.problems, bump, next };
+  return { s, problems, packages, current, changelog, changelogBytes, parsed, own, fragments: found.fragments, fragmentProblems: found.problems, bump, next };
 }
 
 const git = (ctx, ...args) => ctx.run("git", args);
@@ -378,7 +426,7 @@ function guardMilestone(ctx, s, plan, mid, d) {
       if (diff.code !== 0) problems.push(`cannot compare the gate commit with HEAD (${why(diff)}) — run task:verify ${mid}`);
       else {
         const allowed = new Set([RELEASE.changelog, RELEASE.mirror, ...d.packages.map((x) => x.file), ...s.versionFiles.filter(safeDir).map((f) => asPath(".", f))]);
-        const other = diff.out.split("\0").filter((f) => f && !allowed.has(f) && !f.startsWith(RELEASE.planDir) && !f.startsWith(`${RELEASE.fragments}/`)); // rule 32: the fragments are release files
+        const other = diff.out.split("\0").filter((f) => f && !allowed.has(f) && !f.startsWith(RELEASE.planDir) && !isFragmentPath(f)); // rule 32: only direct fragments are release files
         if (other.length) problems.push(`${other.map(oneLine).join(", ")} changed since the gate evidence (${head.slice(0, RELEASE.shortHead)}) — run task:verify ${mid} again`);
       }
     }
@@ -472,13 +520,20 @@ function guardLog(ctx, d, mid) {
 
 /** The step the dry run looks at: `tag` when HEAD is already the release commit of the package version, else `prepare`. */
 export function chooseStep(ctx, mid) {
-  const d = describe(ctx, "tag");
+  return stepForVersion(ctx, mid, describe(ctx, "tag").current);
+}
+
+function stepForVersion(ctx, mid, current) {
   const subject = git(ctx, "log", "-1", "--format=%s", "HEAD");
-  return d.current && subject.code === 0 && subject.out.trim() === RELEASE.subject(d.current, mid) ? "tag" : "prepare";
+  return current && subject.code === 0 && subject.out.trim() === RELEASE.subject(current, mid) ? "tag" : "prepare";
 }
 
 /** Every guard of the step as `[{ id, ok, reason }]` — rules 4-9. Reads only; a failed read fails its guard. */
 export function releaseGuards(ctx, mid, { step = "prepare" } = {}) {
+  return checkRelease(ctx, mid, step).guards;
+}
+
+function checkRelease(ctx, mid, step) {
   const s = settings(ctx);
   let fetched = { error: s.errors.branch };
   if (!s.errors.branch) {
@@ -496,7 +551,7 @@ export function releaseGuards(ctx, mid, { step = "prepare" } = {}) {
   const d = describe(ctx, step);
   const guards = [guardSwitch(ctx, s, fetched), guardBranch(ctx, s, fetched, plan, step, d, mid), guardMilestone(ctx, s, plan, mid, d), guardVersion(ctx, d, step), guardCi(ctx, s)]; // G-ci reads HEAD: the commit the release starts from (prepare, rule 28) or the release commit (tag)
   if (step === "tag") guards.push(guardLog(ctx, d, mid));
-  return guards;
+  return { guards, description: d };
 }
 
 const PUSH_SAFE = "--no-follow-tags"; // a push of a branch must never carry a tag along
@@ -529,7 +584,10 @@ const foldLine = (fragments) => `fold ${fragments.length} changelog fragment${fr
 
 /** The version and what each step would do, as text; `null` when there is no version to plan. At the tag step `prepare` is empty and `done` says what --prepare already did. */
 export function planRelease(ctx, mid, { step = "prepare" } = {}) {
-  const d = describe(ctx, step);
+  return makeReleasePlan(ctx, mid, step, describe(ctx, step));
+}
+
+function makeReleasePlan(ctx, mid, step, d) {
   if (!d.next) return null;
   const date = (ctx.now?.() ?? new Date()).toISOString().slice(0, 10);
   const names = d.packages.map((p) => p.name);
@@ -544,7 +602,7 @@ export function planRelease(ctx, mid, { step = "prepare" } = {}) {
     ...d.packages.flatMap((p) => names.filter((n) => n !== p.name && RELEASE.dependencyKeys.some((k) => p.json?.[k]?.[n] !== undefined)).map((n) => `set ${n} to ${d.next} in ${p.file}`)),
     ...d.s.versionFiles.map((f) => `set version ${d.next} in ${f}`),
     `rename "## Unreleased" to "## ${d.next} — ${date}" in ${RELEASE.changelog} and add a new empty "## Unreleased" above it`,
-    ...(d.fragments.length ? [foldLine(d.fragments)] : []),
+    ...(d.fragments.length ? [foldLine(d.fragments), "reorder sections in Unreleased when folding fragments (blank lines and comments may be discarded)"] : []),
     `append to ${RELEASE_LOG}: ${line}`,
     ...d.s.checks.map((c) => `run release check: ${oneLine(c)}`),
     `git commit those files as "${RELEASE.subject(d.next, mid)}"`,
@@ -559,9 +617,9 @@ export function runRelease(ctx, mid, { step, out: write }) {
   const at = step ?? chooseStep(ctx, mid);
   const out = printer(write);
   out(`task:release ${mid} — dry run, nothing is written (next step: ${at === "tag" ? "--tag" : "--prepare"})`);
-  const guards = releaseGuards(ctx, mid, { step: at });
+  const { guards, description } = checkRelease(ctx, mid, at);
   for (const g of guards) out(`${g.ok ? "✓" : "✗"} ${g.id} — ${g.reason}`);
-  const plan = planRelease(ctx, mid, { step: at });
+  const plan = makeReleasePlan(ctx, mid, at, description);
   if (plan) {
     out(at === "tag" ? `version: v${plan.version} (the release commit)` : `version: v${plan.previous} → v${plan.version} (${plan.bump}: ${plan.reason})`);
     if (plan.also.length) out(`${RELEASE.alsoLabel}: ${plan.also.join(", ")} (cards of other milestones in the commits since the last release tag)`);
@@ -660,8 +718,8 @@ function releaseFiles(ctx, mid, d, date) {
       const body = sectionList(d.parsed.unreleased).map(([name, ls]) => `${name === "" ? "" : `### ${name}${eol}${eol}`}${ls.join(eol)}${eol}`).join(eol);
       lines.splice(at, (end < 0 ? lines.length : end) - at, `## Unreleased${eol}${eol}## ${d.next} — ${date}${eol}${eol}${body}${end < 0 ? "" : eol}`);
     }
-    files.set(RELEASE.changelog, { before: d.changelog, after: lines.join("") });
-    for (const f of d.fragments) files.set(f.file, { before: f.text, after: null, remove: true }); // deleted in the release commit; restored byte for byte by `restore`
+    files.set(RELEASE.changelog, { before: d.changelog, after: lines.join(""), validated: d.changelogBytes });
+    for (const f of d.fragments) files.set(f.file, { before: f.text, after: null, remove: true, validated: f.bytes }); // deleted in the release commit; restored byte for byte by `restore`
   }
   const gate = readJson(ctx, `${RELEASE.evidenceDir}${mid}.json`)?.verified?.head;
   const entry = releaseLogLine({ version: d.next, date, mid, head: oneLine(gate), from: d.current, bump: d.bump.bump, reason: oneLine(d.bump.reason), also: alsoReleased(ctx, mid, "prepare") });
@@ -669,7 +727,16 @@ function releaseFiles(ctx, mid, d, date) {
   const log = readText(ctx, RELEASE_LOG);
   const eol = log === null ? "\n" : eolOf(log);
   files.set(RELEASE_LOG, { before: log, after: `${log === null ? RELEASE.logHeader : log + (/\n$/.test(log) ? "" : eol)}${entry}${eol}` });
-  for (const [file, f] of files) f.bytes = existsSync(join(ctx.root, file)) ? readFileSync(join(ctx.root, file)) : null; // what a restore writes back
+  // Capture rollback bytes before the first change. The changelog and fragments must still match the inputs used by G-version.
+  for (const [file, f] of files) {
+    try {
+      const path = join(ctx.root, file);
+      f.bytes = f.validated || existsSync(path) ? readFileSync(path) : null;
+      if (f.validated && !f.bytes.equals(f.validated)) problems.push(`G-version — ${file} changed after validation`);
+    } catch (e) {
+      problems.push(`G-version — ${file} could not be read for rollback: ${oneLine(e.message)}`);
+    }
+  }
   return { files, problems };
 }
 
@@ -682,9 +749,9 @@ const gitw = (ctx, out, ...args) => {
 /** The opening lines of --prepare and --tag: what runs, then every guard. Returns the guards. */
 function showGuards(ctx, out, mid, step) {
   out(`task:release ${mid} --${step} — guards first, then the change`);
-  const guards = releaseGuards(ctx, mid, { step });
-  for (const g of guards) out(`${g.ok ? "✓" : "✗"} ${g.id} — ${g.reason}`);
-  return guards;
+  const result = checkRelease(ctx, mid, step);
+  for (const g of result.guards) out(`${g.ok ? "✓" : "✗"} ${g.id} — ${g.reason}`);
+  return result;
 }
 const stopLine = (guards) => `✗ ${guards.filter((g) => !g.ok).length} guard(s) failed — nothing was changed`;
 
@@ -749,16 +816,15 @@ export function prepareRelease(ctx, mid, { out: write }) {
 
 function prepareLocked(ctx, mid, out) {
   const before = git(ctx, "rev-parse", "HEAD");
-  const guards = showGuards(ctx, out, mid, "prepare");
-  if (chooseStep(ctx, mid) === "tag") {
-    out(`✗ HEAD is already the release commit "${RELEASE.subject(describe(ctx, "tag").current, mid)}" — there is nothing to prepare: run --tag once CI is green on it (if its push was rejected: ${NEXT_AFTER_REJECTED})`);
+  const { guards, description: d } = showGuards(ctx, out, mid, "prepare");
+  if (stepForVersion(ctx, mid, d.current) === "tag") {
+    out(`✗ HEAD is already the release commit "${RELEASE.subject(d.current, mid)}" — there is nothing to prepare: run --tag once CI is green on it (if its push was rejected: ${NEXT_AFTER_REJECTED})`);
     return 1;
   }
   if (guards.some((g) => !g.ok)) return out(stopLine(guards)), 1;
   const now = git(ctx, "rev-parse", "HEAD");
   const base = now.out.trim(); // the commit every guard looked at: the release commit must sit directly on it
   if (before.code !== 0 || now.code !== 0 || before.out.trim() !== base || !RELEASE.fullSha.test(base)) return out("✗ HEAD moved while the guards ran — nothing was changed; run it again"), 1;
-  const d = describe(ctx, "prepare");
   const date = (ctx.now?.() ?? new Date()).toISOString().slice(0, 10);
   const { files, problems } = releaseFiles(ctx, mid, d, date);
   try {
@@ -832,7 +898,7 @@ export function tagRelease(ctx, mid, { out: write }) {
 
 function tagLocked(ctx, mid, out) {
   const before = git(ctx, "rev-parse", "HEAD");
-  const guards = showGuards(ctx, out, mid, "tag"); // includes G-ci: the CI run of this exact commit, read just now
+  const { guards } = showGuards(ctx, out, mid, "tag"); // includes G-ci: the CI run of this exact commit, read just now
   if (guards.some((g) => !g.ok)) return out(stopLine(guards)), 1;
   const now = git(ctx, "rev-parse", "HEAD");
   const sha = now.out.trim();

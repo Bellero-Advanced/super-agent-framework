@@ -65,7 +65,7 @@ The "Done when" section: every list item is one command (a leading backticked co
 
 An L card also has a "Steps" section (`## Steps`, in Thai `## ขั้นตอน`) of numbered items; each step is one piece of work a single commit can finish, and `{{cmd.taskStateCheck}}` refuses an L card with too few steps (an M card may have the section; nothing checks it). Each step ends with one commit whose subject contains `<card id> step <k>/<n>` (`<n>` = the number of steps), for example `feat(M4): T-M4-03 step 2/4 server routes`. A card that stopped midway resumes at the first step with no such commit (`git log --oneline <start commit>..HEAD`); `task:verify` runs once, after the last step. `{{cmd.taskDiff}}` splits the diff file it writes at those commits — one section per step, then a last section for the work after the last step commit{{#if tokenSaving.reviewerDiff}} — and the reviewer reads it section by section and names the step of each finding{{/if}}.
 
-A card that changes what users see writes its release note in its own file `changelog.d/<card id>.md` (list `changelog.d/<card id>.md` in `touch`), not in `CHANGELOG.md`: one or more `### <Section>` headings (`Breaking` · `Added` · `Changed` · `Fixed`), each followed by `- ` lines. For example `changelog.d/T-M1-01.md`:
+A card that changes what users see writes its release note in its own file `changelog.d/<card id>.md` (list `changelog.d/<card id>.md` in `touch`), not in `CHANGELOG.md`: one or more `### <Section>` headings (such as `Breaking`, `Added`, `Changed`, `Fixed` or a custom name), each followed by `- ` lines. For example `changelog.d/T-M1-01.md`:
 
 ```
 ### Added
@@ -73,7 +73,7 @@ A card that changes what users see writes its release note in its own file `chan
 - `task:export` writes the plan as one file.
 ```
 
-No two cards share a release file. `{{cmd.taskRelease}}` with `--prepare` folds every fragment into the new version section (in the order Breaking, Added, Changed, Fixed, then other names; the lines of `## Unreleased` first, then the fragments in file-name order) and deletes the files in the release commit. A project that still adds lines under `## Unreleased` in `CHANGELOG.md` keeps working: both are read.
+Each card has its own release file. `{{cmd.taskRelease}}` with `--prepare` reads every Markdown file directly inside `changelog.d/`. Within each section it puts the `## Unreleased` lines first, then the fragment lines in file-name order. It orders the sections as Breaking, Added, Changed, Fixed and then other names alphabetically. Blank lines and comments in `## Unreleased` may be discarded. The release commit deletes the folded fragment files. With no fragments, the release uses the existing `## Unreleased` content as before.
 
 ## 3. Milestones and exit gates
 
