@@ -13,6 +13,19 @@
       "head": "91651e9adb1bb5213dd9f6b95b61e08bbf3a5d19",
       "verifyAttempts": 2,
       "verifyAt": "2026-12-20T12:46:13.073Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-12-20T12:50:09.007Z",
+      "result": "fail",
+      "kinds": [
+        "spec-mismatch"
+      ],
+      "note": "AC-06 restores bytes with a POSIX key in a platform-native snapshot. On Windows the buffer is undefined. Save original file directly or normalize the lookup.",
+      "axis": "spec",
+      "head": "babfb26fdeeed2d319a52d4380f42a374c185390",
+      "verifyAttempts": 3,
+      "verifyAt": "2026-12-20T12:48:43.841Z"
     }
   ]
 }
