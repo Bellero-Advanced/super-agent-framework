@@ -111,7 +111,7 @@ Show the owner, in Thai:
 time, and stop at the first step that is refused.
 
 1. `npm run task:release -- <M>` — the dry run: every guard and the plan, nothing is changed. It refuses until every CI job of HEAD (the commit the release starts from) is finished and green (`G-ci`).
-2. `npm run task:release -- <M> --prepare` — commits the version bump with the CHANGELOG and the release log, then pushes that commit.
+2. `npm run task:release -- <M> --prepare` — commits the version bump with the CHANGELOG (every card fragment in `changelog.d/` folded into the new section and deleted) and the release log, then pushes that commit.
 3. Wait until every CI job has finished green on that exact commit (`npm run task:release -- <M>` shows it as `G-ci`).
 4. `npm run task:release -- <M> --tag` — tags the release commit and pushes the tag; it refuses while any CI job is not green.
 5. Report in Thai: the version, the commit, the tag, and every guard that refused.

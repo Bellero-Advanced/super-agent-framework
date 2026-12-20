@@ -46,7 +46,7 @@ command beside `task:lint`, the legacy workflow bridge's output, and any release
 - [x] T-M11-05 Lint names the docs that describe a card's touch files — passed 2026-12-19 23:36 (8 commands) · full suite deferred to gate
 - [x] T-M11-06 Checks for copied values, duplicate exports and unused imports — passed 2026-12-19 23:50 (9 commands) · full suite deferred to gate
 - [x] T-M11-07 Discovery: what fix rounds cost and how to cut it — passed 2026-12-20 00:01 (3 commands)
-- [ ] T-M11-08 Cards write changelog fragments that the release folds in — started 2026-12-20 00:04 · not verified yet · lane 2 · .claude/worktrees/T-M11-08
+- [x] T-M11-08 Cards write changelog fragments that the release folds in — passed 2026-12-20 00:10 (9 commands) · full suite deferred to gate
 
 ## Risks
 - Trigger: after T-M11-02 a release refuses on a CI run that is red for a reason outside the release (a flaky job, an

@@ -117,7 +117,7 @@ Show the {{owner}}, in {{chatLanguageName}}:
 time, and stop at the first step that is refused.
 
 1. `{{cmd.taskRelease}}` — the dry run: every guard and the plan, nothing is changed. It refuses until every CI job of HEAD (the commit the release starts from) is finished and green (`G-ci`).
-2. `{{cmd.taskReleasePrepare}}` — commits the version bump with the CHANGELOG and the release log, then pushes that commit.
+2. `{{cmd.taskReleasePrepare}}` — commits the version bump with the CHANGELOG (every card fragment in `changelog.d/` folded into the new section and deleted) and the release log, then pushes that commit.
 3. Wait until every CI job has finished green on that exact commit (`{{cmd.taskRelease}}` shows it as `G-ci`).
 4. `{{cmd.taskReleaseTag}}` — tags the release commit and pushes the tag; it refuses while any CI job is not green.
 5. Report in {{chatLanguageName}}: the version, the commit, the tag, and every guard that refused.

@@ -116,7 +116,7 @@ session หลักรอรายงานของ agent และห้า�
 และหยุดที่ขั้นแรกที่ถูกปฏิเสธ
 
 1. `{{cmd.taskRelease}}` — dry run: แสดงทุก guard และแผน ไม่เปลี่ยนอะไร และปฏิเสธจนกว่า CI ทุก job ของ HEAD (commit ที่การปล่อยเวอร์ชันเริ่มจาก) จะเสร็จและเขียว (`G-ci`)
-2. `{{cmd.taskReleasePrepare}}` — commit เลขเวอร์ชันใหม่พร้อม CHANGELOG และ release log แล้ว push commit นั้น
+2. `{{cmd.taskReleasePrepare}}` — commit เลขเวอร์ชันใหม่พร้อม CHANGELOG (ไฟล์ย่อยของการ์ดใน `changelog.d/` ถูกรวมเข้าหัวข้อใหม่แล้วลบ) และ release log แล้ว push commit นั้น
 3. รอจน CI ทุก job เขียวบน commit นั้นพอดี (`{{cmd.taskRelease}}` แสดงเป็น `G-ci`)
 4. `{{cmd.taskReleaseTag}}` — ติด tag ให้ commit ปล่อยเวอร์ชันแล้ว push tag; ปฏิเสธถ้ายังมี job ที่ไม่เขียว
 5. รายงานเป็น{{chatLanguageName}}: เวอร์ชัน commit tag และทุก guard ที่ปฏิเสธ

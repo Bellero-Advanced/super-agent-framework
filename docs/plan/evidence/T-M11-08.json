@@ -1,7 +1,7 @@
 {
   "id": "T-M11-08",
   "milestone": "M11",
-  "status": "in_progress",
+  "status": "done",
   "started": {
     "at": "2026-12-20T00:04:05.797Z",
     "base": "a6408176417a42dd190da511162cb0a76e0bafc4",
@@ -13,8 +13,274 @@
       "source": "repo"
     }
   },
-  "attempts": 0,
+  "attempts": 1,
   "lane": 2,
+  "merges": 1,
   "branch": "card/T-M11-08",
-  "worktree": ".claude/worktrees/T-M11-08"
+  "worktree": ".claude/worktrees/T-M11-08",
+  "verified": {
+    "at": "2026-12-20T00:10:35.629Z",
+    "head": "7e043dd0ab3e3c7bd2f10db33936043552a2d584",
+    "pass": true,
+    "commands": [
+      {
+        "cmd": "node --test test/unit/changelog-fragments.test.mjs",
+        "exit": 0,
+        "ms": 1225,
+        "tail": [
+          "ok 11 - REL-AC-19 readFragments returns each fragment's sections and lines in file-name order; non-.md files are ignored",
+          "  ---",
+          "  duration_ms: 1.437055",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-19 nextVersion over Unreleased and fragments together",
+          "ok 12 - REL-AC-19 nextVersion over Unreleased and fragments together",
+          "  ---",
+          "  duration_ms: 58.732595",
+          "  type: 'test'",
+          "  ...",
+          "1..12",
+          "# tests 12",
+          "# suites 0",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1189.900498"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/changelog-fragments-prepare.test.mjs",
+        "exit": 0,
+        "ms": 1447,
+        "tail": [
+          "ok 7 - REL-AC-21 a fragment file added after the gate head: the dry run says G-milestone ✓ and plans the fold",
+          "  ---",
+          "  duration_ms: 127.700802",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-21 a code file changed after the gate head still fails G-milestone, fragment or not",
+          "ok 8 - REL-AC-21 a code file changed after the gate head still fails G-milestone, fragment or not",
+          "  ---",
+          "  duration_ms: 143.771841",
+          "  type: 'test'",
+          "  ...",
+          "1..8",
+          "# tests 8",
+          "# suites 0",
+          "# pass 8",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1413.889684"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/release-run.test.mjs",
+        "exit": 0,
+        "ms": 7935,
+        "tail": [
+          "ok 28 - REL-AC-05 a commit that fails after git made it is reported as made: the files stay, nothing is reset or pushed, and the advice is printed",
+          "  ---",
+          "  duration_ms: 132.871372",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-05 when the index cannot be reset, the files that are still staged are named instead of claiming everything is back",
+          "ok 29 - REL-AC-05 when the index cannot be reset, the files that are still staged are named instead of claiming everything is back",
+          "  ---",
+          "  duration_ms: 127.039082",
+          "  type: 'test'",
+          "  ...",
+          "1..29",
+          "# tests 29",
+          "# suites 0",
+          "# pass 29",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 7901.60363"
+        ]
+      },
+      {
+        "cmd": "node --test test/unit/release-guards.test.mjs",
+        "exit": 0,
+        "ms": 4642,
+        "tail": [
+          "ok 18 - REL-AC-04 compareVersions orders x.y.z numerically and answers null (not an exception) for anything else; a bad registry version fails closed",
+          "  ---",
+          "  duration_ms: 0.133262",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "ok 19 - REL-AC-04 usage: no milestone, an unknown option, a bad id or two ids exit 2; --prepare with --tag together exits 2 and writes nothing",
+          "  ---",
+          "  duration_ms: 477.934451",
+          "  type: 'test'",
+          "  ...",
+          "1..19",
+          "# tests 19",
+          "# suites 0",
+          "# pass 19",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 4607.239427"
+        ]
+      },
+      {
+        "cmd": "npm run saf:refresh -- --check",
+        "exit": 0,
+        "ms": 336,
+        "tail": [
+          "> super-agent-framework@0.7.0 saf:refresh",
+          "> node scripts/refresh-copies.mjs --check",
+          "check: 3 copies equal kit/"
+        ]
+      },
+      {
+        "cmd": "npm run spec:matrix -- --check",
+        "exit": 0,
+        "ms": 731,
+        "tail": [
+          "| UXL-AC-05 | ux-loop:137 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-06 | ux-loop:138 | T-M6-05 (done) | test/unit/ux-mocks.test.mjs +4 | ✓ 5 test(s) |",
+          "| UXL-AC-07 | ux-loop:139 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-08 | ux-loop:140 | T-M6-04 (done) | test/unit/review-page.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-09 | ux-loop:141 | T-M6-04 (done) | test/unit/review-page.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-10 | ux-loop:142 | T-M6-06 (done) | test/unit/ux-review.test.mjs +1 | ✓ 2 test(s) |",
+          "| UXL-AC-11 | ux-loop:143 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| UXL-AC-12 | ux-loop:144 | T-M6-06 (done) | test/unit/ux-review.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-01 | verify-evidence:97 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-02 | verify-evidence:98 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-03 | verify-evidence:99 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-04 | verify-evidence:100 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-05 | verify-evidence:101 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-06 | verify-evidence:102 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-07 | verify-evidence:103 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-08 | verify-evidence:104 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs +1 | ✓ 2 test(s) |",
+          "| VEV-AC-09 | verify-evidence:105 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-10 | verify-evidence:106 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "| VEV-AC-11 | verify-evidence:107 | T-M6-02 (done) | test/unit/verify-evidence.test.mjs | ✓ 1 test(s) |",
+          "495 scenario(s) in 55 spec(s) · with test 494 · gaps 1 · gaps of started cards 0"
+        ]
+      },
+      {
+        "cmd": "npm run docs:check",
+        "exit": 0,
+        "ms": 257,
+        "tail": [
+          "> super-agent-framework@0.7.0 docs:check",
+          "> node tools/saf/bin/saf.mjs docs-check",
+          "✓ docs:check passed — 484 markdown file(s) · 763 local link(s) · 194 command(s) in agent docs · 5 agent(s)"
+        ]
+      },
+      {
+        "cmd": "npm run check-secrets",
+        "exit": 0,
+        "ms": 355,
+        "tail": [
+          "> super-agent-framework@0.7.0 check-secrets",
+          "> node tools/saf/bin/saf.mjs check-secrets",
+          "✓ check-secrets: <redacted> findings in 1275 scanned file(s)"
+        ]
+      },
+      {
+        "cmd": "node --test 'test/unit/changelog-fragments-prepare.test.mjs' 'test/unit/changelog-fragments.test.mjs'",
+        "exit": 0,
+        "ms": 1484,
+        "tail": [
+          "ok 19 - REL-AC-19 readFragments returns each fragment's sections and lines in file-name order; non-.md files are ignored",
+          "  ---",
+          "  duration_ms: 1.242338",
+          "  type: 'test'",
+          "  ...",
+          "# Subtest: REL-AC-19 nextVersion over Unreleased and fragments together",
+          "ok 20 - REL-AC-19 nextVersion over Unreleased and fragments together",
+          "  ---",
+          "  duration_ms: 62.582691",
+          "  type: 'test'",
+          "  ...",
+          "1..20",
+          "# tests 20",
+          "# suites 0",
+          "# pass 20",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 1447.248733"
+        ]
+      }
+    ],
+    "files": {
+      "changed": [
+        ".claude/commands/saf.md",
+        "CHANGELOG.md",
+        "docs/plan/README.md",
+        "docs/releasing.md",
+        "kit/tools-saf/lib/release.mjs",
+        "kit/tools-saf/templates/en/commands/saf.md",
+        "kit/tools-saf/templates/en/docs/plan/README.md",
+        "kit/tools-saf/templates/th/commands/saf.md",
+        "kit/tools-saf/templates/th/docs/plan/README.md",
+        "test/unit/changelog-fragments-prepare.test.mjs",
+        "test/unit/changelog-fragments.test.mjs"
+      ],
+      "outside": [],
+      "forbidden": [],
+      "hashes": {
+        ".claude/commands/saf.md": "f182f7f916b1ad646277efe6f9f90c0306787de4",
+        "CHANGELOG.md": "e71d6f66e10aefc5b714d44522c8b8000ecf1d21",
+        "docs/plan/README.md": "689fa2e1ab30a0e11e636568df21d32c4ba70052",
+        "docs/releasing.md": "c8fd2133acc61c10d47b1b05dcbb5a656cc59edf",
+        "kit/tools-saf/lib/release.mjs": "34c78799cc04001f886eb79f93db48c726bda1b4",
+        "kit/tools-saf/templates/en/commands/saf.md": "29cc0e345f471b8b5415ae16fedb52f3a47ab5bd",
+        "kit/tools-saf/templates/en/docs/plan/README.md": "0703e861d973647626615c61f743e7cef466099a",
+        "kit/tools-saf/templates/th/commands/saf.md": "55dd13f03cd884d2b2c9fb8d0dc034d6eed7102c",
+        "kit/tools-saf/templates/th/docs/plan/README.md": "d36a5f8668ecb2b06ba80f94a836b0aa13ae0974",
+        "test/unit/changelog-fragments-prepare.test.mjs": "999ca83d9954d0fc5d25001cdd4fa936e78289bc",
+        "test/unit/changelog-fragments.test.mjs": "282bf2b3b4c3e089611fb358b8c93738d216ac6a"
+      }
+    },
+    "scenarios": {
+      "required": [
+        "REL-AC-19",
+        "REL-AC-20",
+        "REL-AC-21"
+      ],
+      "missing": []
+    },
+    "size": {
+      "size": "L",
+      "code": {
+        "lines": 176,
+        "cap": 1600,
+        "stop": 3200
+      },
+      "test": {
+        "lines": 272,
+        "cap": 1200,
+        "stop": 2400
+      },
+      "over": [],
+      "stopped": []
+    },
+    "testMode": {
+      "mode": "targeted",
+      "source": "repo"
+    },
+    "deferred": [
+      "npm test"
+    ],
+    "targeted": {
+      "files": [
+        "test/unit/changelog-fragments-prepare.test.mjs",
+        "test/unit/changelog-fragments.test.mjs"
+      ]
+    }
+  }
 }

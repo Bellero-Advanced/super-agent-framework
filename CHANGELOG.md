@@ -10,6 +10,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `docs-rules.json` accepts `mustNotContain`: `docs:check` fails naming the file and each listed text it contains, so a phrase that was removed cannot come back.
 - `task:lint` warns `touch-docs` with the docs and test helpers that name a file a card changes (agent-loaded docs first), so the designer adds them to `touch` before the builder finds out at `task:verify`.
 - `handoff.mjs` now names a release in flight first (version commit made, local tag not yet) and shows the next step, so a session that takes over does not start new work on top of it.
+- A card now writes its release note in its own file `changelog.d/<card id>.md` instead of `CHANGELOG.md`; `task:release --prepare` folds every fragment (Breaking, Added, Changed, Fixed, then other names) with the lines already under `## Unreleased` into the new version section and deletes the files in the release commit, and a project that still writes under `## Unreleased` releases as before (D-045).
 
 ### Changed
 
