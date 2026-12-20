@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
@@ -21,7 +21,8 @@ function run(dir, bin, args, status = 0) {
 
 const git = (dir, ...args) => run(dir, "git", ["--no-optional-locks", ...args]);
 const saf = (dir, ...args) => run(dir, process.execPath, [engine, ...args]);
-const install = (dir, flag, status = 0) => run(dir, process.execPath, [bridge, "--dir", dir, ...(flag ? [flag] : [])], status);
+const install = (dir, flag, status = 0, extra = []) => run(dir, process.execPath, [bridge, "--dir", dir, ...extra, ...(flag ? [flag] : [])], status);
+const handoffOf = (name) => `.agents/skills/${name}/scripts/handoff.mjs`;
 const read = (dir, path) => readFileSync(join(dir, path), "utf8").replaceAll("\r\n", "\n");
 
 function write(dir, path, data) {
@@ -38,7 +39,8 @@ function snapshot(dir, root = dir) {
   }));
 }
 
-function fixture(t, { keep = false } = {}) {
+function fixture(t, { keep = false, name = "lwf" } = {}) {
+  const label = name.toUpperCase();
   const dir = mkdtempSync(join(realpathSync.native(tmpdir()), "saf-lwf-"));
   if (!keep) t.after(() => rmSync(dir, { recursive: true, force: true }));
   git(dir, "init", "-q", "-b", "main");
@@ -48,12 +50,12 @@ function fixture(t, { keep = false } = {}) {
   write(dir, "package.json", '{"scripts":{"task:state":"node tools/workflow/legacy.mjs"}}\n');
   write(dir, "tools/workflow/legacy.mjs", 'console.log("LWF script");\n');
   write(dir, "docs/plan/STATE.md", "LWF active card T-M1-01\n");
-  write(dir, ".lwf/plan.md", "LWF mirror\n");
+  write(dir, `.${name}/plan.md`, `${label} mirror\n`);
   write(dir, legacy, JSON.stringify({ id: "T-M1-01", status: "in_progress", worktree: ".claude/worktrees/T-M1-01", branch: "card/T-M1-01", legacyProof: true }));
   write(dir, "docs/plan/evidence/unknown.json", "[]");
   write(dir, "app.txt", "original\n");
   write(dir, ".gitignore", "/.claude/worktrees/\n*.json\n!package.json\n!docs/plan/evidence/*.json\n");
-  write(dir, handoff, 'console.log("LWF lane .claude/worktrees/T-M1-01 review held");\n');
+  write(dir, handoffOf(name), `console.log("${label} lane .claude/worktrees/T-M1-01 review held");\n`);
   git(dir, "add", ".");
   git(dir, "commit", "-qm", "Initial fixture");
   git(dir, "worktree", "add", "-qb", "card/T-M1-01", ".claude/worktrees/T-M1-01");
@@ -244,4 +246,77 @@ test("LWF-AC-05 a checkout reached through a directory link is refused", (t) => 
     assert.match(out, /unlinked LWF main Git checkout root/);
     assert.deepEqual(snapshot(dir), before);
   }
+});
+
+const allowed = /letters, digits/;
+const usage = /usage: node scripts\/lwf-bridge\.mjs --dir <project> \[--legacy-name <name>\]/;
+const policies = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/skills/saf/SKILL.md", ".claude/commands/saf.md"];
+
+test("LWF-AC-06 a legacy name other than the default is used for inputs, handoff, protection and diagnostics", (t) => {
+  const dir = fixture(t, { name: "acme" });
+  const before = snapshot(dir);
+  assert.match(install(dir, "--dry-run", 1), /\.lwf\/plan\.md/);
+  assert.deepEqual(snapshot(dir), before);
+  const name = ["--legacy-name", "acme"];
+  const preview = install(dir, "--dry-run", 0, name);
+  assert.match(preview, /preview/i);
+  assert.match(preview, /docs\/saf-plan\/STATE.md/);
+  assert.deepEqual(snapshot(dir), before);
+  install(dir, "--apply", 0, name);
+  const args = ["tools/saf/bin/handoff.mjs"];
+  assert.match(run(dir, process.execPath, args), /^ACME lane .*review held\s+[\s\S]*SAF[\s\S]*No active SAF cards/);
+  write(dir, handoffOf("acme"), 'console.log("ACME STOP");\nprocess.exitCode = 9;\n');
+  assert.match(run(dir, process.execPath, args, 9), /^ACME STOP/);
+  write(dir, handoffOf("acme"), 'console.log("ACME lane .claude/worktrees/T-M1-01 review held");\n');
+  for (const path of policies) {
+    assert.match(read(dir, path), /SAF alongside ACME|Run `node tools\/saf\/bin\/handoff\.mjs`/);
+    assert.doesNotMatch(read(dir, path), /LWF/);
+  }
+  for (const path of ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]) assert.match(read(dir, path), /SAF alongside ACME/);
+  const forbidden = JSON.parse(read(dir, "saf.config.json")).policies.forbiddenPaths;
+  assert.ok(forbidden.includes(".acme/**") && forbidden.includes(".agents/skills/acme/**"));
+  assert.ok(!forbidden.includes(".lwf/**") && !forbidden.includes(".agents/skills/lwf/**"));
+  assert.match(run(dir, process.execPath, ["tools/saf/bin/lwf-status.mjs"]), /ACME remains authoritative/);
+  const after = snapshot(dir);
+  for (const [file, data] of Object.entries(before)) assert.deepEqual(after[file].subarray(0, data.length), data, file);
+  assert.match(install(dir, "--apply", 0, name), /no changes/i);
+  assert.deepEqual(snapshot(dir), after);
+});
+
+test("LWF-AC-07 bad names and bad argument forms refuse before anything is written", (t) => {
+  const dir = fixture(t);
+  const before = snapshot(dir);
+  const outside = () => readdirSync(dirname(dir)).filter((entry) => /acme/i.test(entry));
+  const bad = ["../acme", "acme/x", "acme\\x", "..", ".acme", "-acme", "acme x", "acme.x", "", "a".repeat(200)];
+  for (const mode of ["--dry-run", "--apply"]) {
+    for (const value of bad) {
+      const out = install(dir, mode, 1, ["--legacy-name", value]);
+      assert.match(out, /SAF bridge refused: /, JSON.stringify(value));
+      assert.match(out, /--legacy-name/, JSON.stringify(value));
+      assert.match(out, allowed, JSON.stringify(value));
+      assert.deepEqual(snapshot(dir), before, JSON.stringify(value));
+      assert.deepEqual(outside(), [], JSON.stringify(value));
+    }
+    assert.match(install(dir, mode, 1, ["--legacy-name"]), usage);
+    assert.match(install(dir, mode, 1, ["--legacy-name", "lwf", "--legacy-name", "lwf"]), usage);
+    assert.match(install(dir, mode, 1, ["--bogus"]), usage);
+    assert.match(run(dir, process.execPath, [bridge, mode], 1), usage);
+    assert.deepEqual(snapshot(dir), before);
+    assert.deepEqual(outside(), []);
+  }
+  assert.ok(!existsSync(join(dir, "tools/saf")));
+});
+
+test("LWF-AC-08 the default name equals --legacy-name lwf and argument order does not matter", (t) => {
+  const dir = fixture(t);
+  const before = snapshot(dir);
+  const plain = install(dir, "--dry-run");
+  assert.equal(install(dir, "--dry-run", 0, ["--legacy-name", "lwf"]), plain);
+  assert.deepEqual(snapshot(dir), before);
+  install(dir, "--apply", 0, ["--legacy-name", "lwf"]);
+  const after = snapshot(dir);
+  for (const path of ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]) assert.match(read(dir, path), /SAF alongside LWF/);
+  assert.match(run(dir, process.execPath, [bridge, "--apply", "--dir", dir]), /no changes/i);
+  assert.match(run(dir, process.execPath, [bridge, "--legacy-name", "lwf", "--apply", "--dir", dir]), /no changes/i);
+  assert.deepEqual(snapshot(dir), after);
 });
