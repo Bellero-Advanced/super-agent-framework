@@ -419,3 +419,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-300 → folded · 2026-12-20 · T-M12-04
 - B-301 · 2026-12-20 · T-M12-01 · docs/plan/milestones/M12.md · lintable · Include task:log -- --check M12 in the milestone exit gate for its live card.
 - B-301 → dropped · 2026-12-20 · Resolved in the M12 plan by adding the live-log gate and checking L-001.
+- B-302 · 2026-12-20 · T-M12-04 · test/e2e/lwf-bridge.test.mjs · lintable · AC-06 could compare the fresh rerun baseline with installed after the handoff and diagnostic, detecting changes by either command after fixture restoration.
