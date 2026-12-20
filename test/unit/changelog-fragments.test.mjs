@@ -163,3 +163,70 @@ test("REL-AC-22 unreadable direct fragment fails preview and prepare with its ca
   assert.equal(git(f.root, "status", "--porcelain"), "");
   assert.equal(git(f.root, "rev-parse", "HEAD"), head);
 });
+
+for (const method of ["lstatSync", "readdirSync"]) {
+  test(`REL-AC-22 ${method} failure names the fragment directory and cause`, (t) => {
+    const f = fixture({ fragments: { "x.md": "### Fixed\n- fix\n" } });
+    const original = fs[method];
+    const mock = t.mock.method(fs, method, (path, ...args) => {
+      if (path === join(f.root, DIR)) throw Object.assign(new Error("fixture cannot inspect directory"), { code: "EACCES" });
+      return original(path, ...args);
+    });
+    syncBuiltinESMExports();
+    try {
+      const g = gVersion(f);
+      assert.equal(g.ok, false, g.reason);
+      assert.match(g.reason, /changelog\.d.*fixture cannot inspect directory/);
+    } finally {
+      mock.mock.restore();
+      syncBuiltinESMExports();
+    }
+    assert.equal(git(f.root, "status", "--porcelain"), "");
+  });
+}
+
+for (const name of ["Constructor", "__proto__", "toString", "hasOwnProperty"]) {
+  test(`REL-AC-23 the custom heading ${name} requests a minor bump by itself and with Fixed`, () => {
+    for (const unreleased of ["", "### Fixed\n- a fix\n\n"]) {
+      const g = gVersion(fixture({ unreleased, fragments: { "x.md": `### ${name}\n- details\n` } }));
+      assert.equal(g.ok, true, g.reason);
+      assert.ok(g.reason.includes(`v0.5.0 (minor: ${name})`), g.reason);
+    }
+  });
+}
+
+for (const lateRead of ["denied", "changed"]) {
+  test(`REL-AC-22 preview uses the validated snapshot and prepare refuses a ${lateRead} rollback read`, (t) => {
+    const file = `${DIR}/x.md`;
+    const f = fixture({ fragments: { "x.md": "### Fixed\n- a fix\n" } });
+    const head = git(f.root, "rev-parse", "HEAD");
+    const original = fs.readFileSync;
+    let reads = 0;
+    const mock = t.mock.method(fs, "readFileSync", (path, ...args) => {
+      if (path === join(f.root, file) && ++reads > 1) {
+        if (lateRead === "changed") return Buffer.from("### Added\n- a change\n");
+        throw Object.assign(new Error("fixture denies late read"), { code: "EACCES" });
+      }
+      return original(path, ...args);
+    });
+    syncBuiltinESMExports();
+    try {
+      const lines = [];
+      const out = (line) => lines.push(line);
+      assert.equal(rel.runRelease(ctxOf(f), "M1", { out }), 0);
+      assert.equal(reads, 1, lines.join("\n"));
+      assert.ok(lines.some((line) => line.includes("fold 1 changelog fragment")), lines.join("\n"));
+      reads = 0;
+      lines.length = 0;
+      assert.equal(rel.prepareRelease(ctxOf(f), "M1", { out }), 1);
+      const problem = lines.find((line) => line.startsWith("✗ G-version"));
+      const reason = lateRead === "changed" ? "changed after validation" : "fixture denies late read";
+      assert.ok(problem?.includes(`${DIR}/x.md`) && problem.includes(reason), lines.join("\n"));
+    } finally {
+      mock.mock.restore();
+      syncBuiltinESMExports();
+    }
+    assert.equal(git(f.root, "status", "--porcelain"), "");
+    assert.equal(git(f.root, "rev-parse", "HEAD"), head);
+  });
+}

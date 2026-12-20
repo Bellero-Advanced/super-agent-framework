@@ -85,7 +85,7 @@ exit codes are in [card-lifecycle.md](card-lifecycle.md#time-gates-after-a-relea
 - **G-switch** — the kill switch is on, at your checkout and on `origin/<release branch>`
 - **G-branch** — you are on the release branch, the worktree is clean, no card is in progress, HEAD equals the remote branch
 - **G-milestone** — the milestone is done, every card is done, no exit gate failed, and since the gate evidence only release
-  files changed (`CHANGELOG.md`, the files in `changelog.d/`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
+  files changed (`CHANGELOG.md`, the Markdown files directly inside `changelog.d/`, the released `package.json` files, version files, `docs/plan/`, `.saf/plan.md`)
 - **G-version** — `Unreleased` or a fragment has content, all packages share one version, the next version is above everything on the npm
   registry, and the tag `v<version>` exists nowhere yet
 - **G-ci** (prepare step and tag step) — the newest CI run of HEAD succeeded, every job: checked before the bump, on the commit you release from, and again on the release commit
