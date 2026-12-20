@@ -406,3 +406,4 @@ Small review findings that do not justify another review round: a stale comment,
 - B-295 · 2026-12-20 · T-M11-08 · docs/releasing.md · - · Overclaim: a project that still writes under ## Unreleased releases 'exactly as before' is false once fragments also exist (Unreleased rebuilt in rule-31 order, blank lines and # lines dropped); same in CHANGELOG.md line
 - B-296 · 2026-12-20 · T-M11-08 · test/unit/changelog-fragments-prepare.test.mjs · lintable · No test for a failed git commit with fragments present, nor a CRLF fragment restored after a failure
 - B-297 · 2026-12-20 · T-M11-08 · kit/tools-saf/templates/en/docs/plan/README.md · - · Fragment note (en, th) lists only four section names though any name is accepted, does not say every *.md in changelog.d/ is read, and th writes <card id> where the file elsewhere uses <รหัสการ์ด>
+- B-264 → folded · 2026-12-20 · T-M10-03
