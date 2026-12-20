@@ -43,6 +43,8 @@ Unclear between two routes → ask one short question with a recommendation.
 
 Give the `spec-reviewer` the card id, the review types the card needs (a comma list of `text` · `data` · `security` · `refactor`, as its agent file defines them; none fits → name no type){{#if tokenSaving.reviewerDiff}} and the path `{{cmd.taskDiff}}` prints: the file holds exactly the files `{{cmd.taskVerify}}` counted as the card's — never build a diff by hand{{/if}}.
 
+Forward the implementer's rule coverage table with each review request.
+
 The reviewer is always a new agent that has not seen the builder's session; the builder never reviews its own card{{#if pairingOn}}. A card with `risk: high` takes the `-strong` builder and `spec-reviewer-strong` that the agent line of `{{cmd.taskStart}}` names{{/if}}.
 
 After every spec review the main session records the result with `{{cmd.taskReview}}` (`pass`, or `fail` with the kinds that

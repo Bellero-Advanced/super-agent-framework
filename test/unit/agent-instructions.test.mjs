@@ -41,11 +41,11 @@ const project = () => {
   return root;
 };
 
-test("AGENT-AC-01 the implementer agent has 'Before you report' with the six checks and the report line", () => {
+test("AGENT-AC-01 the implementer agent has 'Before you report' with the standing checks and the report line", () => {
   const text = read(project(), ".claude/agents/implementer.md");
   const body = section(text, "Before you report");
   for (const [name, re] of Object.entries(IMPLEMENTER_CHECKS)) assert.match(body, re, name);
-  assert.equal((body.match(/^\d+\. /gm) ?? []).length, 6, "six numbered checks");
+  assert.equal((body.match(/^\d+\. /gm) ?? []).length, 7, "seven numbered checks");
   const report = text.slice(text.indexOf("Report in English"));
   for (const re of REPORT_PARTS) assert.match(report, re, String(re));
   assert.match(body, /no user-facing text/, "a card without user text says so");
